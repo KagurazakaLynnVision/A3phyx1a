@@ -29,7 +29,12 @@ import {
   loadLiquipediaDb,
   loadPlayerVisitCounts,
 } from '../data/liquipediaPlayers';
-import { BUILTIN_PLAYER_PRESETS, PlayerPresetProfile } from '../data/playerPresets';
+import {
+  BUILTIN_PLAYER_PRESETS,
+  M10S_DISPLAY_TIP,
+  PlayerPresetProfile,
+  hasM10sMonitor,
+} from '../data/playerPresets';
 import { AppSettings, bridge } from '../lib/tauriBridge';
 import {
   CalcSourcePlayer,
@@ -127,9 +132,17 @@ export function ProDatabasePage({
     setVisits(incrementPlayerVisitCount(key));
   };
 
-  // Source 1: Dynamic / Live-stream streamers (无名 pinned + JR / QQ live overlays + community imported non-lp profiles)
+  // Source 1: Dynamic / Live-stream streamers (无名 + JR / QQ / GuGu / Pite / 老吊 / 卡莎 + community imported non-lp profiles)
   const dynamicStreamers = useMemo(() => {
-    const liveIds = new Set(['noname', 'apex_jr', 'apex_qq']);
+    const liveIds = new Set([
+      'noname',
+      'apex_jr',
+      'apex_qq',
+      'gugu_gusenpai',
+      'pite174',
+      'lqdud_laodiao',
+      'kasssa_kasha',
+    ]);
     const builtInLive = BUILTIN_PLAYER_PRESETS.filter((p) => liveIds.has(p.id));
     const imported = customStreamers.filter((p) => !p.id.startsWith('lp_') && !liveIds.has(p.id));
     const list = [...builtInLive, ...imported];
@@ -633,11 +646,126 @@ export function ProDatabasePage({
                         <span className="break-words">{p.peripherals.headset}</span>
                       </div>
                     )}
+                    {p.peripherals.controller && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Gamepad2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="break-words">{p.peripherals.controller}</span>
+                      </div>
+                    )}
                     {p.peripherals.mousepad && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                         <span className="shrink-0 text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
                         <span className="break-words">{p.peripherals.mousepad}</span>
                       </div>
+                    )}
+                  </div>
+                )}
+
+                {hasM10sMonitor(p.peripherals?.monitor) && (
+                  <div
+                    className="mt-3 rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'rgba(26, 115, 232, 0.22)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div className="font-semibold" style={{ color: 'var(--accent-text)' }}>
+                      {M10S_DISPLAY_TIP.title}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                      <span>• FPS Pro / Pro+</span>
+                      <span>• 24.5"（对齐底部）或 27"</span>
+                      <span>• 黑平衡开启</span>
+                      <span>• 亮度 70%–90%</span>
+                      <span>• VRR 开启</span>
+                    </div>
+                    <div className="mt-0.5 opacity-80" style={{ color: 'var(--text-muted)' }}>
+                      {M10S_DISPLAY_TIP.note}
+                    </div>
+                  </div>
+                )}
+
+                {p.links && (
+                  <div
+                    className="mt-3 flex flex-wrap items-center gap-1.5 border-t pt-3 text-[11px]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
+                    <span className="mr-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>关联主页：</span>
+                    {p.links.bilibili && (
+                      <a
+                        href={p.links.bilibili}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+                      >
+                        B站：{p.links.bilibiliLabel || '主页'} <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.liquipedia && (
+                      <a
+                        href={p.links.liquipedia}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                      >
+                        Liquipedia 百科 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.algs && (
+                      <a
+                        href={p.links.algs}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--success)' }}
+                      >
+                        ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.douyu && (
+                      <a
+                        href={p.links.douyu}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                      >
+                        斗鱼直播 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.twitter && (
+                      <a
+                        href={p.links.twitter}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                      >
+                        X / Twitter <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
                     )}
                   </div>
                 )}

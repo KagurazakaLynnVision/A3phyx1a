@@ -230,7 +230,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           )}
         </div>
         <div
-          className="rounded-2xl border p-3.5 font-mono text-xs leading-relaxed break-all select-all"
+          className="flex h-[76px] items-center overflow-y-auto rounded-2xl border px-3.5 py-2.5 font-mono text-xs leading-relaxed break-all select-all"
           style={{
             backgroundColor: 'var(--bg-card-subtle)',
             borderColor: 'var(--border-subtle)',
@@ -351,53 +351,77 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
         </div>
       </div>
 
-      {/* Resolution + FOV + Crosshair grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Resolution */}
-        <div className="gemini-surface rounded-3xl p-5">
-          <div className="mb-3 flex items-center justify-between">
+      {/* Resolution grouped card (16:9 / 16:10 / 4:3) */}
+      <div className="gemini-surface rounded-3xl p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              分辨率预设
+              分辨率预设（按比例分类）
             </h2>
-            <label className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              写入 -w/-h
-              <Switch
-                checked={state.includeResolutionFlags}
-                onChange={(v) => setState((prev) => ({ ...prev, includeResolutionFlags: v }))}
-              />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {RESOLUTION_PRESETS.map((res) => {
-              const active = state.resolutionId === res.id;
-              return (
-                <button
-                  key={res.id}
-                  type="button"
-                  onClick={() => handleSelectResolution(res.id)}
-                  className="cursor-pointer rounded-2xl border px-3 py-2 text-left transition-all"
-                  style={{
-                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
-                  }}
-                >
-                  <div className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
-                    {res.label}
-                  </div>
-                  <div className="mt-0.5 flex items-center justify-between text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    <span>{res.aspect}</span>
-                    {res.badge && <span>{res.badge}</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-          {selectedRes?.stretched && (
-            <p className="mt-2.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              选择拉伸分辨率时会自动勾选 <code className="font-mono">+mat_letterbox_aspect_min 1.0</code> 去黑边。
+            <p className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {selectedRes?.stretched
+                ? `当前 ${selectedRes.aspect} 拉伸比例，已自动联动 +mat_letterbox_aspect_min 1.0 去黑边。`
+                : '当前为原生 16:9 比例，无需拉伸去黑边参数。'}
             </p>
-          )}
+          </div>
+          <label className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+            写入 -w/-h 启动项
+            <Switch
+              checked={state.includeResolutionFlags}
+              onChange={(v) => setState((prev) => ({ ...prev, includeResolutionFlags: v }))}
+            />
+          </label>
         </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {(['16:9', '16:10', '4:3'] as const).map((aspect) => {
+            const items = RESOLUTION_PRESETS.filter((r) => r.aspect === aspect);
+            return (
+              <div
+                key={aspect}
+                className="rounded-2xl border p-3"
+                style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+              >
+                <div className="mb-2 flex items-center justify-between px-0.5">
+                  <span className="font-mono text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {aspect}
+                  </span>
+                  <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    {aspect === '16:9' ? '原生宽屏' : aspect === '16:10' ? '轻度拉伸' : '经典拉伸'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {items.map((res) => {
+                    const active = state.resolutionId === res.id;
+                    return (
+                      <button
+                        key={res.id}
+                        type="button"
+                        onClick={() => handleSelectResolution(res.id)}
+                        className="cursor-pointer rounded-xl border px-2.5 py-2 text-left transition-all"
+                        style={{
+                          borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                          backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                        }}
+                      >
+                        <div className="font-mono text-[11.5px] font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
+                          {res.label}
+                        </div>
+                        <div className="mt-0.5 h-3.5 text-[10px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
+                          {res.badge ?? (res.stretched ? '拉伸去黑边' : '原生比例')}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* FOV + Crosshair grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 
         {/* FOV slider */}
         <div className="gemini-surface flex flex-col justify-between rounded-3xl p-5">

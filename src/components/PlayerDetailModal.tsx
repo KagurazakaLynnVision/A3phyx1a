@@ -19,7 +19,7 @@ import {
   RefreshCw,
   History,
 } from 'lucide-react';
-import { PlayerPresetProfile } from '../data/playerPresets';
+import { M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
 
@@ -214,6 +214,66 @@ export function PlayerDetailModal({
                         </span>
                         <span className="break-all">来源：{sourceLabel}</span>
                       </div>
+
+                      {isDyn && target.profile.links && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                          {target.profile.links.bilibili && (
+                            <a
+                              href={target.profile.links.bilibili}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--accent-text)' }}
+                            >
+                              B站：{target.profile.links.bilibiliLabel || '主页'} <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.liquipedia && (
+                            <a
+                              href={target.profile.links.liquipedia}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}
+                            >
+                              Liquipedia 百科 <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.algs && (
+                            <a
+                              href={target.profile.links.algs}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--success)' }}
+                            >
+                              ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.douyu && (
+                            <a
+                              href={target.profile.links.douyu}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              斗鱼直播 <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.twitter && (
+                            <a
+                              href={target.profile.links.twitter}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              X / Twitter <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -450,6 +510,29 @@ export function PlayerDetailModal({
                         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
                       >
                         百科 / 直播间暂未公开外设型号。
+                      </div>
+                    )}
+
+                    {hasM10sMonitor(periph?.monitor) && (
+                      <div
+                        className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'rgba(26, 115, 232, 0.25)',
+                          color: 'var(--text-secondary)',
+                        }}
+                      >
+                        <div className="mb-1.5 font-semibold" style={{ color: 'var(--accent-text)' }}>
+                          {M10S_DISPLAY_TIP.title}
+                        </div>
+                        <ul className="space-y-1 text-[11.5px]">
+                          {M10S_DISPLAY_TIP.items.map((item) => (
+                            <li key={item}>• {item}</li>
+                          ))}
+                        </ul>
+                        <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          {M10S_DISPLAY_TIP.note}
+                        </p>
                       </div>
                     )}
                   </section>

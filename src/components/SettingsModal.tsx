@@ -285,7 +285,7 @@ export function SettingsModal({
                       className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium"
                       style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                     >
-                      v{APP_VERSION}
+                      v{APP_VERSION}-beta
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>

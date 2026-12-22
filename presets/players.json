@@ -7,6 +7,10 @@
     "sourceLabel": "置顶动态 1048231075476668425",
     "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
     "verifiedDate": "2026-12-22",
+    "links": {
+      "bilibili": "https://space.bilibili.com/2059735707",
+      "bilibiliLabel": "iHateTheWorld"
+    },
     "sensitivityMeta": {
       "dpi": 1600,
       "sens": 0.82,
@@ -64,11 +68,17 @@
   {
     "id": "apex_jr",
     "name": "Apex-JR · JonnyR",
-    "tag": "直播间字幕 · B站",
+    "tag": "直播间字幕 + 百科",
     "region": "APAC-S",
-    "sourceLabel": "B站直播回放滚动字幕 (BV1ZTmSzqEpf · 2026-12-16)",
+    "sourceLabel": "B站直播回放 (BV1ZTmSzqEpf · 2026-12-16) / Liquipedia",
     "sourceUrl": "https://www.bilibili.com/video/BV1ZTmSzqEpf",
     "verifiedDate": "2026-12-16",
+    "links": {
+      "bilibili": "https://space.bilibili.com/174322669",
+      "bilibiliLabel": "Apex-JR",
+      "liquipedia": "https://liquipedia.net/apexlegends/JR",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
     "sensitivityMeta": {
       "dpi": 1600,
       "sens": 0.65,
@@ -80,6 +90,7 @@
       "skates": "雕鸦碧波 (高密度PTFE 速度型小圆点)",
       "mousepad": "雕鸦 S4 雪日 (1mm 超薄均衡玻璃垫)",
       "keyboard": "Wooting 80HE",
+      "monitor": "索尼 M10S（Liquipedia 记录）",
       "headset": "水月雨 Blessing 3 (BL3)",
       "resolution": "2560×1600 (16:10)",
       "updatedAt": "2026-12-16"
@@ -96,7 +107,7 @@
         "date": "2026-04-24",
         "source": "Liquipedia 历史档案",
         "sourceUrl": "https://liquipedia.net/apexlegends/JR",
-        "summary": "800 DPI / 灵敏度 1.2 (eDPI 960) / ADS 1.0 / 鼠标 HTX Ultra / 鼠标垫 ARLAS",
+        "summary": "800 DPI / 灵敏度 1.2 (eDPI 960) / ADS 1.0 / 鼠标 HTX Ultra / 显示器 Sony M10S / 耳机 EPOS GSP370",
         "note": "早期百科存档，12 月已更换 1600 DPI 体系与外设"
       }
     ],
@@ -120,11 +131,18 @@
   {
     "id": "apex_qq",
     "name": "Apex-QQ · GzWOL_QianQian",
-    "tag": "直播间字幕 · B站",
+    "tag": "直播间字幕 + 百科",
     "region": "APAC-S",
-    "sourceLabel": "B站直播录像滚动字幕 (BV1pTUEzcE2c · 2026-12-19 · 2025 EWC FMVP)",
+    "sourceLabel": "B站直播录像 (BV1pTUEzcE2c · 2026-12-19) / Liquipedia",
     "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
     "verifiedDate": "2026-12-19",
+    "links": {
+      "bilibili": "https://space.bilibili.com/3461575992150130",
+      "bilibiliLabel": "Apex-QQ",
+      "liquipedia": "https://liquipedia.net/apexlegends/QQ",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "twitter": "https://x.com/QQAPEXPRO"
+    },
     "sensitivityMeta": {
       "dpi": 800,
       "sens": 1.3,
@@ -142,7 +160,7 @@
         "source": "B站直播录像滚动字幕 BV1pTUEzcE2c",
         "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
         "summary": "800 DPI / 灵敏度 1.3 (eDPI 1040) / 瞄准 1.1 / FOV 116 / 分辨率 1920×1200 (16:10) / 贴片：皓风琦 Nica",
-        "note": "直播间仅公开以上项；未公开完整 Steam 启动项（若需 116 FOV 仅需在启动项页单独设 +cl_fovScale \"1.632500\"）"
+        "note": "直播间仅公开以上项；未公开完整 Steam 启动项"
       }
     ],
     "autoApply": {
@@ -158,8 +176,219 @@
       { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.3 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
       { "category": "游戏内设置", "label": "开镜灵敏度 (ADS)", "value": "1.1", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（游戏内上限 110，需在启动项页单独开启 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（需在启动项页单独开启 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
       { "category": "游戏内设置", "label": "分辨率", "value": "1920×1200 (16:10)", "pathHint": "设置 → 视频 → 分辨率" }
+    ]
+  },
+  {
+    "id": "gugu_gusenpai",
+    "name": "GuGu · gusenpai (咕咕)",
+    "tag": "手柄 · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (马永翔 · 别名 gusenpai / peekgod)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/GuGu",
+    "verifiedDate": "2026-02-06",
+    "links": {
+      "bilibili": "https://space.bilibili.com/1696269234",
+      "bilibiliLabel": "peekgoood",
+      "liquipedia": "https://liquipedia.net/apexlegends/GuGu",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "douyu": "https://www.douyu.com/11643410",
+      "twitter": "https://x.com/myxsjis"
+    },
+    "peripherals": {
+      "controller": "hyperstrike 氦闪 DualShock 4",
+      "monitor": "索尼 M10S",
+      "headset": "水月雨 Blessing 3",
+      "updatedAt": "2026-02-06"
+    },
+    "history": [
+      {
+        "date": "2026-02-06",
+        "source": "Liquipedia Hardware Table",
+        "sourceUrl": "https://liquipedia.net/apexlegends/GuGu",
+        "summary": "手柄：hyperstrike 氦闪 DualShock 4 / 显示器：Sony M10S / 耳机：Moondrop Blessing 3",
+        "note": "百科关联 B站 UID 1696269234（当前昵称 peekgoood，请确认是否为你说的 gusenpai 主号）"
+      },
+      {
+        "date": "2025-08-15",
+        "source": "Liquipedia Settings",
+        "sourceUrl": "https://liquipedia.net/apexlegends/GuGu",
+        "summary": "手柄灵敏度 4 / ADS 3 / FOV 120"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 120,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "游戏内设置", "label": "手柄灵敏度 / ADS", "value": "4 / 3（Classic/Linear 需游戏内核对）", "pathHint": "设置 → 控制器" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "120（Liquipedia 2025-08 记录）", "pathHint": "Steam 启动项 → +cl_fovScale \"1.687500\"" }
+    ]
+  },
+  {
+    "id": "pite174",
+    "name": "Pite · 皮特174",
+    "tag": "APAC-S · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (王海鹏 · 别名 174 / Pite174)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Pite",
+    "verifiedDate": "2023-08-27",
+    "links": {
+      "bilibili": "https://space.bilibili.com/13470007",
+      "bilibiliLabel": "皮特174",
+      "liquipedia": "https://liquipedia.net/apexlegends/Pite",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "douyu": "https://www.douyu.com/5684726"
+    },
+    "sensitivityMeta": {
+      "dpi": 400,
+      "sens": 2.3,
+      "edpi": 920
+    },
+    "peripherals": {
+      "mouse": "Logitech G Pro X Superlight",
+      "keyboard": "ASUS ROG Falchion RX Low Profile",
+      "monitor": "ZOWIE XL2566K 360Hz",
+      "headset": "Apple EarPods",
+      "updatedAt": "2023-02-13"
+    },
+    "history": [
+      {
+        "date": "2023-08-27",
+        "source": "Liquipedia Mouse Settings",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Pite",
+        "summary": "400 DPI / 灵敏度 2.3 (eDPI 920) / FOV 110",
+        "note": "百科日期较早，如有最新直播间参数欢迎补充更新"
+      },
+      {
+        "date": "2023-02-13",
+        "source": "Liquipedia Hardware Table",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Pite",
+        "summary": "G Pro X Superlight / ROG Falchion RX Low Profile / ZOWIE XL2566K 360Hz / Apple EarPods"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "400 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "2.3 (eDPI 920)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "110", "pathHint": "设置 → 视频 → 视野范围" }
+    ]
+  },
+  {
+    "id": "lqdud_laodiao",
+    "name": "LqDuD · 老吊QuQ",
+    "tag": "VKG · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (汪轶鹏 · 别名 Ld / LDiao / LdQuQ)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD",
+    "verifiedDate": "2022-11-02",
+    "links": {
+      "bilibili": "https://space.bilibili.com/404145981",
+      "bilibiliLabel": "老吊QuQ",
+      "liquipedia": "https://liquipedia.net/apexlegends/LqDuD",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 600,
+      "sens": 1.6,
+      "edpi": 960
+    },
+    "peripherals": {
+      "mouse": "Logitech G Pro X Superlight",
+      "keyboard": "Durgod K320 (Cherry Black)",
+      "monitor": "ZOWIE XL2546K",
+      "headset": "HyperX Cloud Flight",
+      "updatedAt": "2022-11-02"
+    },
+    "history": [
+      {
+        "date": "2022-11-02",
+        "source": "Liquipedia Archive",
+        "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD",
+        "summary": "600 DPI / 灵敏度 1.6 (eDPI 960) / G Pro X Superlight / Durgod K320 / ZOWIE XL2546K / HyperX Cloud Flight",
+        "note": "百科日期较早（2022 年），待后续从近期直播回放校准"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "600 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.6 (eDPI 960)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" }
+    ]
+  },
+  {
+    "id": "kasssa_kasha",
+    "name": "Kasssa · 天才美少女卡莎",
+    "tag": "VKG · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (蔡登浪 · 别名 kassssa / Kaa2a / Sin)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa",
+    "verifiedDate": "2025-01-17",
+    "links": {
+      "bilibili": "https://space.bilibili.com/3493269266762688",
+      "bilibiliLabel": "天才美少女卡莎",
+      "liquipedia": "https://liquipedia.net/apexlegends/Kasssa",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "douyu": "https://www.douyu.com/6429174"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.5,
+      "edpi": 1200
+    },
+    "peripherals": {
+      "keyboard": "Corsair K65 RGB MINI",
+      "monitor": "ASUS VG258QM 24.5\" TN",
+      "headset": "HyperX Cloud II",
+      "updatedAt": "2023-08-31"
+    },
+    "history": [
+      {
+        "date": "2025-01-17",
+        "source": "Liquipedia Mouse Settings",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa",
+        "summary": "800 DPI / 灵敏度 1.5 (eDPI 1200)"
+      },
+      {
+        "date": "2023-08-31",
+        "source": "Liquipedia Hardware Table",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa",
+        "summary": "Corsair K65 RGB MINI / ASUS VG258QM 24.5\" TN / HyperX Cloud II"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.5 (eDPI 1200)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" }
     ]
   },
   {
@@ -208,6 +437,10 @@
     "sourceLabel": "ProSettings / 公开赛事参数",
     "sourceUrl": "https://prosettings.net/players/imperialhal/",
     "verifiedDate": "2026-12-22",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/ImperialHal",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
     "sensitivityMeta": {
       "dpi": 400,
       "sens": 2.0,
@@ -245,6 +478,10 @@
     "sourceLabel": "ProSettings / 公开参数",
     "sourceUrl": "https://prosettings.net/players/yukaf/",
     "verifiedDate": "2026-12-22",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/YukaF",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
     "sensitivityMeta": {
       "dpi": 800,
       "sens": 1.8,

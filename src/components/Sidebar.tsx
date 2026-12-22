@@ -79,10 +79,10 @@ export function Sidebar({
               ApexStudio
             </span>
             <span
-              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+              className="rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+              style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
             >
-              开源
+              Beta
             </span>
           </div>
           <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -220,7 +220,7 @@ export function Sidebar({
         <div className="px-3 pt-1 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           无名参数致谢：B 站 <span className="font-medium">iHateTheWorld</span>
           <br />
-          <span className="font-mono">v{APP_VERSION}</span> · MIT 开源 · 零内存注入
+          <span className="font-mono">v{APP_VERSION}-beta</span> · MIT 开源 · 零内存注入
         </div>
       </div>
     </aside>
