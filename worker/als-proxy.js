@@ -45,6 +45,18 @@ export default {
     } else if (url.pathname === '/presets/liquipedia_players.json') {
       target = `${rawBase}/presets/liquipedia_players.json`;
       ttl = 1800;
+    } else if (url.pathname === '/presets/changelog.json') {
+      target = `${rawBase}/presets/changelog.json`;
+      ttl = 300;
+    } else if (url.pathname === '/presets/weapon_meta.json') {
+      target = `${rawBase}/presets/weapon_meta.json`;
+      ttl = 600;
+    } else if (url.pathname === '/presets/news.json') {
+      target = `${rawBase}/presets/news.json`;
+      ttl = 300;
+    } else if (url.pathname === '/news') {
+      target = `https://api.mozambiquehe.re/news?auth=${encodeURIComponent(env.ALS_API_KEY)}`;
+      ttl = 600;
     } else if (url.pathname === '/live/bilibili') {
       const uidsParam = (url.searchParams.get('uids') || '').trim();
       const uids = uidsParam

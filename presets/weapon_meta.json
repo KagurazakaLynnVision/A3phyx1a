@@ -1,0 +1,49 @@
+{
+  "season": "Season 31 · Cipher",
+  "updatedAt": "2026-12-22",
+  "dataNote": "EA / Respawn 暂未开放官方实时「全服武器选取率」公开 API。以下榜单结合 2026 年 12 月平衡补丁后的高段位排位使用趋势与社区统计整理（含选取率参考区间），仅供选枪参考，不构成官方精确数值。",
+  "carePackage": [
+    { "name": "双持莫桑比克 (Akimbo Mozambique)", "note": "高弹丸伤害 + 击倒回盾效果" },
+    { "name": "克莱伯 (Kraber)", "note": "全场唯一一枪爆头倒地" },
+    { "name": "30-30 复仇者 (30-30 Repeater)", "note": "空投强化中远程点射" }
+  ],
+  "tiers": [
+    {
+      "tier": "S",
+      "label": "版本答案 · 优先拿",
+      "weapons": [
+        { "name": "R-301 卡宾枪", "category": "突击步枪", "pickRate": "~15.1%", "trend": "up", "summary": "12 月补丁后强势回归，后坐力最稳，中近距通吃" },
+        { "name": "平行步枪 (Flatline)", "category": "突击步枪", "pickRate": "~13.4%", "trend": "up", "summary": "重弹版本主力，腰射与近中距爆发兼备" },
+        { "name": "C.A.R. 冲锋枪", "category": "冲锋枪", "pickRate": "~20–21%", "trend": "down", "summary": "虽遭削弱（伤/换弹/腰射微调），依然是全能冲锋首选" },
+        { "name": "复仇女神 (Nemesis)", "category": "突击步枪", "pickRate": "~15%", "trend": "down", "summary": "弹容与后坐力小砍，但中距压制与输出依旧顶尖" }
+      ]
+    },
+    {
+      "tier": "A",
+      "label": "强势实用 · 手感好就拿",
+      "weapons": [
+        { "name": "R-99 冲锋枪", "category": "冲锋枪", "pickRate": "高", "trend": "steady", "summary": "极致近距融化速度，贴脸对枪强" },
+        { "name": "潜袭者 (Prowler)", "category": "冲锋枪", "pickRate": "中高", "trend": "down", "summary": "移除快切配件后稍逊巅峰，但近距五连发爆发仍高" },
+        { "name": "电能冲锋枪 (Volt)", "category": "冲锋枪", "pickRate": "中高", "trend": "steady", "summary": "弹道极直、容错高，适合中近距离跟枪" },
+        { "name": "赫姆洛克 (Hemlok)", "category": "突击步枪", "pickRate": "中", "trend": "steady", "summary": "中远距三连发稳定消耗" },
+        { "name": "和平捍卫者 (Peacekeeper)", "category": "霰弹枪", "pickRate": "中", "trend": "up", "summary": "操控手感提升，探头卡掩体爆发王" },
+        { "name": "敖犬霰弹枪 (Mastiff)", "category": "霰弹枪", "pickRate": "中", "trend": "steady", "summary": "稳定收束，贴脸补伤害顺手" }
+      ]
+    },
+    {
+      "tier": "B",
+      "label": "看情况 / 高上手门槛",
+      "weapons": [
+        { "name": "双持小帮手 (Akimbo Wingman)", "category": "手枪", "pickRate": "中低", "trend": "steady", "summary": "连中上限极高，但容错较低" },
+        { "name": "L-STAR / 专注 / 哈沃克", "category": "能量武器", "pickRate": "偏低", "trend": "steady", "summary": "依赖配件或预热节奏，快节奏排位顺手度略差" }
+      ]
+    },
+    {
+      "tier": "C",
+      "label": "版本偏冷门 / 特定地形",
+      "weapons": [
+        { "name": "长弓 / 三重击 / 充能步枪", "category": "狙击 / 射手", "pickRate": "低", "trend": "steady", "summary": "高分段快节奏转点对枪下出场优先级较低" }
+      ]
+    }
+  ]
+}

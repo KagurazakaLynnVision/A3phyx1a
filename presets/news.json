@@ -1,0 +1,40 @@
+{
+  "updatedAt": "2026-12-22",
+  "note": "聚合自 Apex Legends 官方新闻接口（ALS）、HYPERMYST 等海外资讯源（经 GitHub Actions 与 Cloudflare Worker 同步缓存，国内无需翻墙即可浏览标题与摘要；点击原文链接可跳转 X / YouTube / 官网）。",
+  "sources": [
+    { "name": "HYPERMYST (@HYPERMYSTx)", "role": "X 爆料 / 解包资讯", "url": "https://x.com/HYPERMYSTx" },
+    { "name": "HYPERMYST (YouTube)", "role": "视频解读与更新汇总", "url": "https://www.youtube.com/@HYPERMYST" },
+    { "name": "PlayApex (官方 X)", "role": "重生官方公告", "url": "https://x.com/PlayApex" },
+    { "name": "r/ApexUncovered", "role": "海外解包社区汇总", "url": "https://www.reddit.com/r/ApexUncovered/" },
+    { "name": "ALS 武器与传奇数据", "role": "高分段使用率统计页", "url": "https://apexlegendsstatus.com/game-stats/legends-pick-rates" }
+  ],
+  "items": [
+    {
+      "id": "s31-dec-balance",
+      "title": "第 31 赛季 Cipher · 12 月平衡补丁要点（C.A.R. / 复仇女神回调）",
+      "source": "综合官方公告与社区整理",
+      "tag": "平衡补丁",
+      "date": "2026-12",
+      "summary": "C.A.R. 下调身体伤害并增加腰射扩散与换弹时间；复仇女神弹匣与后坐力微调；潜袭者移除快切配件。R-301 与平行步枪出场率明显回升。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s31-cipher-overview",
+      "title": "第 31 赛季 Cipher · 武器与空投轮换概览",
+      "source": "EA 官方 / 社区整理",
+      "tag": "赛季资讯",
+      "date": "2026-12",
+      "summary": "空投武器包括双持莫桑比克（击倒回盾）、克莱伯与 30-30 复仇者；重型与轻型步枪体系仍是高分段主流配装。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "hypermyst-hub",
+      "title": "HYPERMYST (@HYPERMYSTx) · 后续自动同步通道已就绪",
+      "source": "HYPERMYST",
+      "tag": "海外爆料",
+      "date": "2026-12-22",
+      "summary": "云端脚本 sync_apex_news.py 已预留 ALS 官方新闻接口与 HYPERMYST YouTube RSS 抓取，在 GitHub 仓库配置 ALS_API_KEY（及可选 HYPERMYST_CHANNEL_ID）后每 6 小时自动更新本列表。",
+      "url": "https://x.com/HYPERMYSTx"
+    }
+  ]
+}

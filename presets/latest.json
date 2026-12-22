@@ -1,12 +1,12 @@
 {
-  "version": "0.1.0",
-  "pub_date": "2026-12-22T00:00:00Z",
-  "notes": "ApexStudio 初始开源版本：画质 CFG 只读锁定、Steam 启动项审计库、无名键位与日期备份、340 位液体百科选手库、角度制/cm制双模式灵敏度换算器。",
+  "version": "0.1.2",
+  "pub_date": "2026-12-22T12:00:00Z",
+  "notes": "v0.1.2-beta：新增版本更新日志弹窗、第 31 赛季 Cipher 强势武器 S/A/B/C 分级榜、HYPERMYST 与官方新闻搬运通道、25 位海内外主播与实时开播检测、ALGS 赛场积分表、多主播键位库、低占用省帧模式。",
   "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest/download/ApexStudio_0.1.0_x64-setup.exe",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest/download/ApexStudio_0.1.2_x64-setup.exe",
       "signature": ""
     }
   }

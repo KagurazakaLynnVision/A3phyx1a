@@ -4,6 +4,9 @@ import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { SettingsModal } from './components/SettingsModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
+import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
+import rawChangelog from '../presets/changelog.json';
+import { APP_VERSION } from './config/endpoints';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
@@ -12,6 +15,7 @@ import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 const KeybindsPage = lazy(() => import('./pages/KeybindsPage').then((m) => ({ default: m.KeybindsPage })));
 const ProDatabasePage = lazy(() => import('./pages/ProDatabasePage').then((m) => ({ default: m.ProDatabasePage })));
 const MatchesPage = lazy(() => import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage })));
+const NewsMetaPage = lazy(() => import('./pages/NewsMetaPage').then((m) => ({ default: m.NewsMetaPage })));
 const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
@@ -43,7 +47,17 @@ export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick } = useTheme();
   const [activeTab, setActiveTab] = useState<NavTab>('video');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+
+  useEffect(() => {
+    const key = 'apex-studio-last-seen-version';
+    const seen = localStorage.getItem(key);
+    if (seen !== APP_VERSION) {
+      setChangelogOpen(true);
+      localStorage.setItem(key, APP_VERSION);
+    }
+  }, []);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -257,6 +271,7 @@ export function App() {
         active={activeTab}
         onSelect={setActiveTab}
         onOpenSettings={() => setSettingsOpen(true)}
+        onOpenChangelog={() => setChangelogOpen(true)}
         playerPresets={playerPresets}
         activePlayerId={activePlayer.id}
         onSelectPlayer={handleSelectPlayer}
@@ -342,6 +357,7 @@ export function App() {
                   />
                 )}
                 {activeTab === 'matches' && <MatchesPage onToast={pushToast} />}
+                {activeTab === 'news' && <NewsMetaPage />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'stats' && (
                   <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
@@ -416,6 +432,13 @@ export function App() {
             void executeApplyKeybinds();
           }
         }}
+      />
+
+      <ChangelogModal
+        open={changelogOpen}
+        onClose={() => setChangelogOpen(false)}
+        entries={rawChangelog as ChangelogEntry[]}
+        currentVersion={APP_VERSION}
       />
 
       <ToastContainer toasts={toasts} />

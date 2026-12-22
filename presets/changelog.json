@@ -1,0 +1,40 @@
+[
+  {
+    "version": "0.1.2",
+    "label": "0.1.2-beta",
+    "date": "2026-12-22",
+    "title": "更新日志、武器榜与海外资讯搬运",
+    "items": [
+      "新增版本更新日志弹窗：启动检测到新版本变化时自动提示，侧边栏底部版本号可随时点击回看",
+      "新增「武器榜与资讯」模块：整理第 31 赛季 Cipher 强势武器 S/A/B/C 分级与选取率参考（注明 EA 暂无官方实时武器选取率 API）",
+      "新增 X 爆料与官方新闻搬运（涵盖 HYPERMYST / @PlayApex 等来源），支持 GitHub Actions 每 6 小时自动同步，国内免翻墙查看",
+      "接入 Cloudflare Worker 缓存路由：/presets/changelog.json、/presets/weapon_meta.json、/presets/news.json、/news"
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "label": "0.1.1-beta",
+    "date": "2026-12-22",
+    "title": "液态玻璃 UI、25 位海内外主播直播间、多键位库与赛场积分",
+    "items": [
+      "UI 升级为 Apple Liquid Glass 液态玻璃悬浮底栏 + 4px 间距体系，并新增游戏运行时自动「低占用省帧模式」",
+      "一键切换画面设置 / 键位全部强制二次确认，每次自动按日期备份 videoconfig.txt、settings.cfg、localconfig.vdf",
+      "新增 25 位海内外主播 / 职业选手档案（含蛋蛋鼠的BJ、Apex-JR、Apex-QQ、GuGu/peekgoood、皮特174、老吊QuQ、卡莎、ImperialHal、YukaF 等），接入 B 站实时开播状态检测",
+      "键位预设扩充为多主播库（无名 / Apex-JR / Faide / YukaF）并支持 .json 导入导出",
+      "新增「赛场积分表」页（ALGS 官方计分与赛点高亮）",
+      "分辨率预设按 16:9 / 16:10 / 4:3 分类，修复启动项开关跳动，优化 279–300 FPS 提示与纯黑准星机瞄提示",
+      "战绩追分新增 ApexLegendsStatus 官方 Steam OpenID 查 EA UID 引导与 MIT 开源安全证明"
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "label": "0.1.0-beta",
+    "date": "2026-12-22",
+    "title": "ApexStudio 首个开源 Beta 版",
+    "items": [
+      "画质 CFG 预设与只读锁定、Steam 启动项审计库、无名键位与日期备份、340 位液体百科选手库",
+      "cm/360° 与角度制 (fpshelper.com/advanced) 双模式灵敏度换算器",
+      "预留软件更新与数据热更新端口，完成 GitHub Actions Windows 自动打包发布"
+    ]
+  }
+]

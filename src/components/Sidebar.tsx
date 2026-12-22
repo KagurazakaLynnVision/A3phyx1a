@@ -13,18 +13,20 @@ import {
   Users,
   Database,
   Trophy,
+  Newspaper,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'maps' | 'stats' | 'nvidia';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'nvidia';
 
 interface SidebarProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
   onOpenSettings: () => void;
+  onOpenChangelog: () => void;
   playerPresets: PlayerPresetProfile[];
   activePlayerId: string;
   onSelectPlayer: (id: string) => void;
@@ -44,6 +46,7 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[]
   { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
   { id: 'prodb', label: '主播数据库', desc: '海内外外设与直播间', icon: Database },
   { id: 'matches', label: '赛场积分表', desc: 'ALGS 计分与赛程', icon: Trophy },
+  { id: 'news', label: '武器榜与资讯', desc: 'Meta 分级与海外更新', icon: Newspaper },
   { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
   { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
@@ -53,6 +56,7 @@ export function Sidebar({
   active,
   onSelect,
   onOpenSettings,
+  onOpenChangelog,
   playerPresets,
   activePlayerId,
   onSelectPlayer,
@@ -222,7 +226,15 @@ export function Sidebar({
         <div className="px-3 pt-1 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           无名参数致谢：B 站 <span className="font-medium">iHateTheWorld</span>
           <br />
-          <span className="font-mono">v{APP_VERSION}-beta</span> · MIT 开源 · 零内存注入
+          <button
+            type="button"
+            onClick={onOpenChangelog}
+            className="cursor-pointer font-mono underline decoration-dotted hover:text-[var(--accent-text)]"
+            title="点击查看版本更新日志"
+          >
+            v{APP_VERSION}-beta
+          </button>{' '}
+          · MIT 开源 · 零内存注入
         </div>
       </div>
     </aside>

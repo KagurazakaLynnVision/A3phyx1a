@@ -1,0 +1,330 @@
+import { useMemo, useState } from 'react';
+import {
+  Newspaper,
+  Crosshair,
+  ExternalLink,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Info,
+  Package,
+  Radio,
+} from 'lucide-react';
+import rawMeta from '../../presets/weapon_meta.json';
+import rawNews from '../../presets/news.json';
+
+interface WeaponEntry {
+  name: string;
+  category: string;
+  pickRate: string;
+  trend: 'up' | 'down' | 'steady';
+  summary: string;
+}
+
+interface WeaponTier {
+  tier: string;
+  label: string;
+  weapons: WeaponEntry[];
+}
+
+interface WeaponMetaData {
+  season: string;
+  updatedAt: string;
+  dataNote: string;
+  carePackage: { name: string; note: string }[];
+  tiers: WeaponTier[];
+}
+
+interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  tag: string;
+  date: string;
+  summary: string;
+  url: string;
+}
+
+interface NewsData {
+  updatedAt: string;
+  note: string;
+  sources: { name: string; role: string; url: string }[];
+  items: NewsItem[];
+}
+
+const WEAPON_META = rawMeta as WeaponMetaData;
+const NEWS_DATA = rawNews as NewsData;
+
+const TIER_STYLES: Record<string, { bg: string; color: string; border: string }> = {
+  S: { bg: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', border: 'rgba(239, 68, 68, 0.32)' },
+  A: { bg: 'rgba(245, 158, 11, 0.14)', color: '#d97706', border: 'rgba(245, 158, 11, 0.32)' },
+  B: { bg: 'var(--accent-soft)', color: 'var(--accent-text)', border: 'var(--border-subtle)' },
+  C: { bg: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: 'var(--border-subtle)' },
+};
+
+export function NewsMetaPage() {
+  const [tab, setTab] = useState<'weapons' | 'news'>('weapons');
+  const [catFilter, setCatFilter] = useState<string>('全部');
+
+  const categories = useMemo(() => {
+    const set = new Set<string>(['全部']);
+    for (const tier of WEAPON_META.tiers) {
+      for (const w of tier.weapons) set.add(w.category);
+    }
+    return Array.from(set);
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            版本武器榜与海外资讯
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+            整理当前版本（<strong>{WEAPON_META.season}</strong>）强势武器分级，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
+          </p>
+        </div>
+
+        <div className="flex rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+          {(
+            [
+              { id: 'weapons', label: '强势武器排行', icon: Crosshair },
+              { id: 'news', label: 'X 爆料 / 官方新闻', icon: Newspaper },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
+                  color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                }}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {tab === 'weapons' && (
+        <div className="space-y-4">
+          {/* Honest API disclaimer */}
+          <div
+            className="flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-relaxed"
+            style={{
+              backgroundColor: 'var(--bg-card-subtle)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            <div>
+              {WEAPON_META.dataNote}（更新日期：<span className="font-mono">{WEAPON_META.updatedAt}</span>）
+            </div>
+          </div>
+
+          {/* Care Package strip */}
+          <div className="gemini-surface rounded-3xl p-4">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <Package className="h-4 w-4" style={{ color: '#ef4444' }} />
+              当前空投武器
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {WEAPON_META.carePackage.map((cp) => (
+                <div
+                  key={cp.name}
+                  className="rounded-2xl border px-3.5 py-2.5 text-xs"
+                  style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                >
+                  <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{cp.name}</div>
+                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{cp.note}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Category pills */}
+          <div className="flex flex-wrap gap-1.5">
+            {categories.map((cat) => {
+              const active = catFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCatFilter(cat)}
+                  className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                    color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tier rows */}
+          <div className="space-y-3">
+            {WEAPON_META.tiers.map((tier) => {
+              const items = tier.weapons.filter((w) => catFilter === '全部' || w.category === catFilter);
+              if (items.length === 0) return null;
+              const style = TIER_STYLES[tier.tier] ?? TIER_STYLES.C;
+              return (
+                <div key={tier.tier} className="gemini-surface rounded-3xl p-4">
+                  <div className="mb-3 flex items-center gap-2.5">
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-xl border font-mono text-sm font-bold"
+                      style={{ backgroundColor: style.bg, color: style.color, borderColor: style.border }}
+                    >
+                      {tier.tier}
+                    </span>
+                    <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {tier.label}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                    {items.map((w) => (
+                      <div
+                        key={w.name}
+                        className="rounded-2xl border p-3.5 text-xs"
+                        style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                              {w.name}
+                            </span>
+                            <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                              {w.category}
+                            </span>
+                          </div>
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-medium"
+                            style={{
+                              backgroundColor:
+                                w.trend === 'up'
+                                  ? 'var(--success-soft)'
+                                  : w.trend === 'down'
+                                    ? 'var(--danger-soft)'
+                                    : 'var(--bg-card)',
+                              color:
+                                w.trend === 'up'
+                                  ? 'var(--success)'
+                                  : w.trend === 'down'
+                                    ? 'var(--danger)'
+                                    : 'var(--text-muted)',
+                            }}
+                          >
+                            {w.trend === 'up' ? (
+                              <TrendingUp className="h-3 w-3" />
+                            ) : w.trend === 'down' ? (
+                              <TrendingDown className="h-3 w-3" />
+                            ) : (
+                              <Minus className="h-3 w-3" />
+                            )}
+                            选取率 {w.pickRate}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                          {w.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'news' && (
+        <div className="space-y-4">
+          <div
+            className="flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          >
+            <Radio className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            <div>{NEWS_DATA.note}</div>
+          </div>
+
+          <div className="space-y-3">
+            {NEWS_DATA.items.map((item) => (
+              <div key={item.id} className="gemini-surface rounded-3xl p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                        style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                      >
+                        {item.tag}
+                      </span>
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        {item.date}
+                      </span>
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        来源：{item.source}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {item.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      {item.summary}
+                    </p>
+                  </div>
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
+                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  >
+                    原文 <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Curated external news / leaker sources */}
+          <div className="gemini-surface rounded-3xl p-5">
+            <h3 className="mb-3 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+              常用海外爆料与官方出处
+            </h3>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {NEWS_DATA.sources.map((s) => (
+                <a
+                  key={s.url}
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start justify-between gap-2 rounded-2xl border p-3 text-xs transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                >
+                  <div>
+                    <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{s.name}</div>
+                    <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{s.role}</div>
+                  </div>
+                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-60" style={{ color: 'var(--accent)' }} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
