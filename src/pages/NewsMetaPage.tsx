@@ -534,27 +534,50 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           </div>
 
           <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>TTK 排行参考与数据引用</h3>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              TTK 排行参考与数据引用
+              <a href="#weapon-ref-1" className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看 ApexLens 数据来源">[1]</a>
+              <a href="#weapon-ref-2" className="ml-0.5 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看武器轮廓来源">[2]</a>
+            </h3>
             <WeaponTtkTable open={setSelected} />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>来源致谢与标准引用</h4>
-              <a href={ttkData.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>
-                ApexLens · Practice Mode Labs LLC · S30 Marked Midseason / {ttkData.sourceUpdatedAt}
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>查找资料（尚未作为排名依据）</span>
+              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>参考资料与致谢</h4>
+              <ol className="space-y-1 text-[11px]">
+                <li id="weapon-ref-1">
+                  <span className="mr-1.5 font-mono text-[10px]">[1]</span>
+                  <a href={ttkData.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    ApexLens · Practice Mode Labs LLC · S30 Marked Midseason ({ttkData.sourceUpdatedAt})
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </li>
+                <li id="weapon-ref-2">
+                  <span className="mr-1.5 font-mono text-[10px]">[2]</span>
+                  <a href="https://apexlegends.wiki.gg/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    Apex Legends Wiki (`wiki.gg`) — 武器侧边轮廓图标
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  （版权归 Electronic Arts / Respawn Entertainment 所有）
+                </li>
+                <li id="weapon-ref-3">
+                  <span className="mr-1.5 font-mono text-[10px]">[3]</span>
+                  <a href="https://www.ea.com/games/apex-legends/news" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    EA Official Apex Legends News — S30 / S31 平衡补丁与轮换记录
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </li>
+              </ol>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+                <span>扩展检索（暂未计入榜单）：</span>
                 {[
                   ['B 站 · S31 TTK', 'https://search.bilibili.com/all?keyword=Apex%20S31%20TTK'],
                   ['r/apexuniversity', 'https://www.reddit.com/r/apexuniversity/search/?q=S31%20TTK&restrict_sr=1'],
                   ['Apex Legends Status', 'https://apexlegendsstatus.com/'],
                 ].map(([label, url]) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>
+                  <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>
                     {label} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 ))}
               </div>
-              <p>武器侧边轮廓图标来源：Apex Legends Wiki (https://apexlegends.wiki.gg/)，仅供非商业开源参考，版权归 Electronic Arts / Respawn Entertainment 所有。</p>
               <p>若你在 B 站看到准确的 S31 TTK 统计表或视频，欢迎提交至 GitHub Issue 或反馈链接；录入后将逐条核验并在本页明确署名致谢 UP 主、标注版本日期与标准引用。</p>
             </div>
           </section>

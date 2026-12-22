@@ -2,12 +2,18 @@
 
 调画质、配键位、查赛果，在游戏外就能搞定。
 
-[![Release](https://img.shields.io/badge/Release-v0.1.3--beta-c92842)](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v0.1.4--beta-c92842)](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%2F%20Web%20Preview-2563eb)
 ![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20React%2019-374151)
 
 ApexStudio 是一款轻量、开源的 Apex Legends 游戏外工具，采用 MIT 协议。你可以管理画质 CFG、Steam 启动项和键位，调整 N 卡配置，也能查选手参数和社区数据。全程不注入游戏进程。
+
+> [!WARNING]
+> **安全提示｜请仅从官方仓库下载**
+>
+> ApexStudio 唯一官方发布渠道为 [KagurazakaLynnVision/A3phyx1a — GitHub Releases](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)。
+> 请勿运行来自第三方镜像、网盘、非官方 Fork 或群聊转发的重打包安装包；下载后建议对照 Release 附带的 `SHA256SUMS.txt` 核对文件校验值。
 
 **[下载最新版 Windows 安装包](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)**
 
@@ -58,5 +64,6 @@ npm run dev
 ## 致谢与来源
 
 - 无名参数原出处为 B 站 [**iHateTheWorld**](https://space.bilibili.com/2059735707)（UID `2059735707`）的[置顶动态 `1048231075476668425`](https://t.bilibili.com/1048231075476668425)。
-- 数据与组件来自 [Apex Legends Status](https://apexlegendsstatus.com/)、[Liquipedia](https://liquipedia.net/apexlegends/) 和 [nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)（MIT）。
-- ApexStudio 采用 [MIT 协议](LICENSE)。
+- 数据与组件来自 [Apex Legends Status](https://apexlegendsstatus.com/)、[ApexLens](https://apexlens.gg/weapons/)、[Apex Legends Wiki (`wiki.gg`)](https://apexlegends.wiki.gg/)、[Liquipedia](https://liquipedia.net/apexlegends/) 和 [nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)（MIT）。
+- 第三方素材版权归属与安全审查详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [安全审查报告](docs/SECURITY_AUDIT_2026-12-23.md)。
+- ApexStudio 自有源码采用 [MIT 协议](LICENSE)。

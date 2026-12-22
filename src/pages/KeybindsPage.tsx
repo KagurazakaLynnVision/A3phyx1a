@@ -322,13 +322,25 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
           <span>
             来源：{activePreset.sourceLabel}
+            {activePreset.sourceUrl && (
+              <a
+                href={activePreset.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline"
+                style={{ color: 'var(--accent-text)' }}
+                title="查看出处链接"
+              >
+                [1]
+              </a>
+            )}
             {activePreset.note ? ` · ${activePreset.note}` : ''}
           </span>
           {activePreset.sourceUrl && (
             <a
               href={activePreset.sourceUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium hover:underline"
               style={{ color: 'var(--accent-text)' }}
             >

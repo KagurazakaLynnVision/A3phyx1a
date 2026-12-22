@@ -310,7 +310,12 @@ export function SystemTweaksPage({ onToast }: Props) {
               <span className={'rounded-full px-2.5 py-1 ' + colors[item.verdict]}>{item.verdictLabel}</span>
               <span className="rounded-full border border-[var(--border-strong)] px-2 py-1">{risks[item.risk]}</span>
             </div>
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{item.title}</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+              {item.title}
+              {item.sourceUrl && (
+                <a href="#system-ref-1" className="ml-1 font-mono text-[10px] align-super text-[var(--accent-text)] opacity-75 hover:opacity-100 hover:underline" title="查看参考资料">[1]</a>
+              )}
+            </h2>
             <div>
               {item.actionKind === 'settings-jump' && item.settingsUri
                 ? <SettingButton uri={item.settingsUri} onToast={onToast} />
@@ -344,6 +349,15 @@ export function SystemTweaksPage({ onToast }: Props) {
           </article>
         ))}
       </div>
+      <footer id="system-ref-1" className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-4 py-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <div className="mb-1 font-semibold text-[var(--text-secondary)]">参考资料</div>
+        <div>
+          <span className="mr-1.5 font-mono text-[10px]">[1]</span>
+          <a href={referenceVideo} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-text)] hover:underline">
+            B 站 DcC-鬼切 — AI 电脑优化思路与风险提醒（BV12JUKzeEGw · 2026-12-15，灵感 @51972）
+          </a>
+        </div>
+      </footer>
     </section>
   );
 }

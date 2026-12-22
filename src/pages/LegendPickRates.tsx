@@ -15,7 +15,7 @@ export function LegendPickRates() {
   return (
     <section className="space-y-4 text-xs" style={{ color: 'var(--text-primary)' }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {data.ranks.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={id === rank} onClick={() => setRank(id as Rank)}
               className="cursor-pointer rounded-full px-3 py-2 font-medium transition-colors"
@@ -24,6 +24,8 @@ export function LegendPickRates() {
               {label}
             </button>
           ))}
+          <a href="#legend-ref-1" className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline"
+            style={{ color: 'var(--accent-text)' }} title="查看数据来源">[1]</a>
         </div>
         <input type="search" aria-label="搜索传奇" placeholder="搜索传奇中英文名" value={query}
           onChange={event => setQuery(event.target.value)} className="rounded-xl border px-3 py-2"
@@ -63,9 +65,16 @@ export function LegendPickRates() {
         })}
         {!matches.length && <p role="status">未找到匹配的传奇</p>}
       </div>
-      <footer style={{ color: 'var(--text-muted)' }}>
-        数据来源：<a href={data.sourceUrl} target="_blank" rel="noreferrer" className="hover:underline">Apex Legends Status</a>
-        {' · '}更新于 {data.updatedAt} · 立绘版权归 EA / Respawn Entertainment 所有
+      <footer id="legend-ref-1" className="rounded-2xl border px-4 py-3 text-[11px] leading-relaxed"
+        style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+        <div className="mb-1 font-semibold" style={{ color: 'var(--text-secondary)' }}>参考资料</div>
+        <div>
+          <span className="mr-1.5 font-mono text-[10px]">[1]</span>
+          <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--accent-text)' }}>
+            Apex Legends Status — Legends Pick Rates
+          </a>
+          {' · '}更新于 {data.updatedAt} · 立绘版权归 EA / Respawn Entertainment 所有
+        </div>
       </footer>
     </section>
   );

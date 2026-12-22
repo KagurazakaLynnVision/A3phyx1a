@@ -43,4 +43,4 @@ body:
   - type: textarea
     attributes:
       label: 截图或日志（选填）
-      description: "**请勿粘贴个人 ALS API Key 或含隐私信息的截图**。日志也请先脱敏。"
+      description: "**请勿粘贴个人 ALS API Key、请求头、账号标识、个人本地路径或含敏感信息的截图**。提交日志前请先脱敏。"

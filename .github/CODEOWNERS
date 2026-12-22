@@ -1,0 +1,9 @@
+# 默认由仓库所有者审查所有变更（需配合 GitHub Branch Protection / Ruleset 生效）
+* @KagurazakaLynnVision
+
+/.github/ @KagurazakaLynnVision
+/src-tauri/ @KagurazakaLynnVision
+/worker/ @KagurazakaLynnVision
+/scripts/ @KagurazakaLynnVision
+/package.json @KagurazakaLynnVision
+/package-lock.json @KagurazakaLynnVision
