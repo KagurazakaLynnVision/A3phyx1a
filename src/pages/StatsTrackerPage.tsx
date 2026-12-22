@@ -24,6 +24,7 @@ import {
   SteamAccount,
   TrackerStatus,
   bridge,
+  isTauri,
   loadSavedPlayers,
   saveSavedPlayers,
 } from '../lib/tauriBridge';
@@ -96,6 +97,30 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
 
+  const formatNowTs = () => {
+    const now = new Date();
+    return `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(
+      now.getHours(),
+    ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  };
+
+  const recordLiveSnapshot = async (snap: PlayerSnapshot, currentList: MatchRecord[]) => {
+    const lastRp = currentList[currentList.length - 1]?.rpAfter;
+    if (lastRp === snap.rp && currentList.length > 0) return currentList;
+    const before = lastRp ?? snap.rp;
+    const delta = snap.rp - before;
+    const next = await bridge.recordManualMatch({
+      timestamp: formatNowTs(),
+      mapName: currentList.length === 0 ? '初始基准点' : '实时快照',
+      legend: snap.selectedLegend.split(' ')[0] || '未知传奇',
+      rpBefore: before,
+      rpAfter: snap.rp,
+      rpDelta: delta,
+    });
+    setHistory(next);
+    return next;
+  };
+
   const handleSearch = async (targetQuery = query, targetPlatform = platform) => {
     if (!targetQuery.trim()) return;
     setSearching(true);
@@ -107,6 +132,19 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       if (res.error) {
         setSearchError(res.error);
         onToast(res.error, 'warning');
+      } else if (res.live && res.player) {
+        const latestList = await bridge.getMatchHistory();
+        setHistory(latestList);
+        const lastRp = latestList[latestList.length - 1]?.rpAfter;
+        if (latestList.length === 0 || lastRp !== res.player.rp) {
+          await recordLiveSnapshot(res.player, latestList);
+          onToast(
+            latestList.length === 0
+              ? `已为你建立初始 RP 基准点：${res.player.rp}`
+              : `检测到 RP 变化，已自动记录：${res.player.rp - (lastRp ?? res.player.rp) >= 0 ? '+' : ''}${res.player.rp - (lastRp ?? res.player.rp)} RP`,
+            'success',
+          );
+        }
       }
     } finally {
       setSearching(false);
@@ -274,16 +312,40 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
     saveSavedPlayers(next);
   };
 
-  const handleSimulateMatch = async () => {
-    const lastRp = history[history.length - 1]?.rpAfter ?? 10320;
-    const delta = Math.random() > 0.35 ? Math.floor(Math.random() * 110) + 25 : -(Math.floor(Math.random() * 45) + 15);
-    const now = new Date();
-    const ts = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(
-      now.getHours()
-    ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const handleRecordCurrentSnapshot = async () => {
+    if (!player || !isLive) {
+      onToast('请先搜索获取到实时玩家数据后再打点', 'warning');
+      return;
+    }
+    const latestList = await bridge.getMatchHistory();
+    const before = latestList[latestList.length - 1]?.rpAfter ?? player.rp;
+    const delta = player.rp - before;
     const next = await bridge.recordManualMatch({
-      timestamp: ts,
-      mapName: '世界尽头',
+      timestamp: formatNowTs(),
+      mapName: latestList.length === 0 ? '初始基准点' : '手动快照',
+      legend: player.selectedLegend.split(' ')[0] || '未知传奇',
+      rpBefore: before,
+      rpAfter: player.rp,
+      rpDelta: delta,
+    });
+    setHistory(next);
+    onToast(`已记录当前 RP 快照：${player.rp}（${delta >= 0 ? `+${delta}` : delta} RP）`, 'success');
+  };
+
+  const handleClearHistory = () => {
+    bridge.clearLocalMatchHistory();
+    setHistory([]);
+    chartInstance.current?.dispose();
+    chartInstance.current = null;
+    onToast('已清空本地浏览器记录，下次查询实时战绩时将重新建立基准点', 'info');
+  };
+
+  const handleSimulateMatch = async () => {
+    const lastRp = history[history.length - 1]?.rpAfter ?? player?.rp ?? 10000;
+    const delta = Math.random() > 0.35 ? Math.floor(Math.random() * 110) + 25 : -(Math.floor(Math.random() * 45) + 15);
+    const next = await bridge.recordManualMatch({
+      timestamp: formatNowTs(),
+      mapName: '世界尽头（模拟）',
       legend: player?.selectedLegend.split(' ')[0] ?? '艾什',
       rpBefore: lastRp,
       rpAfter: lastRp + delta,
@@ -292,7 +354,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       damageDelta: delta > 0 ? Math.floor(Math.random() * 1200) + 500 : 280,
     });
     setHistory(next);
-    onToast(`已记录一局战绩：${delta >= 0 ? `+${delta}` : delta} RP`, delta >= 0 ? 'success' : 'info');
+    onToast(`已模拟记录一局：${delta >= 0 ? `+${delta}` : delta} RP`, delta >= 0 ? 'success' : 'info');
   };
 
   const totalDelta = history.reduce((acc, m) => acc + m.rpDelta, 0);
@@ -703,17 +765,55 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
               本地 SQLite 持久化存储；绿点为加分，红点为扣分，悬浮查看每场详情。
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleSimulateMatch}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            模拟记录一局
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {isLive && player && (
+              <button
+                type="button"
+                onClick={handleRecordCurrentSnapshot}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)' }}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                记一笔当前 RP
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleSimulateMatch}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            >
+              模拟一局
+            </button>
+            {!isTauri() && history.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearHistory}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                title="清空本地记录"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                清空
+              </button>
+            )}
+          </div>
         </div>
-        <div ref={chartRef} className="h-64 w-full" />
+        {history.length === 0 ? (
+          <div
+            className="flex h-48 flex-col items-center justify-center rounded-2xl border border-dashed px-6 text-center text-xs leading-relaxed"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+          >
+            <div className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              暂无历史对局记录
+            </div>
+            <p className="mt-1.5 max-w-md">
+              EA / ALS 免费接口只返回<strong>当前这一刻的 RP</strong>，不提供过往对局历史。搜索一次实时战绩会自动建立初始基准点，之后打完一局再搜或开启「自动追分」就会自动连成折线图。
+            </p>
+          </div>
+        ) : (
+          <div ref={chartRef} className="h-64 w-full" />
+        )}
       </div>
 
       {/* Match log table */}

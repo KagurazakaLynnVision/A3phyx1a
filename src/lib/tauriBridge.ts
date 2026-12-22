@@ -768,11 +768,18 @@ export const bridge = {
       return invoke<MatchRecord[]>('get_match_history');
     }
     const raw = localStorage.getItem(LS_HISTORY);
-    if (!raw) return DEFAULT_MATCH_HISTORY;
+    if (!raw) return [];
     try {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return DEFAULT_MATCH_HISTORY;
+      return [];
+    }
+  },
+
+  clearLocalMatchHistory(): void {
+    if (!isTauri()) {
+      localStorage.removeItem(LS_HISTORY);
     }
   },
 
