@@ -13,6 +13,7 @@ export interface ManualSettingItem {
 
 export interface PlayerPeripherals {
   mouse?: string;
+  skates?: string;
   mousepad?: string;
   keyboard?: string;
   monitor?: string;
@@ -20,6 +21,14 @@ export interface PlayerPeripherals {
   controller?: string;
   resolution?: string;
   updatedAt?: string;
+}
+
+export interface PlayerSensitivityMeta {
+  dpi?: number;
+  sens?: number;
+  ads?: string;
+  edpi?: number;
+  pollingRate?: string;
 }
 
 export interface PlayerPresetProfile {
@@ -31,6 +40,7 @@ export interface PlayerPresetProfile {
   sourceUrl?: string;
   verifiedDate: string;
   isCustom?: boolean;
+  sensitivityMeta?: PlayerSensitivityMeta;
   peripherals?: PlayerPeripherals;
   autoApply: {
     videoPresetId: VideoPresetId;
@@ -97,6 +107,8 @@ export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
     sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : undefined,
     verifiedDate: typeof data.verifiedDate === 'string' ? data.verifiedDate : new Date().toISOString().slice(0, 10),
     isCustom: true,
+    sensitivityMeta: data.sensitivityMeta,
+    peripherals: data.peripherals,
     autoApply: {
       videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || 'ultra_low_skin',
       resolutionLabel: data.autoApply?.resolutionLabel || '1920×1080 (16:9)',

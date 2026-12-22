@@ -7,12 +7,21 @@
     "sourceLabel": "置顶动态 1048231075476668425",
     "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
     "verifiedDate": "2026-12-22",
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.82,
+      "ads": "1.0",
+      "edpi": 1312,
+      "pollingRate": "8000Hz"
+    },
     "peripherals": {
       "mouse": "Finalmouse 霜主 S v4 pro 搬板 (8kHz)",
-      "mousepad": "空翎 / 雾雨 (脚贴: 雾雨 simo)",
+      "skates": "雾雨 simo",
+      "mousepad": "空翎 / 雾雨",
       "keyboard": "Wooting v2 (全八宝轴展会限定)",
       "monitor": "索尼 M10S 一代 (27寸模式)",
       "headset": "森海塞尔 HD 490 Pro + DX5 II / 水月雨 Blessing 3",
+      "resolution": "1920×1440 (4:3 拉伸)",
       "updatedAt": "2026-12-22"
     },
     "autoApply": {
@@ -36,6 +45,82 @@
     ]
   },
   {
+    "id": "apex_jr",
+    "name": "Apex-JR · JonnyR",
+    "tag": "直播间字幕 · B站",
+    "region": "APAC-S",
+    "sourceLabel": "B站直播回放滚动字幕 (BV1ZTmSzqEpf · 2026-12-16)",
+    "sourceUrl": "https://www.bilibili.com/video/BV1ZTmSzqEpf",
+    "verifiedDate": "2026-12-16",
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.65,
+      "ads": "1x: 1.2 / 其余倍镜: 1.4",
+      "edpi": 1040
+    },
+    "peripherals": {
+      "mouse": "WARG",
+      "skates": "雕鸦碧波 (高密度PTFE 速度型小圆点)",
+      "mousepad": "雕鸦 S4 雪日 (1mm 超薄均衡玻璃垫)",
+      "keyboard": "Wooting 80HE",
+      "headset": "水月雨 Blessing 3 (BL3)",
+      "resolution": "2560×1600 (16:10)",
+      "updatedAt": "2026-12-16"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "2560×1600 (16:10)",
+      "fov": 102,
+      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "1600 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "0.65 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
+      { "category": "游戏内设置", "label": "分倍镜开镜灵敏度 (ADS)", "value": "1x: 1.2 · 其余倍镜: 1.4", "pathHint": "设置 → 鼠标/键盘 → 每倍率 ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "102", "pathHint": "设置 → 视频 → 视野范围" },
+      { "category": "游戏内设置", "label": "分辨率", "value": "2560×1600 (16:10)", "pathHint": "设置 → 视频 → 分辨率" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频 → NVIDIA Reflex" }
+    ]
+  },
+  {
+    "id": "apex_qq",
+    "name": "Apex-QQ · GzWOL_QianQian",
+    "tag": "直播间字幕 · B站",
+    "region": "APAC-S",
+    "sourceLabel": "B站直播录像滚动字幕 (BV1pTUEzcE2c · 2026-12-19 · 2025 EWC FMVP)",
+    "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
+    "verifiedDate": "2026-12-19",
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.3,
+      "ads": "1.1",
+      "edpi": 1040
+    },
+    "peripherals": {
+      "mousepad": "皓风琦 Nica (直播间同款贴片)",
+      "resolution": "1920×1200 (16:10)",
+      "updatedAt": "2026-12-19"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1200 (16:10)",
+      "fov": 116,
+      "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +cl_fovScale \"1.632500\"",
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.3 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
+      { "category": "游戏内设置", "label": "开镜灵敏度 (ADS)", "value": "1.1", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（需启动项 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
+      { "category": "游戏内设置", "label": "分辨率", "value": "1920×1200 (16:10)", "pathHint": "设置 → 视频 → 分辨率" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频 → NVIDIA Reflex" }
+    ]
+  },
+  {
     "id": "faide",
     "name": "Faide",
     "tag": "海外身法参考",
@@ -43,6 +128,12 @@
     "sourceLabel": "ProSettings / 直播公开参数",
     "sourceUrl": "https://prosettings.net/players/faide/",
     "verifiedDate": "2026-12-22",
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 1.5,
+      "ads": "1.0",
+      "edpi": 2400
+    },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
@@ -67,6 +158,12 @@
     "sourceLabel": "ProSettings / 公开赛事参数",
     "sourceUrl": "https://prosettings.net/players/imperialhal/",
     "verifiedDate": "2026-12-22",
+    "sensitivityMeta": {
+      "dpi": 400,
+      "sens": 2.0,
+      "ads": "1.0",
+      "edpi": 800
+    },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
@@ -90,6 +187,12 @@
     "sourceLabel": "ProSettings / 公开参数",
     "sourceUrl": "https://prosettings.net/players/yukaf/",
     "verifiedDate": "2026-12-22",
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.8,
+      "ads": "1.0",
+      "edpi": 1440
+    },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",

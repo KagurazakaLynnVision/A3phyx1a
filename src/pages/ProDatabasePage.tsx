@@ -33,6 +33,7 @@ import {
   SensitivityCalculator,
   calcCm360,
 } from '../components/SensitivityCalculator';
+import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
 
 interface ProDatabasePageProps {
   activePlayerId: string;
@@ -64,6 +65,7 @@ export function ProDatabasePage({
   });
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), []);
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<PlayerDetailTarget | null>(null);
 
   const handleMyDpiChange = (dpi: number) => {
     setMyDpi(dpi);
@@ -74,11 +76,12 @@ export function ProDatabasePage({
     setVisits(incrementPlayerVisitCount(key));
   };
 
-  // Source 1: Dynamic / Live-stream streamers (无名 pinned + community imported non-lp profiles)
+  // Source 1: Dynamic / Live-stream streamers (无名 pinned + JR / QQ live overlays + community imported non-lp profiles)
   const dynamicStreamers = useMemo(() => {
-    const noname = BUILTIN_PLAYER_PRESETS.find((p) => p.id === 'noname');
-    const imported = customStreamers.filter((p) => !p.id.startsWith('lp_') && p.id !== 'noname');
-    const list = noname ? [noname, ...imported] : imported;
+    const liveIds = new Set(['noname', 'apex_jr', 'apex_qq']);
+    const builtInLive = BUILTIN_PLAYER_PRESETS.filter((p) => liveIds.has(p.id));
+    const imported = customStreamers.filter((p) => !p.id.startsWith('lp_') && !liveIds.has(p.id));
+    const list = [...builtInLive, ...imported];
     const q = query.trim().toLowerCase();
     const filtered = list.filter((p) => {
       if (!q) return true;
@@ -87,6 +90,7 @@ export function ProDatabasePage({
         p.tag,
         p.sourceLabel,
         p.peripherals?.mouse ?? '',
+        p.peripherals?.skates ?? '',
         p.peripherals?.mousepad ?? '',
         p.peripherals?.keyboard ?? '',
         p.peripherals?.monitor ?? '',
@@ -403,7 +407,11 @@ export function ProDatabasePage({
             return (
               <div
                 key={p.id}
-                className="gemini-surface rounded-3xl border p-5"
+                onClick={() => {
+                  recordVisit(p.id);
+                  setSelectedDetail({ kind: 'dynamic', profile: p });
+                }}
+                className="gemini-surface gemini-surface-interactive cursor-pointer rounded-3xl border p-5"
                 style={{
                   borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
                   boxShadow: isSelected ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
@@ -420,7 +428,7 @@ export function ProDatabasePage({
                         className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
                         style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
                       >
-                        {p.id === 'noname' ? 'B站置顶动态' : '社区投稿'}
+                        {p.tag}
                       </span>
                       <span
                         className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
@@ -436,26 +444,32 @@ export function ProDatabasePage({
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                      来源：{p.sourceLabel} · 灵敏度 / DPI / 音频等需进游戏或驱动手动修改
+                      来源：{p.sourceLabel} · 点击卡片查看全部已知设置与外设
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {p.sourceUrl && (
                       <a
                         href={p.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={() => recordVisit(p.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
                         className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
                         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
                       >
-                        原动态 <ExternalLink className="h-3 w-3" />
+                        原来源 <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                     <button
                       type="button"
-                      onClick={() => handleUseDynamicEntry(p)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUseDynamicEntry(p);
+                      }}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
                       style={{ backgroundColor: 'var(--accent)' }}
                     >
@@ -465,36 +479,77 @@ export function ProDatabasePage({
                   </div>
                 </div>
 
+                {(p.sensitivityMeta || p.autoApply.resolutionLabel || p.autoApply.fov > 0) && (
+                  <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                    {p.sensitivityMeta?.dpi && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
+                        DPI {p.sensitivityMeta.dpi}
+                      </span>
+                    )}
+                    {p.sensitivityMeta?.sens !== undefined && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
+                        Sens {p.sensitivityMeta.sens}
+                      </span>
+                    )}
+                    {p.sensitivityMeta?.edpi && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                        eDPI {p.sensitivityMeta.edpi}
+                      </span>
+                    )}
+                    {p.sensitivityMeta?.ads && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                        ADS {p.sensitivityMeta.ads}
+                      </span>
+                    )}
+                    {p.autoApply.fov > 0 && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                        FOV {p.autoApply.fov}
+                      </span>
+                    )}
+                    {p.autoApply.resolutionLabel && (
+                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
+                        {p.autoApply.resolutionLabel}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {p.peripherals && (
-                  <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
                     {p.peripherals.mouse && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                         <Mouse className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="truncate" title={p.peripherals.mouse}>{p.peripherals.mouse}</span>
+                        <span className="break-words">{p.peripherals.mouse}</span>
+                      </div>
+                    )}
+                    {p.peripherals.skates && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="break-words">脚贴：{p.peripherals.skates}</span>
                       </div>
                     )}
                     {p.peripherals.keyboard && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                         <Keyboard className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="truncate" title={p.peripherals.keyboard}>{p.peripherals.keyboard}</span>
+                        <span className="break-words">{p.peripherals.keyboard}</span>
                       </div>
                     )}
                     {p.peripherals.monitor && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                         <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="truncate" title={p.peripherals.monitor}>{p.peripherals.monitor}</span>
+                        <span className="break-words">{p.peripherals.monitor}</span>
                       </div>
                     )}
                     {p.peripherals.headset && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2 sm:col-span-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                         <Headphones className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="truncate" title={p.peripherals.headset}>{p.peripherals.headset}</span>
+                        <span className="break-words">{p.peripherals.headset}</span>
                       </div>
                     )}
                     {p.peripherals.mousepad && (
                       <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <span className="text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
-                        <span className="truncate" title={p.peripherals.mousepad}>{p.peripherals.mousepad}</span>
+                        <span className="shrink-0 text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
+                        <span className="break-words">{p.peripherals.mousepad}</span>
                       </div>
                     )}
                   </div>
@@ -524,7 +579,11 @@ export function ProDatabasePage({
               return (
                 <div
                   key={`${p.id}-${p.name}`}
-                  className="gemini-surface gemini-surface-interactive flex flex-col justify-between rounded-3xl p-4"
+                  onClick={() => {
+                    recordVisit(visitKey);
+                    setSelectedDetail({ kind: 'wiki', entry: p });
+                  }}
+                  className="gemini-surface gemini-surface-interactive flex cursor-pointer flex-col justify-between rounded-3xl p-4"
                   style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)' }}
                 >
                   <div>
@@ -574,7 +633,10 @@ export function ProDatabasePage({
                         href={p.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={() => recordVisit(visitKey)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(visitKey);
+                        }}
                         className="shrink-0 rounded-xl p-1.5 transition-colors hover:bg-[var(--bg-hover)]"
                         style={{ color: 'var(--text-muted)' }}
                         title="查看 Liquipedia 原页"
@@ -620,7 +682,8 @@ export function ProDatabasePage({
                           return (
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setCalcSource({ name: p.name, dpi: pDpi, sens: pSens });
                                 recordVisit(visitKey);
                                 onToast(`已将 ${p.name} 载入上方灵敏度计算器`, 'info');
@@ -680,12 +743,24 @@ export function ProDatabasePage({
                     className="mt-3 flex items-center justify-between border-t pt-2.5"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
-                    <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                      需游戏内 / 驱动手调
-                    </span>
                     <button
                       type="button"
-                      onClick={() => handleUseWikiEntry(p)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        recordVisit(visitKey);
+                        setSelectedDetail({ kind: 'wiki', entry: p });
+                      }}
+                      className="cursor-pointer text-[10.5px] font-medium hover:underline"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      点击查看全部详情
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUseWikiEntry(p);
+                      }}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-soft)',
@@ -723,6 +798,41 @@ export function ProDatabasePage({
           </p>
         </>
       )}
+
+      <PlayerDetailModal
+        target={selectedDetail}
+        onClose={() => setSelectedDetail(null)}
+        myDpi={myDpi}
+        visitCount={
+          selectedDetail
+            ? visits[
+                selectedDetail.kind === 'dynamic'
+                  ? selectedDetail.profile.id
+                  : `lp_${selectedDetail.entry.id}`
+              ] || 0
+            : 0
+        }
+        isSelected={
+          selectedDetail
+            ? activePlayerId ===
+              (selectedDetail.kind === 'dynamic'
+                ? selectedDetail.profile.id
+                : `lp_${selectedDetail.entry.id}`)
+            : false
+        }
+        onSetAsReference={(t) => {
+          if (t.kind === 'dynamic') {
+            handleUseDynamicEntry(t.profile);
+          } else {
+            handleUseWikiEntry(t.entry);
+          }
+        }}
+        onLoadCalculator={(src) => {
+          setCalcSource(src);
+          onToast(`已将 ${src.name} 载入上方灵敏度计算器`, 'info');
+        }}
+        onToast={onToast}
+      />
     </div>
   );
 }
