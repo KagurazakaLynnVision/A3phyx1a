@@ -26,6 +26,24 @@ export interface KeybindMouseSetting {
   note?: string;
 }
 
+export interface KeybindAudioItem {
+  label: string;
+  value: string;
+}
+
+export interface KeybindPresetProfile {
+  id: string;
+  name: string;
+  tag: string;
+  sourceLabel: string;
+  sourceUrl?: string;
+  verifiedDate: string;
+  note?: string;
+  mouseSettings: KeybindMouseSetting[];
+  keybinds: KeybindItem[];
+  audioReference?: KeybindAudioItem[];
+}
+
 export const NONAME_MOUSE_SETTINGS: KeybindMouseSetting[] = [
   {
     labelEn: 'Mouse Sensitivity',
@@ -87,7 +105,7 @@ export const NONAME_KEYBINDS: KeybindItem[] = [
   { id: 'ping_looting', section: '沟通 (COMMUNICATION)', labelEn: 'Ping (Looting Here)', labelCn: '标点（搜刮这里）', key1: '' },
 ];
 
-export const NONAME_AUDIO_REFERENCE = [
+export const NONAME_AUDIO_REFERENCE: KeybindAudioItem[] = [
   { label: '主音量 (Master Volume)', value: '6%' },
   { label: '混音模式 (Audio Mix)', value: 'Focused' },
   { label: '声道配置 (Output Config)', value: 'Stereo' },
@@ -95,8 +113,149 @@ export const NONAME_AUDIO_REFERENCE = [
   { label: '接收语音音量', value: '48%' },
 ];
 
-export function buildSettingsCfgSnippet(items: KeybindItem[] = NONAME_KEYBINDS): string {
-  const lines: string[] = ['// ApexStudio generated keybinds (source: iHateTheWorld / BV1Ch4B6SEA2)'];
+/** Extracted directly from BV1gx421k7iz frames (note: movement top rows scrolled off-screen, marked as default/unverified) */
+const JR_KEYBINDS: KeybindItem[] = [
+  { id: 'forward', section: '移动 (MOVEMENT)', labelEn: 'Move Forward', labelCn: '前进', key1: 'W', cfgCommand: '+forward', cfgKey1: 'w', note: '视频未展示顶部，默认 W' },
+  { id: 'backward', section: '移动 (MOVEMENT)', labelEn: 'Move Back', labelCn: '后退', key1: 'S', cfgCommand: '+backward', cfgKey1: 's' },
+  { id: 'moveleft', section: '移动 (MOVEMENT)', labelEn: 'Move Left', labelCn: '左移', key1: 'A', cfgCommand: '+moveleft', cfgKey1: 'a' },
+  { id: 'moveright', section: '移动 (MOVEMENT)', labelEn: 'Move Right', labelCn: '右移', key1: 'D', cfgCommand: '+moveright', cfgKey1: 'd' },
+  { id: 'speed', section: '移动 (MOVEMENT)', labelEn: 'Sprint / Toggle Zoom', labelCn: '疾跑 / 切换倍镜', key1: 'LSHIFT', cfgCommand: '+speed', cfgKey1: 'LSHIFT' },
+  { id: 'jump', section: '移动 (MOVEMENT)', labelEn: 'Jump', labelCn: '跳跃', key1: 'SPACE', cfgCommand: '+jump', cfgKey1: 'SPACE' },
+  { id: 'offhand1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Tactical Ability', labelCn: '战术技能', key1: 'Q', cfgCommand: '+offhand1', cfgKey1: 'q' },
+  { id: 'offhand4', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Ultimate Ability', labelCn: '终极技能', key1: 'Z', cfgCommand: '+offhand4', cfgKey1: 'z' },
+  { id: 'use', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Interact / Pickup', labelCn: '互动 / 拾取', key1: 'E', cfgCommand: '+use; +use_long', cfgKey1: 'e' },
+  { id: 'use_alt', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Alternate Interact', labelCn: '备用互动', key1: 'X', cfgCommand: '+use_alt', cfgKey1: 'x', highlight: true },
+  { id: 'inventory', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inventory (Toggle)', labelCn: '背包（切换）', key1: 'TAB', cfgCommand: 'toggle_inventory', cfgKey1: 'TAB' },
+  { id: 'map', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Map (Toggle)', labelCn: '地图（切换）', key1: 'M', cfgCommand: 'toggle_map', cfgKey1: 'm' },
+  { id: 'attack', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Attack', labelCn: '开火', key1: '鼠标左键', cfgCommand: '+attack', cfgKey1: 'MOUSE1' },
+  { id: 'firemode', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Toggle Fire Mode', labelCn: '切换开火模式', key1: 'N', cfgCommand: '+scriptCommand3', cfgKey1: 'n', highlight: true },
+  { id: 'zoom', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Aim Down Sight (Hold)', labelCn: '开镜（长按）', key1: '鼠标右键', cfgCommand: '+zoom', cfgKey1: 'MOUSE2' },
+  { id: 'melee', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Melee', labelCn: '近战', key1: 'V', cfgCommand: '+melee', cfgKey1: 'v' },
+  { id: 'reload', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Reload', labelCn: '换弹', key1: 'R', cfgCommand: '+reload', cfgKey1: 'r' },
+  { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: '4', cfgCommand: '+strafe', cfgKey1: '4', highlight: true },
+  { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: 'LALT', cfgCommand: '+scriptCommand6', cfgKey1: 'LALT', highlight: true },
+  { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: '' },
+  { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '5', cfgCommand: 'use_consumable HEALTH_SMALL', cfgKey1: '5', highlight: true },
+  { id: 'medkit', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Med Kit', labelCn: '大血 (医疗箱)', key1: 'T', cfgCommand: 'use_consumable HEALTH_LARGE', cfgKey1: 't', highlight: true },
+  { id: 'shield_cell', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Cell', labelCn: '小电 (护盾电池)', key1: 'C', cfgCommand: 'use_consumable SHIELD_SMALL', cfgKey1: 'c', highlight: true },
+  { id: 'shield_battery', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Battery', labelCn: '大电 (护盾充电器)', key1: 'F', cfgCommand: 'use_consumable SHIELD_LARGE', cfgKey1: 'f', highlight: true, note: '一键 F 秒拉大电' },
+  { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: 'MOUSE4', cfgCommand: 'use_consumable PHOENIX_KIT', cfgKey1: 'MOUSE4', highlight: true },
+  { id: 'utility', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Character Utility Action', labelCn: '角色额外功能', key1: 'H', cfgCommand: '+scriptCommand5', cfgKey1: 'h' },
+  { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'G', cfgCommand: 'weapon_inspect', cfgKey1: 'g', highlight: true },
+  { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Emote Wheel / Thank You', labelCn: '表情轮盘 / 感谢', key1: 'F1', cfgCommand: '+scriptCommand7', cfgKey1: 'F1', highlight: true },
+  { id: 'ping', section: '沟通 (COMMUNICATION)', labelEn: 'Ping', labelCn: '标点', key1: 'MOUSE5', cfgCommand: '+ping', cfgKey1: 'MOUSE5', highlight: true },
+];
+
+const FAIDE_KEYBINDS: KeybindItem[] = [
+  { id: 'duck', section: '移动 (MOVEMENT)', labelEn: 'Crouch (Hold)', labelCn: '蹲（长按）', key1: 'LCTRL', key2: '滚轮下', cfgCommand: '+duck', cfgKey1: 'LCTRL', cfgKey2: 'MWHEELDOWN', highlight: true, note: '身法高频蹲跳' },
+  { id: 'offhand1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Tactical Ability', labelCn: '战术技能', key1: 'Q', cfgCommand: '+offhand1', cfgKey1: 'q' },
+  { id: 'offhand4', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Ultimate Ability', labelCn: '终极技能', key1: 'Z', cfgCommand: '+offhand4', cfgKey1: 'z' },
+  { id: 'use', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Interact / Pickup', labelCn: '互动 / 拾取', key1: 'E', cfgCommand: '+use; +use_long', cfgKey1: 'e' },
+  { id: 'use_alt', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Alternate Interact', labelCn: '备用互动', key1: 'X', cfgCommand: '+use_alt', cfgKey1: 'x', highlight: true },
+  { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '当前选中治疗品', key1: '4', cfgCommand: '+scriptCommand4', cfgKey1: '4' },
+  { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '5', cfgCommand: 'use_consumable HEALTH_SMALL', cfgKey1: '5' },
+  { id: 'medkit', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Med Kit', labelCn: '大血 (医疗箱)', key1: '6', cfgCommand: 'use_consumable HEALTH_LARGE', cfgKey1: '6' },
+  { id: 'shield_cell', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Cell', labelCn: '小电 (护盾电池)', key1: '7', cfgCommand: 'use_consumable SHIELD_SMALL', cfgKey1: '7' },
+  { id: 'shield_battery', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Battery', labelCn: '大电 (护盾充电器)', key1: '8', cfgCommand: 'use_consumable SHIELD_LARGE', cfgKey1: '8' },
+  { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: '9', cfgCommand: 'use_consumable PHOENIX_KIT', cfgKey1: '9' },
+];
+
+const YUKAF_KEYBINDS: KeybindItem[] = [
+  { id: 'duck', section: '移动 (MOVEMENT)', labelEn: 'Crouch (Hold)', labelCn: '蹲（长按）', key1: 'LCTRL', cfgCommand: '+duck', cfgKey1: 'LCTRL' },
+  { id: 'offhand1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Tactical Ability', labelCn: '战术技能', key1: 'Q', cfgCommand: '+offhand1', cfgKey1: 'q' },
+  { id: 'offhand4', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Ultimate Ability', labelCn: '终极技能', key1: 'Z', cfgCommand: '+offhand4', cfgKey1: 'z' },
+  { id: 'use', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Interact / Pickup', labelCn: '互动 / 拾取', key1: 'F', cfgCommand: '+use; +use_long', cfgKey1: 'f', highlight: true, note: 'ProSettings 公开项' },
+  { id: 'use_alt', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Alternate Interact', labelCn: '备用互动', key1: 'MOUSE5', cfgCommand: '+use_alt', cfgKey1: 'MOUSE5', highlight: true },
+  { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '1', cfgCommand: 'use_consumable HEALTH_SMALL', cfgKey1: '1' },
+  { id: 'medkit', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Med Kit', labelCn: '大血 (医疗箱)', key1: '2', cfgCommand: 'use_consumable HEALTH_LARGE', cfgKey1: '2' },
+  { id: 'shield_cell', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Cell', labelCn: '小电 (护盾电池)', key1: 'MOUSE4', cfgCommand: 'use_consumable SHIELD_SMALL', cfgKey1: 'MOUSE4', highlight: true },
+  { id: 'shield_battery', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Battery', labelCn: '大电 (护盾充电器)', key1: 'LALT', cfgCommand: 'use_consumable SHIELD_LARGE', cfgKey1: 'LALT', highlight: true },
+  { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: 'Y', cfgCommand: 'use_consumable PHOENIX_KIT', cfgKey1: 'y', highlight: true },
+];
+
+export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
+  {
+    id: 'noname',
+    name: '无名 · iHateTheWorld',
+    tag: '完整逐帧核对',
+    sourceLabel: 'B站 BV1Ch4B6SEA2 · 720P',
+    sourceUrl: 'https://www.bilibili.com/video/BV1Ch4B6SEA2',
+    verifiedDate: '2026-09',
+    mouseSettings: NONAME_MOUSE_SETTINGS,
+    keybinds: NONAME_KEYBINDS,
+    audioReference: NONAME_AUDIO_REFERENCE,
+  },
+  {
+    id: 'apex_jr',
+    name: 'Apex-JR · JonnyR',
+    tag: 'B站视频实拍',
+    sourceLabel: 'B站 BV1gx421k7iz（顶部移动栏未滚动到，仅列出已核验项）',
+    sourceUrl: 'https://www.bilibili.com/video/BV1gx421k7iz',
+    verifiedDate: '2024-03',
+    note: '亮色高亮键为 JR 区别于默认的标志性改键（F 大电 / C 小电 / T 大血 / 5 小血 / LALT 生存 / 4 手雷）。',
+    mouseSettings: [
+      { labelEn: 'Mouse Sensitivity', labelCn: '鼠标灵敏度', value: '1.20', note: '视频期值；2026-12 直播间已更新为 1600 DPI / 0.65' },
+      { labelEn: 'Mouse Acceleration', labelCn: '鼠标加速', value: 'Off' },
+      { labelEn: 'Mouse Invert', labelCn: '鼠标反转', value: 'Off' },
+      { labelEn: 'Clamp Mouse Cursor', labelCn: '锁定光标', value: 'Off' },
+      { labelEn: 'Lighting Effects', labelCn: '外设灯光', value: 'On' },
+    ],
+    keybinds: JR_KEYBINDS,
+  },
+  {
+    id: 'faide',
+    name: 'Faide',
+    tag: '海外身法 · 公开核心键',
+    sourceLabel: 'Dot Esports / 公开资料汇总',
+    sourceUrl: 'https://prosettings.net/players/faide/',
+    verifiedDate: '2026-12',
+    note: '仅收录公开确认的核心改键（其余未公开项不强行覆盖）。',
+    mouseSettings: [
+      { labelEn: 'DPI / Sensitivity', labelCn: 'DPI / 灵敏度参考', value: '1600 / 1.5' },
+    ],
+    keybinds: FAIDE_KEYBINDS,
+  },
+  {
+    id: 'yukaf',
+    name: 'YukaF',
+    tag: 'APAC-N · 公开核心键',
+    sourceLabel: 'ProSettings 公开键位',
+    sourceUrl: 'https://prosettings.net/players/yukaf/',
+    verifiedDate: '2026-09',
+    note: '仅收录 ProSettings 公开核验的核心改键（F 互动 / 侧键小电 / LALT 大电）。',
+    mouseSettings: [
+      { labelEn: 'DPI / Sensitivity', labelCn: 'DPI / 灵敏度参考', value: '1600 / 0.7' },
+    ],
+    keybinds: YUKAF_KEYBINDS,
+  },
+];
+
+const LS_CUSTOM_KEYBINDS = 'apex-studio-custom-keybind-presets';
+
+export function loadCustomKeybindPresets(): KeybindPresetProfile[] {
+  try {
+    const raw = localStorage.getItem(LS_CUSTOM_KEYBINDS);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomKeybindPresets(list: KeybindPresetProfile[]): void {
+  localStorage.setItem(LS_CUSTOM_KEYBINDS, JSON.stringify(list));
+}
+
+export function loadAllKeybindPresets(): KeybindPresetProfile[] {
+  return [...BUILTIN_KEYBIND_PRESETS, ...loadCustomKeybindPresets()];
+}
+
+export function buildSettingsCfgSnippet(
+  items: KeybindItem[] = NONAME_KEYBINDS,
+  sourceNote = 'iHateTheWorld / BV1Ch4B6SEA2',
+): string {
+  const lines: string[] = [`// ApexStudio generated keybinds (source: ${sourceNote})`];
   for (const item of items) {
     if (!item.cfgCommand || !item.cfgKey1) continue;
     lines.push(`bind_US_standard "${item.cfgKey1}" "${item.cfgCommand}" 0`);

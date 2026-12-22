@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Archive, RotateCcw, Sparkles, Volume2, FolderOpen, Keyboard, Mouse, ShieldCheck } from 'lucide-react';
 import {
+  Archive,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  FolderOpen,
+  Keyboard,
+  Mouse,
+  ShieldCheck,
+  ExternalLink,
+  Download,
+  Upload,
+} from 'lucide-react';
+import {
+  KeybindPresetProfile,
   KeybindSection,
-  NONAME_AUDIO_REFERENCE,
-  NONAME_KEYBINDS,
-  NONAME_MOUSE_SETTINGS,
   buildKeybindPatchEntries,
   buildSettingsCfgSnippet,
+  loadAllKeybindPresets,
+  loadCustomKeybindPresets,
+  saveCustomKeybindPresets,
 } from '../data/keybindPresets';
 import { KeybindsState, bridge } from '../lib/tauriBridge';
+import { ConfirmActionModal } from '../components/ConfirmActionModal';
 
 interface KeybindsPageProps {
   syncVersion?: number;
@@ -24,7 +38,10 @@ const SECTIONS: KeybindSection[] = [
 function KeyCap({ label, highlight = false }: { label: string; highlight?: boolean }) {
   if (!label) {
     return (
-      <span className="inline-flex min-w-[68px] items-center justify-center rounded-xl border border-dashed px-2.5 py-1 text-[11px]" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>
+      <span
+        className="inline-flex min-w-[68px] items-center justify-center rounded-xl border border-dashed px-2.5 py-1 text-[11px]"
+        style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}
+      >
         未绑定
       </span>
     );
@@ -44,8 +61,13 @@ function KeyCap({ label, highlight = false }: { label: string; highlight?: boole
 }
 
 export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
+  const [presets, setPresets] = useState<KeybindPresetProfile[]>(() => loadAllKeybindPresets());
+  const [selectedId, setSelectedId] = useState<string>('noname');
   const [state, setState] = useState<KeybindsState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const activePreset = presets.find((p) => p.id === selectedId) ?? presets[0];
 
   useEffect(() => {
     bridge.getKeybindsState().then(setState);
@@ -64,13 +86,15 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
     }
   };
 
-  const handleApplyNoname = async () => {
+  const executeApply = async () => {
     setBusy(true);
     try {
-      const entries = buildKeybindPatchEntries(NONAME_KEYBINDS);
+      await bridge.backupKeybindsNow(`套用「${activePreset.name}」键位前自动备份`);
+      const entries = buildKeybindPatchEntries(activePreset.keybinds);
       const next = await bridge.applyKeybinds(entries);
       setState(next);
-      onToast('已自动备份原键位并套用无名同款键位（settings.cfg）', 'success');
+      setConfirmOpen(false);
+      onToast(`已自动备份原键位并套用「${activePreset.name}」键位（settings.cfg）`, 'success');
     } catch (e) {
       onToast(`应用失败：${String(e)}`, 'warning');
     } finally {
@@ -93,10 +117,55 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
 
   const handleCopySnippet = async () => {
     try {
-      await navigator.clipboard.writeText(buildSettingsCfgSnippet(NONAME_KEYBINDS));
-      onToast('已复制无名键位 settings.cfg 片段', 'success');
+      await navigator.clipboard.writeText(
+        buildSettingsCfgSnippet(activePreset.keybinds, `${activePreset.name} / ${activePreset.sourceLabel}`),
+      );
+      onToast(`已复制「${activePreset.name}」settings.cfg 片段`, 'success');
     } catch {
       onToast('复制失败', 'warning');
+    }
+  };
+
+  const handleExportPreset = () => {
+    const blob = new Blob([JSON.stringify(activePreset, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apex_keybinds_${activePreset.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onToast(`已导出键位预设：${a.download}`, 'success');
+  };
+
+  const handleImportPreset = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as Partial<KeybindPresetProfile>;
+      if (!parsed || typeof parsed.name !== 'string' || !Array.isArray(parsed.keybinds)) {
+        throw new Error('缺少 name 或 keybinds 数组');
+      }
+      const nextProfile: KeybindPresetProfile = {
+        id: parsed.id?.trim() || `kb_custom_${Date.now()}`,
+        name: parsed.name.trim(),
+        tag: parsed.tag || '社区导入',
+        sourceLabel: parsed.sourceLabel || '社区投稿键位 JSON',
+        sourceUrl: parsed.sourceUrl,
+        verifiedDate: parsed.verifiedDate || new Date().toISOString().slice(0, 10),
+        note: parsed.note,
+        mouseSettings: Array.isArray(parsed.mouseSettings) ? parsed.mouseSettings : [],
+        keybinds: parsed.keybinds,
+        audioReference: parsed.audioReference,
+      };
+      const nextCustom = [nextProfile, ...loadCustomKeybindPresets().filter((x) => x.id !== nextProfile.id)];
+      saveCustomKeybindPresets(nextCustom);
+      setPresets(loadAllKeybindPresets());
+      setSelectedId(nextProfile.id);
+      onToast(`已导入键位预设：${nextProfile.name}`, 'success');
+    } catch (err) {
+      onToast(`导入失败：${String(err)}`, 'warning');
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -109,7 +178,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             键位预设与备份
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            按 <strong>Apex 游戏内 MOUSE/KEYBOARD 原顺序</strong>排列（源视频 <code className="font-mono text-xs">BV1Ch4B6SEA2</code> · 720P 逐帧核对），应用前自动按日期备份你的原键位。
+            支持切换多位主播/选手公开视频核对的键位，也支持导入社区分享的 <code className="font-mono text-xs">.json</code> 键位包；应用前均会弹窗确认并按日期自动备份。
           </p>
         </div>
 
@@ -135,14 +204,80 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
           </button>
           <button
             type="button"
-            onClick={handleApplyNoname}
+            onClick={() => setConfirmOpen(true)}
             disabled={busy}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            一键切换无名键位
+            套用当前键位
           </button>
+        </div>
+      </div>
+
+      {/* Multi-preset selector bar */}
+      <div className="gemini-surface rounded-3xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {presets.map((p) => {
+              const active = p.id === activePreset.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedId(p.id)}
+                  className="cursor-pointer rounded-2xl border px-3.5 py-2 text-left transition-all"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
+                  }}
+                >
+                  <div className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
+                    {p.name}
+                  </div>
+                  <div className="mt-0.5 text-[10.5px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
+                    {p.tag} · {p.verifiedDate}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleExportPreset}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+            >
+              <Download className="h-3 w-3" /> 导出
+            </button>
+            <label
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-medium"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            >
+              <Upload className="h-3 w-3" /> 导入键位 JSON
+              <input type="file" accept=".json,application/json" onChange={handleImportPreset} className="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          <span>
+            来源：{activePreset.sourceLabel}
+            {activePreset.note ? ` · ${activePreset.note}` : ''}
+          </span>
+          {activePreset.sourceUrl && (
+            <a
+              href={activePreset.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium hover:underline"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              查看原视频 / 资料 <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
         </div>
       </div>
 
@@ -152,7 +287,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
               <Mouse className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              基础鼠标设置（游戏内顶部栏）
+              基础鼠标设置（{activePreset.name}）
             </span>
             <span
               className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
@@ -162,21 +297,27 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             </span>
           </div>
           <p className="mb-2.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            「一键切换无名键位」仅修改 <code className="font-mono">settings.cfg</code> 按键绑定，<strong>不会覆盖</strong>灵敏度、DPI 或音量，以下项目请进游戏/鼠标驱动手动确认。
+            套用键位仅修改 <code className="font-mono">settings.cfg</code> 对应按键绑定，<strong>不会覆盖</strong>灵敏度、DPI 或音量。
           </p>
           <div className="space-y-2">
-            {NONAME_MOUSE_SETTINGS.map((ms) => (
-              <div key={ms.labelEn} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <div>
-                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{ms.labelCn}</span>
-                  <span className="ml-1.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{ms.labelEn}</span>
-                  {ms.note && <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--warning)' }}>{ms.note}</div>}
+            {activePreset.mouseSettings.length > 0 ? (
+              activePreset.mouseSettings.map((ms) => (
+                <div key={ms.labelEn} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                  <div>
+                    <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{ms.labelCn}</span>
+                    <span className="ml-1.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{ms.labelEn}</span>
+                    {ms.note && <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--warning)' }}>{ms.note}</div>}
+                  </div>
+                  <span className="rounded-lg px-2 py-0.5 font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                    {ms.value}
+                  </span>
                 </div>
-                <span className="rounded-lg px-2 py-0.5 font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-                  {ms.value}
-                </span>
+              ))
+            ) : (
+              <div className="rounded-2xl border border-dashed p-3 text-center text-xs" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>
+                该预设未单独列出基础鼠标项
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -227,7 +368,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed p-4 text-center text-xs" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>
-                暂无备份。点击上方「备份我的键位」或应用无名键位时会自动生成带日期的备份快照。
+                暂无备份。点击上方「备份我的键位」或套用预设时会自动生成带日期的备份快照。
               </div>
             )}
           </div>
@@ -237,7 +378,8 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
       {/* In-game exact order tables */}
       <div className="space-y-4">
         {SECTIONS.map((section) => {
-          const rows = NONAME_KEYBINDS.filter((i) => i.section === section);
+          const rows = activePreset.keybinds.filter((i) => i.section === section);
+          if (rows.length === 0) return null;
           return (
             <div key={section} className="gemini-surface overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b px-5 py-3" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
@@ -281,29 +423,45 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         })}
       </div>
 
-      {/* Audio reference card */}
-      <div className="gemini-surface rounded-3xl p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-            <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-            视频开头音频设置参考（纯展示，不覆盖你的音量）
-          </span>
-          <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
-          >
-            需游戏内手动设置
-          </span>
+      {/* Audio reference card (only if preset includes audio reference) */}
+      {activePreset.audioReference && activePreset.audioReference.length > 0 && (
+        <div className="gemini-surface rounded-3xl p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              视频开头音频设置参考（纯展示，不覆盖你的音量）
+            </span>
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+            >
+              需游戏内手动设置
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            {activePreset.audioReference.map((a) => (
+              <div key={a.label} className="rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{a.label}</div>
+                <div className="mt-0.5 font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{a.value}</div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {NONAME_AUDIO_REFERENCE.map((a) => (
-            <div key={a.label} className="rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-              <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{a.label}</div>
-              <div className="mt-0.5 font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{a.value}</div>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
+
+      <ConfirmActionModal
+        open={confirmOpen}
+        title={`确认套用「${activePreset.name}」键位？`}
+        description="将只修改本预设中列出的对应按键映射，保留你的灵敏度、DPI 与音频。"
+        changes={[
+          `目标文件：settings.cfg（共 ${activePreset.keybinds.filter((k) => k.cfgCommand && k.cfgKey1).length} 条绑定）`,
+          `数据来源：${activePreset.sourceLabel}`,
+        ]}
+        backupNote="套用前会自动按日期时间备份当前的 settings.cfg，随时可在上方「我的键位备份历史」一键还原。"
+        loading={busy}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => void executeApply()}
+      />
     </div>
   );
 }

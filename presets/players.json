@@ -211,7 +211,7 @@
       "fov": 102,
       "launchOptions": "",
       "launchOptionsVerified": false,
-      "hasCustomKeybinds": false,
+      "hasCustomKeybinds": true,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
@@ -847,7 +847,7 @@
       "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
-      "hasCustomKeybinds": false,
+      "hasCustomKeybinds": true,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
@@ -905,7 +905,7 @@
       "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
-      "hasCustomKeybinds": false,
+      "hasCustomKeybinds": true,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
