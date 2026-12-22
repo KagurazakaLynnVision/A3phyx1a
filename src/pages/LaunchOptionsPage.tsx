@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle } from 'lucide-react';
+import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle, Gamepad2 } from 'lucide-react';
 import {
   BLACK_CROSSHAIR_LAUNCH,
   CrosshairMode,
@@ -328,7 +328,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     : 'var(--text-secondary)',
                 }}
               >
-                {stop === 0 ? '0 (无名/不限)' : stop}
+                {stop === 0 ? '0 (不限)' : stop}
               </button>
             );
           })}
@@ -745,6 +745,115 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
           );
         })}
+      </div>
+
+      {/* Controller (Gamepad) Optimization & Reference Section */}
+      <div className="gemini-surface space-y-4 rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Gamepad2 className="h-4.5 w-4.5" style={{ color: 'var(--accent)' }} />
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              手柄（手把）玩家专属适配与参数参考
+            </h2>
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            >
+              零注入 · 纯参数指南
+            </span>
+          </div>
+          {state.enabledIds.nojoy && (
+            <button
+              type="button"
+              onClick={() =>
+                setState((prev) => ({
+                  ...prev,
+                  enabledIds: { ...prev.enabledIds, nojoy: false },
+                }))
+              }
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-semibold"
+              style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
+            >
+              <AlertTriangle className="h-3 w-3" />
+              检测到已开 -nojoy（手柄会失效，点此关闭）
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div
+            className="rounded-2xl border p-4 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="mb-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Steam Input 避坑（防输入延迟与双层死区）
+            </div>
+            <ul className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <li>• <strong>原生 Xbox / DualSense 手柄</strong>：Steam 库右键 Apex → 属性 → 控制器 → 建议<strong>禁用 Steam Input</strong>，直通游戏原生识别延迟最低。</li>
+              <li>• <strong>需映射背键时</strong>：进入控制器布局 → 右摇杆齿轮 → 死区选 <strong>Custom → 内死区 0%</strong>，响应曲线保持 <strong>Linear</strong>，避免叠加二次指数曲线导致手感发肉。</li>
+              <li>• <strong>启动项检查</strong>：手柄玩家<strong>千万不要勾选 <code className="font-mono">-nojoy</code></strong>。</li>
+            </ul>
+          </div>
+
+          <div
+            className="rounded-2xl border p-4 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="mb-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
+              回报率与 EAC 反作弊安全提示
+            </div>
+            <ul className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <li>• <strong>有线连接优先</strong>：高回报手柄（1000Hz+ / DualSense）建议走有线并保持官方驱动更新，减少无线抖动。</li>
+              <li>• <strong>Per-Optic 微调技巧</strong>：先设默认 4-3 线性，再进 ALC 仅调整分倍镜（1x 常设 2.6–3.0）后关回 ALC，可兼顾原版手感与开镜速度。</li>
+              <li>• <strong>合规底线</strong>：严禁使用任何宏/自动压枪/连点脚本；ApexStudio 绝不注入或改写手柄信号。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-3">
+          {[
+            {
+              title: '标准 4-3 线性（ALC 关）',
+              users: 'ImperialHal / Verhulst / 蛋蛋鼠等常用',
+              items: 'Look 4 · ADS 3 · Response Curve: Linear · 死区: None 或 Small · 震动关',
+            },
+            {
+              title: '4-3 线性等效 ALC 参考',
+              users: '社区 VPK 解包对照（仅作参考）',
+              items: '死区 0% · 外阈值 1% · 曲线 0 · Yaw 240 / Pitch 200 / ExtraYaw 220 · ADS 110 / 75 / Extra 30 / Ramp 25%',
+            },
+            {
+              title: 'Genburten 高速 ALC 线性',
+              users: '高速跟枪代表方案',
+              items: '死区 0% · 外阈值 1% · 曲线 0 · Yaw/Pitch 400/400 · ADS 130/130（额外速度全 0）',
+            },
+          ].map((preset) => (
+            <div
+              key={preset.title}
+              className="flex flex-col justify-between rounded-2xl border p-3.5 text-xs"
+              style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+            >
+              <div>
+                <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{preset.title}</div>
+                <div className="mt-0.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{preset.users}</div>
+                <div className="mt-2 font-mono text-[11px] leading-relaxed" style={{ color: 'var(--accent-text)' }}>
+                  {preset.items}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`${preset.title}：${preset.items}`).catch(() => {});
+                  onToast(`已复制「${preset.title}」参数参考`, 'success');
+                }}
+                className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+              >
+                <Copy className="h-3 w-3" /> 复制参数
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
