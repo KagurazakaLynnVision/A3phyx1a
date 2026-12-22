@@ -42,17 +42,27 @@ interface SidebarProps {
   hasPresetUpdate: boolean;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] = [
-  { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
-  { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
-  { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
-  { id: 'prodb', label: '主播数据库', desc: '海内外外设与直播间', icon: Database },
-  { id: 'matches', label: '赛场积分表', desc: 'ALGS 计分与赛程', icon: Trophy },
-  { id: 'news', label: '武器榜与资讯', desc: 'Meta 分级与海外更新', icon: Newspaper },
-  { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
-  { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
-  { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
-  { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
+export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] }[] = [
+  {
+    title: '优化与设置',
+    items: [
+      { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
+      { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
+      { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
+      { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
+      { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
+    ],
+  },
+  {
+    title: '数据与社区',
+    items: [
+      { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
+      { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
+      { id: 'prodb', label: '主播数据库', desc: '海内外外设与直播间', icon: Database },
+      { id: 'matches', label: '赛场积分表', desc: 'ALGS 计分与赛程', icon: Trophy },
+      { id: 'news', label: '武器榜与资讯', desc: 'Meta 分级与海外更新', icon: Newspaper },
+    ],
+  },
 ];
 
 export function Sidebar({
@@ -175,34 +185,41 @@ export function Sidebar({
 
       {/* Navigation list */}
       <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = active === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelect(item.id)}
-              className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
-              style={{
-                color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
-              }}
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="sidebar-active-pill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  className="liquid-glass-lens absolute inset-0 rounded-2xl"
-                />
-              )}
-              <Icon className="relative z-10 h-[18px] w-[18px] shrink-0" />
-              <div className="relative z-10 min-w-0">
-                <div className="truncate text-[13.5px] font-medium leading-tight">{item.label}</div>
-                <div className="truncate text-[11px] opacity-75">{item.desc}</div>
-              </div>
-            </button>
-          );
-        })}
+        {NAV_GROUPS.map(({ title, items }) => (
+          <section key={title} className="flex flex-col gap-1 last:mt-2">
+            <h2 className="px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              {title}
+            </h2>
+            {items.map((item) => {
+              const Icon = item.icon;
+              const isActive = active === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelect(item.id)}
+                  className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
+                  style={{
+                    color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="sidebar-active-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      className="liquid-glass-lens absolute inset-0 rounded-2xl"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-[18px] w-[18px] shrink-0" />
+                  <div className="relative z-10 min-w-0">
+                    <div className="truncate text-[13.5px] font-medium leading-tight">{item.label}</div>
+                    <div className="truncate text-[11px] opacity-75">{item.desc}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </section>
+        ))}
       </nav>
 
       {/* Bottom controls */}
