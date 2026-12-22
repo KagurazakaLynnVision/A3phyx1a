@@ -11,6 +11,7 @@ import {
   Radio,
   RefreshCw,
 } from 'lucide-react';
+import ttkData from '../../presets/weapon_ttk.json';
 import rawMeta from '../../presets/weapon_meta.json';
 import rawNews from '../../presets/news.json';
 import { buildChannelEndpoints } from '../config/endpoints';
@@ -26,6 +27,7 @@ function articleLabel(url: string) {
 }
 
 const weaponPaths: Record<string, string> = {
+  '轻机枪': 'M1 4h6V3h10v1h5v1h5v2h-5v1h-5v5h-6V8H9l-1 4H5l1-5-5 2Z',
   '突击步枪': 'M1 4h4l2 1h2V3h5v1h7v1h6v2h-6v1h-6l2 4-3 1-2-5h-2l-1 4H6l1-5-6 3Z',
   '冲锋枪': 'M3 5h5V3h4V2h3v1h6v2h4v2h-4v1h-3v5h-3V8h-4l-1 4H7l1-5H5v2H3Z',
   '霰弹枪': 'M1 8l7-3h3V4h16v2H13v2h-3l-2 2-2-1-5 3ZM14 7h9v2h-9Z',
@@ -35,12 +37,85 @@ const weaponPaths: Record<string, string> = {
 };
 
 function WeaponIcon({ category }: { category?: string }) {
-  const path = category && weaponPaths[category];
+  const key = category === '射手' || category === '狙击' ? '狙击 / 射手' : category;
+  const path = key && weaponPaths[key];
   if (!path) return null;
   return (
     <svg viewBox="0 0 28 14" className="h-3.5 w-7 shrink-0 opacity-75" fill="currentColor" aria-hidden="true">
       <path d={path} fillRule="evenodd" />
     </svg>
+  );
+}
+
+function bodyDamage(body: number | string) {
+  if (typeof body === 'number') return body;
+  const [damage, pellets] = body.split('×').map(Number);
+  return damage * pellets;
+}
+
+function WeaponTtkTable() {
+  const [sort, setSort] = useState<'ttk' | 'dps' | 'body'>('ttk');
+  const rows = [...ttkData.weapons].sort((a, b) => {
+    if (sort === 'body') return bodyDamage(b.body) - bodyDamage(a.body);
+    const left = a[sort];
+    const right = b[sort];
+    if (left === null || right === null) return Number(left === null) - Number(right === null);
+    return sort === 'ttk' ? left - right : right - left;
+  });
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>ApexLens TTK / DPS 对照表</h4>
+        <div className="flex gap-1" role="group" aria-label="武器排序">
+          {([['ttk', 'TTK ↑'], ['dps', 'DPS ↓'], ['body', '单发伤害 ↓']] as const).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}
+              className="rounded-lg px-2 py-1 hover:underline"
+              style={sort === key ? { color: 'var(--accent)', backgroundColor: 'var(--bg-card-subtle)' } : undefined}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p>S30 · 紫甲 {ttkData.healthBaseline} HP · 身体全中 · 从首枪命中到击倒。单发伤害按全部弹丸命中排序。— 表示源站暂无数据。</p>
+      <p>表内数值及弹药沿用 S30 数据，S31 变化仅作提示，未重新计算。</p>
+      <div className="overflow-x-auto">
+        <table aria-label="ApexLens TTK / DPS 对照表" className="w-full min-w-[620px] text-right tabular-nums">
+          <thead>
+            <tr>
+              {['武器', '类别 / 弹药', '身体伤害', '击倒枪数', 'RPM', 'DPS', 'TTK (秒)'].map(label => (
+                <th key={label} scope="col" className="whitespace-nowrap px-2 py-2 font-medium first:text-left">{label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(w => (
+              <tr key={w.name} className="border-t border-current/10 [&>td]:px-2">
+                <th scope="row" className="px-2 py-2 text-left font-normal">
+                  <div className="flex items-center gap-2 font-medium" style={{ color: 'var(--text-primary)' }}>
+                    <WeaponIcon category={w.category} />{w.name}
+                  </div>
+                  {w.s31Note && (
+                    <div className="mt-1 max-w-xs text-[11px]">
+                      <span className="mr-1 inline-block rounded bg-amber-500/10 px-1 text-amber-500">
+                        {w.s31Note.startsWith('S31') ? 'S31 变化' : '数据提示'}
+                      </span>
+                      {w.s31Note}
+                    </div>
+                  )}
+                </th>
+                <td><span className="whitespace-nowrap rounded-full px-2 py-1" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>{w.category} · {w.ammo}</span></td>
+                <td>{w.body}</td>
+                <td>{w.shots}</td>
+                <td>{w.rpm ?? '—'}</td>
+                <td>{w.dps ?? '—'}</td>
+                <td className="font-semibold" style={{ color: 'var(--accent)' }}>{w.ttk?.toFixed(2) ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -352,10 +427,13 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
 
           <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>TTK 排行参考与数据引用</h3>
-            <p>上方分级综合考虑武器表现，暂未收录经核验的 S31 TTK 排名。比较击倒时间（TTK）时，先统一目标总血量（紫甲 200 HP / 红甲 225 HP）、命中部位和距离。铁壁减伤可能增加击倒所需的命中次数。</p>
-            <p>理论 TTK 通常从首发命中算到击倒，假设连续命中。实战从按下扳机算起，还要考虑专注的射速爬升、哈沃克的开火预热和空枪。R-301 更稳定，平行步枪单发伤害更高。猎兽五连发爆发强，若需再打一轮，连发间隔也要计入。</p>
+            <WeaponTtkTable />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>引用与致谢（数据提供者署名）</h4>
+              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>来源致谢与标准引用</h4>
+              <a href={ttkData.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>
+                ApexLens · Practice Mode Labs LLC · S30 Marked Midseason / {ttkData.sourceUpdatedAt}
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>查找资料（尚未作为排名依据）</span>
                 {[
