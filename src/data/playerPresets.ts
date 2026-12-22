@@ -69,7 +69,28 @@ export function hasM10sMonitor(monitor?: string): boolean {
   return Boolean(monitor && /m10s/i.test(monitor));
 }
 
+export interface PlayerHonorTitle {
+  event: string;
+  result: string;
+  team?: string;
+  date?: string;
+  isMvp?: boolean;
+  sourceUrl?: string;
+}
+
+export interface PlayerHonors {
+  isChampion?: boolean;
+  championCount?: number;
+  mvpCount?: number;
+  bestChampionship?: string;
+  bestPlayoffs?: string;
+  titles?: PlayerHonorTitle[];
+  sourceUrl?: string;
+  note?: string;
+}
+
 export interface PlayerPresetProfile {
+  honors?: PlayerHonors;
   id: string;
   name: string;
   tag: string;

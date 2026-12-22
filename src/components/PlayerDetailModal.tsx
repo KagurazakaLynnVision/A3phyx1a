@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Trophy,
+  Award,
   X,
   ExternalLink,
   Calendar,
@@ -291,6 +293,13 @@ export function PlayerDetailModal({
               if (isDyn && target.profile.manualInGame.length > 0) {
                 tocItems.push({ id: 'wiki-manual', num: String(tocItems.length + 1), label: '游戏内手调项清单' });
               }
+              const honors = isDyn ? target.profile.honors : undefined;
+              const { championCount = 0, mvpCount = 0, bestChampionship, bestPlayoffs } = honors ?? {};
+              const bestResults = [
+                ['冠军赛最高', bestChampionship],
+                ['季后赛最高', bestPlayoffs],
+              ] as const;
+              if (honors) tocItems.push({ id: 'wiki-honors', num: String(tocItems.length + 1), label: '荣誉与大赛战绩' });
               tocItems.push({ id: 'wiki-refs', num: String(tocItems.length + 1), label: '参考资料与引用' });
 
               const secNum = (id: string) => tocItems.find((i) => i.id === id)?.num ?? '';
@@ -786,7 +795,62 @@ export function PlayerDetailModal({
                         </section>
                       )}
 
-                      {/* 6. Wikipedia References & Citation Generator */}
+                      {honors && (
+                        <section id="wiki-honors" className="min-w-0 scroll-mt-4 break-words text-[12px] text-[var(--text-secondary)]">
+                          <h3 className="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 border-b border-[var(--border-subtle)] pb-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                            <Trophy className="h-3.5 w-3.5 text-[var(--accent)]" />
+                            <span className="min-w-0">{secNum('wiki-honors')}. 荣誉与大赛战绩</span>
+                            {honors.sourceUrl && (
+                              <a href={honors.sourceUrl} target="_blank" rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] text-[var(--accent-text)] hover:underline">
+                                Liquipedia <ExternalLink size={11} />
+                              </a>
+                            )}
+                          </h3>
+                          <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-[var(--bg-card)] p-3">
+                            {championCount > 0 ? (
+                              <span className="min-w-0 rounded-full bg-[#f59e0b] px-2 py-1 font-semibold text-[#1a1200]">
+                                🏆 世界/大赛冠军 ×{championCount}
+                              </span>
+                            ) : <span>暂未夺得世界赛/季后赛冠军</span>}
+                            {mvpCount > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-1 font-semibold text-[var(--accent-text)]">
+                                <Award size={13} /> MVP ×{mvpCount}
+                              </span>
+                            )}
+                            {bestResults.map(([label, value]) => value && (
+                              <div key={label} className="min-w-0">
+                                <span className="mr-1 text-[var(--text-muted)]">{label}</span>{value}
+                              </div>
+                            ))}
+                          </div>
+                          {honors.titles?.map((title, index) => {
+                            const pill = title.result.includes('冠军')
+                              ? 'bg-[#f59e0b] text-[#1a1200]'
+                              : title.isMvp || title.result.includes('MVP')
+                                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                                : 'bg-[var(--bg-card)] text-[var(--text-secondary)]';
+                            return (
+                              <article key={index} className="mt-2 flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--border-subtle)] p-3">
+                                <span className={`min-w-0 rounded-full px-2 py-1 text-[11px] font-semibold ${pill}`}>{title.result}</span>
+                                <div className="min-w-0 flex-1 basis-40">
+                                  <div className="font-medium text-[var(--text-primary)]">{title.event}</div>
+                                  <div className="text-[11px] text-[var(--text-muted)]">{[title.team, title.date].filter(Boolean).join(' · ')}</div>
+                                </div>
+                                {title.sourceUrl && (
+                                  <a href={title.sourceUrl} target="_blank" rel="noopener noreferrer"
+                                    aria-label={`${title.event} ${title.result} 来源`}
+                                    className="p-1 text-[var(--accent-text)] hover:opacity-75">
+                                    <ExternalLink size={14} />
+                                  </a>
+                                )}
+                              </article>
+                            );
+                          })}
+                        </section>
+                      )}
+
+                      {/* Wikipedia References & Citation Generator */}
                       <section id="wiki-refs" className="scroll-mt-4">
                         <h3
                           className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
@@ -913,6 +977,26 @@ export function PlayerDetailModal({
                             </span>
                             <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{visitCount} 次</span>
                           </div>
+
+                          {honors && (
+                            <section className="min-w-0 break-words">
+                              <h4 className="bg-[var(--bg-card)] px-3 py-1.5 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)]">
+                                荣誉速览
+                              </h4>
+                              <dl className="space-y-1.5 px-3 py-2">
+                                {[
+                                  ['世界/大赛冠军', championCount > 0 ? `×${championCount}` : '暂未夺冠'],
+                                  ['MVP', mvpCount > 0 ? `×${mvpCount}` : ''],
+                                  ...bestResults,
+                                ].map(([label, value]) => value && (
+                                  <div key={label} className="flex min-w-0 justify-between gap-2">
+                                    <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
+                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </section>
+                          )}
 
                           {(dpiNum > 0 || sensNum > 0 || resolutionText || fovNum > 0) && (
                             <>

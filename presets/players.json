@@ -339,7 +339,31 @@
         "value": "1920×1200 (16:10)",
         "pathHint": "设置 → 视频 → 分辨率"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 1,
+      "mvpCount": 1,
+      "bestPlayoffs": "冠军 + MVP (2025 Midseason Playoffs / EWC 利雅得)",
+      "titles": [
+        {
+          "event": "ALGS 2025 Midseason Playoffs (EWC)",
+          "result": "冠军",
+          "team": "VK Gaming",
+          "date": "2025",
+          "sourceUrl": "https://liquipedia.net/apexlegends/QQ"
+        },
+        {
+          "event": "ALGS 2025 Midseason Playoffs (EWC)",
+          "result": "赛事 MVP",
+          "team": "VK Gaming",
+          "date": "2025",
+          "isMvp": true,
+          "sourceUrl": "https://liquipedia.net/apexlegends/QQ"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/QQ"
+    }
   },
   {
     "id": "gugu_gusenpai",
@@ -537,7 +561,23 @@
         "value": "1.6 (eDPI 960)",
         "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 1,
+      "mvpCount": 0,
+      "bestPlayoffs": "冠军 (2025 Midseason Playoffs / EWC 利雅得)",
+      "titles": [
+        {
+          "event": "ALGS 2025 Midseason Playoffs (EWC)",
+          "result": "冠军",
+          "team": "VK Gaming",
+          "date": "2025",
+          "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD"
+    }
   },
   {
     "id": "kasssa_kasha",
@@ -603,7 +643,23 @@
         "value": "1.5 (eDPI 1200)",
         "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 1,
+      "mvpCount": 0,
+      "bestPlayoffs": "冠军 (2025 Midseason Playoffs / EWC 利雅得)",
+      "titles": [
+        {
+          "event": "ALGS 2025 Midseason Playoffs (EWC)",
+          "result": "冠军 (IGL)",
+          "team": "VK Gaming",
+          "date": "2025",
+          "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa"
+    }
   },
   {
     "id": "roieee",
@@ -757,7 +813,20 @@
         "value": "800 DPI / 3.0 (eDPI 2400)",
         "pathHint": "设置 → 鼠标/键盘"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": false,
+      "bestPlayoffs": "第 8 名 (ALGS 2024 Split 2 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2024 Split 2 Playoffs",
+          "result": "第 8 名",
+          "team": "VK Gaming",
+          "date": "2024"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai"
+    }
   },
   {
     "id": "imperialhal",
@@ -825,6 +894,55 @@
       "headset": "SONY INZONE H9",
       "resolution": "1920×1080 (16:9)",
       "updatedAt": "2026-12-22"
+    },
+    "honors": {
+      "isChampion": true,
+      "championCount": 4,
+      "mvpCount": 3,
+      "bestChampionship": "冠军 (ALGS 2023 Championship)",
+      "bestPlayoffs": "冠军 (2023 Split 1 Playoffs / 2025 Open)",
+      "titles": [
+        {
+          "event": "ALGS 2023 Championship (伯明翰)",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2023"
+        },
+        {
+          "event": "ALGS 2023 Championship",
+          "result": "Monster Energy MVP",
+          "team": "TSM",
+          "date": "2023",
+          "isMvp": true
+        },
+        {
+          "event": "ALGS 2023 Split 1 Playoffs",
+          "result": "冠军 + MVP",
+          "team": "TSM",
+          "date": "2023",
+          "isMvp": true
+        },
+        {
+          "event": "ALGS 2025 Open",
+          "result": "冠军 + MVP",
+          "team": "Team Falcons",
+          "date": "2025",
+          "isMvp": true
+        },
+        {
+          "event": "Apex Legends Preseason Invitational",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2019"
+        },
+        {
+          "event": "ALGS Year 5 (2026) Championship (札幌)",
+          "result": "亚军 (#2)",
+          "team": "Team Falcons",
+          "date": "2026"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/ImperialHal"
     }
   },
   {
@@ -893,6 +1011,26 @@
       "monitor": "SONY INZONE M10S (480Hz OLED)",
       "resolution": "1728×1080 (16:10)",
       "updatedAt": "2026-12-22"
+    },
+    "honors": {
+      "isChampion": false,
+      "bestChampionship": "第 9 名 (ALGS 2026 Championship)",
+      "bestPlayoffs": "季军 #3 (2024 Split 1 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2024 Split 1 Playoffs (洛杉矶)",
+          "result": "季军 (#3)",
+          "team": "Fnatic",
+          "date": "2024"
+        },
+        {
+          "event": "ALGS 2026 Split 1 Playoffs (巴黎)",
+          "result": "第 5 名",
+          "team": "ZETA DIVISION",
+          "date": "2026"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/YukaF"
     }
   },
   {
@@ -1028,7 +1166,43 @@
         "sourceUrl": "https://prosettings.net/players/zer0/",
         "summary": "1600 DPI / 0.6 (eDPI 960) / 1x ADS 1.330399 / 1440×1080 / FOV 110 / Sony M10S。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 4,
+      "mvpCount": 2,
+      "bestChampionship": "冠军 (ALGS 2022 Championship)",
+      "bestPlayoffs": "冠军 (2022 S2 / 2023 S2 / 2026 S2 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2026 Split 2 Playoffs (拉斯维加斯)",
+          "result": "冠军（百胜里程碑）",
+          "team": "Team Liquid",
+          "date": "2026"
+        },
+        {
+          "event": "ALGS 2023 Split 2 Playoffs",
+          "result": "冠军 + MVP",
+          "team": "DarkZero",
+          "date": "2023",
+          "isMvp": true
+        },
+        {
+          "event": "ALGS 2022 Championship (罗利)",
+          "result": "冠军",
+          "team": "DarkZero",
+          "date": "2022"
+        },
+        {
+          "event": "ALGS 2022 Split 2 Playoffs",
+          "result": "冠军 + MVP",
+          "team": "Reignite",
+          "date": "2022",
+          "isMvp": true
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zer0"
+    }
   },
   {
     "id": "genburten",
@@ -1087,7 +1261,29 @@
         "sourceUrl": "https://prosettings.net/players/genburten/",
         "summary": "经典高速 ALC 线性：死区 0%、外阈值 1%、响应曲线 0、腰射 400/400、开镜 130/130；1920×1080 / FOV 110。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 2,
+      "mvpCount": 0,
+      "bestChampionship": "冠军 (ALGS 2022 Championship)",
+      "bestPlayoffs": "冠军 (2023 Split 2 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2023 Split 2 Playoffs",
+          "result": "冠军",
+          "team": "DarkZero",
+          "date": "2023"
+        },
+        {
+          "event": "ALGS 2022 Championship (罗利)",
+          "result": "冠军",
+          "team": "DarkZero",
+          "date": "2022"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Genburten"
+    }
   },
   {
     "id": "mande",
@@ -1284,7 +1480,29 @@
         "sourceUrl": "https://prosettings.net/players/albralelie/",
         "summary": "800 DPI / 1.4 (eDPI 1120) / ADS 1.0 / 1920×1080 / FOV 104 / Hitscan Hyperlight / M10S。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 1,
+      "mvpCount": 0,
+      "bestChampionship": "第 5 名 (ALGS 2023 Championship)",
+      "bestPlayoffs": "冠军 (2019 Preseason Invitational)",
+      "titles": [
+        {
+          "event": "Apex Legends Preseason Invitational",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2019"
+        },
+        {
+          "event": "ALGS 2023 Championship (伯明翰)",
+          "result": "第 5 名",
+          "team": "Team Liquid",
+          "date": "2023"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Albralelie"
+    }
   },
   {
     "id": "verhulst",
@@ -1337,7 +1555,29 @@
         "sourceUrl": "https://prosettings.net/players/verhulst/",
         "summary": "标准手柄 4-3 线性（ALC 关，Look Deadzone 无/小，震动关）；1920×1080 / FOV 110。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 2,
+      "mvpCount": 0,
+      "bestChampionship": "冠军 (ALGS 2023 Championship)",
+      "bestPlayoffs": "冠军 (2023 Split 1 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2023 Championship (伯明翰)",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2023"
+        },
+        {
+          "event": "ALGS 2023 Split 1 Playoffs",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2023"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Verhulst"
+    }
   },
   {
     "id": "sweetdreams",
@@ -1404,7 +1644,27 @@
         "sourceUrl": "https://prosettings.net/players/sweetdreams/",
         "summary": "1600 DPI / 0.65 (eDPI 1040) / ADS 1.0 / 1680×1050 (16:10) / FOV 110 / Beast X Pro / M10S。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": false,
+      "bestChampionship": "第 4 名 (ALGS 2022 Championship)",
+      "bestPlayoffs": "亚军 #2 (2022 Split 2 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2022 Split 2 Playoffs (斯德哥尔摩)",
+          "result": "亚军 (#2)",
+          "team": "NRG",
+          "date": "2022"
+        },
+        {
+          "event": "ALGS 2022 Championship (罗利)",
+          "result": "第 4 名",
+          "team": "NRG",
+          "date": "2022"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sweetdreams"
+    }
   },
   {
     "id": "selly",
@@ -1471,7 +1731,21 @@
         "sourceUrl": "https://prosettings.net/players/selly/",
         "summary": "800 DPI / 1.3 (eDPI 1040) / ADS 1.0 / 1920×1080 / FOV 104。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": false,
+      "bestChampionship": "APAC-N 亚军 #2 (2021 Championship 线上)",
+      "bestPlayoffs": "APAC-N 亚军 #2 (2021 Winter Circuit Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS Championship 2021 - APAC North",
+          "result": "亚军 (#2)",
+          "team": "Crazy Raccoon",
+          "date": "2021"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Selly"
+    }
   },
   {
     "id": "ras",
@@ -1531,7 +1805,27 @@
         "sourceUrl": "https://prosettings.net/players/ras/",
         "summary": "1200 DPI / 1.0 (eDPI 1200) / ADS 0.7 / 1920×1080 / FOV 90。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": false,
+      "bestChampionship": "第 5 名 (ALGS 2023 Championship)",
+      "bestPlayoffs": "第 4 名 (2023 Split 2 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2023 Split 2 Playoffs",
+          "result": "第 4 名",
+          "team": "T1",
+          "date": "2023"
+        },
+        {
+          "event": "ALGS 2023 Championship",
+          "result": "第 5 名",
+          "team": "T1",
+          "date": "2023"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ras"
+    }
   },
   {
     "id": "hiswattson",
@@ -1659,6 +1953,34 @@
         "sourceUrl": "https://prosettings.net/players/reps/",
         "summary": "800 DPI / 1.1 (eDPI 880) / ADS 1.0 / 1920×1080 / FOV 110 / Lamzu Atlantis Mini / XL2566K。"
       }
-    ]
+    ],
+    "honors": {
+      "isChampion": true,
+      "championCount": 3,
+      "mvpCount": 0,
+      "bestChampionship": "冠军 (ALGS 2023 Championship)",
+      "bestPlayoffs": "冠军 (2023 Split 1 Playoffs)",
+      "titles": [
+        {
+          "event": "ALGS 2023 Championship (伯明翰)",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2023"
+        },
+        {
+          "event": "ALGS 2023 Split 1 Playoffs",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2023"
+        },
+        {
+          "event": "Apex Legends Preseason Invitational",
+          "result": "冠军",
+          "team": "TSM",
+          "date": "2019"
+        }
+      ],
+      "sourceUrl": "https://liquipedia.net/apexlegends/Reps"
+    }
   }
 ]
