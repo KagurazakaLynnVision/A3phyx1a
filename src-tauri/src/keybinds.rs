@@ -1,9 +1,12 @@
-use regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::PathBuf;
 
-use crate::videoconfig::{locate_apex_local_dir, BackupEntry};
+use crate::videoconfig::{
+    atomic_write, locate_apex_local_dir, read_manifest_strict, resolve_safe_backup_path,
+    unique_backup_id, write_manifest, BackupEntry,
+};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -32,20 +35,6 @@ fn backup_dir() -> PathBuf {
         .join("keybinds")
 }
 
-fn read_manifest(dir: &Path) -> Vec<BackupEntry> {
-    let mp = dir.join("manifest.json");
-    fs::read_to_string(mp)
-        .ok()
-        .and_then(|s| serde_json::from_str::<Vec<BackupEntry>>(&s).ok())
-        .unwrap_or_default()
-}
-
-fn write_manifest(dir: &Path, entries: &[BackupEntry]) -> Result<(), String> {
-    let mp = dir.join("manifest.json");
-    let json = serde_json::to_string_pretty(entries).map_err(|e| e.to_string())?;
-    fs::write(mp, json).map_err(|e| e.to_string())
-}
-
 fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupEntry>, String> {
     let path = locate_settings_cfg();
     if !path.exists() {
@@ -54,8 +43,9 @@ fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupE
     let dir = backup_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    let mut manifest = read_manifest(&dir);
-    if is_initial && manifest.iter().any(|e| e.is_initial) {
+    let mut manifest = read_manifest_strict(&dir)?;
+    let initial_path = dir.join("settings.initial.bak");
+    if is_initial && (manifest.iter().any(|e| e.is_initial) || initial_path.exists()) {
         return Ok(None);
     }
 
@@ -63,10 +53,21 @@ fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupE
     let id = if is_initial {
         "settings.initial.bak".to_string()
     } else {
-        format!("settings_{}.bak", now.format("%Y-%m-%d_%H-%M-%S"))
+        unique_backup_id("settings", now)
     };
-    let raw = fs::read(&path).map_err(|e| e.to_string())?;
-    fs::write(dir.join(&id), &raw).map_err(|e| e.to_string())?;
+    let dest = dir.join(&id);
+    let raw = fs::read(&path).map_err(|e| format!("读取原键位文件失败：{}", e))?;
+
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&dest)
+        .map_err(|e| format!("创建键位备份文件失败：{}", e))?;
+    if let Err(e) = file.write_all(&raw).and_then(|_| file.sync_all()) {
+        drop(file);
+        let _ = fs::remove_file(&dest);
+        return Err(format!("写入键位备份文件失败：{}", e));
+    }
 
     let entry = BackupEntry {
         id: id.clone(),
@@ -74,16 +75,46 @@ fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupE
         note: note.to_string(),
         is_initial,
     };
-    manifest.retain(|e| e.id != id);
     manifest.insert(0, entry.clone());
     write_manifest(&dir, &manifest)?;
     Ok(Some(entry))
 }
 
+fn validate_bind_token(token: &str, label: &str) -> Result<(), String> {
+    if token.contains('"') || token.contains('\r') || token.contains('\n') {
+        return Err(format!("{} 包含非法引号或换行符", label));
+    }
+    Ok(())
+}
+
+fn is_matching_bind_line(line: &str, commands: &[&str]) -> bool {
+    let trimmed = line.trim_start_matches('\u{feff}').trim_start();
+    let Some(rest) = trimmed.strip_prefix("bind_US_standard") else {
+        return false;
+    };
+    let rest = rest.trim_start();
+    // Expect: "<key>" "<command>" <slot>
+    let Some(rest) = rest.strip_prefix('"') else {
+        return false;
+    };
+    let Some(key_end) = rest.find('"') else {
+        return false;
+    };
+    let rest = rest[key_end + 1..].trim_start();
+    let Some(rest) = rest.strip_prefix('"') else {
+        return false;
+    };
+    let Some(cmd_end) = rest.find('"') else {
+        return false;
+    };
+    let cmd = &rest[..cmd_end];
+    commands.iter().any(|c| *c == cmd)
+}
+
 pub fn read_state() -> Result<KeybindsState, String> {
     let path = locate_settings_cfg();
     let dir = backup_dir();
-    let backups = read_manifest(&dir);
+    let backups = read_manifest_strict(&dir).unwrap_or_default();
     let has_initial_backup =
         backups.iter().any(|b| b.is_initial) || dir.join("settings.initial.bak").exists();
 
@@ -101,63 +132,77 @@ pub fn backup_now(note: &str) -> Result<KeybindsState, String> {
     } else {
         note.trim()
     };
-    create_backup_snapshot(label, false)?;
+    let created = create_backup_snapshot(label, false)?;
+    if created.is_none() {
+        return Err("未找到 settings.cfg，无法创建备份".to_string());
+    }
     read_state()
 }
 
 pub fn apply_keybinds(entries: &[KeybindPatchEntry]) -> Result<KeybindsState, String> {
+    for entry in entries {
+        validate_bind_token(&entry.command, "键位指令")?;
+        validate_bind_token(&entry.key1, "主键位")?;
+        if let Some(ref k2) = entry.key2 {
+            validate_bind_token(k2, "副键位")?;
+        }
+    }
+
     let path = locate_settings_cfg();
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
 
-    let mut content = if path.exists() {
-        let _ = create_backup_snapshot("首次原始键位备份（受保护）", true);
-        let _ = create_backup_snapshot("套用无名键位前自动备份", false);
-        fs::read_to_string(&path).unwrap_or_default()
+    let (raw_content, has_bom, newline) = if path.exists() {
+        create_backup_snapshot("首次原始键位备份（受保护）", true)?;
+        create_backup_snapshot("套用键位预设前自动备份", false)?;
+        let text = fs::read_to_string(&path)
+            .map_err(|e| format!("读取现有 settings.cfg 失败，已中止覆盖：{}", e))?;
+        let bom = text.starts_with('\u{feff}');
+        let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+        (text, bom, nl)
     } else {
-        String::new()
+        (String::new(), false, "\r\n")
     };
 
-    // Remove existing bind_US_standard lines for the target commands so we don't duplicate
-    for entry in entries {
-        let escaped_cmd = regex::escape(&entry.command);
-        let pat = format!(r#"(?m)^bind_US_standard\s+"[^"]*"\s+"{}"\s+[01]\r?\n?"#, escaped_cmd);
-        if let Ok(re) = Regex::new(&pat) {
-            content = re.replace_all(&content, "").to_string();
-        }
-    }
+    let target_cmds: Vec<&str> = entries.iter().map(|e| e.command.as_str()).collect();
+    let stripped = raw_content.strip_prefix('\u{feff}').unwrap_or(&raw_content);
+    let mut kept_lines: Vec<&str> = stripped
+        .lines()
+        .filter(|line| !is_matching_bind_line(line, &target_cmds))
+        .collect();
 
-    if !content.is_empty() && !content.ends_with('\n') {
-        content.push_str("\r\n");
+    let mut out = String::new();
+    if has_bom {
+        out.push('\u{feff}');
     }
-
+    for line in kept_lines.drain(..) {
+        out.push_str(line);
+        out.push_str(newline);
+    }
     for entry in entries {
-        content.push_str(&format!(
-            "bind_US_standard \"{}\" \"{}\" 0\r\n",
-            entry.key1, entry.command
+        out.push_str(&format!(
+            "bind_US_standard \"{}\" \"{}\" 0{}",
+            entry.key1, entry.command, newline
         ));
         if let Some(ref k2) = entry.key2 {
             if !k2.is_empty() {
-                content.push_str(&format!(
-                    "bind_US_standard \"{}\" \"{}\" 1\r\n",
-                    k2, entry.command
+                out.push_str(&format!(
+                    "bind_US_standard \"{}\" \"{}\" 1{}",
+                    k2, entry.command, newline
                 ));
             }
         }
     }
 
-    fs::write(&path, content.as_bytes()).map_err(|e| e.to_string())?;
+    atomic_write(&path, out.as_bytes())?;
     read_state()
 }
 
 pub fn restore_by_id(backup_id: &str) -> Result<KeybindsState, String> {
     let path = locate_settings_cfg();
-    let target = backup_dir().join(backup_id);
-    if !target.exists() {
-        return Err(format!("未找到键位备份文件：{}", backup_id));
-    }
+    let target = resolve_safe_backup_path(&backup_dir(), backup_id, "settings.initial.bak")?;
     let content = fs::read(&target).map_err(|e| e.to_string())?;
-    fs::write(&path, content).map_err(|e| e.to_string())?;
+    atomic_write(&path, &content)?;
     read_state()
 }

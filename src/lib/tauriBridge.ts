@@ -133,6 +133,15 @@ export interface SinglePlayerRefreshResult {
   error?: string;
 }
 
+export interface TrackerStatus {
+  active: boolean;
+  uid: string;
+  platform: string;
+  lastRp: number | null;
+  lastPoll: string | null;
+  gameRunning: boolean;
+}
+
 export interface BiliLiveInfo {
   uid: string;
   uname: string;
@@ -196,6 +205,33 @@ function makeBackupId(prefix: string): string {
 }
 const LS_SETTINGS = 'apex-studio-settings';
 const LS_LAST_DB_REFRESH = 'apex-studio-last-db-refresh';
+const LS_CHANGELOG_CACHE = 'apex-studio-cache-changelog';
+const LS_WEAPON_META_CACHE = 'apex-studio-cache-weapon-meta';
+const LS_NEWS_CACHE = 'apex-studio-cache-news';
+const LS_MOCK_TRACKER = 'apex-studio-mock-tracker';
+
+export function loadCachedHotJson<T>(key: 'changelog' | 'weaponMeta' | 'news', fallback: T): T {
+  const lsKey =
+    key === 'changelog' ? LS_CHANGELOG_CACHE : key === 'weaponMeta' ? LS_WEAPON_META_CACHE : LS_NEWS_CACHE;
+  try {
+    const raw = localStorage.getItem(lsKey);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as T;
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveCachedHotJson<T>(key: 'changelog' | 'weaponMeta' | 'news', value: T): void {
+  const lsKey =
+    key === 'changelog' ? LS_CHANGELOG_CACHE : key === 'weaponMeta' ? LS_WEAPON_META_CACHE : LS_NEWS_CACHE;
+  try {
+    localStorage.setItem(lsKey, JSON.stringify(value));
+  } catch {
+    // ignore quota errors
+  }
+}
 
 export function loadLastDbRefreshAt(): number {
   const n = Number(localStorage.getItem(LS_LAST_DB_REFRESH));
@@ -1011,6 +1047,90 @@ export const bridge = {
       };
     }
     return out;
+  },
+
+  async getTrackerStatus(): Promise<TrackerStatus> {
+    if (isTauri()) {
+      return invoke<TrackerStatus>('get_tracker_status');
+    }
+    try {
+      const raw = localStorage.getItem(LS_MOCK_TRACKER);
+      if (raw) return JSON.parse(raw) as TrackerStatus;
+    } catch {
+      // ignore
+    }
+    return {
+      active: false,
+      uid: '',
+      platform: 'PC',
+      lastRp: null,
+      lastPoll: null,
+      gameRunning: false,
+    };
+  },
+
+  async startAutoTracker(
+    uid: string,
+    platform: string,
+    apiKey: string,
+    intervalSec: number,
+  ): Promise<TrackerStatus> {
+    if (isTauri()) {
+      return invoke<TrackerStatus>('start_auto_tracker', {
+        uid,
+        platform,
+        apiKey,
+        intervalSec,
+      });
+    }
+    const status: TrackerStatus = {
+      active: true,
+      uid: uid.trim(),
+      platform,
+      lastRp: null,
+      lastPoll: formatLocalNow().slice(11),
+      gameRunning: false,
+    };
+    localStorage.setItem(LS_MOCK_TRACKER, JSON.stringify(status));
+    return status;
+  },
+
+  async stopAutoTracker(): Promise<TrackerStatus> {
+    if (isTauri()) {
+      return invoke<TrackerStatus>('stop_auto_tracker');
+    }
+    const current = await this.getTrackerStatus();
+    const status: TrackerStatus = { ...current, active: false };
+    localStorage.setItem(LS_MOCK_TRACKER, JSON.stringify(status));
+    return status;
+  },
+
+  async fetchHotJson<T>(
+    url: string,
+    cacheKey: 'changelog' | 'weaponMeta' | 'news',
+    validate: (data: unknown) => boolean,
+  ): Promise<{ data: T | null; updated: boolean; error?: string }> {
+    const trimmed = url.trim();
+    if (!trimmed) return { data: null, updated: false, error: '未配置远程地址' };
+    try {
+      let data: unknown;
+      if (isTauri()) {
+        data = await invoke('fetch_remote_json', { url: trimmed });
+      } else {
+        const resp = await fetch(trimmed, { cache: 'no-store' });
+        if (!resp.ok) {
+          return { data: null, updated: false, error: `HTTP ${resp.status}` };
+        }
+        data = await resp.json();
+      }
+      if (!validate(data)) {
+        return { data: null, updated: false, error: '远程 JSON 格式不合法' };
+      }
+      saveCachedHotJson(cacheKey, data as T);
+      return { data: data as T, updated: true };
+    } catch (err) {
+      return { data: null, updated: false, error: String(err) };
+    }
   },
 
   async openExternalUrl(url: string): Promise<void> {

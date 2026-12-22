@@ -122,33 +122,38 @@ pub async fn fetch_map_and_servers(
         .build()
         .map_err(|e| e.to_string())?;
 
-    let map_url = if !base.is_empty() {
-        format!("{}/maprotation", base)
+    let map_req = if !base.is_empty() {
+        client.get(format!("{}/maprotation", base))
     } else {
-        format!("https://api.mozambiquehe.re/maprotation?version=2&auth={}", key)
+        client
+            .get("https://api.mozambiquehe.re/maprotation")
+            .query(&[("version", "2"), ("auth", key)])
     };
-    let srv_url = if !base.is_empty() {
-        format!("{}/servers", base)
+    let srv_req = if !base.is_empty() {
+        client.get(format!("{}/servers", base))
     } else {
-        format!("https://api.mozambiquehe.re/servers?auth={}", key)
+        client
+            .get("https://api.mozambiquehe.re/servers")
+            .query(&[("auth", key)])
     };
 
-    let md: serde_json::Value = client
-        .get(&map_url)
+    let map_resp = map_req
         .send()
         .await
-        .map_err(|e| e.to_string())?
-        .json()
-        .await
-        .map_err(|e| e.to_string())?;
-    let sd: serde_json::Value = client
-        .get(&srv_url)
+        .map_err(|e| format!("地图轮换请求失败：{}", e.without_url()))?;
+    if !map_resp.status().is_success() {
+        return Err(format!("地图轮换接口返回 HTTP {}", map_resp.status()));
+    }
+    let md: serde_json::Value = map_resp.json().await.map_err(|e| e.to_string())?;
+
+    let srv_resp = srv_req
         .send()
         .await
-        .map_err(|e| e.to_string())?
-        .json()
-        .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| format!("服务器状态请求失败：{}", e.without_url()))?;
+    if !srv_resp.status().is_success() {
+        return Err(format!("服务器状态接口返回 HTTP {}", srv_resp.status()));
+    }
+    let sd: serde_json::Value = srv_resp.json().await.map_err(|e| e.to_string())?;
 
     let mut maps = Vec::new();
     for (field, label) in [
@@ -226,29 +231,33 @@ pub async fn search_player(
         });
     }
 
-    let is_uid = query.chars().all(|c| c.is_ascii_digit()) && query.len() >= 6;
-    let param = if is_uid {
-        format!("uid={}", query)
-    } else {
-        format!("player={}", query)
-    };
-    let url = format!(
-        "https://api.mozambiquehe.re/bridge?{}&platform={}&auth={}",
-        param, platform, key
-    );
+    let trimmed_query = query.trim();
+    if trimmed_query.is_empty() {
+        return Err("玩家 ID 或 UID 不能为空".to_string());
+    }
+    let is_uid = trimmed_query.chars().all(|c| c.is_ascii_digit()) && trimmed_query.len() >= 6;
+    let id_param = if is_uid { "uid" } else { "player" };
 
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(12))
         .build()
         .map_err(|e| e.to_string())?;
-    let d: serde_json::Value = client
-        .get(&url)
+    let resp = client
+        .get("https://api.mozambiquehe.re/bridge")
+        .query(&[(id_param, trimmed_query), ("platform", platform.trim()), ("auth", key)])
         .send()
         .await
-        .map_err(|e| e.to_string())?
-        .json()
-        .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| format!("战绩接口请求失败：{}", e.without_url()))?;
+    if !resp.status().is_success() {
+        return Err(format!("战绩接口返回 HTTP {}", resp.status()));
+    }
+    let d: serde_json::Value = resp.json().await.map_err(|e| e.to_string())?;
+    if let Some(err_msg) = d.get("Error").and_then(|v| v.as_str()) {
+        return Err(format!("ALS 接口返回错误：{}", err_msg));
+    }
+    let rank_score = d["global"]["rank"]["rankScore"]
+        .as_i64()
+        .ok_or_else(|| "ALS 响应缺少有效的 rankScore 字段".to_string())?;
 
     let mut trackers = Vec::new();
     if let Some(arr) = d["legends"]["selected"]["data"].as_array() {
@@ -275,7 +284,7 @@ pub async fn search_player(
                 .unwrap_or("Unranked")
                 .to_string(),
             rank_div: d["global"]["rank"]["rankDiv"].as_i64().unwrap_or(0),
-            rp: d["global"]["rank"]["rankScore"].as_i64().unwrap_or(0),
+            rp: rank_score,
             rp_delta: 0,
             state: if d["realtime"]["isInGame"].as_i64() == Some(1) {
                 "inMatch".into()

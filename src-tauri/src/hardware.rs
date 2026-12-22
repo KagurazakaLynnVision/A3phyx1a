@@ -92,7 +92,7 @@ pub fn detect_apex_process() -> GameProcessStatus {
     sys.refresh_processes_specifics(
         sysinfo::ProcessesToUpdate::All,
         true,
-        sysinfo::ProcessRefreshKind::nothing(),
+        sysinfo::ProcessRefreshKind::new(),
     );
     for p in sys.processes().values() {
         let name = p.name().to_string_lossy().to_lowercase();

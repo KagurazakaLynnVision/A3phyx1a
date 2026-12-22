@@ -55,7 +55,10 @@ pub fn list_matches(app_dir: &Path) -> Result<Vec<MatchRecord>, String> {
     let mut stmt = conn
         .prepare(
             "SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
-             FROM matches ORDER BY id ASC LIMIT 200",
+             FROM (
+               SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
+               FROM matches ORDER BY id DESC LIMIT 200
+             ) ORDER BY id ASC",
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt

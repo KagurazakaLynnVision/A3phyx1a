@@ -9,6 +9,9 @@ export interface ResolvedEndpoints {
   nonamePresetUrl: string;
   streamersPresetUrl: string;
   liquipediaDbUrl: string;
+  changelogUrl: string;
+  weaponMetaUrl: string;
+  newsUrl: string;
   releasesPageUrl: string;
 }
 
@@ -30,6 +33,9 @@ export function buildChannelEndpoints(
         nonamePresetUrl: `${cleanWorker}/presets/noname.json`,
         streamersPresetUrl: `${cleanWorker}/presets/players.json`,
         liquipediaDbUrl: `${cleanWorker}/presets/liquipedia_players.json`,
+        changelogUrl: `${cleanWorker}/presets/changelog.json`,
+        weaponMetaUrl: `${cleanWorker}/presets/weapon_meta.json`,
+        newsUrl: `${cleanWorker}/presets/news.json`,
         releasesPageUrl,
       };
     }
@@ -38,6 +44,9 @@ export function buildChannelEndpoints(
       nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
       streamersPresetUrl: `${jsdelivrBase}/presets/players.json`,
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
+      changelogUrl: `${jsdelivrBase}/presets/changelog.json`,
+      weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
+      newsUrl: `${jsdelivrBase}/presets/news.json`,
       releasesPageUrl,
     };
   }
@@ -48,6 +57,9 @@ export function buildChannelEndpoints(
       nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
       streamersPresetUrl: `${jsdelivrBase}/presets/players.json`,
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
+      changelogUrl: `${jsdelivrBase}/presets/changelog.json`,
+      weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
+      newsUrl: `${jsdelivrBase}/presets/news.json`,
       releasesPageUrl,
     };
   }
@@ -57,6 +69,9 @@ export function buildChannelEndpoints(
     nonamePresetUrl: `${githubRawBase}/presets/noname.json`,
     streamersPresetUrl: `${githubRawBase}/presets/players.json`,
     liquipediaDbUrl: `${githubRawBase}/presets/liquipedia_players.json`,
+    changelogUrl: `${githubRawBase}/presets/changelog.json`,
+    weaponMetaUrl: `${githubRawBase}/presets/weapon_meta.json`,
+    newsUrl: `${githubRawBase}/presets/news.json`,
     releasesPageUrl,
   };
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Newspaper,
   Crosshair,
@@ -9,9 +9,12 @@ import {
   Info,
   Package,
   Radio,
+  RefreshCw,
 } from 'lucide-react';
 import rawMeta from '../../presets/weapon_meta.json';
 import rawNews from '../../presets/news.json';
+import { buildChannelEndpoints } from '../config/endpoints';
+import { AppSettings, bridge, loadCachedHotJson } from '../lib/tauriBridge';
 
 interface WeaponEntry {
   name: string;
@@ -52,8 +55,13 @@ interface NewsData {
   items: NewsItem[];
 }
 
-const WEAPON_META = rawMeta as WeaponMetaData;
-const NEWS_DATA = rawNews as NewsData;
+const DEFAULT_WEAPON_META = rawMeta as WeaponMetaData;
+const DEFAULT_NEWS_DATA = rawNews as NewsData;
+
+interface NewsMetaPageProps {
+  settings: AppSettings;
+  onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
+}
 
 const TIER_STYLES: Record<string, { bg: string; color: string; border: string }> = {
   S: { bg: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', border: 'rgba(239, 68, 68, 0.32)' },
@@ -62,17 +70,66 @@ const TIER_STYLES: Record<string, { bg: string; color: string; border: string }>
   C: { bg: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: 'var(--border-subtle)' },
 };
 
-export function NewsMetaPage() {
+export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
   const [tab, setTab] = useState<'weapons' | 'news'>('weapons');
   const [catFilter, setCatFilter] = useState<string>('全部');
+  const [weaponMeta, setWeaponMeta] = useState<WeaponMetaData>(() =>
+    loadCachedHotJson<WeaponMetaData>('weaponMeta', DEFAULT_WEAPON_META),
+  );
+  const [newsData, setNewsData] = useState<NewsData>(() =>
+    loadCachedHotJson<NewsData>('news', DEFAULT_NEWS_DATA),
+  );
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(
+    async (silent = false) => {
+      setRefreshing(true);
+      try {
+        const endpoints = buildChannelEndpoints(settings.updateChannel, settings.workerUrl);
+        const [metaRes, newsRes] = await Promise.all([
+          bridge.fetchHotJson<WeaponMetaData>(
+            endpoints.weaponMetaUrl,
+            'weaponMeta',
+            (d) => Boolean(d && typeof d === 'object' && Array.isArray((d as WeaponMetaData).tiers)),
+          ),
+          bridge.fetchHotJson<NewsData>(
+            endpoints.newsUrl,
+            'news',
+            (d) => Boolean(d && typeof d === 'object' && Array.isArray((d as NewsData).items)),
+          ),
+        ]);
+        if (metaRes.data) setWeaponMeta(metaRes.data);
+        if (newsRes.data) setNewsData(newsRes.data);
+        if (!silent) {
+          if (metaRes.updated || newsRes.updated) {
+            onToast(
+              `已同步最新${metaRes.updated ? '武器榜' : ''}${metaRes.updated && newsRes.updated ? '与' : ''}${newsRes.updated ? '资讯' : ''}`,
+              'success',
+            );
+          } else {
+            onToast('远程热更新源暂不可达，已保留本地缓存数据', 'info');
+          }
+        }
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    [settings.updateChannel, settings.workerUrl, onToast],
+  );
+
+  useEffect(() => {
+    if (!document.documentElement.classList.contains('game-mode')) {
+      void handleRefresh(true);
+    }
+  }, [handleRefresh]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(['全部']);
-    for (const tier of WEAPON_META.tiers) {
+    for (const tier of weaponMeta.tiers) {
       for (const w of tier.weapons) set.add(w.category);
     }
     return Array.from(set);
-  }, []);
+  }, [weaponMeta.tiers]);
 
   return (
     <div className="space-y-6">
@@ -83,11 +140,22 @@ export function NewsMetaPage() {
             版本武器榜与海外资讯
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            整理当前版本（<strong>{WEAPON_META.season}</strong>）强势武器分级，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
+            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
           </p>
         </div>
 
-        <div className="flex rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleRefresh(false)}
+            disabled={refreshing}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? '同步中…' : '刷新远程数据'}
+          </button>
+          <div className="flex rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
           {(
             [
               { id: 'weapons', label: '强势武器排行', icon: Crosshair },
@@ -112,6 +180,7 @@ export function NewsMetaPage() {
               </button>
             );
           })}
+          </div>
         </div>
       </div>
 
@@ -128,7 +197,7 @@ export function NewsMetaPage() {
           >
             <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
             <div>
-              {WEAPON_META.dataNote}（更新日期：<span className="font-mono">{WEAPON_META.updatedAt}</span>）
+              {weaponMeta.dataNote}（更新日期：<span className="font-mono">{weaponMeta.updatedAt}</span>）
             </div>
           </div>
 
@@ -139,7 +208,7 @@ export function NewsMetaPage() {
               当前空投武器
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {WEAPON_META.carePackage.map((cp) => (
+              {weaponMeta.carePackage.map((cp) => (
                 <div
                   key={cp.name}
                   className="rounded-2xl border px-3.5 py-2.5 text-xs"
@@ -176,7 +245,7 @@ export function NewsMetaPage() {
 
           {/* Tier rows */}
           <div className="space-y-3">
-            {WEAPON_META.tiers.map((tier) => {
+            {weaponMeta.tiers.map((tier) => {
               const items = tier.weapons.filter((w) => catFilter === '全部' || w.category === catFilter);
               if (items.length === 0) return null;
               const style = TIER_STYLES[tier.tier] ?? TIER_STYLES.C;
@@ -256,11 +325,11 @@ export function NewsMetaPage() {
             style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
           >
             <Radio className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <div>{NEWS_DATA.note}</div>
+            <div>{newsData.note}</div>
           </div>
 
           <div className="space-y-3">
-            {NEWS_DATA.items.map((item) => (
+            {newsData.items.map((item) => (
               <div key={item.id} className="gemini-surface rounded-3xl p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -305,7 +374,7 @@ export function NewsMetaPage() {
               常用海外爆料与官方出处
             </h3>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {NEWS_DATA.sources.map((s) => (
+              {newsData.sources.map((s) => (
                 <a
                   key={s.url}
                   href={s.url}

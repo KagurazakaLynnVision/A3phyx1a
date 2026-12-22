@@ -1,7 +1,11 @@
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +27,107 @@ pub struct VideoConfigState {
     pub config: std::collections::BTreeMap<String, String>,
 }
 
+/// Write bytes via a same-directory temp file, fsync, then rename over target.
+pub(crate) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| format!("无法解析父目录：{}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let pid = std::process::id();
+    let file_name = path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("file");
+    let tmp_path = parent.join(format!(".{}.tmp.{}.{}", file_name, pid, seq));
+
+    let mut created = false;
+    let write_res = (|| -> Result<(), String> {
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp_path)
+            .map_err(|e| e.to_string())?;
+        created = true;
+        f.write_all(bytes).map_err(|e| e.to_string())?;
+        f.sync_all().map_err(|e| e.to_string())?;
+        drop(f);
+        fs::rename(&tmp_path, path).map_err(|e| e.to_string())?;
+        Ok(())
+    })();
+
+    if created && write_res.is_err() {
+        let _ = fs::remove_file(&tmp_path);
+    }
+    write_res
+}
+
+/// Reject absolute paths, directory separators, and traversal segments in backup IDs.
+pub(crate) fn sanitize_backup_filename(id: &str) -> Result<String, String> {
+    let trimmed = id.trim();
+    if trimmed.is_empty()
+        || trimmed.contains('/')
+        || trimmed.contains('\\')
+        || trimmed.contains("..")
+        || trimmed == "."
+    {
+        return Err("备份文件名不合法".to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+pub(crate) fn unique_backup_id(prefix: &str, now: chrono::DateTime<chrono::Local>) -> String {
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    format!(
+        "{}_{}_{}.bak",
+        prefix,
+        now.format("%Y-%m-%d_%H-%M-%S_%3f"),
+        seq
+    )
+}
+
+/// Guard that restores a file's original read-only state if an operation fails early.
+struct ReadOnlyGuard {
+    path: PathBuf,
+    original: bool,
+    active: bool,
+}
+
+impl ReadOnlyGuard {
+    fn unlock(path: &Path) -> Result<Self, String> {
+        let original = if path.exists() {
+            fs::metadata(path)
+                .map_err(|e| e.to_string())?
+                .permissions()
+                .readonly()
+        } else {
+            false
+        };
+        if original {
+            clear_readonly(path)?;
+        }
+        Ok(Self {
+            path: path.to_path_buf(),
+            original,
+            active: original,
+        })
+    }
+
+    fn finish(mut self, target_read_only: bool) -> Result<(), String> {
+        apply_readonly(&self.path, target_read_only)?;
+        self.active = false;
+        Ok(())
+    }
+}
+
+impl Drop for ReadOnlyGuard {
+    fn drop(&mut self) {
+        if self.active {
+            let _ = apply_readonly(&self.path, self.original);
+        }
+    }
+}
+
 /// Resolve Saved Games\Respawn\Apex\local directory safely.
 /// On Windows checks Shell Folders registry first so redirected folders work.
 pub fn locate_apex_local_dir() -> PathBuf {
@@ -35,9 +140,9 @@ pub fn locate_apex_local_dir() -> PathBuf {
             r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders",
         ) {
             if let Ok(raw) = key.get_value::<String, _>("{4C5C32FF-BB9D-43B0-B5B4-2D72E54EAAA4}") {
-                let expanded = if raw.contains("%USERPROFILE%") {
-                    let profile = std::env::var("USERPROFILE").unwrap_or_default();
+                let expanded = if let Ok(profile) = std::env::var("USERPROFILE") {
                     raw.replace("%USERPROFILE%", &profile)
+                        .replace("%userprofile%", &profile)
                 } else {
                     raw
                 };
@@ -74,18 +179,43 @@ fn backup_dir() -> PathBuf {
         .join("videoconfig")
 }
 
-fn read_manifest(dir: &Path) -> Vec<BackupEntry> {
+pub(crate) fn read_manifest_strict(dir: &Path) -> Result<Vec<BackupEntry>, String> {
     let mp = dir.join("manifest.json");
-    fs::read_to_string(mp)
-        .ok()
-        .and_then(|s| serde_json::from_str::<Vec<BackupEntry>>(&s).ok())
-        .unwrap_or_default()
+    if !mp.exists() {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(&mp).map_err(|e| format!("读取备份清单失败：{}", e))?;
+    serde_json::from_str::<Vec<BackupEntry>>(&raw)
+        .map_err(|e| format!("备份清单已损坏，已阻止覆盖以防数据丢失：{}", e))
 }
 
-fn write_manifest(dir: &Path, entries: &[BackupEntry]) -> Result<(), String> {
+pub(crate) fn write_manifest(dir: &Path, entries: &[BackupEntry]) -> Result<(), String> {
     let mp = dir.join("manifest.json");
     let json = serde_json::to_string_pretty(entries).map_err(|e| e.to_string())?;
-    fs::write(mp, json).map_err(|e| e.to_string())
+    atomic_write(&mp, json.as_bytes())
+}
+
+pub(crate) fn resolve_safe_backup_path(
+    dir: &Path,
+    backup_id: &str,
+    initial_name: &str,
+) -> Result<PathBuf, String> {
+    let clean = sanitize_backup_filename(backup_id)?;
+    let manifest = read_manifest_strict(dir)?;
+    let allowed = clean == initial_name || manifest.iter().any(|e| e.id == clean);
+    if !allowed {
+        return Err(format!("备份记录不存在或不在清单中：{}", clean));
+    }
+    let base_canon = fs::canonicalize(dir).map_err(|e| format!("无法访问备份目录：{}", e))?;
+    let candidate = dir.join(&clean);
+    if !candidate.exists() {
+        return Err(format!("未找到备份文件：{}", clean));
+    }
+    let target_canon = fs::canonicalize(&candidate).map_err(|e| e.to_string())?;
+    if !target_canon.starts_with(&base_canon) {
+        return Err("备份路径越界，已拒绝操作".to_string());
+    }
+    Ok(target_canon)
 }
 
 pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupEntry>, String> {
@@ -96,8 +226,9 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
     let dir = backup_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    let mut manifest = read_manifest(&dir);
-    if is_initial && manifest.iter().any(|e| e.is_initial) {
+    let mut manifest = read_manifest_strict(&dir)?;
+    let initial_path = dir.join("videoconfig.initial.bak");
+    if is_initial && (manifest.iter().any(|e| e.is_initial) || initial_path.exists()) {
         return Ok(None);
     }
 
@@ -105,10 +236,21 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
     let id = if is_initial {
         "videoconfig.initial.bak".to_string()
     } else {
-        format!("videoconfig_{}.bak", now.format("%Y-%m-%d_%H-%M-%S"))
+        unique_backup_id("videoconfig", now)
     };
-    let raw = fs::read(&path).map_err(|e| e.to_string())?;
-    fs::write(dir.join(&id), &raw).map_err(|e| e.to_string())?;
+    let dest = dir.join(&id);
+    let raw = fs::read(&path).map_err(|e| format!("读取原画质配置失败：{}", e))?;
+
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&dest)
+        .map_err(|e| format!("创建备份文件失败：{}", e))?;
+    if let Err(e) = file.write_all(&raw).and_then(|_| file.sync_all()) {
+        drop(file);
+        let _ = fs::remove_file(&dest);
+        return Err(format!("写入备份文件失败：{}", e));
+    }
 
     let entry = BackupEntry {
         id: id.clone(),
@@ -116,7 +258,6 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
         note: note.to_string(),
         is_initial,
     };
-    manifest.retain(|e| e.id != id);
     manifest.insert(0, entry.clone());
     write_manifest(&dir, &manifest)?;
     Ok(Some(entry))
@@ -124,20 +265,33 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
 
 fn parse_videoconfig(raw: &str) -> std::collections::BTreeMap<String, String> {
     let mut map = std::collections::BTreeMap::new();
-    let re = Regex::new(r#""(setting\.[^"]+)"\s+"([^"]*)""#).unwrap();
+    let Ok(re) = Regex::new(r#""(setting\.[^"]+)"\s+"([^"]*)""#) else {
+        return map;
+    };
     for cap in re.captures_iter(raw) {
         map.insert(cap[1].to_string(), cap[2].to_string());
     }
     map
 }
 
-fn serialize_videoconfig(config: &std::collections::BTreeMap<String, String>) -> String {
+fn validate_cfg_token(token: &str, label: &str) -> Result<(), String> {
+    if token.contains('"') || token.contains('\r') || token.contains('\n') {
+        return Err(format!("{} 包含非法引号或换行符", label));
+    }
+    Ok(())
+}
+
+fn serialize_videoconfig(
+    config: &std::collections::BTreeMap<String, String>,
+) -> Result<String, String> {
     let mut out = String::from("\"VideoConfig\"\r\n{\r\n");
     for (k, v) in config {
+        validate_cfg_token(k, "配置项名称")?;
+        validate_cfg_token(v, "配置项取值")?;
         out.push_str(&format!("\t\"{}\"\t\t\"{}\"\r\n", k, v));
     }
     out.push_str("}\r\n");
-    out
+    Ok(out)
 }
 
 fn clear_readonly(path: &Path) -> Result<(), String> {
@@ -170,15 +324,16 @@ pub fn read_state() -> Result<VideoConfigState, String> {
     };
 
     let config = if exists {
-        let raw = fs::read_to_string(&path).unwrap_or_default();
+        let raw = fs::read_to_string(&path).map_err(|e| format!("读取 videoconfig.txt 失败：{}", e))?;
         parse_videoconfig(&raw)
     } else {
         std::collections::BTreeMap::new()
     };
 
     let dir = backup_dir();
-    let backups = read_manifest(&dir);
-    let has_initial_backup = backups.iter().any(|b| b.is_initial) || dir.join("videoconfig.initial.bak").exists();
+    let backups = read_manifest_strict(&dir).unwrap_or_default();
+    let has_initial_backup =
+        backups.iter().any(|b| b.is_initial) || dir.join("videoconfig.initial.bak").exists();
 
     Ok(VideoConfigState {
         path: path.to_string_lossy().to_string(),
@@ -200,10 +355,12 @@ pub fn apply_config(
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
 
+    let mut guard: Option<ReadOnlyGuard> = None;
     if path.exists() {
-        let existing_raw = fs::read_to_string(&path).unwrap_or_default();
-        let _ = create_backup_snapshot("首次原始备份（受保护）", true);
-        let _ = create_backup_snapshot("应用画质预设前自动备份", false);
+        let existing_raw = fs::read_to_string(&path)
+            .map_err(|e| format!("读取现有 videoconfig.txt 失败，已中止覆盖：{}", e))?;
+        create_backup_snapshot("首次原始备份（受保护）", true)?;
+        create_backup_snapshot("应用画质预设前自动备份", false)?;
 
         if preserve_audio_gamma {
             let old_map = parse_videoconfig(&existing_raw);
@@ -214,15 +371,18 @@ pub fn apply_config(
                 config.insert("setting.gamma".to_string(), gamma.clone());
             }
         }
-        clear_readonly(&path)?;
+        guard = Some(ReadOnlyGuard::unlock(&path)?);
     }
 
-    // Write UTF-8 without BOM and CRLF line endings
-    let content = serialize_videoconfig(&config);
-    fs::write(&path, content.as_bytes()).map_err(|e| e.to_string())?;
+    // Write UTF-8 without BOM and CRLF line endings atomically
+    let content = serialize_videoconfig(&config)?;
+    atomic_write(&path, content.as_bytes())?;
 
-    // Default behavior: re-lock file as read-only to prevent Apex from overwriting
-    apply_readonly(&path, set_read_only)?;
+    if let Some(g) = guard {
+        g.finish(set_read_only)?;
+    } else {
+        apply_readonly(&path, set_read_only)?;
+    }
     read_state()
 }
 
@@ -232,22 +392,28 @@ pub fn backup_now(note: &str) -> Result<VideoConfigState, String> {
     } else {
         note.trim()
     };
-    create_backup_snapshot(label, false)?;
+    let created = create_backup_snapshot(label, false)?;
+    if created.is_none() {
+        return Err("未找到 videoconfig.txt，无法创建备份".to_string());
+    }
     read_state()
 }
 
 pub fn restore_by_id(backup_id: &str) -> Result<VideoConfigState, String> {
     let path = locate_videoconfig();
-    let target = backup_dir().join(backup_id);
-    if !target.exists() {
-        return Err(format!("未找到备份文件：{}", backup_id));
-    }
+    let target = resolve_safe_backup_path(&backup_dir(), backup_id, "videoconfig.initial.bak")?;
     let content = fs::read(&target).map_err(|e| e.to_string())?;
-    if path.exists() {
-        clear_readonly(&path)?;
+    let guard = if path.exists() {
+        Some(ReadOnlyGuard::unlock(&path)?)
+    } else {
+        None
+    };
+    atomic_write(&path, &content)?;
+    if let Some(g) = guard {
+        g.finish(true)?;
+    } else {
+        apply_readonly(&path, true)?;
     }
-    fs::write(&path, content).map_err(|e| e.to_string())?;
-    apply_readonly(&path, true)?;
     read_state()
 }
 

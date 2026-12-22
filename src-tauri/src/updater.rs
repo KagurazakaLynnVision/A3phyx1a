@@ -18,25 +18,65 @@ pub struct AppUpdateInfo {
     pub error: Option<String>,
 }
 
-fn parse_semver(version: &str) -> (u64, u64, u64) {
+fn parse_semver_parts(version: &str) -> Option<((u64, u64, u64), Option<String>)> {
     let cleaned = version
         .trim()
         .trim_start_matches(['v', 'V'])
-        .split('-')
-        .next()
-        .unwrap_or("0.0.0");
-    let mut parts = cleaned
-        .split('.')
-        .map(|part| part.parse::<u64>().unwrap_or(0));
-    (
-        parts.next().unwrap_or(0),
-        parts.next().unwrap_or(0),
-        parts.next().unwrap_or(0),
-    )
+        .split('+')
+        .next()?
+        .trim();
+    if cleaned.is_empty() {
+        return None;
+    }
+    let (core, pre) = match cleaned.split_once('-') {
+        Some((c, p)) => (c, Some(p.to_string())),
+        None => (cleaned, None),
+    };
+    let mut nums = core.split('.');
+    let major = nums.next()?.parse::<u64>().ok()?;
+    let minor = nums.next().unwrap_or("0").parse::<u64>().ok()?;
+    let patch = nums.next().unwrap_or("0").parse::<u64>().ok()?;
+    if nums.next().is_some() {
+        return None;
+    }
+    Some(((major, minor, patch), pre))
+}
+
+fn compare_prerelease(a: &Option<String>, b: &Option<String>) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    match (a, b) {
+        (None, None) => Ordering::Equal,
+        (None, Some(_)) => Ordering::Greater,
+        (Some(_), None) => Ordering::Less,
+        (Some(pa), Some(pb)) => {
+            let mut ia = pa.split('.');
+            let mut ib = pb.split('.');
+            loop {
+                match (ia.next(), ib.next()) {
+                    (None, None) => return Ordering::Equal,
+                    (None, Some(_)) => return Ordering::Less,
+                    (Some(_), None) => return Ordering::Greater,
+                    (Some(sa), Some(sb)) if sa == sb => continue,
+                    (Some(sa), Some(sb)) => match (sa.parse::<u64>(), sb.parse::<u64>()) {
+                        (Ok(na), Ok(nb)) => return na.cmp(&nb),
+                        (Ok(_), Err(_)) => return Ordering::Less,
+                        (Err(_), Ok(_)) => return Ordering::Greater,
+                        (Err(_), Err(_)) => return sa.cmp(sb),
+                    },
+                }
+            }
+        }
+    }
 }
 
 fn is_newer_version(remote: &str, current: &str) -> bool {
-    parse_semver(remote) > parse_semver(current)
+    let (Some((rc, rp)), Some((cc, cp))) = (parse_semver_parts(remote), parse_semver_parts(current)) else {
+        return false;
+    };
+    match rc.cmp(&cc) {
+        std::cmp::Ordering::Equal => compare_prerelease(&rp, &cp) == std::cmp::Ordering::Greater,
+        ord => ord == std::cmp::Ordering::Greater,
+    }
 }
 
 fn build_client(current_version: &str) -> Result<Client, String> {
@@ -240,14 +280,17 @@ pub async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<Value, String>
 
 pub fn open_external_url(url: &str) -> Result<(), String> {
     let trimmed = url.trim();
-    if !(trimmed.starts_with("https://") || trimmed.starts_with("http://")) {
+    let parsed = reqwest::Url::parse(trimmed)
+        .map_err(|_| "链接格式无效".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
         return Err("为安全起见，仅允许打开 http:// 或 https:// 链接".to_string());
     }
+    let safe_url = parsed.as_str();
 
     #[cfg(target_os = "windows")]
     {
-        Command::new("cmd")
-            .args(["/C", "start", "", trimmed])
+        Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", safe_url])
             .spawn()
             .map_err(|e| format!("无法打开浏览器：{}", e))?;
         return Ok(());
@@ -256,7 +299,7 @@ pub fn open_external_url(url: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
         Command::new("open")
-            .arg(trimmed)
+            .arg(safe_url)
             .spawn()
             .map_err(|e| format!("无法打开浏览器：{}", e))?;
         return Ok(());
@@ -265,7 +308,7 @@ pub fn open_external_url(url: &str) -> Result<(), String> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         Command::new("xdg-open")
-            .arg(trimmed)
+            .arg(safe_url)
             .spawn()
             .map_err(|e| format!("无法打开浏览器：{}", e))?;
         return Ok(());

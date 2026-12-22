@@ -6,7 +6,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
-import { APP_VERSION } from './config/endpoints';
+import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
@@ -25,6 +25,7 @@ import {
   AppUpdateInfo,
   RemotePresetInfo,
   bridge,
+  loadCachedHotJson,
   loadLastDbRefreshAt,
   loadSettings,
   saveLastDbRefreshAt,
@@ -49,6 +50,9 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>(() =>
+    loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[]),
+  );
 
   useEffect(() => {
     const key = 'apex-studio-last-seen-version';
@@ -145,6 +149,17 @@ export function App() {
     if (settings.autoCheckUpdatesOnLaunch) {
       bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
       bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
+      const endpoints = buildChannelEndpoints(settings.updateChannel, settings.workerUrl);
+      bridge
+        .fetchHotJson<ChangelogEntry[]>(
+          endpoints.changelogUrl,
+          'changelog',
+          (d) => Array.isArray(d) && d.length > 0,
+        )
+        .then((res) => {
+          if (res.data) setChangelogEntries(res.data);
+        })
+        .catch(() => {});
     }
     const intervalMs = settings.autoRefreshIntervalHours * 3600 * 1000;
     if (intervalMs > 0) {
@@ -300,7 +315,7 @@ export function App() {
                 BETA
               </span>
               <span>
-                当前为 <strong>v0.1.0-beta 测试版</strong>，界面与参数持续打磨中。每次修改游戏文件前均会弹出确认并按日期自动备份。
+                当前为 <strong>v{APP_VERSION}-beta 测试版</strong>，界面与参数持续打磨中。每次修改游戏文件前均会弹出确认并按日期自动备份。
               </span>
             </div>
             <button
@@ -357,7 +372,7 @@ export function App() {
                   />
                 )}
                 {activeTab === 'matches' && <MatchesPage onToast={pushToast} />}
-                {activeTab === 'news' && <NewsMetaPage />}
+                {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'stats' && (
                   <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
@@ -437,7 +452,7 @@ export function App() {
       <ChangelogModal
         open={changelogOpen}
         onClose={() => setChangelogOpen(false)}
-        entries={rawChangelog as ChangelogEntry[]}
+        entries={changelogEntries}
         currentVersion={APP_VERSION}
       />
 

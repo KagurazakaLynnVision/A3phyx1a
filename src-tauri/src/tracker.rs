@@ -19,14 +19,14 @@ pub struct TrackerStatus {
 
 #[derive(Clone)]
 pub struct TrackerState {
-    running: Arc<AtomicBool>,
+    active_cancel: Arc<Mutex<Option<Arc<AtomicBool>>>>,
     status: Arc<Mutex<TrackerStatus>>,
 }
 
 impl Default for TrackerState {
     fn default() -> Self {
         Self {
-            running: Arc::new(AtomicBool::new(false)),
+            active_cancel: Arc::new(Mutex::new(None)),
             status: Arc::new(Mutex::new(TrackerStatus {
                 active: false,
                 uid: String::new(),
@@ -41,12 +41,22 @@ impl Default for TrackerState {
 
 impl TrackerState {
     pub fn get_status(&self) -> TrackerStatus {
-        self.status.lock().unwrap().clone()
+        self.status
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     pub fn stop(&self) {
-        self.running.store(false, Ordering::SeqCst);
-        let mut st = self.status.lock().unwrap();
+        if let Some(flag) = self
+            .active_cancel
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+        {
+            flag.store(true, Ordering::SeqCst);
+        }
+        let mut st = self.status.lock().unwrap_or_else(|e| e.into_inner());
         st.active = false;
     }
 
@@ -58,38 +68,48 @@ impl TrackerState {
         api_key: String,
         interval_sec: u64,
     ) {
-        self.stop();
-        self.running.store(true, Ordering::SeqCst);
+        let cancel = Arc::new(AtomicBool::new(false));
         {
-            let mut st = self.status.lock().unwrap();
+            let mut slot = self.active_cancel.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(prev) = slot.replace(cancel.clone()) {
+                prev.store(true, Ordering::SeqCst);
+            }
+        }
+        {
+            let mut st = self.status.lock().unwrap_or_else(|e| e.into_inner());
             st.active = true;
             st.uid = uid.clone();
             st.platform = platform.clone();
             st.last_rp = None;
         }
 
-        let running_flag = self.running.clone();
         let status_arc = self.status.clone();
         let poll_secs = interval_sec.max(20);
 
-        tokio::spawn(async move {
+        tauri::async_runtime::spawn(async move {
             let mut prev_rp: Option<i64> = None;
             let mut prev_state = String::new();
 
-            while running_flag.load(Ordering::SeqCst) {
+            while !cancel.load(Ordering::SeqCst) {
                 let proc_status = hardware::detect_apex_process();
+                if cancel.load(Ordering::SeqCst) {
+                    break;
+                }
                 {
-                    let mut st = status_arc.lock().unwrap();
+                    let mut st = status_arc.lock().unwrap_or_else(|e| e.into_inner());
                     st.game_running = proc_status.running;
                     st.last_poll = Some(chrono::Local::now().format("%H:%M:%S").to_string());
                 }
 
                 if proc_status.running && !api_key.trim().is_empty() && !uid.trim().is_empty() {
                     if let Ok(res) = als::search_player(&uid, &platform, &api_key).await {
+                        if cancel.load(Ordering::SeqCst) {
+                            break;
+                        }
                         let cur_rp = res.player.rp;
                         let cur_state = res.player.state.clone();
+                        let mut persisted_ok = true;
 
-                        // Detect returning from a match or RP change and log into SQLite
                         if let Some(old_rp) = prev_rp {
                             if cur_rp != old_rp && (prev_state == "inMatch" || cur_state != "inMatch") {
                                 let delta = cur_rp - old_rp;
@@ -103,18 +123,28 @@ impl TrackerState {
                                     kills_delta: None,
                                     damage_delta: None,
                                 };
-                                let _ = db::insert_match(&app_dir, &rec);
+                                if db::insert_match(&app_dir, &rec).is_err() {
+                                    // Keep prev_rp unchanged so the next poll retries persisting this delta.
+                                    persisted_ok = false;
+                                }
                             }
                         }
 
-                        prev_rp = Some(cur_rp);
-                        prev_state = cur_state;
-                        let mut st = status_arc.lock().unwrap();
+                        if persisted_ok {
+                            prev_rp = Some(cur_rp);
+                            prev_state = cur_state;
+                        }
+                        let mut st = status_arc.lock().unwrap_or_else(|e| e.into_inner());
                         st.last_rp = Some(cur_rp);
                     }
                 }
 
-                tokio::time::sleep(Duration::from_secs(poll_secs)).await;
+                for _ in 0..poll_secs {
+                    if cancel.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                }
             }
         });
     }

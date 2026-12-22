@@ -12,6 +12,9 @@ import {
   ExternalLink,
   KeyRound,
   Lock,
+  Play,
+  Square,
+  RefreshCw,
 } from 'lucide-react';
 import {
   AppSettings,
@@ -19,6 +22,7 @@ import {
   PlayerSnapshot,
   SavedPlayer,
   SteamAccount,
+  TrackerStatus,
   bridge,
   loadSavedPlayers,
   saveSavedPlayers,
@@ -45,6 +49,17 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   const [localSteamAccounts, setLocalSteamAccounts] = useState<SteamAccount[]>([]);
   const [bindUidInput, setBindUidInput] = useState('');
   const [bindLabelInput, setBindLabelInput] = useState('');
+  const [trackerStatus, setTrackerStatus] = useState<TrackerStatus>({
+    active: false,
+    uid: '',
+    platform: 'PC',
+    lastRp: null,
+    lastPoll: null,
+    gameRunning: false,
+  });
+  const [trackerTargetUid, setTrackerTargetUid] = useState(() => loadSavedPlayers()[0]?.uid ?? '');
+  const [trackerBusy, setTrackerBusy] = useState(false);
+  const lastSeenRpRef = useRef<number | null>(null);
 
   const toSteam64 = (steamId3: string): string => {
     try {
@@ -96,15 +111,68 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
     handleSearch('Kisssshot', 'PC');
     bridge.getMatchHistory().then(setHistory);
     bridge.getGameProcessStatus().then(setGameStatus);
+    bridge.getTrackerStatus().then((st) => {
+      setTrackerStatus(st);
+      lastSeenRpRef.current = st.lastRp;
+      if (st.uid) setTrackerTargetUid(st.uid);
+    }).catch(() => {});
     bridge.listSteamAccounts().then((r) => setLocalSteamAccounts(r.accounts)).catch(() => {});
   }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
       bridge.getGameProcessStatus().then(setGameStatus);
+      bridge.getTrackerStatus().then((st) => {
+        setTrackerStatus(st);
+        if (st.lastRp !== null && lastSeenRpRef.current !== null && st.lastRp !== lastSeenRpRef.current) {
+          bridge.getMatchHistory().then(setHistory).catch(() => {});
+        }
+        lastSeenRpRef.current = st.lastRp;
+      }).catch(() => {});
     }, 15_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      chartInstance.current?.dispose();
+      chartInstance.current = null;
+    };
+  }, []);
+
+  const handleToggleAutoTracker = async () => {
+    setTrackerBusy(true);
+    try {
+      if (trackerStatus.active) {
+        const st = await bridge.stopAutoTracker();
+        setTrackerStatus(st);
+        onToast('已停止自动追分轮询', 'info');
+        return;
+      }
+      const chosenSaved = savedPlayers.find((p) => p.uid === trackerTargetUid);
+      const targetUid = (trackerTargetUid || player?.uid || query).trim();
+      const targetPlatform = chosenSaved?.platform ?? player?.platform ?? platform;
+      if (!targetUid) {
+        onToast('请先选择或输入要追踪的玩家 UID / ID', 'warning');
+        return;
+      }
+      if (!settings.alsApiKey.trim()) {
+        onToast('请先在右下角「设置」中填入免费 ALS API Key，否则桌面端无法轮询实时 RP', 'warning');
+      }
+      const st = await bridge.startAutoTracker(
+        targetUid,
+        targetPlatform,
+        settings.alsApiKey.trim(),
+        Math.max(20, settings.autoTrackIntervalSec || 45),
+      );
+      setTrackerStatus(st);
+      onToast(`已开启后台自动追分（${targetUid} · 每 ${Math.max(20, settings.autoTrackIntervalSec || 45)}s 轮询）`, 'success');
+    } catch (e) {
+      onToast(`切换自动追分失败：${String(e)}`, 'warning');
+    } finally {
+      setTrackerBusy(false);
+    }
+  };
 
   // Render ECharts RP trend chart
   useEffect(() => {
@@ -248,6 +316,79 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
           <Activity className="h-3.5 w-3.5" />
           {gameStatus.running ? `监测到 ${gameStatus.exeName} 运行中` : '待机监测（启动游戏后自动轮询）'}
         </div>
+      </div>
+
+      {/* Auto Tracker Controls */}
+      <div className="gemini-surface rounded-3xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{
+                backgroundColor: trackerStatus.active ? 'var(--success-soft)' : 'var(--bg-card-subtle)',
+                color: trackerStatus.active ? 'var(--success)' : 'var(--text-secondary)',
+              }}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${trackerStatus.active ? 'animate-pulse' : ''}`}
+                style={{ backgroundColor: trackerStatus.active ? 'var(--success)' : 'var(--text-muted)' }}
+              />
+              {trackerStatus.active ? '后台自动追分中' : '自动追分已暂停'}
+            </span>
+
+            <select
+              value={trackerTargetUid}
+              onChange={(e) => setTrackerTargetUid(e.target.value)}
+              disabled={trackerStatus.active}
+              className="rounded-xl border px-2.5 py-1.5 text-xs outline-none disabled:opacity-60"
+              style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+            >
+              {savedPlayers.map((sp) => (
+                <option key={sp.uid} value={sp.uid}>
+                  {sp.name} ({sp.uid})
+                </option>
+              ))}
+              {player && !savedPlayers.some((sp) => sp.uid === player.uid) && (
+                <option value={player.uid}>
+                  {player.name} ({player.uid})
+                </option>
+              )}
+            </select>
+
+            <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              轮询间隔 {Math.max(20, settings.autoTrackIntervalSec || 45)}s
+              {trackerStatus.lastPoll ? ` · 上次检测 ${trackerStatus.lastPoll}` : ''}
+              {trackerStatus.lastRp !== null ? ` · 最新 RP ${trackerStatus.lastRp}` : ''}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => bridge.getMatchHistory().then(setHistory).catch(() => {})}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+              title="刷新本地 SQLite 对局记录"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleAutoTracker}
+              disabled={trackerBusy}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{ backgroundColor: trackerStatus.active ? 'var(--danger)' : 'var(--accent)' }}
+            >
+              {trackerStatus.active ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {trackerStatus.active ? '停止追分' : '开启自动追分'}
+            </button>
+          </div>
+        </div>
+        {!settings.alsApiKey.trim() && (
+          <div className="mt-2 text-[11px]" style={{ color: 'var(--warning)' }}>
+            提示：尚未在「设置」中填入免费 ALS API Key；未配置时仅检测游戏进程状态，不会写入实时 RP 变更。
+          </div>
+        )}
       </div>
 
       {/* Search bar */}
