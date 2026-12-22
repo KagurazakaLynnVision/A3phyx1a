@@ -290,7 +290,7 @@ export function getFreshnessInfo(dateStr: string): {
   }
   const ageDays = Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24));
   if (ageDays <= 30) {
-    return { label: '近期核验', tone: 'fresh' };
+    return { label: '近期更新', tone: 'fresh' };
   }
   if (ageDays <= 120) {
     return { label: `${ageDays} 天前`, tone: 'normal' };

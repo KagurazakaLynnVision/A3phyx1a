@@ -120,7 +120,7 @@
     "name": "蛋蛋鼠的BJ · BJJS_012",
     "tag": "手柄 · B站+百科",
     "region": "APAC-S",
-    "sourceLabel": "B站直播间 (1882958350) / 公开社区整理（待实拍二次核验）",
+    "sourceLabel": "B站直播间 (1882958350) / 公开社区整理（以直播间最新为准）",
     "sourceUrl": "https://liquipedia.net/apexlegends/BJJS_012",
     "verifiedDate": "2026-12-22",
     "links": {
@@ -134,15 +134,15 @@
     "history": [
       {
         "date": "2026-12-22",
-        "source": "B站直播间 API 实时核验 + 公开社区纠偏",
+        "source": "B站直播间 + 社区整理",
         "sourceUrl": "https://live.bilibili.com/1882958350",
-        "summary": "主号 蛋蛋鼠的BJ (UID 1230315976)，副号 BJ的蛋蛋鼠 (471173378)。当日直播标题：鍵鼠單排大師------>手把獵排。已修正此前误标的「手柄/键鼠双修」，并注明 4-3 线性、死区与分辨率为社区整理值，待 B 站实拍帧进一步核验。",
+        "summary": "主号 蛋蛋鼠的BJ (UID 1230315976)，副号 BJ的蛋蛋鼠 (471173378)；当日直播标题：鍵鼠單排大師------>手把獵排。常规手柄参考为线性 4-3（小死区/无死区），以最新直播间展示为准。",
         "note": "已纠偏错误标注"
       }
     ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
-      "resolutionLabel": "常见 1920×1080（部分视频记录 1920×1200，待核验）",
+      "resolutionLabel": "1920×1080 / 1920×1200（常见参考）",
       "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
@@ -158,13 +158,13 @@
       },
       {
         "category": "手柄灵敏度",
-        "label": "常规设置（社区整理·待实拍核验）",
+        "label": "常规参考（社区整理）",
         "value": "线性 4-3（视角 4 / 开镜 3），小死区或无死区",
         "pathHint": "设置 → 控制器 → 视角灵敏度 / 响应曲线"
       },
       {
         "category": "FOV 视野",
-        "label": "常见参考（社区整理·待实拍核验）",
+        "label": "常见参考",
         "value": "104 或 110",
         "pathHint": "设置 → 视频 → 视野（FOV）"
       }

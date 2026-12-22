@@ -102,20 +102,20 @@ function getStalenessBadge(dateStr: string): { label: string; color: string; bg:
   if (!Number.isFinite(days) || days < 0) return null;
   if (days >= 365) {
     return {
-      label: `距今约 ${Math.floor(days / 365)} 年 · 数据较旧`,
+      label: `约 ${Math.floor(days / 365)} 年前记录`,
       color: 'var(--danger)',
       bg: 'var(--danger-soft)',
     };
   }
   if (days >= 180) {
     return {
-      label: `距今约 ${Math.floor(days / 30)} 个月 · 请核验`,
+      label: `约 ${Math.floor(days / 30)} 个月前更新`,
       color: 'var(--warning)',
       bg: 'var(--warning-soft)',
     };
   }
   return {
-    label: '近期核验',
+    label: '近期更新',
     color: 'var(--success)',
     bg: 'var(--success-soft)',
   };
@@ -411,7 +411,7 @@ export function PlayerDetailModal({
                               ，现效力 / 登记于战队 <strong style={{ color: 'var(--text-primary)' }}>{teamText}</strong>
                             </>
                           ) : null}
-                          。本页参数整理自公开来源并按百科格式留档核验（最后更新：<span className="font-mono">{updatedAt}</span>）
+                          。本页参数整理自公开来源并按百科格式整理归档（最后更新：<span className="font-mono">{updatedAt}</span>）
                           {refs[0] && (
                             <button
                               type="button"
@@ -554,13 +554,13 @@ export function PlayerDetailModal({
                               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
                             >
                               <Calendar className="h-3 w-3 opacity-70" />
-                              核验于 {updatedAt}
+                              记录于 {updatedAt}
                             </span>
                           </div>
                           <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                                仅展示经公开来源核验的启动项
+                                仅收录选手公开的启动项
                               </span>
                               {target.profile.autoApply.launchOptions.trim() && (
                                 <button

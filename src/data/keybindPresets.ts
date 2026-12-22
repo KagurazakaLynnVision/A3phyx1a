@@ -189,7 +189,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
     id: 'apex_jr',
     name: 'Apex-JR · JonnyR',
     tag: 'B站视频实拍',
-    sourceLabel: 'B站 BV1gx421k7iz（顶部移动栏未滚动到，仅列出已核验项）',
+    sourceLabel: 'B站 BV1gx421k7iz（顶部移动栏未滚动到，仅列出视频已展示项）',
     sourceUrl: 'https://www.bilibili.com/video/BV1gx421k7iz',
     verifiedDate: '2024-03',
     note: '亮色高亮键为 JR 区别于默认的标志性改键（F 大电 / C 小电 / T 大血 / 5 小血 / LALT 生存 / 4 手雷）。',
@@ -222,7 +222,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
     sourceLabel: 'ProSettings 公开键位',
     sourceUrl: 'https://prosettings.net/players/yukaf/',
     verifiedDate: '2026-09',
-    note: '仅收录 ProSettings 公开核验的核心改键（F 互动 / 侧键小电 / LALT 大电）。',
+    note: '仅收录 ProSettings 公开的核心改键（F 互动 / 侧键小电 / LALT 大电）。',
     mouseSettings: [
       { labelEn: 'DPI / Sensitivity', labelCn: 'DPI / 灵敏度参考', value: '1600 / 0.7' },
     ],
