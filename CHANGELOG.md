@@ -2,6 +2,18 @@
 
 按发布时间倒序整理，内容见[应用内更新日志](presets/changelog.json)和 [GitHub Releases](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)。**Gemini** 与 **Astra** 协助起草文档、审查代码和更新实现。
 
+## v0.1.4-beta · 2026-12-22
+
+- Windows 自动追分可选零注入抓取结算页，支持手动补图，在弹窗中查看原图和 RP 变动。
+- 武器详情弹窗展示真实侧边轮廓和 ApexLens TTK/DPS 表。
+- 新增 28 位传奇立绘与 7 个段位的选取率专栏。
+- 更新 10 位 B 站主播的真实头像。
+- 归档 9 条 B 站视频，新增 3 位手柄选手。
+- 动态随选手切换，数据缺失或过久时显示提醒。
+- 提供 19 项系统与电源优化，支持安全备份和还原 HKCU 设置。
+- 标红 `fps_max` 279–300 区间。
+- 重新分组导航，移除演示计分板。
+
 ## v0.1.3-beta · 2026-12-22
 
 [发布页](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.3) · [ffbdba2](https://github.com/KagurazakaLynnVision/A3phyx1a/commit/ffbdba2) · [v0.1.2...v0.1.3](https://github.com/KagurazakaLynnVision/A3phyx1a/compare/v0.1.2...v0.1.3)

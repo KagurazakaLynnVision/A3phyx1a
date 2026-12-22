@@ -3,6 +3,7 @@ mod db;
 mod hardware;
 mod keybinds;
 mod nvidia;
+mod screenshot;
 mod steam;
 mod system_tweaks;
 mod tracker;
@@ -112,7 +113,11 @@ fn get_match_history(
     let conn = db::open_db(&dir)?;
     let platform = platform.as_deref().unwrap_or_default();
     let uid = uid.as_deref().unwrap_or_default();
-    db::get_matches(&conn, platform, uid, limit.unwrap_or(200))
+    let mut rows = db::get_matches(&conn, platform, uid, limit.unwrap_or(200))?;
+    for row in &mut rows {
+        row.screenshot_path = row.screenshot_path.take().filter(|name| screenshot::resolve(&dir, name).is_ok());
+    }
+    Ok(rows)
 }
 
 #[tauri::command]
@@ -126,6 +131,9 @@ fn record_match(
     let conn = db::open_db(&dir)?;
     let platform = platform.as_deref().unwrap_or_default();
     let uid = uid.as_deref().unwrap_or_default();
+    if let Some(name) = &record.screenshot_path {
+        screenshot::resolve(&dir, name)?;
+    }
     db::insert_match(&conn, platform, uid, &record)?;
     db::get_matches(&conn, platform, uid, 200)
 }
@@ -157,6 +165,47 @@ fn get_game_process_status() -> hardware::GameProcessStatus {
     hardware::detect_apex_process()
 }
 
+async fn attach_image(
+    app: tauri::AppHandle, platform: String, uid: String, match_id: i64, data: Option<String>,
+) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let conn = db::open_db(&dir)?;
+        let exists: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM matches WHERE id=?1 AND platform=?2 AND uid=?3)",
+            rusqlite::params![match_id, platform.trim(), uid.trim()], |row| row.get(0),
+        ).map_err(|e| e.to_string())?;
+        if !exists { return Err("未找到该账号的对局".to_string()); }
+        let name = match data {
+            Some(raw) => screenshot::save_screenshot_bytes(&dir, &screenshot::decode(&raw)?)?,
+            None => screenshot::capture(&dir)?,
+        };
+        db::attach_match_screenshot(&conn, &platform, &uid, match_id, &name)?;
+        Ok(name)
+    }).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn capture_match_screenshot(
+    app: tauri::AppHandle, platform: String, uid: String, match_id: i64,
+) -> Result<String, String> {
+    attach_image(app, platform, uid, match_id, None).await
+}
+
+#[tauri::command]
+async fn upload_match_screenshot(
+    app: tauri::AppHandle, platform: String, uid: String, match_id: i64, data_base64: String,
+) -> Result<String, String> {
+    attach_image(app, platform, uid, match_id, Some(data_base64)).await
+}
+
+#[tauri::command]
+async fn get_match_screenshot(app: tauri::AppHandle, filename: String) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || screenshot::read_screenshot_data_url(&dir, &filename))
+        .await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn start_auto_tracker(
     app: tauri::AppHandle,
@@ -165,9 +214,10 @@ fn start_auto_tracker(
     platform: String,
     api_key: String,
     interval_sec: u64,
+    auto_capture: Option<bool>,
 ) -> Result<tracker::TrackerStatus, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    state.start(dir, uid, platform, api_key, interval_sec);
+    state.start(dir, uid, platform, api_key, interval_sec, auto_capture.unwrap_or(false));
     Ok(state.get_status())
 }
 
@@ -249,6 +299,9 @@ pub fn run() {
             record_match,
             clear_match_history,
             get_game_process_status,
+            capture_match_screenshot,
+            upload_match_screenshot,
+            get_match_screenshot,
             start_auto_tracker,
             stop_auto_tracker,
             get_tracker_status,

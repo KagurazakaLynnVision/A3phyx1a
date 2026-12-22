@@ -87,7 +87,10 @@ export interface PlayerSnapshot {
   timestamp: string;
 }
 
+export type NewMatchRecord = Omit<MatchRecord, 'id'>;
+
 export interface MatchRecord {
+  screenshotPath?: string | null;
   id: number;
   timestamp: string;
   mapName: string;
@@ -895,9 +898,47 @@ export const bridge = {
     }
   },
 
+  async captureMatchScreenshot(platform: string, uid: string, matchId: number): Promise<string> {
+    if (!isTauri()) throw new Error('仅 Windows 桌面端支持抓拍');
+    return invoke('capture_match_screenshot', { platform, uid, matchId });
+  },
+
+  async uploadMatchScreenshot(platform: string, uid: string, matchId: number, dataBase64: string): Promise<string> {
+    if (isTauri()) return invoke('upload_match_screenshot', { platform, uid, matchId, dataBase64 });
+    const raw = dataBase64.replace(/^data:image\/(png|jpeg);base64,/, '');
+    if (raw.length > 11184812 || atob(raw).length > 8388608) throw new Error('截图超过 8 MB');
+    const type = raw.startsWith('iVBORw0KGgo') ? 'png' : raw.startsWith('/9j/') ? 'jpeg' : null;
+    if (!type) throw new Error('请上传 PNG 或 JPEG 图片');
+    const rows = await this.getMatchHistory(platform, uid);
+    const row = rows.find(r => r.id === matchId);
+    if (!row) throw new Error('未找到对局');
+    const key = 'apex-shot-' + crypto.randomUUID();
+    const previous = row.screenshotPath;
+    localStorage.setItem(key, `data:image/${type};base64,${raw}`);
+    row.screenshotPath = key;
+    try {
+      localStorage.setItem(historyKey(platform, uid), JSON.stringify(rows));
+    } catch (error) {
+      localStorage.removeItem(key);
+      throw error;
+    }
+    if (previous?.startsWith('apex-shot-')) localStorage.removeItem(previous);
+    return key;
+  },
+
+  async getMatchScreenshot(filename: string): Promise<string> {
+    if (isTauri()) return invoke('get_match_screenshot', { filename });
+    const url = filename.startsWith('apex-shot-') && localStorage.getItem(filename);
+    if (!url || !/^data:image\/(png|jpeg);base64,/.test(url)) throw new Error('截图不存在');
+    return url;
+  },
+
   async clearMatchHistory(platform: string, uid: string): Promise<number> {
     if (isTauri()) return invoke<number>('clear_match_history', { platform, uid });
     const records = await this.getMatchHistory(platform, uid);
+    for (const row of records) {
+      if (row.screenshotPath?.startsWith('apex-shot-')) localStorage.removeItem(row.screenshotPath);
+    }
     localStorage.removeItem(historyKey(platform, uid));
     return records.length;
   },
@@ -909,7 +950,7 @@ export const bridge = {
     return { running: false, exeName: null };
   },
 
-  async recordMatchSnapshot(record: Omit<MatchRecord, 'id'>, platform?: string, uid?: string): Promise<MatchRecord[]> {
+  async recordMatchSnapshot(record: NewMatchRecord, platform?: string, uid?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
       return invoke('record_match_snapshot', { record, platform, uid });
     }
@@ -1226,6 +1267,7 @@ export const bridge = {
     platform: string,
     apiKey: string,
     intervalSec: number,
+    autoCapture = false,
   ): Promise<TrackerStatus> {
     if (isTauri()) {
       return invoke<TrackerStatus>('start_auto_tracker', {
@@ -1233,6 +1275,7 @@ export const bridge = {
         platform,
         apiKey,
         intervalSec,
+        autoCapture,
       });
     }
     const status: TrackerStatus = {

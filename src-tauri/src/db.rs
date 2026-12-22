@@ -14,6 +14,8 @@ pub struct MatchRecord {
     pub rp_after: i64,
     pub rp_delta: i64,
     pub kills_delta: Option<i64>,
+    #[serde(default)]
+    pub screenshot_path: Option<String>,
     pub damage_delta: Option<i64>,
 }
 
@@ -27,6 +29,8 @@ pub struct NewMatchRecord {
     pub rp_after: i64,
     pub rp_delta: i64,
     pub kills_delta: Option<i64>,
+    #[serde(default)]
+    pub screenshot_path: Option<String>,
     pub damage_delta: Option<i64>,
 }
 
@@ -55,6 +59,7 @@ pub fn open_db(app_dir: &Path) -> Result<Connection, String> {
         rows.collect::<rusqlite::Result<Vec<_>>>().map_err(|e| e.to_string())?
     };
     for (name, sql) in [
+        ("screenshot_path", "ALTER TABLE matches ADD COLUMN screenshot_path TEXT"),
         ("platform", "ALTER TABLE matches ADD COLUMN platform TEXT NOT NULL DEFAULT 'legacy'"),
         ("uid", "ALTER TABLE matches ADD COLUMN uid TEXT NOT NULL DEFAULT ''"),
     ] {
@@ -73,9 +78,9 @@ pub fn get_matches(
 ) -> Result<Vec<MatchRecord>, String> {
     let mut stmt = conn
         .prepare(
-            "SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
+            "SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta, screenshot_path
              FROM (
-               SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
+               SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta, screenshot_path
                FROM matches
                WHERE (?1 = '' AND ?2 = '') OR (platform = ?1 AND uid = ?2)
                ORDER BY id DESC LIMIT ?3
@@ -93,6 +98,7 @@ pub fn get_matches(
                 rp_after: row.get(5)?,
                 rp_delta: row.get(6)?,
                 kills_delta: row.get(7)?,
+                screenshot_path: row.get(9)?,
                 damage_delta: row.get(8)?,
             })
         })
@@ -107,10 +113,10 @@ pub fn get_matches(
 
 pub fn insert_match(
     conn: &Connection, platform: &str, uid: &str, rec: &NewMatchRecord,
-) -> Result<(), String> {
+) -> Result<i64, String> {
     conn.execute(
-        "INSERT INTO matches (timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta, platform, uid)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        "INSERT INTO matches (timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta, platform, uid, screenshot_path)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         params![
             rec.timestamp,
             rec.map_name,
@@ -122,9 +128,21 @@ pub fn insert_match(
             rec.damage_delta,
             if platform.trim().is_empty() { "legacy" } else { platform.trim() },
             uid.trim(),
+            rec.screenshot_path,
         ],
     )
     .map_err(|e| e.to_string())?;
+    Ok(conn.last_insert_rowid())
+}
+
+pub fn attach_match_screenshot(
+    conn: &Connection, platform: &str, uid: &str, match_id: i64, filename: &str,
+) -> Result<(), String> {
+    let changed = conn.execute(
+        "UPDATE matches SET screenshot_path = ?1 WHERE id = ?2 AND platform = ?3 AND uid = ?4",
+        params![filename, match_id, platform.trim(), uid.trim()],
+    ).map_err(|e| e.to_string())?;
+    if changed != 1 { return Err("未找到该账号的对局".into()); }
     Ok(())
 }
 

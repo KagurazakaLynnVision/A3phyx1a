@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
 import {
+  Camera,
   Search,
   UserPlus,
   Trash2,
@@ -24,6 +25,7 @@ import {
   SteamAccount,
   TrackerStatus,
   bridge,
+  isTauri,
   loadSavedPlayers,
   saveSavedPlayers,
 } from '../lib/tauriBridge';
@@ -64,6 +66,31 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     ?? (trackerStatus.uid && trackerStatus.uid === trackerTargetUid ? trackerStatus : savedPlayers[0]);
   const historyPlatform = historyPlayer?.platform;
   const historyUid = historyPlayer?.uid;
+  const [autoCapture, setAutoCapture] = useState(() => localStorage.getItem('apex-auto-capture') === 'true');
+  const [viewer, setViewer] = useState<{ match: MatchRecord; url: string } | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (viewer) dialog.current?.showModal();
+  }, [viewer]);
+
+  async function attach(match: MatchRecord, file: File) {
+    if (!historyPlatform || !historyUid) return;
+    try {
+      if (file.size > 8388608) throw new Error('截图超过 8 MB');
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      const screenshotPath = await bridge.uploadMatchScreenshot(historyPlatform, historyUid, match.id, data);
+      setHistory(rows => rows.map(row => row.id === match.id ? { ...row, screenshotPath } : row));
+      onToast('已保存结算图', 'success');
+    } catch (err) {
+      onToast(String(err), 'warning');
+    }
+  }
+
   const [trackerBusy, setTrackerBusy] = useState(false);
   const lastSeenRpRef = useRef<number | null>(null);
 
@@ -224,6 +251,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         targetPlatform,
         settings.alsApiKey.trim(),
         Math.max(20, settings.autoTrackIntervalSec || 45),
+        autoCapture,
       );
       setTrackerStatus(st);
       onToast(`已开启后台自动追分（${targetUid} · 每 ${Math.max(20, settings.autoTrackIntervalSec || 45)}s 轮询）`, 'success');
@@ -446,6 +474,19 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
             </span>
           </div>
 
+          <div className="space-y-1 text-xs">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" role="switch" checked={autoCapture}
+                disabled={trackerBusy || trackerStatus.active || !isTauri()}
+                onChange={e => {
+                  localStorage.setItem('apex-auto-capture', String(e.target.checked));
+                  setAutoCapture(e.target.checked);
+                }} />
+              自动抓取结算页截图
+            </label>
+            <p className="text-[11px] text-[var(--text-muted)]">Windows · 保存整个主屏幕到本机 · 停止追分后可修改</p>
+            <p className="text-[11px] text-[var(--text-muted)]">推荐将游戏设为「无边框窗口」以避免全屏黑屏</p>
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -831,6 +872,26 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         )}
       </div>
 
+      {viewer && (
+        <dialog ref={dialog} role="dialog" aria-modal="true" aria-label="对局结算图"
+          onClose={() => setViewer(null)}
+          onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
+          className="m-auto w-[94vw] max-w-6xl rounded-3xl border border-white/20 bg-slate-950/80 p-0 text-white shadow-2xl backdrop-blur-xl backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+          <div className="p-4">
+            <header className="mb-3 flex items-center justify-between gap-3 text-sm">
+              <div className="flex flex-wrap gap-x-5 gap-y-1">
+                <strong>结算图</strong>
+                <span>{viewer.match.timestamp}</span><span>{viewer.match.mapName}</span>
+                <span>RP 变动 {viewer.match.rpDelta > 0 ? '+' : ''}{viewer.match.rpDelta}</span>
+                <span>结算 RP {viewer.match.rpAfter}</span>
+              </div>
+              <button className="shrink-0 rounded-full bg-white/10 px-3 py-1 hover:bg-white/20"
+                onClick={() => dialog.current?.close()}>关闭</button>
+            </header>
+            <img className="max-h-[76vh] w-full rounded-2xl object-contain" src={viewer.url} alt="对局结算截图" />
+          </div>
+        </dialog>
+      )}
       {/* Match log table */}
       <div className="gemini-surface overflow-hidden rounded-3xl">
         <div className="border-b px-5 py-3 text-xs font-semibold" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
@@ -846,6 +907,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                 <th className="px-4 py-2.5 font-medium">变动</th>
                 <th className="px-4 py-2.5 font-medium">结算 RP</th>
                 <th className="px-5 py-2.5 font-medium">击杀 / 伤害增量</th>
+                <th className="px-4 py-2.5 font-medium">截图</th>
               </tr>
             </thead>
             <tbody>
@@ -862,6 +924,23 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                   </td>
                   <td className="px-5 py-2.5 font-mono">
                     {m.killsDelta ?? '--'} / {m.damageDelta ?? '--'}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-2.5">
+                    {m.screenshotPath && (
+                      <button className="mr-3 inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-1 text-white hover:brightness-110"
+                        onClick={() => bridge.getMatchScreenshot(m.screenshotPath!)
+                          .then(url => setViewer({ match: m, url })).catch(err => onToast(String(err), 'warning'))}>
+                        <Camera size={13} />结算图
+                      </button>
+                    )}
+                    <label className="cursor-pointer rounded opacity-70 hover:opacity-100 focus-within:ring-2">
+                      补图
+                      <input type="file" className="sr-only" accept="image/png,image/jpeg" onChange={e => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) void attach(m, file);
+                      }} />
+                    </label>
                   </td>
                 </tr>
               ))}
