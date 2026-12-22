@@ -250,6 +250,50 @@ export function PlayerDetailModal({
                               ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
+                          {target.profile.links.liveRoomUrl && (
+                            <a
+                              href={target.profile.links.liveRoomUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--success)', backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+                            >
+                              B站直播间 <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.twitch && (
+                            <a
+                              href={target.profile.links.twitch}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: '#9146ff' }}
+                            >
+                              Twitch <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.youtube && (
+                            <a
+                              href={target.profile.links.youtube}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              YouTube <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
+                          {target.profile.links.huya && (
+                            <a
+                              href={target.profile.links.huya}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              虎牙直播 <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
                           {target.profile.links.douyu && (
                             <a
                               href={target.profile.links.douyu}

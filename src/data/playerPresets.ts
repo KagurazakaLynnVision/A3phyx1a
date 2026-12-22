@@ -41,7 +41,11 @@ export interface PlayerArchiveSnapshot {
 
 export interface PlayerProfileLinks {
   bilibili?: string;
+  bilibiliUid?: string;
   bilibiliLabel?: string;
+  liveRoomUrl?: string;
+  twitch?: string;
+  youtube?: string;
   liquipedia?: string;
   algs?: string;
   douyu?: string;

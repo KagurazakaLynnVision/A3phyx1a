@@ -230,3 +230,27 @@ input[type="range"].gemini-slider::-webkit-slider-thumb {
 input[type="range"].gemini-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
 }
+
+/* Low-overhead Game Mode: auto-activated when Apex Legends is running to protect FPS */
+.game-mode .gemini-surface,
+.game-mode .liquid-glass,
+.game-mode .liquid-glass-pill,
+.game-mode .liquid-glass-sidebar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.game-mode .gemini-surface-interactive:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.game-mode .gemini-ambient {
+  background-image: none !important;
+}
+
+.game-mode .liquid-glass-pill::before {
+  display: none !important;
+}

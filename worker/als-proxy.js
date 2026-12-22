@@ -45,11 +45,43 @@ export default {
     } else if (url.pathname === '/presets/liquipedia_players.json') {
       target = `${rawBase}/presets/liquipedia_players.json`;
       ttl = 1800;
+    } else if (url.pathname === '/live/bilibili') {
+      const uidsParam = (url.searchParams.get('uids') || '').trim();
+      const uids = uidsParam
+        .split(',')
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0)
+        .slice(0, 50);
+      if (uids.length === 0) {
+        return new Response(JSON.stringify({ data: {} }), {
+          headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      }
+      const biliResp = await fetch(
+        'https://api.live.bilibili.com/room/v1/Room/get_status_info_by_uids',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': 'ApexStudio/0.1.0',
+          },
+          body: JSON.stringify({ uids }),
+        },
+      );
+      const body = await biliResp.text();
+      return new Response(body, {
+        status: biliResp.status,
+        headers: {
+          ...cors,
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=30',
+        },
+      });
     } else {
       return new Response(
         JSON.stringify({
           error:
-            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, /presets/players.json, or /presets/liquipedia_players.json.',
+            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, /presets/players.json, /presets/liquipedia_players.json, or /live/bilibili?uids=...',
         }),
         {
           status: 404,

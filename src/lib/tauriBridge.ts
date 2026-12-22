@@ -133,6 +133,16 @@ export interface SinglePlayerRefreshResult {
   error?: string;
 }
 
+export interface BiliLiveInfo {
+  uid: string;
+  uname: string;
+  roomId: number;
+  liveStatus: 0 | 1 | 2;
+  title: string;
+  areaName: string;
+  online: number;
+}
+
 export interface AppUpdateInfo {
   currentVersion: string;
   latestVersion: string;
@@ -953,6 +963,54 @@ export const bridge = {
         error: String(err),
       };
     }
+  },
+
+  async checkBilibiliLiveStatuses(
+    uids: string[],
+    workerUrl: string,
+  ): Promise<Record<string, BiliLiveInfo>> {
+    const cleanUids = uids
+      .map((u) => u.trim())
+      .filter((u) => /^\d+$/.test(u));
+    if (cleanUids.length === 0) return {};
+
+    let rawJson: { data?: Record<string, Record<string, unknown>> } | null = null;
+    try {
+      if (isTauri()) {
+        rawJson = await invoke('check_bilibili_live_status', {
+          uids: cleanUids.map((u) => Number(u)),
+        });
+      } else {
+        const cleanWorker = workerUrl.trim().replace(/\/$/, '');
+        if (cleanWorker) {
+          const resp = await fetch(
+            `${cleanWorker}/live/bilibili?uids=${encodeURIComponent(cleanUids.join(','))}`,
+            { cache: 'no-store' },
+          );
+          if (resp.ok) rawJson = await resp.json();
+        }
+      }
+    } catch {
+      return {};
+    }
+
+    const out: Record<string, BiliLiveInfo> = {};
+    const data = rawJson?.data;
+    if (!data || typeof data !== 'object') return out;
+    for (const [uid, info] of Object.entries(data)) {
+      if (!info || typeof info !== 'object') continue;
+      const st = Number(info.live_status ?? 0);
+      out[uid] = {
+        uid,
+        uname: String(info.uname ?? ''),
+        roomId: Number(info.room_id ?? 0),
+        liveStatus: st === 1 ? 1 : st === 2 ? 2 : 0,
+        title: String(info.title ?? ''),
+        areaName: String(info.area_v2_name ?? info.area_name ?? ''),
+        online: Number(info.online ?? 0),
+      };
+    }
+    return out;
   },
 
   async openExternalUrl(url: string): Promise<void> {

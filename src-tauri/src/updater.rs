@@ -219,6 +219,25 @@ pub async fn fetch_remote_json(url: &str) -> Result<Value, String> {
         .map_err(|e| format!("JSON 解析失败：{}", e))
 }
 
+pub async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<Value, String> {
+    if uids.is_empty() {
+        return Ok(serde_json::json!({ "data": {} }));
+    }
+    let client = build_client(env!("CARGO_PKG_VERSION"))?;
+    let resp = client
+        .post("https://api.live.bilibili.com/room/v1/Room/get_status_info_by_uids")
+        .json(&serde_json::json!({ "uids": uids }))
+        .send()
+        .await
+        .map_err(|e| format!("查询 B 站开播状态失败：{}", e))?;
+    if !resp.status().is_success() {
+        return Err(format!("B 站接口返回 HTTP {}", resp.status()));
+    }
+    resp.json::<Value>()
+        .await
+        .map_err(|e| format!("解析开播状态失败：{}", e))
+}
+
 pub fn open_external_url(url: &str) -> Result<(), String> {
     let trimmed = url.trim();
     if !(trimmed.starts_with("https://") || trimmed.starts_with("http://")) {

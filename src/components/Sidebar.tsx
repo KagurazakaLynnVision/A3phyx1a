@@ -12,13 +12,14 @@ import {
   Keyboard,
   Users,
   Database,
+  Trophy,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'maps' | 'stats' | 'nvidia';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'maps' | 'stats' | 'nvidia';
 
 interface SidebarProps {
   active: NavTab;
@@ -41,7 +42,8 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[]
   { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
   { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
   { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
-  { id: 'prodb', label: '主播数据库', desc: '液体百科外设与参数', icon: Database },
+  { id: 'prodb', label: '主播数据库', desc: '海内外外设与直播间', icon: Database },
+  { id: 'matches', label: '赛场积分表', desc: 'ALGS 计分与赛程', icon: Trophy },
   { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
   { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },

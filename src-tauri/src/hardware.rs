@@ -89,7 +89,11 @@ pub fn collect_hardware_info() -> HardwareInfo {
 
 pub fn detect_apex_process() -> GameProcessStatus {
     let mut sys = System::new();
-    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    sys.refresh_processes_specifics(
+        sysinfo::ProcessesToUpdate::All,
+        true,
+        sysinfo::ProcessRefreshKind::nothing(),
+    );
     for p in sys.processes().values() {
         let name = p.name().to_string_lossy().to_lowercase();
         if name == "r5apex_dx12.exe" || name == "r5apex.exe" {

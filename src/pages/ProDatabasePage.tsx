@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -35,7 +35,7 @@ import {
   PlayerPresetProfile,
   hasM10sMonitor,
 } from '../data/playerPresets';
-import { AppSettings, bridge } from '../lib/tauriBridge';
+import { AppSettings, BiliLiveInfo, bridge } from '../lib/tauriBridge';
 import {
   CalcSourcePlayer,
   SensitivityCalculator,
@@ -97,6 +97,42 @@ export function ProDatabasePage({
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<PlayerDetailTarget | null>(null);
   const [refreshingSingle, setRefreshingSingle] = useState(false);
+  const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
+  const [onlyLiveNow, setOnlyLiveNow] = useState(false);
+  const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
+  const [checkingLive, setCheckingLive] = useState(false);
+
+  const biliUids = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of [...BUILTIN_PLAYER_PRESETS, ...customStreamers]) {
+      const uid = p.links?.bilibiliUid;
+      if (uid && /^\d+$/.test(uid)) set.add(uid);
+    }
+    return Array.from(set);
+  }, [customStreamers]);
+
+  const handleCheckLive = async (silent = false) => {
+    if (biliUids.length === 0) return;
+    setCheckingLive(true);
+    try {
+      const map = await bridge.checkBilibiliLiveStatuses(biliUids, settings.workerUrl);
+      if (Object.keys(map).length > 0) {
+        setLiveMap(map);
+        const liveCount = Object.values(map).filter((x) => x.liveStatus === 1).length;
+        if (!silent) {
+          onToast(`已更新 B 站直播间状态：当前 ${liveCount} 位正在直播`, 'success');
+        }
+      } else if (!silent) {
+        onToast('当前浏览器预览受跨域限制；桌面客户端或配置 Cloudflare Worker 后可实时刷新开播状态', 'info');
+      }
+    } finally {
+      setCheckingLive(false);
+    }
+  };
+
+  useEffect(() => {
+    void handleCheckLive(true);
+  }, []);
 
   const handleRefreshSingle = async (target: PlayerDetailTarget) => {
     setRefreshingSingle(true);
@@ -132,33 +168,36 @@ export function ProDatabasePage({
     setVisits(incrementPlayerVisitCount(key));
   };
 
-  // Source 1: Dynamic / Live-stream streamers (无名 + JR / QQ / GuGu / Pite / 老吊 / 卡莎 + community imported non-lp profiles)
+  // Source 1: Dynamic / Live-stream streamers (all 25 verified CN + Global streamers/pros + custom imports)
   const dynamicStreamers = useMemo(() => {
-    const liveIds = new Set([
-      'noname',
-      'apex_jr',
-      'apex_qq',
-      'gugu_gusenpai',
-      'pite174',
-      'lqdud_laodiao',
-      'kasssa_kasha',
-    ]);
-    const builtInLive = BUILTIN_PLAYER_PRESETS.filter((p) => liveIds.has(p.id));
-    const imported = customStreamers.filter((p) => !p.id.startsWith('lp_') && !liveIds.has(p.id));
-    const list = [...builtInLive, ...imported];
+    const byId = new Map<string, PlayerPresetProfile>();
+    for (const p of BUILTIN_PLAYER_PRESETS) byId.set(p.id, p);
+    for (const p of customStreamers) {
+      if (!p.id.startsWith('lp_')) byId.set(p.id, p);
+    }
+    const list = Array.from(byId.values());
     const q = query.trim().toLowerCase();
     const filtered = list.filter((p) => {
+      if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
+      if (liveScope === 'global' && (p.region === 'CN' || p.region === 'APAC-S')) return false;
+      if (onlyLiveNow) {
+        const uid = p.links?.bilibiliUid;
+        if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
+      }
       if (!q) return true;
       const hay = [
         p.name,
         p.tag,
+        p.region,
         p.sourceLabel,
+        p.links?.bilibiliLabel ?? '',
         p.peripherals?.mouse ?? '',
         p.peripherals?.skates ?? '',
         p.peripherals?.mousepad ?? '',
         p.peripherals?.keyboard ?? '',
         p.peripherals?.monitor ?? '',
         p.peripherals?.headset ?? '',
+        p.peripherals?.controller ?? '',
       ]
         .join(' ')
         .toLowerCase();
@@ -168,7 +207,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, query, sortMode, visits]);
+  }, [customStreamers, query, sortMode, visits, liveScope, onlyLiveNow, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -483,9 +522,68 @@ export function ProDatabasePage({
       {/* ===== TAB 1: 动态 / 直播间 ===== */}
       {sourceTab === 'dynamic' && (
         <div className="space-y-4">
+          {/* Scope & Live status toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'all', label: '全部海内外' },
+                  { id: 'cn', label: '国内 / APAC-S' },
+                  { id: 'global', label: '海外 (NA / EMEA / APAC-N)' },
+                ] as const
+              ).map((opt) => {
+                const active = liveScope === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLiveScope(opt.id)}
+                    className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                    style={{
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setOnlyLiveNow((v) => !v)}
+                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                style={{
+                  borderColor: onlyLiveNow ? 'var(--success)' : 'var(--border-subtle)',
+                  backgroundColor: onlyLiveNow ? 'var(--success-soft)' : 'var(--bg-card)',
+                  color: onlyLiveNow ? 'var(--success)' : 'var(--text-secondary)',
+                }}
+              >
+                仅看直播中
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleCheckLive(false)}
+              disabled={checkingLive}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:opacity-60"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+            >
+              <RefreshCw className={`h-3 w-3 ${checkingLive ? 'animate-spin' : ''}`} />
+              {checkingLive ? '检测中…' : '刷新开播状态'}
+            </button>
+          </div>
+
+          {dynamicStreamers.length === 0 && (
+            <div className="gemini-surface rounded-3xl p-8 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+              当前筛选条件下暂无主播（若开启了「仅看直播中」，请先点击「刷新开播状态」或在桌面端查看实时状态）。
+            </div>
+          )}
+
           {dynamicStreamers.map((p) => {
             const isSelected = activePlayerId === p.id;
             const vc = visits[p.id] || 0;
+            const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
             return (
               <div
                 key={p.id}
@@ -512,6 +610,43 @@ export function ProDatabasePage({
                       >
                         {p.tag}
                       </span>
+                      {liveInfo && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                          style={{
+                            backgroundColor:
+                              liveInfo.liveStatus === 1
+                                ? 'var(--success-soft)'
+                                : liveInfo.liveStatus === 2
+                                  ? 'var(--warning-soft)'
+                                  : 'var(--bg-card-subtle)',
+                            color:
+                              liveInfo.liveStatus === 1
+                                ? 'var(--success)'
+                                : liveInfo.liveStatus === 2
+                                  ? 'var(--warning)'
+                                  : 'var(--text-muted)',
+                          }}
+                          title={liveInfo.title || undefined}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${liveInfo.liveStatus === 1 ? 'animate-pulse' : ''}`}
+                            style={{
+                              backgroundColor:
+                                liveInfo.liveStatus === 1
+                                  ? 'var(--success)'
+                                  : liveInfo.liveStatus === 2
+                                    ? 'var(--warning)'
+                                    : 'var(--text-muted)',
+                            }}
+                          />
+                          {liveInfo.liveStatus === 1
+                            ? `直播中${liveInfo.title ? ` · ${liveInfo.title.slice(0, 14)}` : ''}`
+                            : liveInfo.liveStatus === 2
+                              ? '轮播中'
+                              : '未开播'}
+                        </span>
+                      )}
                       {(() => {
                         const fresh = getFreshnessInfo(p.verifiedDate);
                         return (
@@ -735,6 +870,70 @@ export function ProDatabasePage({
                         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--success)' }}
                       >
                         ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.liveRoomUrl && (
+                      <a
+                        href={p.links.liveRoomUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{
+                          borderColor: liveInfo?.liveStatus === 1 ? 'var(--success)' : 'var(--border-subtle)',
+                          backgroundColor: liveInfo?.liveStatus === 1 ? 'var(--success-soft)' : 'var(--bg-card)',
+                          color: liveInfo?.liveStatus === 1 ? 'var(--success)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        B站直播间 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.twitch && (
+                      <a
+                        href={p.links.twitch}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: '#9146ff' }}
+                      >
+                        Twitch 直播 <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.youtube && (
+                      <a
+                        href={p.links.youtube}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                      >
+                        YouTube <ExternalLink className="h-2.5 w-2.5" />
+                      </a>
+                    )}
+                    {p.links.huya && (
+                      <a
+                        href={p.links.huya}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          recordVisit(p.id);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                      >
+                        虎牙直播 <ExternalLink className="h-2.5 w-2.5" />
                       </a>
                     )}
                     {p.links.douyu && (

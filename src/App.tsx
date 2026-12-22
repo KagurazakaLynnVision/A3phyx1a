@@ -11,6 +11,7 @@ import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 
 const KeybindsPage = lazy(() => import('./pages/KeybindsPage').then((m) => ({ default: m.KeybindsPage })));
 const ProDatabasePage = lazy(() => import('./pages/ProDatabasePage').then((m) => ({ default: m.ProDatabasePage })));
+const MatchesPage = lazy(() => import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage })));
 const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
@@ -56,6 +57,22 @@ export function App() {
   const [dbRefreshVersion, setDbRefreshVersion] = useState(0);
   const [lastDbRefreshAt, setLastDbRefreshAt] = useState<number>(() => loadLastDbRefreshAt());
   const [refreshingAllDb, setRefreshingAllDb] = useState(false);
+  const [gameRunning, setGameRunning] = useState(false);
+  const [manualGameMode, setManualGameMode] = useState(false);
+  const isGameMode = gameRunning || manualGameMode;
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('game-mode', isGameMode);
+  }, [isGameMode]);
+
+  useEffect(() => {
+    const check = () => {
+      bridge.getGameProcessStatus().then((s) => setGameRunning(s.running)).catch(() => {});
+    };
+    check();
+    const timer = window.setInterval(check, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const activePlayer = playerPresets.find((p) => p.id === activePlayerId) ?? playerPresets[0];
 
@@ -117,11 +134,11 @@ export function App() {
     }
     const intervalMs = settings.autoRefreshIntervalHours * 3600 * 1000;
     if (intervalMs > 0) {
-      if (Date.now() - lastDbRefreshAt >= intervalMs) {
+      if (!gameRunning && Date.now() - lastDbRefreshAt >= intervalMs) {
         void handleRefreshAllDb(true);
       }
       const timer = window.setInterval(() => {
-        if (Date.now() - loadLastDbRefreshAt() >= intervalMs) {
+        if (!document.documentElement.classList.contains('game-mode') && Date.now() - loadLastDbRefreshAt() >= intervalMs) {
           void handleRefreshAllDb(true);
         }
       }, 60 * 60 * 1000);
@@ -271,6 +288,23 @@ export function App() {
                 当前为 <strong>v0.1.0-beta 测试版</strong>，界面与参数持续打磨中。每次修改游戏文件前均会弹出确认并按日期自动备份。
               </span>
             </div>
+            <button
+              type="button"
+              onClick={() => setManualGameMode((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+              style={{
+                borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
+                backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
+                color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
+              }}
+              title="开启后关闭毛玻璃模糊与背景光晕，将打游戏时的 GPU/帧数影响降到最低"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
+              />
+              {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
+            </button>
           </div>
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds' || activeTab === 'nvidia') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
@@ -307,6 +341,7 @@ export function App() {
                     onToast={pushToast}
                   />
                 )}
+                {activeTab === 'matches' && <MatchesPage onToast={pushToast} />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'stats' && (
                   <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />

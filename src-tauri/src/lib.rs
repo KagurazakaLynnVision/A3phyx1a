@@ -180,6 +180,11 @@ fn open_external_url(url: String) -> Result<(), String> {
     updater::open_external_url(&url)
 }
 
+#[tauri::command]
+async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<serde_json::Value, String> {
+    updater::check_bilibili_live_status(uids).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -211,6 +216,7 @@ pub fn run() {
             check_app_update,
             fetch_remote_json,
             open_external_url,
+            check_bilibili_live_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ApexStudio");

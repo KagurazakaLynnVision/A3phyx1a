@@ -334,9 +334,9 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           })}
         </div>
 
-        {/* 279–300 explicit bhop jitter warning */}
+        {/* 279–300 FPS jitter warning */}
         <div
-          className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+          className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
           style={{
             backgroundColor: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
             borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
@@ -345,8 +345,19 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>279–300 档位提示：</strong>超过该帧数会导致兔子跳地震，选择性使用。
-            {state.fpsMax === 0 && '（当前为 0 不限帧，实际跑满超过 279 FPS 时同样可能触发兔子跳地震。）'}
+            {state.fpsMax === 0 ? (
+              <>
+                <strong>帧率提示：</strong>高于 279 FPS 时可能出现兔子跳抖屏（画面地震）。当前为不限帧，高配电脑若长期跑满 279+，建议按需锁在 279 或 240。
+              </>
+            ) : inBhopWarningZone ? (
+              <>
+                <strong>帧率提示：</strong>超过 279 FPS 可能出现兔子跳抖屏（画面地震），请按实际手感自行取舍。
+              </>
+            ) : (
+              <>
+                <strong>帧率提示：</strong>超过 279 FPS 时可能出现兔子跳抖屏（画面地震），当前档位通常较为稳定。
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -546,34 +557,54 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               })}
             </div>
 
-            {state.crosshairMode === 'custom' && (
-              <div className="grid grid-cols-3 gap-2">
-                {(['r', 'g', 'b'] as const).map((ch) => (
-                  <label key={ch} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    <span className="mb-1 block uppercase">{ch}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={255}
-                      value={state.crosshair[ch]}
-                      onChange={(e) =>
-                        setState((prev) => ({
-                          ...prev,
-                          crosshairMode: 'custom',
-                          crosshair: { ...prev.crosshair, [ch]: Math.max(0, Math.min(255, Number(e.target.value) || 0)) },
-                        }))
-                      }
-                      className="w-full rounded-xl border px-2 py-1 font-mono text-xs outline-none focus:border-[var(--accent)]"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
-            )}
+            <div className="min-h-[54px]">
+              {state.crosshairMode === 'black' ? (
+                <div
+                  className="flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] leading-relaxed"
+                  style={{
+                    backgroundColor: 'var(--warning-soft)',
+                    borderColor: 'var(--warning)',
+                    color: 'var(--warning)',
+                  }}
+                >
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    某些武器的机瞄可能无法正常显示，1–2x 全息/圆镜会变为一个黑点，请按需使用。
+                  </span>
+                </div>
+              ) : state.crosshairMode === 'custom' ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {(['r', 'g', 'b'] as const).map((ch) => (
+                    <label key={ch} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="mb-1 block uppercase">{ch}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={255}
+                        value={state.crosshair[ch]}
+                        onChange={(e) =>
+                          setState((prev) => ({
+                            ...prev,
+                            crosshairMode: 'custom',
+                            crosshair: { ...prev.crosshair, [ch]: Math.max(0, Math.min(255, Number(e.target.value) || 0)) },
+                          }))
+                        }
+                        className="w-full rounded-xl border px-2 py-1 font-mono text-xs outline-none focus:border-[var(--accent)]"
+                        style={{
+                          backgroundColor: 'var(--bg-card)',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-primary)',
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="pt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  默认关闭（避免覆盖游戏内准心）；支持无名青蓝、溢出纯黑准星与自定义 RGB（0–255）。
+                </p>
+              )}
+            </div>
           </div>
           <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             默认关闭（避免覆盖游戏内准心）；支持无名青蓝、溢出纯黑准星与自定义 RGB（0–255）。

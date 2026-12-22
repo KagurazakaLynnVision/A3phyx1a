@@ -9,7 +9,9 @@
     "verifiedDate": "2026-12-22",
     "links": {
       "bilibili": "https://space.bilibili.com/2059735707",
-      "bilibiliLabel": "iHateTheWorld"
+      "bilibiliLabel": "iHateTheWorld",
+      "bilibiliUid": "2059735707",
+      "liveRoomUrl": "https://live.bilibili.com/1773507572"
     },
     "sensitivityMeta": {
       "dpi": 1600,
@@ -54,15 +56,105 @@
       "hasNvidiaPreset": true
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI / 回报率", "value": "1600 DPI / 8000Hz", "pathHint": "鼠标官方驱动", "note": "仅参考，请按自己的鼠标与手感微调" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "0.82（视频期曾为 0.89）", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
-      { "category": "游戏内设置", "label": "开镜灵敏度 / 开镜模式", "value": "全 1.0 · 长按开镜", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "鼠标加速 / 反转 / 锁窗 / 灯光", "value": "全部 Off", "pathHint": "设置 → 鼠标/键盘" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强（或已开启）", "pathHint": "设置 → 视频 → NVIDIA Reflex" },
-      { "category": "游戏内设置", "label": "准心颜色（如未用启动项）", "value": "28 234 255", "pathHint": "设置 → 游戏玩法 → 准星 → 自定义" },
-      { "category": "游戏内设置", "label": "音频混音 / 声道 / 音量", "value": "Focused / Stereo / 6%", "pathHint": "设置 → 音频" },
-      { "category": "游戏内设置", "label": "色盲模式", "value": "按个人视感选择（Tritanopia 常见）", "pathHint": "设置 → 游戏玩法 → 色盲模式" },
-      { "category": "N卡控制面板", "label": "显示器缩放与覆盖缩放", "value": "全屏 · 显示器 · 勾选覆盖", "pathHint": "NVIDIA 控制面板 → 调整桌面尺寸和位置", "note": "笔记本混合输出可能无此项，软件不强改注册表" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI / 回报率",
+        "value": "1600 DPI / 8000Hz",
+        "pathHint": "鼠标官方驱动",
+        "note": "仅参考，请按自己的鼠标与手感微调"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "0.82（视频期曾为 0.89）",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度",
+        "note": "软件不自动覆盖灵敏度，请进游戏手动输入"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "开镜灵敏度 / 开镜模式",
+        "value": "全 1.0 · 长按开镜",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标加速 / 反转 / 锁窗 / 灯光",
+        "value": "全部 Off",
+        "pathHint": "设置 → 鼠标/键盘"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "NVIDIA Reflex 低延迟",
+        "value": "已开启 + 增强（或已开启）",
+        "pathHint": "设置 → 视频 → NVIDIA Reflex"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "准心颜色（如未用启动项）",
+        "value": "28 234 255",
+        "pathHint": "设置 → 游戏玩法 → 准星 → 自定义"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "音频混音 / 声道 / 音量",
+        "value": "Focused / Stereo / 6%",
+        "pathHint": "设置 → 音频"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "色盲模式",
+        "value": "按个人视感选择（Tritanopia 常见）",
+        "pathHint": "设置 → 游戏玩法 → 色盲模式"
+      },
+      {
+        "category": "N卡控制面板",
+        "label": "显示器缩放与覆盖缩放",
+        "value": "全屏 · 显示器 · 勾选覆盖",
+        "pathHint": "NVIDIA 控制面板 → 调整桌面尺寸和位置",
+        "note": "笔记本混合输出可能无此项，软件不强改注册表"
+      }
+    ]
+  },
+  {
+    "id": "dandanshu",
+    "name": "蛋蛋鼠的BJ · BJJS_012",
+    "tag": "手柄 · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "B站直播间实拍 (1882958350) / Liquipedia BJJS_012",
+    "sourceUrl": "https://liquipedia.net/apexlegends/BJJS_012",
+    "verifiedDate": "2026-12-22",
+    "links": {
+      "bilibili": "https://space.bilibili.com/1230315976",
+      "bilibiliUid": "1230315976",
+      "bilibiliLabel": "蛋蛋鼠的BJ",
+      "liveRoomUrl": "https://live.bilibili.com/1882958350",
+      "liquipedia": "https://liquipedia.net/apexlegends/BJJS_012",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "B站直播间 API 实时核验",
+        "sourceUrl": "https://live.bilibili.com/1882958350",
+        "summary": "确认主号 蛋蛋鼠的BJ (UID 1230315976, 26.2万粉)，副号 BJ的蛋蛋鼠 (471173378)。"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄 / 键鼠双修",
+        "pathHint": "设置 → 控制器 / 鼠标"
+      }
     ]
   },
   {
@@ -77,7 +169,9 @@
       "bilibili": "https://space.bilibili.com/174322669",
       "bilibiliLabel": "Apex-JR",
       "liquipedia": "https://liquipedia.net/apexlegends/JR",
-      "algs": "https://apexlegendsstatus.com/algs/"
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "bilibiliUid": "174322669",
+      "liveRoomUrl": "https://live.bilibili.com/5760379"
     },
     "sensitivityMeta": {
       "dpi": 1600,
@@ -121,11 +215,37 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "1600 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "0.65 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
-      { "category": "游戏内设置", "label": "分倍镜开镜灵敏度 (ADS)", "value": "1x: 1.2 · 其余倍镜: 1.4", "pathHint": "设置 → 鼠标/键盘 → 每倍率 ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "102", "pathHint": "设置 → 视频 → 视野范围" },
-      { "category": "游戏内设置", "label": "分辨率", "value": "2560×1600 (16:10)", "pathHint": "设置 → 视频 → 分辨率" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "1600 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "0.65 (eDPI 1040)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度",
+        "note": "软件不自动覆盖灵敏度，请进游戏手动输入"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分倍镜开镜灵敏度 (ADS)",
+        "value": "1x: 1.2 · 其余倍镜: 1.4",
+        "pathHint": "设置 → 鼠标/键盘 → 每倍率 ADS 灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "102",
+        "pathHint": "设置 → 视频 → 视野范围"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分辨率",
+        "value": "2560×1600 (16:10)",
+        "pathHint": "设置 → 视频 → 分辨率"
+      }
     ]
   },
   {
@@ -141,7 +261,9 @@
       "bilibiliLabel": "Apex-QQ",
       "liquipedia": "https://liquipedia.net/apexlegends/QQ",
       "algs": "https://apexlegendsstatus.com/algs/",
-      "twitter": "https://x.com/QQAPEXPRO"
+      "twitter": "https://x.com/QQAPEXPRO",
+      "bilibiliUid": "3461575992150130",
+      "liveRoomUrl": "https://live.bilibili.com/26161543"
     },
     "sensitivityMeta": {
       "dpi": 800,
@@ -173,11 +295,37 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.3 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
-      { "category": "游戏内设置", "label": "开镜灵敏度 (ADS)", "value": "1.1", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（需在启动项页单独开启 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
-      { "category": "游戏内设置", "label": "分辨率", "value": "1920×1200 (16:10)", "pathHint": "设置 → 视频 → 分辨率" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "800 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.3 (eDPI 1040)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度",
+        "note": "软件不自动覆盖灵敏度，请进游戏手动输入"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "开镜灵敏度 (ADS)",
+        "value": "1.1",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "116（需在启动项页单独开启 +cl_fovScale \"1.632500\"）",
+        "pathHint": "Steam 启动项 → +cl_fovScale"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分辨率",
+        "value": "1920×1200 (16:10)",
+        "pathHint": "设置 → 视频 → 分辨率"
+      }
     ]
   },
   {
@@ -194,7 +342,9 @@
       "liquipedia": "https://liquipedia.net/apexlegends/GuGu",
       "algs": "https://apexlegendsstatus.com/algs/",
       "douyu": "https://www.douyu.com/11643410",
-      "twitter": "https://x.com/myxsjis"
+      "twitter": "https://x.com/myxsjis",
+      "bilibiliUid": "1696269234",
+      "liveRoomUrl": "https://live.bilibili.com/23159437"
     },
     "peripherals": {
       "controller": "hyperstrike 氦闪 DualShock 4",
@@ -227,8 +377,18 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "游戏内设置", "label": "手柄灵敏度 / ADS", "value": "4 / 3（Classic/Linear 需游戏内核对）", "pathHint": "设置 → 控制器" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "120（Liquipedia 2025-08 记录）", "pathHint": "Steam 启动项 → +cl_fovScale \"1.687500\"" }
+      {
+        "category": "游戏内设置",
+        "label": "手柄灵敏度 / ADS",
+        "value": "4 / 3（Classic/Linear 需游戏内核对）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "120（Liquipedia 2025-08 记录）",
+        "pathHint": "Steam 启动项 → +cl_fovScale \"1.687500\""
+      }
     ]
   },
   {
@@ -244,7 +404,9 @@
       "bilibiliLabel": "皮特174",
       "liquipedia": "https://liquipedia.net/apexlegends/Pite",
       "algs": "https://apexlegendsstatus.com/algs/",
-      "douyu": "https://www.douyu.com/5684726"
+      "douyu": "https://www.douyu.com/5684726",
+      "bilibiliUid": "13470007",
+      "liveRoomUrl": "https://live.bilibili.com/3990387"
     },
     "sensitivityMeta": {
       "dpi": 400,
@@ -283,9 +445,24 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "400 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "2.3 (eDPI 920)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "110", "pathHint": "设置 → 视频 → 视野范围" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "400 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "2.3 (eDPI 920)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "110",
+        "pathHint": "设置 → 视频 → 视野范围"
+      }
     ]
   },
   {
@@ -300,7 +477,9 @@
       "bilibili": "https://space.bilibili.com/404145981",
       "bilibiliLabel": "老吊QuQ",
       "liquipedia": "https://liquipedia.net/apexlegends/LqDuD",
-      "algs": "https://apexlegendsstatus.com/algs/"
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "bilibiliUid": "404145981",
+      "liveRoomUrl": "https://live.bilibili.com/23097212"
     },
     "sensitivityMeta": {
       "dpi": 600,
@@ -333,8 +512,18 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "600 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.6 (eDPI 960)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "600 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.6 (eDPI 960)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      }
     ]
   },
   {
@@ -350,7 +539,9 @@
       "bilibiliLabel": "天才美少女卡莎",
       "liquipedia": "https://liquipedia.net/apexlegends/Kasssa",
       "algs": "https://apexlegendsstatus.com/algs/",
-      "douyu": "https://www.douyu.com/6429174"
+      "douyu": "https://www.douyu.com/6429174",
+      "bilibiliUid": "3493269266762688",
+      "liveRoomUrl": "https://live.bilibili.com/1733394496"
     },
     "sensitivityMeta": {
       "dpi": 800,
@@ -387,9 +578,304 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.5 (eDPI 1200)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" }
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "800 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.5 (eDPI 1200)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      }
     ]
+  },
+  {
+    "id": "roieee",
+    "name": "Roieee · 百弟",
+    "tag": "APAC-S · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (陳柏瀚 · B站 Roieee百弟)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Roieee",
+    "verifiedDate": "2024-04-20",
+    "links": {
+      "bilibili": "https://space.bilibili.com/1949623008",
+      "bilibiliUid": "1949623008",
+      "bilibiliLabel": "Roieee百弟",
+      "liveRoomUrl": "https://live.bilibili.com/26679301",
+      "twitch": "https://www.twitch.tv/roieee",
+      "douyu": "https://www.douyu.com/10722927",
+      "youtube": "https://www.youtube.com/channel/UCwGugM9HqDz7Yx9IKrGBGkg",
+      "twitter": "https://x.com/RoieeeTTV",
+      "liquipedia": "https://liquipedia.net/apexlegends/Roieee",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.7,
+      "edpi": 1120
+    },
+    "peripherals": {
+      "mouse": "Razer DeathAdder V3 Pro",
+      "keyboard": "WOOTING 60HE",
+      "monitor": "ZOWIE XL2566K",
+      "headset": "HyperX Cloud Revolver",
+      "updatedAt": "2024-04-20"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 104,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "鼠标驱动",
+        "label": "DPI",
+        "value": "1600 DPI",
+        "pathHint": "鼠标驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度 / FOV",
+        "value": "0.7 (eDPI 1120) / FOV 104",
+        "pathHint": "设置 → 鼠标/视频"
+      }
+    ]
+  },
+  {
+    "id": "3mz",
+    "name": "3Mz · 三明治",
+    "tag": "手柄 · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (王虎 · B站 三明治3Mz)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/3Mz",
+    "verifiedDate": "2022-09-24",
+    "links": {
+      "bilibili": "https://space.bilibili.com/38979291",
+      "bilibiliUid": "38979291",
+      "bilibiliLabel": "三明治3Mz",
+      "liveRoomUrl": "https://live.bilibili.com/30771932",
+      "douyu": "https://www.douyu.com/1667826",
+      "huya": "https://www.huya.com/18957845",
+      "liquipedia": "https://liquipedia.net/apexlegends/3Mz",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 400,
+      "sens": 2.2,
+      "ads": "3",
+      "edpi": 880
+    },
+    "peripherals": {
+      "mouse": "Logitech G PRO X SUPERLIGHT",
+      "controller": "Sony DualShock 4",
+      "keyboard": "Wooting 60 HE",
+      "monitor": "ZOWIE XL2546K",
+      "headset": "Logitech Pro X Wireless",
+      "updatedAt": "2022-09-24"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 108,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "键鼠 / 手柄参考",
+        "value": "400 DPI · 2.2 / 手柄 DS4",
+        "pathHint": "设置 → 鼠标/控制器"
+      }
+    ]
+  },
+  {
+    "id": "xiaokai",
+    "name": "XiaoKai · 卡师傅",
+    "tag": "APAC-S · B站+百科",
+    "region": "APAC-S",
+    "sourceLabel": "Liquipedia (高源 · DF)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai",
+    "verifiedDate": "2025-01-01",
+    "links": {
+      "bilibili": "https://space.bilibili.com/38820250",
+      "bilibiliUid": "38820250",
+      "bilibiliLabel": "XiaoKai",
+      "twitch": "https://www.twitch.tv/df_xiaokaicn",
+      "douyu": "https://www.douyu.com/6746940",
+      "huya": "https://www.huya.com/18088185",
+      "twitter": "https://x.com/xiaokaicn",
+      "liquipedia": "https://liquipedia.net/apexlegends/XiaoKai",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 3.0,
+      "edpi": 2400
+    },
+    "peripherals": {
+      "mouse": "ZOWIE EC-2B",
+      "keyboard": "ZOWIE CELERITAS II",
+      "monitor": "ZOWIE XL2540",
+      "headset": "Sennheiser Game Zero"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "800 DPI / 3.0 (eDPI 2400)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "imperialhal",
+    "name": "ImperialHal",
+    "tag": "ALGS 冠军参考",
+    "region": "NA",
+    "sourceLabel": "ProSettings / 公开赛事参数",
+    "sourceUrl": "https://prosettings.net/players/imperialhal/",
+    "verifiedDate": "2026-12-22",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/ImperialHal",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "twitch": "https://www.twitch.tv/imperialhal__",
+      "twitter": "https://x.com/ImperialHal",
+      "youtube": "https://www.youtube.com/channel/UCoBPNJrFc88ZTA31LKx2X1g"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.1,
+      "ads": "3 (手柄)",
+      "edpi": 880
+    },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "ProSettings 公开赛事档案",
+        "sourceUrl": "https://prosettings.net/players/imperialhal/",
+        "summary": "400 DPI / 灵敏度 2.0 / ADS 1.0 / FOV 110 / 1920×1080"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "400 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "2.0",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "开镜灵敏度",
+        "value": "1.0",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      }
+    ],
+    "peripherals": {
+      "mouse": "Logitech G PRO X SUPERLIGHT",
+      "controller": "ZD Ultimate Legend",
+      "monitor": "Sony M10S",
+      "headset": "SONY INZONE H9",
+      "updatedAt": "2023-06-30"
+    }
+  },
+  {
+    "id": "yukaf",
+    "name": "YukaF",
+    "tag": "日本身法参考",
+    "region": "APAC-N",
+    "sourceLabel": "ProSettings / 公开参数",
+    "sourceUrl": "https://prosettings.net/players/yukaf/",
+    "verifiedDate": "2026-09-02",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/YukaF",
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "twitch": "https://www.twitch.tv/iq200yukaf",
+      "twitter": "https://x.com/IQ200YukaF",
+      "youtube": "https://www.youtube.com/channel/UCdaGu5igJrhTBgi7rKSTLzA"
+    },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.7,
+      "ads": "1.0",
+      "edpi": 1120
+    },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "ProSettings 公开页面",
+        "sourceUrl": "https://prosettings.net/players/yukaf/",
+        "summary": "800 DPI / 灵敏度 1.8 / ADS 1.0 / FOV 110 / 1920×1080"
+      }
+    ],
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "800 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.8",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "开镜灵敏度",
+        "value": "1.0",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      }
+    ],
+    "peripherals": {
+      "mouse": "Endgame Gear OP1 8k V2",
+      "keyboard": "Wooting 60HE",
+      "monitor": "ZOWIE XL2546K",
+      "updatedAt": "2026-09-02"
+    }
   },
   {
     "id": "faide",
@@ -423,38 +909,65 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "1600 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.5", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "110", "pathHint": "设置 → 视频 → 视野范围" }
-    ]
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "1600 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.5",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "开镜灵敏度",
+        "value": "1.0",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "110",
+        "pathHint": "设置 → 视频 → 视野范围"
+      }
+    ],
+    "links": {
+      "twitch": "https://www.twitch.tv/Faide",
+      "twitter": "https://x.com/FaidesTwitch",
+      "youtube": "https://www.youtube.com/channel/UCrDFC0z7qUlI1KQZ26eL2xw",
+      "liquipedia": "https://liquipedia.net/apexlegends/Faide"
+    }
   },
   {
-    "id": "imperialhal",
-    "name": "ImperialHal",
-    "tag": "ALGS 冠军参考",
+    "id": "zer0",
+    "name": "Zer0",
+    "tag": "海外冠军 · Twitch+百科",
     "region": "NA",
-    "sourceLabel": "ProSettings / 公开赛事参数",
-    "sourceUrl": "https://prosettings.net/players/imperialhal/",
-    "verifiedDate": "2026-12-22",
+    "sourceLabel": "Liquipedia (Rhys Perry)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Zer0",
+    "verifiedDate": "2023-03-16",
     "links": {
-      "liquipedia": "https://liquipedia.net/apexlegends/ImperialHal",
+      "twitch": "https://www.twitch.tv/zer0",
+      "youtube": "https://www.youtube.com/@Zer0OCE",
+      "twitter": "https://x.com/Zer0OCE",
+      "liquipedia": "https://liquipedia.net/apexlegends/Zer0",
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "sensitivityMeta": {
-      "dpi": 400,
-      "sens": 2.0,
-      "ads": "1.0",
-      "edpi": 800
+      "dpi": 1600,
+      "sens": 0.6,
+      "edpi": 960
     },
-    "history": [
-      {
-        "date": "2026-12-22",
-        "source": "ProSettings 公开赛事档案",
-        "sourceUrl": "https://prosettings.net/players/imperialhal/",
-        "summary": "400 DPI / 灵敏度 2.0 / ADS 1.0 / FOV 110 / 1920×1080"
-      }
-    ],
+    "peripherals": {
+      "mouse": "WLmouse Beast X Max",
+      "keyboard": "Wooting 60 HE",
+      "monitor": "Alienware AW2523HF",
+      "headset": "Sennheiser HD660S2",
+      "updatedAt": "2023-03-16"
+    },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
@@ -465,37 +978,80 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "400 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "2.0", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" }
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "1600 DPI / 0.6 (eDPI 960)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
     ]
   },
   {
-    "id": "yukaf",
-    "name": "YukaF",
-    "tag": "日本身法参考",
-    "region": "APAC-N",
-    "sourceLabel": "ProSettings / 公开参数",
-    "sourceUrl": "https://prosettings.net/players/yukaf/",
-    "verifiedDate": "2026-12-22",
+    "id": "genburten",
+    "name": "Genburten",
+    "tag": "海外手柄 · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Noyan Ozkose)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Genburten",
+    "verifiedDate": "2021-07-20",
     "links": {
-      "liquipedia": "https://liquipedia.net/apexlegends/YukaF",
+      "twitch": "https://www.twitch.tv/genburten",
+      "youtube": "https://www.youtube.com/channel/UCvbsmO-lljcY5IEBFcpv6lA",
+      "twitter": "https://x.com/Genburten",
+      "liquipedia": "https://liquipedia.net/apexlegends/Genburten",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "peripherals": {
+      "controller": "Battle Beaver PS4",
+      "monitor": "ZOWIE XL2546K",
+      "headset": "HyperX Earbuds",
+      "updatedAt": "2021-07-20"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄 (Battle Beaver PS4)",
+        "pathHint": "设置 → 控制器"
+      }
+    ]
+  },
+  {
+    "id": "mande",
+    "name": "Mande",
+    "tag": "EMEA · Twitch+百科",
+    "region": "EMEA",
+    "sourceLabel": "Liquipedia (Mikkel Halle Hestbek)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Mande",
+    "verifiedDate": "2023-11-01",
+    "links": {
+      "twitch": "https://www.twitch.tv/mande",
+      "youtube": "https://www.youtube.com/channel/UCTXqDy7RTOoi_p2JyySAa_A",
+      "twitter": "https://x.com/MandeOW",
+      "liquipedia": "https://liquipedia.net/apexlegends/Mande",
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "sensitivityMeta": {
       "dpi": 800,
-      "sens": 1.8,
-      "ads": "1.0",
-      "edpi": 1440
+      "sens": 1.2,
+      "edpi": 960
     },
-    "history": [
-      {
-        "date": "2026-12-22",
-        "source": "ProSettings 公开页面",
-        "sourceUrl": "https://prosettings.net/players/yukaf/",
-        "summary": "800 DPI / 灵敏度 1.8 / ADS 1.0 / FOV 110 / 1920×1080"
-      }
-    ],
+    "peripherals": {
+      "mouse": "ZOWIE EC2-CW",
+      "keyboard": "CanonKeys Bakeneko65",
+      "monitor": "ZOWIE XL2566K",
+      "headset": "Beyerdynamic DT990 PRO",
+      "updatedAt": "2023-11-01"
+    },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
@@ -506,9 +1062,327 @@
       "hasNvidiaPreset": false
     },
     "manualInGame": [
-      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
-      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.8", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" }
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "800 DPI / 1.2 (eDPI 960)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "iitztimmy",
+    "name": "iiTzTimmy",
+    "tag": "NA · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Timothy An)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/iiTzTimmy",
+    "verifiedDate": "2025-07-19",
+    "links": {
+      "twitch": "https://www.twitch.tv/iiTzTimmy",
+      "youtube": "https://www.youtube.com/channel/UC5v2QgY2D5tlu8uws23MG4Q",
+      "twitter": "https://x.com/iiTzTimmy",
+      "liquipedia": "https://liquipedia.net/apexlegends/iiTzTimmy",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 1800,
+      "sens": 0.9,
+      "edpi": 1620
+    },
+    "peripherals": {
+      "mouse": "Logitech G PRO X SUPERLIGHT",
+      "keyboard": "Higround Summit 65",
+      "monitor": "ASUS PG27AQDM",
+      "headset": "Logitech G Pro X",
+      "updatedAt": "2025-07-19"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "1800 DPI / 0.9 (eDPI 1620)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "albralelie",
+    "name": "Albralelie",
+    "tag": "NA · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Mac Kenzie Beckwith)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Albralelie",
+    "verifiedDate": "2025-01-01",
+    "links": {
+      "twitch": "https://www.twitch.tv/Albralelie",
+      "youtube": "https://www.youtube.com/channel/UC4pkrqOT0hAhS0yQkJ-jKfQ",
+      "twitter": "https://x.com/AlbralelieVT",
+      "liquipedia": "https://liquipedia.net/apexlegends/Albralelie",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.4,
+      "edpi": 1120
+    },
+    "peripherals": {
+      "mouse": "Hitscan Hyperlight",
+      "keyboard": "MELETRIX BOOG75 Prebuilt",
+      "monitor": "Sony INZONE M10S 27\" OLED 1440p",
+      "headset": "Logitech G PRO X"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "800 DPI / 1.4 (eDPI 1120)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "verhulst",
+    "name": "Verhulst",
+    "tag": "NA 手柄 · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Evan Verhulst)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Verhulst",
+    "verifiedDate": "2024-09-06",
+    "links": {
+      "twitch": "https://www.twitch.tv/verhulst",
+      "youtube": "https://www.youtube.com/c/VerhulstYT",
+      "twitter": "https://x.com/Verhulst",
+      "liquipedia": "https://liquipedia.net/apexlegends/Verhulst",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "peripherals": {
+      "controller": "Battle Beaver PS5",
+      "monitor": "ZOWIE XL2546K",
+      "headset": "Logitech PRO X WIRELESS 2",
+      "updatedAt": "2024-09-06"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "手柄灵敏度",
+        "value": "4 / 3 (Linear/Classic)",
+        "pathHint": "设置 → 控制器"
+      }
+    ]
+  },
+  {
+    "id": "sweetdreams",
+    "name": "Sweetdreams",
+    "tag": "NA · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Christopher Sexton)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Sweetdreams",
+    "verifiedDate": "2021-10-27",
+    "links": {
+      "twitch": "https://www.twitch.tv/sweetdreams",
+      "youtube": "https://www.youtube.com/channel/UCCPK5LkmtBpvYu1UafCuh1g",
+      "twitter": "https://x.com/sweetdreams",
+      "liquipedia": "https://liquipedia.net/apexlegends/Sweetdreams",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.4,
+      "edpi": 1120
+    },
+    "peripherals": {
+      "mouse": "Finalmouse Starlight-12 Poseidon",
+      "keyboard": "HyperX Alloy TKL",
+      "monitor": "ASUS ROG Swift PG248Q",
+      "headset": "Bose Qc20i",
+      "updatedAt": "2021-10-27"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "800 DPI / 1.4 (eDPI 1120)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "selly",
+    "name": "Selly",
+    "tag": "APAC-N · Twitch+百科",
+    "region": "APAC-N",
+    "sourceLabel": "Liquipedia (안정환)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Selly",
+    "verifiedDate": "2021-10-06",
+    "links": {
+      "twitch": "https://www.twitch.tv/selly55",
+      "youtube": "https://www.youtube.com/channel/UCVVQ9pKbYulBUwfu5TmIvaQ",
+      "twitter": "https://x.com/Selly_ow",
+      "liquipedia": "https://liquipedia.net/apexlegends/Selly",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 400,
+      "sens": 2.8,
+      "edpi": 1120
+    },
+    "peripherals": {
+      "mouse": "Logitech G PRO Wireless",
+      "keyboard": "Ducky One 2 Seamless White",
+      "monitor": "ZOWIE XL2546",
+      "headset": "Logitech G PRO",
+      "updatedAt": "2021-10-06"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "400 DPI / 2.8 (eDPI 1120)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
+    ]
+  },
+  {
+    "id": "ras",
+    "name": "Ras",
+    "tag": "APAC-N · Twitch+百科",
+    "region": "APAC-N",
+    "sourceLabel": "Liquipedia (송홍균)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Ras",
+    "verifiedDate": "2023-11-24",
+    "links": {
+      "twitch": "https://www.twitch.tv/Ras_sama",
+      "youtube": "https://www.youtube.com/channel/UCkiCNZ6c5Th3NpL2U8IhUWw",
+      "twitter": "https://x.com/Ras9915",
+      "liquipedia": "https://liquipedia.net/apexlegends/Ras",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": []
+  },
+  {
+    "id": "hiswattson",
+    "name": "HisWattson",
+    "tag": "NA · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Jacob McMillin)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/HisWattson",
+    "verifiedDate": "2022-07-09",
+    "links": {
+      "twitch": "https://www.twitch.tv/hiswattson",
+      "youtube": "https://www.youtube.com/channel/UCu6xqwLxixO-UidWIQzTHlg",
+      "twitter": "https://x.com/HisWattson",
+      "liquipedia": "https://liquipedia.net/apexlegends/HisWattson",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": []
+  },
+  {
+    "id": "reps",
+    "name": "Reps",
+    "tag": "NA · Twitch+百科",
+    "region": "NA",
+    "sourceLabel": "Liquipedia (Jordan Wolfe)",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Reps",
+    "verifiedDate": "2024-08-02",
+    "links": {
+      "twitch": "https://www.twitch.tv/TSM_Reps",
+      "youtube": "https://www.youtube.com/c/TSMReps",
+      "twitter": "https://x.com/TSM_Reps",
+      "liquipedia": "https://liquipedia.net/apexlegends/Reps",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.1,
+      "edpi": 880
+    },
+    "peripherals": {
+      "mouse": "Lamzu Atlantis Mini",
+      "keyboard": "Wooting 60 HE",
+      "monitor": "BenQ ZOWIE XL2566K",
+      "headset": "Sennheiser HD660S2",
+      "updatedAt": "2024-08-02"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "800 DPI / 1.1 (eDPI 880)",
+        "pathHint": "设置 → 鼠标/键盘"
+      }
     ]
   }
 ]
