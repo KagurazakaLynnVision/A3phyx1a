@@ -496,7 +496,7 @@ export function MatchesPage({ onToast, onOpenPlayerProfile }: MatchesPageProps) 
                             backgroundColor: s.rank === 1 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
                           }}
                         >
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-2">
                               <span
                                 className="font-mono text-[11px] font-bold"
@@ -504,11 +504,11 @@ export function MatchesPage({ onToast, onOpenPlayerProfile }: MatchesPageProps) 
                               >
                                 #{s.rank}
                               </span>
-                              <span className="truncate font-semibold" style={{ color: 'var(--text-primary)' }}>
+                              <span className="min-w-0 [overflow-wrap:anywhere] font-semibold" style={{ color: 'var(--text-primary)' }}>
                                 {s.team}
                               </span>
                             </div>
-                            <span className="shrink-0 text-right text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+                            <span className="min-w-0 [overflow-wrap:anywhere] text-right text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
                               {s.detail}
                             </span>
                           </div>

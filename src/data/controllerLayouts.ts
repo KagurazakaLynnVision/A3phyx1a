@@ -103,7 +103,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     tag: '经典 FPS 习惯',
     recommendedFor: '习惯 Halo / COD 肩键跳跃的手柄玩家',
     summary: 'LB/L1 跳跃、A/× 放战术技能，保持蹲在 B/○ 或搭配背键使用。',
-    gripTip: '空中转向与跳拉枪更顺滑；想滑铲更顺可结合右背键映射蹲。',
+    gripTip: '空中转向与跳拉枪更顺滑；想滑铲更顺可将左背键映射为蹲 (B/○)。',
     paddleHint: '若只有 1 对背键，推荐左背键=蹲 (B/○)。',
     inGameExtras: ['震动：关', '互动/换弹：Tap to Use & Reload', '扳机死区：无'],
     bindings: [

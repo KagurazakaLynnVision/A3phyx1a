@@ -243,6 +243,7 @@ export function saveLastDbRefreshAt(ts: number = Date.now()): void {
 }
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
+const historyKey = (scopeKey?: string) => scopeKey ? `${LS_HISTORY}:${scopeKey}` : LS_HISTORY;
 const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
 
 const MAP_CN: Record<string, string> = {
@@ -276,12 +277,12 @@ export function translateRank(en: string): string {
   return RANK_CN[en] ?? en;
 }
 
-const DEFAULT_ENDPOINTS = buildChannelEndpoints('github', '');
+const DEFAULT_ENDPOINTS = buildChannelEndpoints('jsdelivr', '');
 
 export const DEFAULT_SETTINGS: AppSettings = {
   alsApiKey: '',
   workerUrl: '',
-  updateChannel: 'github',
+  updateChannel: 'jsdelivr',
   appUpdateUrl: DEFAULT_ENDPOINTS.appManifestUrl,
   presetSyncUrl: DEFAULT_ENDPOINTS.nonamePresetUrl,
   streamersSyncUrl: DEFAULT_ENDPOINTS.streamersPresetUrl,
@@ -704,13 +705,15 @@ export const bridge = {
       };
     }
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12_000);
     try {
       const isUid = /^\d{6,}$/.test(cleanQuery);
       const param = isUid
         ? `uid=${encodeURIComponent(cleanQuery)}`
         : `player=${encodeURIComponent(cleanQuery)}`;
       const url = `https://api.mozambiquehe.re/bridge?${param}&platform=${platform}&auth=${encodeURIComponent(key)}`;
-      const resp = await fetch(url);
+      const resp = await fetch(url, { signal: controller.signal });
       let data: Record<string, unknown> = {};
       try {
         data = (await resp.json()) as Record<string, unknown>;
@@ -730,6 +733,9 @@ export const bridge = {
       }
       const g = (data.global ?? {}) as Record<string, unknown>;
       const rank = (g.rank ?? {}) as Record<string, unknown>;
+      if (typeof rank.rankScore !== 'number' || !Number.isFinite(rank.rankScore)) {
+        return { player: null, live: false, error: 'ALS 返回的 RP 分数缺失或无效' };
+      }
       const rt = (data.realtime ?? {}) as Record<string, unknown>;
       const legends = (data.legends ?? {}) as { selected?: { LegendName?: string; data?: Array<{ name?: string; value?: number }> } };
       const legendName = legends.selected?.LegendName ?? '未知传奇';
@@ -746,7 +752,7 @@ export const bridge = {
           level: Number(g.level ?? 0),
           rankName: translateRank(String(rank.rankName ?? 'Unranked')),
           rankDiv: Number(rank.rankDiv ?? 0),
-          rp: Number(rank.rankScore ?? 0),
+          rp: rank.rankScore,
           rpDelta: 0,
           state: rt.isInGame === 1 ? 'inMatch' : rt.isOnline === 1 ? 'lobby' : 'offline',
           selectedLegend: legendName,
@@ -760,14 +766,16 @@ export const bridge = {
         live: false,
         error: `浏览器直连 ALS 接口失败（可能是跨域 CORS、网络阻断或 Key 无效；建议在 Windows 客户端内使用）：${String(err)}`,
       };
+    } finally {
+      clearTimeout(timeout);
     }
   },
 
-  async getMatchHistory(): Promise<MatchRecord[]> {
+  async getMatchHistory(scopeKey?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
       return invoke<MatchRecord[]>('get_match_history');
     }
-    const raw = localStorage.getItem(LS_HISTORY);
+    const raw = localStorage.getItem(historyKey(scopeKey));
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
@@ -777,9 +785,9 @@ export const bridge = {
     }
   },
 
-  clearLocalMatchHistory(): void {
+  clearLocalMatchHistory(scopeKey?: string): void {
     if (!isTauri()) {
-      localStorage.removeItem(LS_HISTORY);
+      localStorage.removeItem(historyKey(scopeKey));
     }
   },
 
@@ -790,13 +798,13 @@ export const bridge = {
     return { running: false, exeName: null };
   },
 
-  async recordManualMatch(record: Omit<MatchRecord, 'id'>): Promise<MatchRecord[]> {
+  async recordManualMatch(record: Omit<MatchRecord, 'id'>, scopeKey?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
       return invoke('record_match_snapshot', { record });
     }
-    const list = await this.getMatchHistory();
+    const list = await this.getMatchHistory(scopeKey);
     const next = [...list, { ...record, id: Date.now() }];
-    localStorage.setItem(LS_HISTORY, JSON.stringify(next));
+    localStorage.setItem(historyKey(scopeKey), JSON.stringify(next));
     return next;
   },
 

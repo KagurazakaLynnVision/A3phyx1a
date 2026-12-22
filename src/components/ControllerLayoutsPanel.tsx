@@ -18,15 +18,19 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
     CONTROLLER_LAYOUT_PRESETS.find((p) => p.id === selectedId) ??
     CONTROLLER_LAYOUT_PRESETS[0];
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const lines = [
       `Apex 手柄布局参考：${preset.name} (${preset.enName}) [${brand === 'xbox' ? 'Xbox' : 'PlayStation'}]`,
       `适用：${preset.recommendedFor}`,
       ...preset.bindings.map((b) => `- ${b.action}: ${formatPadToken(b.key, brand)}${b.note ? ` (${b.note})` : ''}`),
       ...(preset.paddleHint ? [`背键建议：${preset.paddleHint}`] : []),
     ];
-    navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
-    onToast(`已复制「${preset.name}」手柄键位参考`, 'success');
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      onToast(`已复制「${preset.name}」手柄键位参考`, 'success');
+    } catch {
+      onToast('复制失败，请手动选中复制', 'warning');
+    }
   };
 
   return (

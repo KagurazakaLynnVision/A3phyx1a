@@ -230,7 +230,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           )}
         </div>
         <div
-          className="flex h-[76px] items-center overflow-y-auto rounded-2xl border px-3.5 py-2.5 font-mono text-xs leading-relaxed break-all select-all"
+          className="flex h-[76px] items-start overflow-y-auto rounded-2xl border px-3.5 py-2.5 font-mono text-xs leading-relaxed break-all select-all"
           style={{
             backgroundColor: 'var(--bg-card-subtle)',
             borderColor: 'var(--border-subtle)',
@@ -842,9 +842,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(`${preset.title}：${preset.items}`).catch(() => {});
-                  onToast(`已复制「${preset.title}」参数参考`, 'success');
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(`${preset.title}：${preset.items}`);
+                    onToast(`已复制「${preset.title}」参数参考`, 'success');
+                  } catch {
+                    onToast('复制失败，请手动选中复制', 'warning');
+                  }
                 }}
                 className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}

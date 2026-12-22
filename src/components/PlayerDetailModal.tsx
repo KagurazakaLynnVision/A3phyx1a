@@ -296,8 +296,8 @@ export function PlayerDetailModal({
               const secNum = (id: string) => tocItems.find((i) => i.id === id)?.num ?? '';
               const sourceShort = isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia';
               const gearDate = isDyn
-                ? target.profile.peripherals?.updatedAt || updatedAt
-                : target.entry.hardwareUpdated || updatedAt;
+                ? target.profile.peripherals?.updatedAt || '未标注'
+                : target.entry.hardwareUpdated || '未标注';
               const settingsFresh = getStalenessBadge(updatedAt);
               const gearFresh = getStalenessBadge(gearDate);
 

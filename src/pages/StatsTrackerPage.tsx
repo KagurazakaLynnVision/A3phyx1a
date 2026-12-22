@@ -60,6 +60,8 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
     gameRunning: false,
   });
   const [trackerTargetUid, setTrackerTargetUid] = useState(() => loadSavedPlayers()[0]?.uid ?? '');
+  const historyPlayer = player ?? savedPlayers.find((p) => p.uid === trackerTargetUid) ?? savedPlayers[0];
+  const historyScope = !isTauri() && historyPlayer ? `${historyPlayer.platform}:${historyPlayer.uid}` : undefined;
   const [trackerBusy, setTrackerBusy] = useState(false);
   const lastSeenRpRef = useRef<number | null>(null);
 
@@ -116,7 +118,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       rpBefore: before,
       rpAfter: snap.rp,
       rpDelta: delta,
-    });
+    }, isTauri() ? undefined : `${snap.platform}:${snap.uid}`);
     setHistory(next);
     return next;
   };
@@ -133,7 +135,8 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
         setSearchError(res.error);
         onToast(res.error, 'warning');
       } else if (res.live && res.player) {
-        const latestList = await bridge.getMatchHistory();
+        const scope = isTauri() ? undefined : `${res.player.platform}:${res.player.uid}`;
+        const latestList = await bridge.getMatchHistory(scope);
         setHistory(latestList);
         const lastRp = latestList[latestList.length - 1]?.rpAfter;
         if (latestList.length === 0 || lastRp !== res.player.rp) {
@@ -152,7 +155,10 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   };
 
   useEffect(() => {
-    bridge.getMatchHistory().then(setHistory);
+    bridge.getMatchHistory(historyScope).then(setHistory);
+  }, [historyScope]);
+
+  useEffect(() => {
     bridge.getGameProcessStatus().then(setGameStatus);
     bridge.getTrackerStatus().then((st) => {
       setTrackerStatus(st);
@@ -168,13 +174,13 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       bridge.getTrackerStatus().then((st) => {
         setTrackerStatus(st);
         if (st.lastRp !== null && lastSeenRpRef.current !== null && st.lastRp !== lastSeenRpRef.current) {
-          bridge.getMatchHistory().then(setHistory).catch(() => {});
+          bridge.getMatchHistory(historyScope).then(setHistory).catch(() => {});
         }
         lastSeenRpRef.current = st.lastRp;
       }).catch(() => {});
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [historyScope]);
 
   useEffect(() => {
     return () => {
@@ -317,7 +323,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       onToast('请先搜索获取到实时玩家数据后再打点', 'warning');
       return;
     }
-    const latestList = await bridge.getMatchHistory();
+    const latestList = await bridge.getMatchHistory(historyScope);
     const before = latestList[latestList.length - 1]?.rpAfter ?? player.rp;
     const delta = player.rp - before;
     const next = await bridge.recordManualMatch({
@@ -327,13 +333,13 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       rpBefore: before,
       rpAfter: player.rp,
       rpDelta: delta,
-    });
+    }, historyScope);
     setHistory(next);
     onToast(`已记录当前 RP 快照：${player.rp}（${delta >= 0 ? `+${delta}` : delta} RP）`, 'success');
   };
 
   const handleClearHistory = () => {
-    bridge.clearLocalMatchHistory();
+    bridge.clearLocalMatchHistory(historyScope);
     setHistory([]);
     chartInstance.current?.dispose();
     chartInstance.current = null;
@@ -352,7 +358,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       rpDelta: delta,
       killsDelta: delta > 0 ? Math.floor(Math.random() * 4) + 1 : 0,
       damageDelta: delta > 0 ? Math.floor(Math.random() * 1200) + 500 : 280,
-    });
+    }, historyScope);
     setHistory(next);
     onToast(`已模拟记录一局：${delta >= 0 ? `+${delta}` : delta} RP`, delta >= 0 ? 'success' : 'info');
   };
@@ -432,7 +438,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => bridge.getMatchHistory().then(setHistory).catch(() => {})}
+              onClick={() => bridge.getMatchHistory(historyScope).then(setHistory).catch(() => {})}
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
               title="刷新本地 SQLite 对局记录"
@@ -759,7 +765,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              RP 变化折线统计（共 {history.length} 场 · 净变动 {totalDelta >= 0 ? `+${totalDelta}` : totalDelta} RP）
+              RP 变化折线统计（共 {history.length} 条记录 · 净变动 {totalDelta >= 0 ? `+${totalDelta}` : totalDelta} RP）
             </h2>
             <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               本地 SQLite 持久化存储；绿点为加分，红点为扣分，悬浮查看每场详情。
