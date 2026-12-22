@@ -1,0 +1,46 @@
+name: Bug 反馈
+description: 描述遇到的问题，帮助我们复现。
+body:
+  - type: input
+    attributes:
+      label: ApexStudio 版本
+      placeholder: v0.1.3-beta
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: 平台
+      options: [Windows 桌面端, 浏览器预览]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: 操作系统版本（预览版请附浏览器版本）
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: 出问题的模块
+      options: [画质 CFG, Steam 启动项与分辨率, 键位与灵敏度, 选手百科与直播, 赛场与资讯, 地图与服务器, 战绩追分, NVIDIA 配置, 界面与设置, 安装与更新, 其他]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 复现步骤
+      description: 从打开哪个页面开始，依次做了哪些操作？
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 截图或日志（选填）
+      description: "**请勿粘贴个人 ALS API Key 或含隐私信息的截图**。日志也请先脱敏。"

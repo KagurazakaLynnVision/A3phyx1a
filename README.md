@@ -1,59 +1,62 @@
 # ApexStudio
 
-开源、轻量、无注入的 **Apex Legends** 游戏外优化与战绩追踪工具（Tauri 2 + React + TypeScript）。
-采用简洁克制的 **Gemini App 极简风**，支持白天/黑夜自动切换。
+调画质、配键位、查赛果，在游戏外就能搞定。
+
+[![Release](https://img.shields.io/badge/Release-v0.1.3--beta-c92842)](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)
+[![License](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%2F%20Web%20Preview-2563eb)
+![Stack](https://img.shields.io/badge/Stack-Tauri%202%20%C2%B7%20React%2019-374151)
+
+ApexStudio 是一款轻量、开源的 Apex Legends 游戏外工具，采用 MIT 协议。你可以管理画质 CFG、Steam 启动项和键位，调整 N 卡配置，也能查选手参数和社区数据。全程不注入游戏进程。
+
+**[下载最新版 Windows 安装包](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)**
+
+装好就能离线用 CFG、启动项、键位和灵敏度换算器，也能浏览内置的选手百科、赛果和资讯。实时 RP 查询和地图轮换需要联网，可在设置里填入自己申请的免费 Apex Legends Status（ALS）API Key。项目不内置个人密钥。
+
+## 当前版本（v0.1.3-beta）主要更新
+
+- 换上绯红液态玻璃界面，新增 5 套配色。选手百科加入 ALGS 荣誉、来源时间和一键引用。
+- 补齐 2026 ALGS 赛果和近 3 个月资讯，支持按分类筛选。修正蛋蛋鼠和 14 位海外选手的资料。
+- 启动项扩充到 41 项，新增手柄适配参考和 6 套键位预设。
+- 移除模拟战绩和占位账号，支持按账号清空历史。修复缓存校验、UID 绑定、地图倒计时刷新及备份和驱动提示问题。
+
+[查看完整更新日志](CHANGELOG.md)
 
 ## 核心功能
 
-1. **画质 CFG 管理（`videoconfig.txt`）**
-   - 自动通过 Windows `Shell Folders` 注册表定位 `Saved Games\Respawn\Apex\local\videoconfig.txt`
-   - 内置 4 套预设：无名同款（`iHateTheWorld`）、极低·橡皮泥、极低·清晰皮肤、无光影
-   - 按 **UTF-8 无 BOM + CRLF** 安全写入，**保存后默认自动重新锁上只读属性**，首次修改自动创建备份并支持一键还原
-   - 读取硬件配置（GPU 显存 / 显示器分辨率 / 刷新率）给出针对性推荐
-   - 展开即可逐项微调并查看中文参数注释
+1. **画质 CFG 管理**。自动定位 `videoconfig.txt`，可选无名、极低橡皮泥、极低清晰皮肤、无光影。按 UTF-8 无 BOM + CRLF 写入，支持**自动只读锁定、按日期备份和备份清单损坏保护**。
+2. **Steam 启动项、分辨率与 FOV 联动**。可查 41 项启动项的审计说明，按 16:9 / 16:10 / 4:3 选分辨率，用 `+fps_max` 滑条限帧。内含 279–300 FPS 兔子跳提示、纯黑准星机瞄提示、`-nojoy` 手柄冲突提醒和手柄适配参考。
+3. **键位与灵敏度换算**。提供多位主播的键鼠配置和 6 套手柄预设，可切换 Xbox / PS 按键显示。支持 cm/360° 和角度制换算。改到 116 FOV 后，只需调整开镜灵敏度，腰射灵敏度无需因 FOV 改动。
+4. **选手百科、赛场与资讯**。收录 25 位海内外主播与选手，支持 B 站实时开播检测和 Liquipedia 选手查询。双栏百科展示 ALGS 荣誉与 MVP，提供 3 种一键引用格式。另有 2026 ALGS 官方赛果、本地积分表、S31 武器分级参考和近 3 个月可按分类筛选的 Apex 资讯。
+5. **地图轮换、服务器状态与战绩追分**。可按 Steam OpenID 指引查 EA UID。桌面端用本地 SQLite 按账号分开记录战绩，不混入模拟数据，可单独清空当前账号历史。
+6. **NVIDIA 独立配置**。对比 Apex 专属的 14 项默认设置与无名方案，读取本机驱动版本。可通过 `nvidiaProfileInspector` 静默导入，或导出 `.nip` 文件。
+7. **主题与低占用模式**。默认采用 Apple Music Liquid Glass × Apex 绯红风格，提供绯红、极简、琥珀、翡翠、冰蓝 5 套配色，支持跟随系统明暗切换。游戏运行时自动进入低占用省帧模式。
 
-2. **Steam 启动项 & 分辨率 / FOV 联动**
-   - 扫描 Steam 多账号 `localconfig.vdf`（AppID `1172470`），自由开关全部常用启动项或一键套用无名预设
-   - 选 4:3 分辨率（如 `1920x1440`）自动联动 `+mat_letterbox_aspect_min 1.0`
-   - FOV `110 ~ 120` 精确滑块，按 `1.55 + (FOV - 110) * 0.01375` 自动生成 `+cl_fovScale`
-   - 准心 RGB 快捷配置（含无名青蓝 `28 234 255`）
-   - 支持「安全重启 Steam 并写入」与「一键复制启动项」
+## 安全与零注入声明
 
-3. **地图轮换 & 服务器状态**
-   - 基于 `apexlegendsstatus.com`（`api.mozambiquehe.re`）拉取匹配、排位、外卡、混战实时轮换与区服健康度
-   - 本地每秒平滑倒计时，内置 Cloudflare Worker 缓存代理方案（可选填个人 Key）
+不注入游戏进程，不读写游戏内存，不篡改 EAC 或 EA Javelin 反作弊文件。应用画质、启动项或键位配置前须二次确认，并按日期备份原文件。详见[安全说明](SECURITY.md)。
 
-4. **战绩搜索 & 后台无截屏自动追分**
-   - 按 ID / UID + 平台搜索玩家资料卡，收藏自己与队友
-   - 托盘常驻时检测 `r5apex.exe` / `r5apex_dx12.exe`，每局回到大厅自动捕捉 RP 变动、地图、传奇与追踪器击杀/伤害增量，写入本地 SQLite 并绘制 ECharts 折线图
+## 开源追溯与反馈
 
-5. **N 卡设置（官方默认 vs 无名方案）**
-   - 通过 `nvidiaProfileInspector.exe -silentImport` 仅修改 `Apex Legends` 独立 3D 配置文件（14 项对照表，不动全局）
-   - 显示器缩放（覆盖缩放）与游戏内 NVIDIA Reflex 提供安全检测与图文引导，避免误改笔记本混合输出
+在 [GitHub Issues](https://github.com/KagurazakaLynnVision/A3phyx1a/issues/new/choose) 反馈 Bug、提功能建议或投稿主播资料。提交前请看[贡献指南](CONTRIBUTING.md)。也可以查看[更新日志](CHANGELOG.md)和 [GitHub Actions 构建记录](https://github.com/KagurazakaLynnVision/A3phyx1a/actions)。
 
-6. **无名置顶动态自动同步**
-   - 通过 `scripts/sync_noname_preset.py` + GitHub Actions 每日定时抓取 B 站 `iHateTheWorld` 置顶动态更新 `presets/noname.json`
-   - 客户端检测云端更新并提示一键同步
+## AI 协作声明
 
-## 本地开发与预览（Mac / Windows）
+**Gemini** 与 **Astra（`gpt-6.3-astra`）** 参与了项目的架构设计、功能开发、代码审查和文档整理。版本变更、数据修正与问题排查可通过 [Git 提交记录](https://github.com/KagurazakaLynnVision/A3phyx1a/commits/main/)、[GitHub Actions 构建日志](https://github.com/KagurazakaLynnVision/A3phyx1a/actions)和 [Release 记录](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)公开追溯。
 
-```bash
+## 本地开发与云端构建
+
+macOS / Windows 安装 Node.js 22 后，在项目根目录运行以下命令。浏览器预览不会写入本机游戏配置。
+
+```sh
 npm install
-npm run dev      # 浏览器预览（内置 Mock 数据，可直接体验全部交互与日夜主题）
-npm run build    # 构建前端静态资源
+npm run dev
 ```
 
-在 Windows 上安装 Rust 与 WebView2 后编译桌面端：
+运行 `npm run build` 构建前端。安装 Rust 和 Tauri 2 所需的系统依赖后，用 `npx tauri build` 打包桌面端。推送 `v*` 标签会触发 [Windows 构建](.github/workflows/build-windows.yml)，自动打包并发布 `.exe` 和 `.msi` 安装包。
 
-```bash
-npx tauri build
-```
+## 致谢与来源
 
-> 也可以直接推送到 GitHub，通过自带的 `.github/workflows/build-windows.yml` 自动云端编译 Windows 安装包与便携版。
-
-## 致谢与声明
-
-- **无名参数原出处**：B 站 UP 主 **`iHateTheWorld`**（UID: `2059735707`，置顶动态 `1048231075476668425`）。
-- 地图与战绩数据源：[Apex Legends Status](https://apexlegendsstatus.com/) / `api.mozambiquehe.re`。
-- N 卡 `.nip` 静默导入组件：[nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)（MIT License）。
-- 本工具**不注入游戏进程、不读写游戏内存、不修改 EAC 文件**，开源协议：MIT。
+- 无名参数原出处为 B 站 [**iHateTheWorld**](https://space.bilibili.com/2059735707)（UID `2059735707`）的[置顶动态 `1048231075476668425`](https://t.bilibili.com/1048231075476668425)。
+- 数据与组件来自 [Apex Legends Status](https://apexlegendsstatus.com/)、[Liquipedia](https://liquipedia.net/apexlegends/) 和 [nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)（MIT）。
+- ApexStudio 采用 [MIT 协议](LICENSE)。

@@ -1,0 +1,35 @@
+# 更新日志
+
+按发布时间倒序整理，内容见[应用内更新日志](presets/changelog.json)和 [GitHub Releases](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)。**Gemini** 与 **Astra** 协助起草文档、审查代码和更新实现。
+
+## v0.1.3-beta · 2026-12-22
+
+[发布页](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.3) · [ffbdba2](https://github.com/KagurazakaLynnVision/A3phyx1a/commit/ffbdba2) · [v0.1.2...v0.1.3](https://github.com/KagurazakaLynnVision/A3phyx1a/compare/v0.1.2...v0.1.3)
+
+- 更新绯红液态玻璃界面和字体排版，新增 5 套配色。
+- 双栏选手百科新增 ALGS 战绩、MVP、来源时间和 3 种引用格式。补充 2026 ALGS 常规赛、季后赛和冠军赛官方赛果，可从冠军阵容直达百科。修正蛋蛋鼠和 14 位海外选手资料。
+- 启动项增至 41 项，加入 `-nojoy` 冲突提醒、手柄适配参考和 6 套支持 Xbox / PS 显示切换的预设。
+- 补齐近 3 个月的平衡补丁、活动、反作弊及赛事资讯，新增分类筛选。
+- 移除模拟战绩和占位账号，桌面端按账号保存和清空历史。修复热更新缓存校验、UID 绑定、地图倒计时刷新、备份与驱动提示问题。
+
+## v0.1.2-beta · 2026-12-22
+
+[发布页](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.2) · [v0.1.0...v0.1.2](https://github.com/KagurazakaLynnVision/A3phyx1a/compare/v0.1.0...v0.1.2)
+
+- 版本变化时自动弹出更新日志，点击侧栏版本号可回看。
+- 新增 S31 武器分级与选取率参考，选取率并非 EA 官方实时数据。
+- 整理 X 消息与官方新闻，支持每 6 小时自动同步。更新日志、武器榜和资讯支持在线更新与本地缓存。
+
+## [v0.1.1-beta](presets/changelog.json) · 2026-12-22
+
+- 加入液态玻璃悬浮底栏和游戏运行时自动低占用模式。
+- 应用画质与键位前增加二次确认，按日期备份画质、键位和 Steam 配置。
+- 新增 25 位主播与选手档案、B 站开播检测、多主播键位库及 JSON 导入导出。
+- 新增 ALGS 积分表、赛点高亮和 Steam OpenID 查 UID 指引。分辨率按比例分类，修复启动项开关跳动，优化兔子跳与纯黑准星提示。
+
+## v0.1.0-beta · 2026-12-22
+
+[发布页](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.0)
+
+- 首个开源测试版，提供画质预设与只读锁定、Steam 启动项审计库、无名键位、日期备份及 340 位 Liquipedia 选手资料。
+- 支持 cm/360° 与角度制换算，预留软件和数据更新接口，接入 GitHub Actions 自动打包 Windows 安装包。

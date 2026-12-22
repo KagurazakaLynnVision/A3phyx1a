@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞报告
+    url: https://github.com/KagurazakaLynnVision/A3phyx1a/blob/main/SECURITY.md
+    about: 查看私下报告方式，请勿公开漏洞细节。
+  - name: 贡献指南
+    url: https://github.com/KagurazakaLynnVision/A3phyx1a/blob/main/CONTRIBUTING.md
+    about: 查看投稿来源要求和 PR 检查清单。
