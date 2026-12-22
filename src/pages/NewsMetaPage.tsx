@@ -26,24 +26,55 @@ function articleLabel(url: string) {
   return landing ? '来源主页' : '原文';
 }
 
-const weaponPaths: Record<string, string> = {
-  '轻机枪': 'M1 4h6V3h10v1h5v1h5v2h-5v1h-5v5h-6V8H9l-1 4H5l1-5-5 2Z',
-  '突击步枪': 'M1 4h4l2 1h2V3h5v1h7v1h6v2h-6v1h-6l2 4-3 1-2-5h-2l-1 4H6l1-5-6 3Z',
-  '冲锋枪': 'M3 5h5V3h4V2h3v1h6v2h4v2h-4v1h-3v5h-3V8h-4l-1 4H7l1-5H5v2H3Z',
-  '霰弹枪': 'M1 8l7-3h3V4h16v2H13v2h-3l-2 2-2-1-5 3ZM14 7h9v2h-9Z',
-  '手枪': 'M6 3h2V2h2v1h10V2h2v5h-6v3h-5l-1 3H5l3-7H6Zm6 4-1 2h4V7Z',
-  '能量武器': 'M1 4h5l2-2h10l3 2h4v1h2v3h-3v2H13l-2-2-2 5H5l1-5H1Zm10 0v3h2V4Zm4 0v3h2V4Zm4 1v2h2V5Z',
-  '狙击 / 射手': 'M1 6h6V5h10v1h8V5h2v3h-2V7h-8v1h-5v3H9V8H6l-5 3Zm5-4h6l3-1v3H6Z',
+const weaponSlugs: Record<string, string> = {
+  '莫桑比克': 'mozambique',
+  '克莱伯': 'kraber',
+  '30-30': '30-30',
+  'R-301': 'r-301',
+  '平行步枪': 'flatline',
+  'C.A.R.': 'car',
+  '复仇女神': 'nemesis',
+  'R-99': 'r-99',
+  '猎兽': 'prowler',
+  '电能': 'volt',
+  '赫姆洛克': 'hemlok',
+  '和平捍卫者': 'peacekeeper',
+  '敖犬': 'mastiff',
+  '小帮手': 'wingman',
+  '转换者': 'alternator',
+  'P2020': 'p2020',
+  'EVA-8': 'eva-8',
+  'G7': 'g7',
+  '三重击': 'triple-take',
+  '长弓': 'longbow',
+  'M600': 'spitfire',
+  '喷火': 'spitfire',
+  'L-STAR': 'l-star',
+  '专注': 'devotion',
+  '哈沃克': 'havoc',
+  '充能步枪': 'charge-rifle',
 };
 
-function WeaponIcon({ category }: { category?: string }) {
-  const key = category === '射手' || category === '狙击' ? '狙击 / 射手' : category;
-  const path = key && weaponPaths[key];
-  if (!path) return null;
+function WeaponSilhouette({ name, compact = false }: { name: string; compact?: boolean }) {
+  const slugs = name.split('/').flatMap(part => {
+    const key = Object.keys(weaponSlugs).find(alias => part.includes(alias));
+    return key ? [weaponSlugs[key]] : [];
+  });
+  if (!slugs.length) return null;
+
   return (
-    <svg viewBox="0 0 28 14" className="h-3.5 w-7 shrink-0 opacity-75" fill="currentColor" aria-hidden="true">
-      <path d={path} fillRule="evenodd" />
-    </svg>
+    <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1">
+      {slugs.map(slug => {
+        const mask = `url("${import.meta.env.BASE_URL}weapons/${slug}.svg") center / contain no-repeat`;
+        return (
+          <span
+            key={slug}
+            className={compact ? 'h-5 w-12' : 'h-6 w-14'}
+            style={{ backgroundColor: 'currentColor', WebkitMask: mask, mask }}
+          />
+        );
+      })}
+    </span>
   );
 }
 
@@ -93,7 +124,7 @@ function WeaponTtkTable() {
               <tr key={w.name} className="border-t border-current/10 [&>td]:px-2">
                 <th scope="row" className="px-2 py-2 text-left font-normal">
                   <div className="flex items-center gap-2 font-medium" style={{ color: 'var(--text-primary)' }}>
-                    <WeaponIcon category={w.category} />{w.name}
+                    <WeaponSilhouette name={w.name} compact />{w.name}
                   </div>
                   {w.s31Note && (
                     <div className="mt-1 max-w-xs text-[11px]">
@@ -320,7 +351,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                 >
                   <div className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    <WeaponIcon category={cp.category} />
+                    <WeaponSilhouette name={cp.name} />
                     {cp.name}
                   </div>
                   <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{cp.note}</div>
@@ -380,7 +411,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                              <WeaponIcon category={w.category} />
+                              <WeaponSilhouette name={w.name} />
                               {w.name}
                             </span>
                             <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
@@ -446,6 +477,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   </a>
                 ))}
               </div>
+              <p>武器侧边轮廓图标来源：Apex Legends Wiki (https://apexlegends.wiki.gg/)，仅供非商业开源参考，版权归 Electronic Arts / Respawn Entertainment 所有。</p>
               <p>若你在 B 站看到准确的 S31 TTK 统计表或视频，欢迎提交至 GitHub Issue 或反馈链接；录入后将逐条核验并在本页明确署名致谢 UP 主、标注版本日期与标准引用。</p>
             </div>
           </section>
