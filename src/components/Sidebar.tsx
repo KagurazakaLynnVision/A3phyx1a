@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { PlayerPresetProfile } from '../data/playerPresets';
+import { BrandIcon } from './BrandIcon';
 
 export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'maps' | 'stats' | 'nvidia';
 
@@ -71,9 +72,7 @@ export function Sidebar({
     >
       {/* Brand header */}
       <div className="mb-4 flex items-center gap-3 px-2.5">
-        <div className="gemini-pill-gradient flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-sm">
-          <Sparkles className="h-5 w-5" />
-        </div>
+        <BrandIcon className="h-9 w-9 shrink-0 drop-shadow-sm" />
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>

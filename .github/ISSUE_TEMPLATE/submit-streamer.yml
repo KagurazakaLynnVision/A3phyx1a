@@ -1,0 +1,47 @@
+name: 投稿新主播 / 职业选手配置
+description: 向 ApexStudio 社区预设库提交国内/海外主播参数（用于「动态 / 直播间」分类）
+title: "[Preset] 主播昵称"
+labels: ["preset-submission"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 主播昵称 / ID
+      placeholder: 例如：iHateTheWorld（无名）
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 来源链接（B 站动态 / 直播间 / 视频）
+      placeholder: https://www.bilibili.com/opus/...
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: 核实日期
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: 分辨率 / FOV / DPI / 灵敏度 / 启动项
+      placeholder: |
+        分辨率：1920x1440 (4:3)
+        FOV：116
+        DPI / 灵敏度：1600 DPI / 0.82（开镜全 1.0）
+        启动项：-novid +fps_max 0 ...
+    validations:
+      required: true
+  - type: textarea
+    id: peripherals
+    attributes:
+      label: 外设信息（选填）
+      placeholder: |
+        鼠标：
+        鼠标垫：
+        键盘：
+        显示器：
+        耳机：

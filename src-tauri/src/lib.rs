@@ -4,9 +4,10 @@ mod hardware;
 mod keybinds;
 mod nvidia;
 mod steam;
+mod tracker;
 mod videoconfig;
 
-use tauri::Manager;
+use tauri::{Manager, State};
 
 #[tauri::command]
 fn get_hardware_info() -> hardware::HardwareInfo {
@@ -120,6 +121,31 @@ fn get_game_process_status() -> hardware::GameProcessStatus {
 }
 
 #[tauri::command]
+fn start_auto_tracker(
+    app: tauri::AppHandle,
+    state: State<'_, tracker::TrackerState>,
+    uid: String,
+    platform: String,
+    api_key: String,
+    interval_sec: u64,
+) -> Result<tracker::TrackerStatus, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    state.start(dir, uid, platform, api_key, interval_sec);
+    Ok(state.get_status())
+}
+
+#[tauri::command]
+fn stop_auto_tracker(state: State<'_, tracker::TrackerState>) -> tracker::TrackerStatus {
+    state.stop();
+    state.get_status()
+}
+
+#[tauri::command]
+fn get_tracker_status(state: State<'_, tracker::TrackerState>) -> tracker::TrackerStatus {
+    state.get_status()
+}
+
+#[tauri::command]
 fn get_nvidia_status(app: tauri::AppHandle) -> nvidia::NvidiaStatus {
     let dir = app.path().app_data_dir().ok();
     nvidia::get_status(dir.as_deref())
@@ -138,6 +164,7 @@ fn apply_nvidia_preset(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
             get_hardware_info,
             get_videoconfig_state,
@@ -157,6 +184,9 @@ pub fn run() {
             get_match_history,
             record_match_snapshot,
             get_game_process_status,
+            start_auto_tracker,
+            stop_auto_tracker,
+            get_tracker_status,
             get_nvidia_status,
             apply_nvidia_preset,
         ])

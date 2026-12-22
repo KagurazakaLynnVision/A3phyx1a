@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { SettingsModal } from './components/SettingsModal';
@@ -6,11 +6,12 @@ import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
-import { KeybindsPage } from './pages/KeybindsPage';
-import { ProDatabasePage } from './pages/ProDatabasePage';
-import { MapServerPage } from './pages/MapServerPage';
-import { StatsTrackerPage } from './pages/StatsTrackerPage';
-import { NvidiaPage } from './pages/NvidiaPage';
+
+const KeybindsPage = lazy(() => import('./pages/KeybindsPage').then((m) => ({ default: m.KeybindsPage })));
+const ProDatabasePage = lazy(() => import('./pages/ProDatabasePage').then((m) => ({ default: m.ProDatabasePage })));
+const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
+const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
+const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
 import { useTheme } from './hooks/useTheme';
 import { AppSettings, RemotePresetInfo, bridge, loadSettings, saveSettings } from './lib/tauriBridge';
 import { NONAME_BASE_CONFIG, VIDEO_PRESETS } from './data/videoPresets';
@@ -180,22 +181,30 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-              {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-              {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
-              {activeTab === 'prodb' && (
-                <ProDatabasePage
-                  activePlayerId={activePlayer.id}
-                  customStreamers={playerPresets}
-                  onSelectAsReference={handleSelectReferenceProfile}
-                  onToast={pushToast}
-                />
-              )}
-              {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
-              {activeTab === 'stats' && (
-                <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
-              )}
-              {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+              <Suspense
+                fallback={
+                  <div className="gemini-surface flex h-48 items-center justify-center rounded-3xl text-xs" style={{ color: 'var(--text-muted)' }}>
+                    正在加载模块…
+                  </div>
+                }
+              >
+                {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+                {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+                {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
+                {activeTab === 'prodb' && (
+                  <ProDatabasePage
+                    activePlayerId={activePlayer.id}
+                    customStreamers={playerPresets}
+                    onSelectAsReference={handleSelectReferenceProfile}
+                    onToast={pushToast}
+                  />
+                )}
+                {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
+                {activeTab === 'stats' && (
+                  <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
+                )}
+                {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </div>

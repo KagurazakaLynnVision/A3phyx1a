@@ -26,6 +26,7 @@ import {
 } from '../data/videoPresets';
 import { VideoConfigState, bridge } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
+import { ConfigHealthCheck } from '../components/ConfigHealthCheck';
 
 interface VideoConfigPageProps {
   syncVersion?: number;
@@ -43,13 +44,19 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
   const [preserveAudioGamma, setPreserveAudioGamma] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [steamLaunch, setSteamLaunch] = useState('');
 
   useEffect(() => {
     (async () => {
-      const [h, s] = await Promise.all([bridge.getHardwareInfo(), bridge.getVideoConfigState()]);
+      const [h, s, st] = await Promise.all([
+        bridge.getHardwareInfo(),
+        bridge.getVideoConfigState(),
+        bridge.listSteamAccounts(),
+      ]);
       setHw(h);
       setCfgState(s);
       setDraft({ ...s.config });
+      setSteamLaunch(st.accounts[0]?.launchOptions ?? '');
       setSetReadOnly(true);
       if (syncVersion > 0) setSelectedPreset('noname');
     })();
@@ -248,6 +255,9 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
           </label>
         </div>
       </div>
+
+      {/* One-click Config Health Check */}
+      <ConfigHealthCheck cfgState={cfgState} launchOptions={steamLaunch} />
 
       {/* 4 Preset cards */}
       <div>

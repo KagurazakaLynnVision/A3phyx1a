@@ -28,6 +28,11 @@ import {
   loadPlayerVisitCounts,
 } from '../data/liquipediaPlayers';
 import { BUILTIN_PLAYER_PRESETS, PlayerPresetProfile } from '../data/playerPresets';
+import {
+  CalcSourcePlayer,
+  SensitivityCalculator,
+  calcCm360,
+} from '../components/SensitivityCalculator';
 
 interface ProDatabasePageProps {
   activePlayerId: string;
@@ -53,6 +58,16 @@ export function ProDatabasePage({
   const [sortMode, setSortMode] = useState<SortMode>('visits');
   const [visibleCount, setVisibleCount] = useState(30);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
+  const [myDpi, setMyDpi] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
+    return saved >= 50 && saved <= 32000 ? saved : 800;
+  });
+  const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
+
+  const handleMyDpiChange = (dpi: number) => {
+    setMyDpi(dpi);
+    localStorage.setItem('apex-studio-my-dpi', String(dpi));
+  };
 
   const recordVisit = (key: string) => {
     setVisits(incrementPlayerVisitCount(key));
@@ -195,6 +210,14 @@ export function ProDatabasePage({
           </p>
         </div>
       </div>
+
+      {/* Dual-mode Sensitivity Calculator (cm/360° & °/cm) */}
+      <SensitivityCalculator
+        myDpi={myDpi}
+        onChangeMyDpi={handleMyDpiChange}
+        sourcePlayer={calcSource}
+        onToast={onToast}
+      />
 
       {/* Top-level TWO source tabs */}
       <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
@@ -560,32 +583,55 @@ export function ProDatabasePage({
                     </div>
 
                     {(p.dpi || p.sensitivity) && (
-                      <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
-                        {p.dpi && (
-                          <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                            DPI {p.dpi}
-                          </span>
-                        )}
-                        {p.sensitivity && (
-                          <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                            Sens {p.sensitivity}
-                          </span>
-                        )}
-                        {p.edpi && (
-                          <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                            eDPI {p.edpi}
-                          </span>
-                        )}
-                        {p.ads && (
-                          <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                            ADS {p.ads}
-                          </span>
-                        )}
-                        {p.pollingRate && (
-                          <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
-                            {p.pollingRate}
-                          </span>
-                        )}
+                      <div className="mt-3 space-y-1.5">
+                        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                          {p.dpi && (
+                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
+                              DPI {p.dpi}
+                            </span>
+                          )}
+                          {p.sensitivity && (
+                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
+                              Sens {p.sensitivity}
+                            </span>
+                          )}
+                          {p.edpi && (
+                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                              eDPI {p.edpi}
+                            </span>
+                          )}
+                          {p.ads && (
+                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                              ADS {p.ads}
+                            </span>
+                          )}
+                          {p.pollingRate && (
+                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
+                              {p.pollingRate}
+                            </span>
+                          )}
+                        </div>
+                        {Number(p.dpi) > 0 && Number(p.sensitivity) > 0 && (() => {
+                          const pDpi = Number(p.dpi);
+                          const pSens = Number(p.sensitivity);
+                          const converted = (pDpi * pSens) / Math.max(1, myDpi);
+                          const cm = calcCm360(pDpi, pSens);
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCalcSource({ name: p.name, dpi: pDpi, sens: pSens });
+                                recordVisit(visitKey);
+                                onToast(`已将 ${p.name} 载入上方灵敏度计算器`, 'info');
+                              }}
+                              className="cursor-pointer rounded-lg px-2 py-0.5 font-mono text-[10.5px] transition-opacity hover:opacity-85"
+                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                              title="点击载入上方灵敏度计算器"
+                            >
+                              按 {myDpi} DPI 换算：填 {converted.toFixed(3)} · {cm.toFixed(1)} cm/360°
+                            </button>
+                          );
+                        })()}
                       </div>
                     )}
 

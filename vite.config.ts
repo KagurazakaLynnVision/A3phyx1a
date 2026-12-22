@@ -15,5 +15,14 @@ export default defineConfig({
     target: 'es2022',
     minify: 'esbuild',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/echarts')) return 'vendor-echarts';
+          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-dom')) return 'vendor-motion';
+          if (id.includes('presets/liquipedia_players.json')) return 'data-liquipedia';
+        },
+      },
+    },
   },
 });
