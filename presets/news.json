@@ -10,31 +10,121 @@
   ],
   "items": [
     {
-      "id": "s31-dec-balance",
-      "title": "第 31 赛季 Cipher · 12 月平衡补丁要点（C.A.R. / 复仇女神回调）",
-      "source": "综合官方公告与社区整理",
+      "id": "s31-dec-10-hotfix",
+      "title": "S31 热修：密客 EMP 满盾伤害调整与冬季快车修复",
+      "source": "EA / SteamDB 更新日志",
       "tag": "平衡补丁",
-      "date": "2026-12",
-      "summary": "C.A.R. 下调身体伤害并增加腰射扩散与换弹时间；复仇女神弹匣与后坐力微调；潜袭者移除快切配件。R-301 与平行步枪出场率明显回升。",
+      "date": "2026-12-10",
+      "summary": "密客（Crypto）EMP 对满护盾伤害调整为固定 50；修复冬季快车复活无敌期间可攻击敌人的异常，并修正钻石「Goliath」对局结算页入场费显示错误。",
       "url": "https://www.ea.com/games/apex-legends/news"
     },
     {
-      "id": "s31-cipher-overview",
-      "title": "第 31 赛季 Cipher · 武器与空投轮换概览",
-      "source": "EA 官方 / 社区整理",
-      "tag": "赛季资讯",
-      "date": "2026-12",
-      "summary": "空投武器包括双持莫桑比克（击倒回盾）、克莱伯与 30-30 复仇者；重型与轻型步枪体系仍是高分段主流配装。",
+      "id": "s31-dec-balance",
+      "title": "第 31 赛季 12 月平衡补丁：C.A.R. 与复仇女神削弱",
+      "source": "EA / SteamDB 更新日志",
+      "tag": "平衡补丁",
+      "date": "2026-12-09",
+      "summary": "C.A.R. 基础伤害 14→13、换弹时间增加、腰射扩散增大并延长首次切枪开火延迟；复仇女神全等级弹匣减少 4 发（基础 20→16、紫/金 32→28、腐化 36→32）并增强水平/垂直随机后坐力。R-301 与平行步枪出场率随之回升。",
       "url": "https://www.ea.com/games/apex-legends/news"
     },
     {
-      "id": "hypermyst-hub",
-      "title": "HYPERMYST (@HYPERMYSTx) · 后续自动同步通道已就绪",
-      "source": "HYPERMYST",
+      "id": "s31-winter-express",
+      "title": "冬季快车（Winter Express）圣诞模式回归",
+      "source": "EA 官方公告",
+      "tag": "限时活动",
+      "date": "2026-12-08",
+      "summary": "经典列车抢点模式于 2026-12-08 至 2027-01-05 回归冬日主题世界尽头，同步上线 Holo-Day Bash 节日商店与探路者、动力小子、直布罗陀主题外观。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s31-s32-leaks-hypermyst",
+      "title": "HYPERMYST 频道：S32 通行证与 SteamOS 反作弊前瞻",
+      "source": "HYPERMYST (YouTube)",
       "tag": "海外爆料",
-      "date": "2026-12-22",
-      "summary": "云端脚本 sync_apex_news.py 已预留 ALS 官方新闻接口与 HYPERMYST YouTube RSS 抓取，在 GitHub 仓库配置 ALS_API_KEY（及可选 HYPERMYST_CHANNEL_ID）后每 6 小时自动更新本列表。",
-      "url": "https://x.com/HYPERMYSTx"
+      "date": "2026-12",
+      "summary": "整理第 32 赛季近期解包动态：提及通行证或包含喷火轻机枪进化皮肤、后续神话武器计划，以及 EA Javelin 对 SteamOS 适配的技术动向。具体内容以官方正式公告为准。",
+      "url": "https://www.youtube.com/@HYPERMYST"
+    },
+    {
+      "id": "s31-nov-25-crypto",
+      "title": "S31 密客无人机手感优化：部署加速与电量机制调整",
+      "source": "EA / SteamDB 更新日志",
+      "tag": "平衡补丁",
+      "date": "2026-11-25",
+      "summary": "密客部署并进入无人机视角耗时从 2.2 秒缩短至 1.3 秒；无人机电量改为仅在主动操控时消耗，提升侦察与架点容错。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s31-godzilla-event",
+      "title": "Apex 英雄 × 哥斯拉（Godzilla）联动开启",
+      "source": "EA 官方公告",
+      "tag": "限时活动",
+      "date": "2026-11-10",
+      "summary": "活动时间 2026-11-10 至 2026-12-01（Wildcard 风暴点场景改造）。哥斯拉定期发射热线并标记爆炸区，抢先进入可拾取特殊专注轻机枪空投；上线 10 款怪兽主题外观与「背鳍匕首」通用近战。同日补丁允许密客无人机透窗扫描，且电量耗尽不再打断队友拉人。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s31-cipher-launch",
+      "title": "第 31 赛季「Cipher」上线：密客重做、双持小帮手与传奇禁用",
+      "source": "EA 官方公告",
+      "tag": "赛季资讯",
+      "date": "2026-11-03",
+      "summary": "密客迎来重做（25 秒电量、360° 扫描标记、大招可一键释放无人机）；小帮手改用重型弹药并新增双持（Akimbo Wingman）；局内加入高价值「据点（Strongholds）」；钻石及以上排位启用传奇禁用。空投轮换：双持莫桑比克进入空投，L-STAR 与赫姆洛克重返地面。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "algs-2026-s2-playoffs",
+      "title": "ALGS 2026 Split 2 季后赛：Team Liquid 拉斯维加斯夺冠",
+      "source": "Liquipedia 赛事记录",
+      "tag": "排位与赛事",
+      "date": "2026-11-01",
+      "summary": "2026-10-29 至 11-01 于美国拉斯维加斯 Orleans Arena 举行（总奖金 $2,000,000）。Team Liquid（Zer0 / Sikezz / Panic）以 91 分夺冠并赢得 $600,000，Zer0 达成生涯第 100 场 ALGS 胜利里程碑；Team Vision（80 分）、Forged Wolves（76 分）分列二三。",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs"
+    },
+    {
+      "id": "s31-ranked-roadmap",
+      "title": "排位路线图公布：S31 传奇禁用与 S32 双联赛改革",
+      "source": "EA 官方开发者日志",
+      "tag": "排位与赛事",
+      "date": "2026-10-20",
+      "summary": "公布 S31 与 S32 排位改版规划：S31 落地 20 级入场门槛、局内中位数动态扣分与钻石+ 传奇禁用；S32 计划拆分为 Open 与 Pro-Am 双联赛，并新增黑铁（Iron）、翡翠（Emerald）、宗师（Grandmaster）等段位。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s30-oct-matchmaking-bots",
+      "title": "美西跨平台匹配测试与 10 月脚本刷号封禁行动",
+      "source": "EA 官方 / SteamDB",
+      "tag": "反作弊",
+      "date": "2026-10-07",
+      "summary": "10 月 7 日起于美西服务器开展默认跨平台匹配测试（随后扩展至 Wildcard），收窄段位差并缩短排队时间；同期上线的脚本检测模型在 10 月封禁超 1,000 个第三方刷号账号，显著降低挂机举报量。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s30-ea-javelin",
+      "title": "PC 端反作弊切换：EA Javelin 正式替代 EAC",
+      "source": "EA 官方公告",
+      "tag": "反作弊",
+      "date": "2026-09-29",
+      "summary": "2026-09-29 起 Apex PC 端由 Easy Anti-Cheat 切换至 EA 自研内核级反作弊 EA Javelin（初期不强制开启 BIOS Secure Boot）。上线首周即拦截 265,550 次作弊尝试，重点加强对 DMA 与恶意驱动的检测。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s30-sf6-event",
+      "title": "Apex 英雄 × 街头霸王 6（Street Fighter 6）联动",
+      "source": "EA 官方公告",
+      "tag": "限时活动",
+      "date": "2026-09-22",
+      "summary": "活动时间 2026-09-22 至 10-13，奥林匹斯地图加入卢克健身房、街机与破坏卡车等联动改造；收集代币可进入第三人称格斗形态（隆 / 春丽 / 豪鬼 / 达尔西姆招式），并推出「波动拳」神话通用近战与 8 款联动皮肤。",
+      "url": "https://www.ea.com/games/apex-legends/news"
+    },
+    {
+      "id": "s30-split2-midseason",
+      "title": "第 30 赛季「Marked」下半赛段更新与平衡调整",
+      "source": "EA 官方补丁说明",
+      "tag": "平衡补丁",
+      "date": "2026-09-15",
+      "summary": "导雷者（Conduit）、暴雷（Fuse）、卡特莉丝（Catalyst）与寻血猎犬获得增强，希尔（Seer）与 Axle 遭到削弱；同步加强远程武器手感，并针对非法外设与控制器改装上线新一轮检测。",
+      "url": "https://www.ea.com/games/apex-legends/news"
     }
   ]
 }

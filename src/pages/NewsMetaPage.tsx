@@ -79,6 +79,9 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
   const [newsData, setNewsData] = useState<NewsData>(() =>
     loadCachedHotJson<NewsData>('news', DEFAULT_NEWS_DATA),
   );
+  const [newsTag, setNewsTag] = useState('全部');
+  const newsTags = Array.from(new Set(['全部', ...newsData.items.map((item) => item.tag)]));
+  const visibleNews = newsTag === '全部' ? newsData.items : newsData.items.filter((item) => item.tag === newsTag);
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = useCallback(
@@ -99,7 +102,11 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           ),
         ]);
         if (metaRes.data) setWeaponMeta(metaRes.data);
-        if (newsRes.data) setNewsData(newsRes.data);
+        const nextNews = newsRes.data;
+        if (nextNews) {
+          setNewsData(nextNews);
+          setNewsTag((tag) => nextNews.items.some((item) => item.tag === tag) ? tag : '全部');
+        }
         if (!silent) {
           if (metaRes.updated || newsRes.updated) {
             onToast(
@@ -328,8 +335,39 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
             <div>{newsData.note}</div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {newsTags.map((tag) => {
+                const active = newsTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setNewsTag(tag)}
+                    className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                    style={{
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+            <span
+              aria-live="polite"
+              className="ml-auto min-w-36 whitespace-nowrap text-right text-xs tabular-nums"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              近 3 个月 · 共 {visibleNews.length} 条资讯
+            </span>
+          </div>
+
           <div className="space-y-3">
-            {newsData.items.map((item) => (
+            {visibleNews.map((item) => (
               <div key={item.id} className="gemini-surface rounded-3xl p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
