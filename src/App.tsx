@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
+import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { SettingsModal } from './components/SettingsModal';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
@@ -239,8 +240,8 @@ export function App() {
         hasPresetUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
 
-      <main className="flex-1 overflow-y-auto px-6 py-7 lg:px-10">
-        <div className="mx-auto max-w-5xl space-y-5">
+      <main className="flex-1 overflow-y-auto px-5 py-7 pb-28 lg:px-10 lg:py-8 lg:pb-28">
+        <div className="mx-auto max-w-5xl space-y-6">
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds' || activeTab === 'nvidia') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
           )}
@@ -286,6 +287,15 @@ export function App() {
           </AnimatePresence>
         </div>
       </main>
+
+      <LiquidGlassDock
+        active={activeTab}
+        onSelect={setActiveTab}
+        resolvedTheme={resolvedTheme}
+        onToggleTheme={cycleQuick}
+        onOpenSettings={() => setSettingsOpen(true)}
+        hasUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
+      />
 
       <SettingsModal
         open={settingsOpen}

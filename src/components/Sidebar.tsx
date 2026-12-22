@@ -65,9 +65,8 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <aside
-      className="flex h-full w-64 shrink-0 flex-col border-r px-3 py-5 transition-colors"
+      className="liquid-glass-sidebar hidden h-full w-64 shrink-0 flex-col border-r px-3.5 py-5 transition-colors lg:flex"
       style={{
-        backgroundColor: 'var(--bg-sidebar)',
         borderColor: 'var(--border-subtle)',
       }}
     >
@@ -173,8 +172,7 @@ export function Sidebar({
                 <motion.div
                   layoutId="sidebar-active-pill"
                   transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  className="absolute inset-0 rounded-2xl"
-                  style={{ backgroundColor: 'var(--accent-soft)' }}
+                  className="liquid-glass-lens absolute inset-0 rounded-2xl"
                 />
               )}
               <Icon className="relative z-10 h-[18px] w-[18px] shrink-0" />

@@ -85,14 +85,14 @@ export function PlayerDetailModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/40 backdrop-blur-md"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 gemini-surface"
+            className="liquid-glass relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[28px] p-6"
           >
             {(() => {
               const isDyn = target.kind === 'dynamic';
