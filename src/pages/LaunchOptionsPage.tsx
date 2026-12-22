@@ -459,12 +459,6 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
             <input
               type="range"
-          aria-label="帧率上限 (+fps_max)"
-          aria-describedby="fps-danger-range"
-          style={{
-            // The 18px thumb center travels from 9px to width − 9px.
-            backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
-          }}
               min={110}
               max={120}
               step={1}
