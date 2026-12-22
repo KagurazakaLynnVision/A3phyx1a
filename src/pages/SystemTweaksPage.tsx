@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { bridge, isTauri, type SystemTweaksStatus } from '../lib/tauriBridge';
+import { useEffect, useRef, useState } from 'react';
 import { Copy, Search, ShieldCheck, Zap } from 'lucide-react';
 import { categories, systemTweaks, verdictLabels, type Verdict } from '../data/systemTweaks';
 
@@ -17,6 +18,38 @@ interface Props {
 }
 
 export function SystemTweaksPage({ onToast }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [status, setStatus] = useState<SystemTweaksStatus>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const preview = !isTauri();
+
+  useEffect(() => {
+    let active = true;
+    bridge.getSystemTweaksStatus().then(
+      value => { if (active) setStatus(value); },
+      reason => { if (active) setError(String(reason)); },
+    );
+    return () => { active = false; };
+  }, []);
+
+  async function changeSettings(action: 'apply' | 'restore') {
+    if (busy || !status?.supported) return;
+    dialog.current?.close();
+    setBusy(true);
+    setError('');
+    try {
+      const applying = action === 'apply';
+      setStatus(await (applying ? bridge.applySafeSystemTweaks() : bridge.restoreSafeSystemTweaks()));
+      onToast((preview ? '网页模拟：' : '') + (applying ? '已备份并应用两项设置' : '已还原备份'), 'success');
+    } catch (reason) {
+      setError(String(reason));
+      setStatus(await bridge.getSystemTweaksStatus().catch(() => undefined));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const [query, setQuery] = useState('');
   const [verdict, setVerdict] = useState('');
   const [category, setCategory] = useState('');
@@ -45,8 +78,47 @@ export function SystemTweaksPage({ onToast }: Props) {
         </h1>
         <p className="flex items-start gap-2 rounded-2xl bg-[var(--warning-soft)] p-4 text-sm leading-6">
           <ShieldCheck size={18} className="mt-0.5 shrink-0" />
-          仅供安全参考：本页不会自动修改系统注册表、电源策略或电压；涉及降压/超频/核心隔离的改动请自行权衡稳定性与安全风险
+          仅对 2 项低风险用户级 Windows 设置提供自动备份与一键切换（游戏模式 / 关闭后台录制），其余涉及驱动、BIOS、电压与管理员权限的项均须按步骤手动操作。
         </p>
+        <div className="liquid-glass flex flex-wrap items-center gap-3 rounded-2xl p-4 text-sm">
+          <button className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 font-semibold text-white disabled:opacity-50"
+            disabled={busy || !status?.supported} onClick={() => dialog.current?.showModal()}>
+            <Zap size={16} />一键应用实测有效（安全项）
+          </button>
+          <button className={input + ' disabled:opacity-50'} disabled={busy || !status?.hasBackup}
+            onClick={() => changeSettings('restore')}>一键还原备份</button>
+          <div aria-live="polite" className="text-xs leading-5 text-[var(--text-secondary)]">
+            {preview && <strong>网页预览 · 仅模拟，不修改系统或写入文件<br /></strong>}
+            {busy ? '正在处理…' : !status ? (error ? '' : '正在读取设置…') : !status.supported
+              ? '仅 Windows 支持自动应用系统设置'
+              : status.backupDate ? '还原点 · ' + new Date(status.backupDate).toLocaleString('zh-CN') : '暂无备份'}
+            {status?.supported && <div>后台录制{status.gameDvrEnabled === 0 && status.appCaptureEnabled === 0 ? '已设为关闭' : '未同时设为关闭'}
+              · 游戏模式{status.autoGameModeEnabled === 1 ? '已设为开启' : '未显式开启'}</div>}
+          </div>
+          {error && <p role="alert" className="w-full break-all text-[var(--warning)]">{error}</p>}
+        </div>
+        <dialog ref={dialog} aria-labelledby="safe-tweaks-title"
+          className="m-auto max-h-[90vh] w-[min(92vw,36rem)] overflow-y-auto rounded-3xl bg-[var(--bg-input)] p-6 text-sm leading-6 text-[var(--text-primary)] shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+          <h2 id="safe-tweaks-title" className="text-lg font-semibold">✅ 将自动备份并应用（2 项）</h2>
+          {preview && <strong>网页预览仅模拟流程，不写入文件或注册表。</strong>}
+          <ul className="my-3 list-disc pl-5">
+            <li>关闭 Xbox Game Bar 后台录制（GameDVR）</li>
+            <li>开启 Windows 游戏模式（Game Mode）</li>
+          </ul>
+          <p className="rounded-xl bg-emerald-500/10 p-3">写入前自动备份原注册表值到软件数据目录，可随时一键还原。重复应用会另存快照，一键还原仍使用首次应用前的值。</p>
+          <h3 className="mb-2 mt-5 font-semibold">⚠️ 无法自动更改 / 需手动按顺序设置</h3>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>BIOS 内存超频：重启进 BIOS → 确认硬件支持后开启 XMP / EXPO，验证稳定性并对比 1% Low。</li>
+            <li>驱动与帧率组合：NVIDIA 控制面板或对应驱动 → 开启 G-Sync / FreeSync，游戏内按支持情况开启 Reflex，按需限帧。</li>
+            <li>电源计划（按 CPU 区分）：控制面板 → 电源选项。不同 CPU 的调度需求不同，AMD X3D 建议保持「平衡」。</li>
+            <li>以下项不自动修改 / 不推荐盲改：GPU/CPU 降压与 PBO2 因硬件而异，需压力测试。关闭 VBS 内核隔离会降低安全性。MPO、HPET 和内存清理缺乏普遍收益，仅在排查特定故障时考虑。</li>
+          </ol>
+          <div className="mt-5 flex justify-end gap-3">
+            <button className={input} onClick={() => dialog.current?.close()}>取消</button>
+            <button className="rounded-xl bg-[var(--accent)] px-4 font-semibold text-white"
+              disabled={busy} onClick={() => changeSettings('apply')}>{preview ? '确认模拟应用' : '确认备份并应用'}</button>
+          </div>
+        </dialog>
         <p className="text-sm leading-6 text-[var(--text-secondary)]">
           “实测有效”指特定条件下可测的收益，不代表每台电脑都能提高帧率。建议在靶场重复同一路线，每次只改一项，对比帧时间和 1% 低帧。
         </p>

@@ -413,7 +413,42 @@ export function saveSavedPlayers(list: SavedPlayer[]): void {
   localStorage.setItem(LS_SAVED_PLAYERS, JSON.stringify(list));
 }
 
+export interface SystemTweaksStatus {
+  supported: boolean;
+  hasBackup: boolean;
+  backupDate: string | null;
+  gameDvrEnabled: number | null;
+  appCaptureEnabled: number | null;
+  autoGameModeEnabled: number | null;
+}
+
+const previewOriginal: SystemTweaksStatus = {
+  supported: true, hasBackup: false, backupDate: null,
+  gameDvrEnabled: 1, appCaptureEnabled: 1, autoGameModeEnabled: null,
+};
+let previewTweaks = previewOriginal;
+
 export const bridge = {
+  async getSystemTweaksStatus(): Promise<SystemTweaksStatus> {
+    return isTauri() ? invoke<SystemTweaksStatus>('get_system_tweaks_status') : previewTweaks;
+  },
+
+  async applySafeSystemTweaks(): Promise<SystemTweaksStatus> {
+    if (isTauri()) return invoke<SystemTweaksStatus>('apply_safe_system_tweaks');
+    previewTweaks = {
+      supported: true, hasBackup: true, backupDate: previewTweaks.backupDate ?? new Date().toISOString(),
+      gameDvrEnabled: 0, appCaptureEnabled: 0, autoGameModeEnabled: 1,
+    };
+    return previewTweaks;
+  },
+
+  async restoreSafeSystemTweaks(): Promise<SystemTweaksStatus> {
+    if (isTauri()) return invoke<SystemTweaksStatus>('restore_safe_system_tweaks');
+    if (!previewTweaks.hasBackup) throw new Error('没有可还原的备份');
+    previewTweaks = previewOriginal;
+    return previewTweaks;
+  },
+
   async getHardwareInfo(): Promise<HardwareInfo> {
     if (isTauri()) {
       return invoke<HardwareInfo>('get_hardware_info');

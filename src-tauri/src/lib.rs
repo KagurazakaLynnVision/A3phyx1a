@@ -4,6 +4,7 @@ mod hardware;
 mod keybinds;
 mod nvidia;
 mod steam;
+mod system_tweaks;
 mod tracker;
 mod updater;
 mod videoconfig;
@@ -226,6 +227,9 @@ pub fn run() {
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
             get_hardware_info,
+            system_tweaks::get_system_tweaks_status,
+            system_tweaks::apply_safe_system_tweaks,
+            system_tweaks::restore_safe_system_tweaks,
             get_videoconfig_state,
             apply_videoconfig,
             restore_videoconfig_backup,
