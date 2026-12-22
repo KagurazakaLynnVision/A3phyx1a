@@ -290,13 +290,19 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
 
         <input
           type="range"
+          aria-label="帧率上限 (+fps_max)"
+          aria-describedby="fps-danger-range"
+          style={{
+            // The 18px thumb center travels from 9px to width − 9px.
+            backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
+          }}
           min={0}
           max={300}
           step={1}
           value={state.fpsMax}
           disabled={!state.enableFpsMax}
           onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
-          className="gemini-slider my-2 w-full disabled:opacity-40"
+          className="gemini-slider my-2 w-full focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40"
         />
 
         {/* Clickable preset stops */}
@@ -311,27 +317,24 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 onClick={() => setState((prev) => ({ ...prev, enableFpsMax: true, fpsMax: stop }))}
                 className="cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-all"
                 style={{
-                  borderColor: active
-                    ? isDangerStop
-                      ? 'var(--warning)'
-                      : 'var(--accent)'
-                    : 'var(--border-subtle)',
+                  borderColor: isDangerStop
+                    ? active ? '#b91c1c' : '#ef444466'
+                    : active ? 'var(--accent)' : 'var(--border-subtle)',
                   backgroundColor: active
-                    ? isDangerStop
-                      ? 'var(--warning-soft)'
-                      : 'var(--accent-soft)'
+                    ? isDangerStop ? '#b91c1c' : 'var(--accent-soft)'
                     : 'var(--bg-card-subtle)',
-                  color: active
-                    ? isDangerStop
-                      ? 'var(--warning)'
-                      : 'var(--accent-text)'
-                    : 'var(--text-secondary)',
+                  color: isDangerStop
+                    ? active ? '#fff' : 'color-mix(in srgb, #ef4444 75%, var(--text-primary))'
+                    : active ? 'var(--accent-text)' : 'var(--text-secondary)',
                 }}
               >
                 {stop === 0 ? '0 (不限)' : stop}
               </button>
             );
           })}
+          <span id="fps-danger-range" className="ml-auto whitespace-nowrap text-[11px] font-medium text-[#ef4444]">
+            279–300 慎用
+          </span>
         </div>
 
         {/* 279–300 FPS jitter warning */}
@@ -456,6 +459,12 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
             <input
               type="range"
+          aria-label="帧率上限 (+fps_max)"
+          aria-describedby="fps-danger-range"
+          style={{
+            // The 18px thumb center travels from 9px to width − 9px.
+            backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
+          }}
               min={110}
               max={120}
               step={1}
