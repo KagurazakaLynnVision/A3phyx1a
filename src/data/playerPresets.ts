@@ -31,6 +31,14 @@ export interface PlayerSensitivityMeta {
   pollingRate?: string;
 }
 
+export interface PlayerArchiveSnapshot {
+  date: string;
+  source: string;
+  sourceUrl?: string;
+  summary: string;
+  note?: string;
+}
+
 export interface PlayerPresetProfile {
   id: string;
   name: string;
@@ -42,11 +50,13 @@ export interface PlayerPresetProfile {
   isCustom?: boolean;
   sensitivityMeta?: PlayerSensitivityMeta;
   peripherals?: PlayerPeripherals;
+  history?: PlayerArchiveSnapshot[];
   autoApply: {
     videoPresetId: VideoPresetId;
     resolutionLabel: string;
     fov: number;
     launchOptions: string;
+    launchOptionsVerified?: boolean;
     hasCustomKeybinds: boolean;
     hasNvidiaPreset: boolean;
   };
@@ -138,11 +148,13 @@ export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
     isCustom: true,
     sensitivityMeta: data.sensitivityMeta,
     peripherals: data.peripherals,
+    history: Array.isArray(data.history) ? data.history : undefined,
     autoApply: {
       videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || 'ultra_low_skin',
       resolutionLabel: data.autoApply?.resolutionLabel || '1920×1080 (16:9)',
       fov: Number(data.autoApply?.fov) || 110,
-      launchOptions: data.autoApply?.launchOptions || '-novid +fps_max 0',
+      launchOptions: data.autoApply?.launchOptions || '',
+      launchOptionsVerified: Boolean(data.autoApply?.launchOptionsVerified),
       hasCustomKeybinds: Boolean(data.autoApply?.hasCustomKeybinds),
       hasNvidiaPreset: Boolean(data.autoApply?.hasNvidiaPreset),
     },

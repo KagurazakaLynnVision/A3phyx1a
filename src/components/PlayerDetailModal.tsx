@@ -17,6 +17,7 @@ import {
   Terminal,
   SlidersHorizontal,
   RefreshCw,
+  History,
 } from 'lucide-react';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
@@ -317,21 +318,38 @@ export function PlayerDetailModal({
                           <Terminal className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
                           Steam 启动项与预设信息
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(target.profile.autoApply.launchOptions, '启动项')}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
-                          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                        >
-                          <Copy className="h-3 w-3" /> 复制启动项
-                        </button>
+                        {target.profile.autoApply.launchOptions.trim() && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(target.profile.autoApply.launchOptions, '启动项')}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
+                            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                          >
+                            <Copy className="h-3 w-3" /> 复制启动项
+                          </button>
+                        )}
                       </div>
-                      <pre
-                        className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11.5px] whitespace-pre-wrap break-all"
-                        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                      >
-                        {target.profile.autoApply.launchOptions}
-                      </pre>
+                      {target.profile.autoApply.launchOptions.trim() ? (
+                        <pre
+                          className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11.5px] whitespace-pre-wrap break-all"
+                          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                        >
+                          {target.profile.autoApply.launchOptions}
+                        </pre>
+                      ) : (
+                        <div
+                          className="rounded-xl border px-3 py-2.5 text-xs leading-relaxed"
+                          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                        >
+                          该主播未公开 Steam 启动项（为保证数据真实，软件不编造填充）。
+                          {target.profile.autoApply.fov > 110 && (
+                            <span>
+                              {' '}
+                              如需复现其 FOV {target.profile.autoApply.fov}，可在「Steam 启动项」页单独开启 <code className="font-mono">+cl_fovScale</code>。
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
                         <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
                           画质预设：{VIDEO_PRESET_LABELS[target.profile.autoApply.videoPresetId] ?? target.profile.autoApply.videoPresetId}
@@ -342,6 +360,58 @@ export function PlayerDetailModal({
                         <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
                           N 卡 14 项预设：{target.profile.autoApply.hasNvidiaPreset ? '已收录' : '未收录'}
                         </span>
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Chronological Archive History */}
+                  {isDyn && target.profile.history && target.profile.history.length > 0 && (
+                    <section className="mb-5">
+                      <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                        <History className="h-3.5 w-3.5" />
+                        按采集时间留档（历史设置存档）
+                      </h3>
+                      <div className="space-y-2">
+                        {target.profile.history.map((snap, idx) => (
+                          <div
+                            key={`${snap.date}-${idx}`}
+                            className="rounded-2xl border p-3.5 text-xs"
+                            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className="rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold"
+                                  style={{ backgroundColor: idx === 0 ? 'var(--accent-soft)' : 'var(--bg-card)', color: idx === 0 ? 'var(--accent-text)' : 'var(--text-secondary)' }}
+                                >
+                                  {snap.date}
+                                </span>
+                                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                                  {snap.source}
+                                </span>
+                              </div>
+                              {snap.sourceUrl && (
+                                <a
+                                  href={snap.sourceUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] hover:underline"
+                                  style={{ color: 'var(--accent-text)' }}
+                                >
+                                  出处 <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
+                            <p className="mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                              {snap.summary}
+                            </p>
+                            {snap.note && (
+                              <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                备注：{snap.note}
+                              </p>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </section>
                   )}

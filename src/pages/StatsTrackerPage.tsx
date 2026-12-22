@@ -1,15 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
-import { Search, UserPlus, Trash2, Activity, TrendingUp, TrendingDown, ShieldCheck, Plus } from 'lucide-react';
+import {
+  Search,
+  UserPlus,
+  Trash2,
+  Activity,
+  TrendingUp,
+  TrendingDown,
+  ShieldCheck,
+  Plus,
+  ExternalLink,
+  KeyRound,
+  Lock,
+} from 'lucide-react';
 import {
   AppSettings,
   MatchRecord,
   PlayerSnapshot,
   SavedPlayer,
+  SteamAccount,
   bridge,
   loadSavedPlayers,
   saveSavedPlayers,
 } from '../lib/tauriBridge';
+import { DEFAULT_GITHUB_REPO } from '../config/endpoints';
 import { TiltCard } from '../components/ui/TiltCard';
 import { SlidingNumber } from '../components/ui/SlidingNumber';
 
@@ -28,6 +42,40 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   const [savedPlayers, setSavedPlayers] = useState<SavedPlayer[]>(() => loadSavedPlayers());
   const [history, setHistory] = useState<MatchRecord[]>([]);
   const [gameStatus, setGameStatus] = useState<{ running: boolean; exeName: string | null }>({ running: false, exeName: null });
+  const [localSteamAccounts, setLocalSteamAccounts] = useState<SteamAccount[]>([]);
+  const [bindUidInput, setBindUidInput] = useState('');
+  const [bindLabelInput, setBindLabelInput] = useState('');
+
+  const toSteam64 = (steamId3: string): string => {
+    try {
+      return (BigInt(steamId3) + 76561197960265728n).toString();
+    } catch {
+      return '';
+    }
+  };
+
+  const handleBindByUid = async () => {
+    const cleanUid = bindUidInput.trim();
+    if (!/^\d{6,}$/.test(cleanUid)) {
+      onToast('请输入从 ApexLegendsStatus 查到的纯数字 EA UID（至少 6 位）', 'warning');
+      return;
+    }
+    setQuery(cleanUid);
+    setPlatform('PC');
+    await handleSearch(cleanUid, 'PC');
+    const exists = savedPlayers.some((p) => p.uid === cleanUid);
+    if (!exists) {
+      const next = [
+        { uid: cleanUid, name: bindLabelInput.trim() || `EA-${cleanUid.slice(-4)}`, platform: 'PC' as const, label: 'UID精准绑定' },
+        ...savedPlayers,
+      ];
+      setSavedPlayers(next);
+      saveSavedPlayers(next);
+    }
+    setBindUidInput('');
+    setBindLabelInput('');
+    onToast(`已精准绑定 EA UID: ${cleanUid}（改名也不受影响）`, 'success');
+  };
 
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
@@ -48,6 +96,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
     handleSearch('Kisssshot', 'PC');
     bridge.getMatchHistory().then(setHistory);
     bridge.getGameProcessStatus().then(setGameStatus);
+    bridge.listSteamAccounts().then((r) => setLocalSteamAccounts(r.accounts)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -250,9 +299,10 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
               <button
                 type="button"
                 onClick={() => {
-                  setQuery(sp.name);
+                  const target = /^\d{6,}$/.test(sp.uid) ? sp.uid : sp.name;
+                  setQuery(target);
                   setPlatform(sp.platform);
-                  handleSearch(sp.name, sp.platform);
+                  handleSearch(target, sp.platform);
                 }}
                 className="cursor-pointer font-medium hover:underline"
               >
@@ -268,6 +318,124 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
               </button>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Steam Official OpenID / ALS UID Binding + Security Proof */}
+      <div className="gemini-surface rounded-3xl p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <KeyRound className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              Steam 玩家搜不到自己？通过 ApexLegendsStatus 官方 Steam 登录精准绑定
+            </div>
+            <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              ALS 接口默认按 <strong>EA / Origin ID</strong> 检索，直接搜 Steam 昵称经常查无此人或重名。建议前往 ALS 官网通过 Steam 官方 OpenID 查到你的 <strong>纯数字 EA UID</strong> 后在下方一键绑定，之后无论 Steam 怎么改名都能 100% 精准追分。
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => bridge.openExternalUrl('https://apexlegendsstatus.com/stats/')}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent)' }}
+          >
+            前往 ALS 官网 Steam 登录查 UID
+            <ExternalLink className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {localSteamAccounts.length > 0 && (
+          <div
+            className="flex flex-wrap items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+          >
+            <span style={{ color: 'var(--text-muted)' }}>检测到本机 Steam 账号：</span>
+            {localSteamAccounts.map((acc) => {
+              const s64 = toSteam64(acc.steamId3);
+              return (
+                <button
+                  key={acc.steamId3}
+                  type="button"
+                  onClick={() => {
+                    if (s64) {
+                      navigator.clipboard?.writeText(s64).catch(() => {});
+                      onToast(`已复制 ${acc.personaName} 的 Steam64 ID (${s64})，可直接在 ALS 官网粘贴查询`, 'info');
+                    }
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                  title="点击复制 Steam64 ID"
+                >
+                  <span>{acc.personaName}</span>
+                  {s64 && <span style={{ color: 'var(--accent-text)' }}>Steam64: {s64}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={bindUidInput}
+            onChange={(e) => setBindUidInput(e.target.value)}
+            placeholder="粘贴纯数字 EA UID（如 1011154225845）"
+            className="min-w-[220px] flex-1 rounded-2xl border px-3.5 py-2 font-mono text-xs outline-none focus:border-[var(--accent)]"
+            style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+          />
+          <input
+            type="text"
+            value={bindLabelInput}
+            onChange={(e) => setBindLabelInput(e.target.value)}
+            placeholder="备注名（如：我的大号）"
+            className="w-40 rounded-2xl border px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
+            style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+          />
+          <button
+            type="button"
+            onClick={handleBindByUid}
+            className="cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold transition-colors"
+            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+          >
+            精准绑定 UID
+          </button>
+        </div>
+
+        {/* Open-source Security Proof */}
+        <div
+          className="rounded-2xl border p-3.5 text-[11.5px] leading-relaxed"
+          style={{ backgroundColor: 'var(--success-soft)', borderColor: 'transparent', color: 'var(--text-secondary)' }}
+        >
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--success)' }}>
+              <Lock className="h-3.5 w-3.5" />
+              账号安全证明（MIT 全开源可审计）
+            </span>
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <button
+                type="button"
+                onClick={() => bridge.openExternalUrl(`https://github.com/${DEFAULT_GITHUB_REPO}/blob/main/src-tauri/src/als.rs`)}
+                className="inline-flex cursor-pointer items-center gap-1 font-mono underline"
+                style={{ color: 'var(--success)' }}
+              >
+                审计 als.rs <ExternalLink className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => bridge.openExternalUrl(`https://github.com/${DEFAULT_GITHUB_REPO}/blob/main/src-tauri/src/steam.rs`)}
+                className="inline-flex cursor-pointer items-center gap-1 font-mono underline"
+                style={{ color: 'var(--success)' }}
+              >
+                审计 steam.rs <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <li>• <strong>零密码接触</strong>：本软件绝不要求输入 Steam / EA 账号密码、令牌或 Cookie。</li>
+            <li>• <strong>官方 OpenID</strong>：Steam 登录仅在系统浏览器访问 ALS / Steam 官方域名完成。</li>
+            <li>• <strong>只读公开数据</strong>：仅通过公开 UID 调用 ALS HTTP 接口读取段位与 RP。</li>
+            <li>• <strong>零游戏注入</strong>：不挂钩、不读写 <code className="font-mono">r5apex.exe</code> 内存，完全符合 EAC 安全规范。</li>
+          </ul>
         </div>
       </div>
 

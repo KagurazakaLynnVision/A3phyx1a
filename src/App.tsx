@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { SettingsModal } from './components/SettingsModal';
+import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
@@ -47,6 +48,7 @@ export function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
   const [applyingKeybinds, setApplyingKeybinds] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<'visuals' | 'keybinds' | null>(null);
   const [visualSyncVersion, setVisualSyncVersion] = useState(0);
   const [keybindSyncVersion, setKeybindSyncVersion] = useState(0);
   const [playerPresets, setPlayerPresets] = useState<PlayerPresetProfile[]>(() => loadAllPlayerPresets());
@@ -159,7 +161,7 @@ export function App() {
     saveActivePlayerId(profile.id);
   };
 
-  const handleApplyNonameVisuals = useCallback(async () => {
+  const executeApplyVisuals = useCallback(async () => {
     setApplyingVisuals(true);
     const done: string[] = [];
     const notes: string[] = [];
@@ -167,23 +169,31 @@ export function App() {
       VIDEO_PRESETS.find((p) => p.id === activePlayer.autoApply.videoPresetId)?.config ?? NONAME_BASE_CONFIG;
 
     try {
+      await bridge.backupVideoConfigNow(`一键切换「${activePlayer.name}」前自动备份`);
       await bridge.applyVideoConfig(videoPreset, true, true);
-      done.push('画质 CFG（已备份+锁只读）');
+      done.push('画质 CFG（已按日期备份+锁只读）');
     } catch {
       notes.push('画质 CFG 写入失败');
     }
 
-    try {
-      const steamRes = await bridge.listSteamAccounts();
-      const targetCmd =
-        activePlayer.id === 'noname'
-          ? buildLaunchOptionsString(createNonameLaunchState())
-          : activePlayer.autoApply.launchOptions;
-      const targetId = steamRes.accounts[0]?.steamId3 ?? 'demo';
-      await bridge.applySteamLaunchOptions(targetId, targetCmd, false);
-      done.push('Steam 启动项');
-    } catch {
-      notes.push('Steam 启动项未写入');
+    const verifiedLaunch =
+      activePlayer.id === 'noname'
+        ? buildLaunchOptionsString(createNonameLaunchState())
+        : activePlayer.autoApply.launchOptionsVerified && activePlayer.autoApply.launchOptions.trim()
+          ? activePlayer.autoApply.launchOptions.trim()
+          : '';
+
+    if (verifiedLaunch) {
+      try {
+        const steamRes = await bridge.listSteamAccounts();
+        const targetId = steamRes.accounts[0]?.steamId3 ?? 'demo';
+        await bridge.applySteamLaunchOptions(targetId, verifiedLaunch, false);
+        done.push('Steam 启动项（已自动备份 localconfig.vdf）');
+      } catch {
+        notes.push('Steam 启动项未写入');
+      }
+    } else {
+      notes.push('该主播未公开启动项，已跳过 Steam 启动项修改');
     }
 
     if (activePlayer.autoApply.hasNvidiaPreset) {
@@ -197,6 +207,7 @@ export function App() {
 
     setVisualSyncVersion((v) => v + 1);
     setApplyingVisuals(false);
+    setConfirmKind(null);
 
     if (done.length > 0) {
       pushToast(
@@ -208,12 +219,14 @@ export function App() {
     }
   }, [activePlayer, pushToast]);
 
-  const handleApplyNonameKeybinds = useCallback(async () => {
+  const executeApplyKeybinds = useCallback(async () => {
     setApplyingKeybinds(true);
     try {
+      await bridge.backupKeybindsNow('一键切换无名键位前自动备份');
       await bridge.applyKeybinds(buildKeybindPatchEntries(NONAME_KEYBINDS));
       setKeybindSyncVersion((v) => v + 1);
-      pushToast('已自动按日期备份原键位，并切换为无名同款键位（settings.cfg）', 'success');
+      setConfirmKind(null);
+      pushToast('已按日期自动备份原键位，并切换为无名同款键位（settings.cfg）', 'success');
     } catch (e) {
       pushToast(`切换键位失败：${String(e)}`, 'warning');
     } finally {
@@ -230,9 +243,9 @@ export function App() {
         playerPresets={playerPresets}
         activePlayerId={activePlayer.id}
         onSelectPlayer={handleSelectPlayer}
-        onApplyNonameVisuals={handleApplyNonameVisuals}
+        onApplyNonameVisuals={() => setConfirmKind('visuals')}
         applyingVisuals={applyingVisuals}
-        onApplyNonameKeybinds={handleApplyNonameKeybinds}
+        onApplyNonameKeybinds={() => setConfirmKind('keybinds')}
         applyingKeybinds={applyingKeybinds}
         resolvedTheme={resolvedTheme}
         themeMode={themeMode}
@@ -311,6 +324,46 @@ export function App() {
         onRemotePresetChange={setRemotePreset}
         activePlayer={activePlayer}
         onImportPlayerPreset={handleImportPlayerPreset}
+      />
+
+      <ConfirmActionModal
+        open={confirmKind !== null}
+        title={confirmKind === 'visuals' ? `确认一键切换「${activePlayer.name}」画面设置？` : '确认一键切换为无名同款键位？'}
+        description={
+          confirmKind === 'visuals'
+            ? '写入本地游戏配置文件前需要你再次确认，防止误触覆盖个人习惯。'
+            : '将按游戏内同顺序覆盖你的 Apex 键盘按键映射（settings.cfg）。'
+        }
+        changes={
+          confirmKind === 'visuals'
+            ? [
+                `画质文件 videoconfig.txt：套用「${activePlayer.autoApply.videoPresetId}」预设（保留音量与亮度，并重新锁定只读）`,
+                activePlayer.id === 'noname' || (activePlayer.autoApply.launchOptionsVerified && activePlayer.autoApply.launchOptions.trim())
+                  ? 'Steam 启动项 localconfig.vdf：写入该主播已公开验证的启动项'
+                  : 'Steam 启动项：该主播未公开启动项，本次将跳过不修改',
+                activePlayer.autoApply.hasNvidiaPreset
+                  ? 'NVIDIA Apex 专属 14 项 3D 配置（若未放置 inspector 将自动提示手动导出 .nip）'
+                  : 'N 卡配置：该主播未收录专属 .nip，本次将跳过',
+              ]
+            : [
+                '键位文件 settings.cfg：套用无名（iHateTheWorld）BV1Ch4B6SEA2 实拍键位',
+                '不会修改你的鼠标灵敏度、DPI 或音频设置',
+              ]
+        }
+        backupNote={
+          confirmKind === 'visuals'
+            ? '本次操作前会自动按日期时间备份当前的 videoconfig.txt 与 localconfig.vdf，随时可在对应页面的「历史备份」中一键恢复。'
+            : '本次操作前会自动按日期时间备份你当前的 settings.cfg（首次原始备份永久受保护），随时可在「键位预设」页一键恢复。'
+        }
+        loading={confirmKind === 'visuals' ? applyingVisuals : applyingKeybinds}
+        onCancel={() => setConfirmKind(null)}
+        onConfirm={() => {
+          if (confirmKind === 'visuals') {
+            void executeApplyVisuals();
+          } else if (confirmKind === 'keybinds') {
+            void executeApplyKeybinds();
+          }
+        }}
       />
 
       <ToastContainer toasts={toasts} />

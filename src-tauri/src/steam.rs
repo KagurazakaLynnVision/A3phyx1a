@@ -134,6 +134,15 @@ pub fn apply_launch_options(
     if !backup_path.exists() {
         let _ = fs::write(&backup_path, &content);
     }
+    if let Some(parent) = vdf_path.parent() {
+        let dated_dir = parent.join("apexstudio_backups");
+        let _ = fs::create_dir_all(&dated_dir);
+        let stamp = chrono::Local::now().format("%Y-%m-%d_%H-%M-%S");
+        let _ = fs::write(
+            dated_dir.join(format!("localconfig_{}.vdf.bak", stamp)),
+            &content,
+        );
+    }
 
     let escaped = launch_options.replace('\\', "\\\\").replace('"', "\\\"");
     let replace_re = Regex::new(&format!(

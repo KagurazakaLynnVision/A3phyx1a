@@ -24,11 +24,28 @@
       "resolution": "1920×1440 (4:3 拉伸)",
       "updatedAt": "2026-12-22"
     },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "B站置顶动态 1048231075476668425",
+        "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
+        "summary": "1600 DPI / 灵敏度 0.82 / ADS 1.0 / FOV 116 (+cl_fovScale 1.632500) / 1920×1440 (4:3) / 准心 28 234 255 / 完整公开启动项与外设",
+        "note": "当前最新置顶存档"
+      },
+      {
+        "date": "2026-09",
+        "source": "B站键位与设置视频 BV1Ch4B6SEA2",
+        "sourceUrl": "https://www.bilibili.com/video/BV1Ch4B6SEA2",
+        "summary": "1600 DPI / 灵敏度 0.89 / 完整游戏内键位表 / 9 月份 N 卡 14 项 3D 设置",
+        "note": "灵敏度后于置顶动态微调为 0.82"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "noname",
       "resolutionLabel": "1920×1440 (4:3 拉伸)",
       "fov": 116,
       "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +mat_letterbox_aspect_min 1.0 +cl_fovScale \"1.632500\" -no_render_on_input_thread",
+      "launchOptionsVerified": true,
       "hasCustomKeybinds": true,
       "hasNvidiaPreset": true
     },
@@ -67,11 +84,28 @@
       "resolution": "2560×1600 (16:10)",
       "updatedAt": "2026-12-16"
     },
+    "history": [
+      {
+        "date": "2026-12-16",
+        "source": "B站直播回放滚动字幕 BV1ZTmSzqEpf",
+        "sourceUrl": "https://www.bilibili.com/video/BV1ZTmSzqEpf",
+        "summary": "1600 DPI / 灵敏度 0.65 (eDPI 1040) / ADS 1x:1.2 其余:1.4 / FOV 102 / 2560×1600 / WARG + 雕鸦碧波脚贴 + 雕鸦S4雪日玻璃垫 + Wooting 80HE + 水月雨BL3",
+        "note": "直播间实拍字幕；未公开 Steam 启动项"
+      },
+      {
+        "date": "2026-04-24",
+        "source": "Liquipedia 历史档案",
+        "sourceUrl": "https://liquipedia.net/apexlegends/JR",
+        "summary": "800 DPI / 灵敏度 1.2 (eDPI 960) / ADS 1.0 / 鼠标 HTX Ultra / 鼠标垫 ARLAS",
+        "note": "早期百科存档，12 月已更换 1600 DPI 体系与外设"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "2560×1600 (16:10)",
       "fov": 102,
-      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
       "hasNvidiaPreset": false
     },
@@ -80,8 +114,7 @@
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "0.65 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
       { "category": "游戏内设置", "label": "分倍镜开镜灵敏度 (ADS)", "value": "1x: 1.2 · 其余倍镜: 1.4", "pathHint": "设置 → 鼠标/键盘 → 每倍率 ADS 灵敏度" },
       { "category": "游戏内设置", "label": "视野 (FOV)", "value": "102", "pathHint": "设置 → 视频 → 视野范围" },
-      { "category": "游戏内设置", "label": "分辨率", "value": "2560×1600 (16:10)", "pathHint": "设置 → 视频 → 分辨率" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频 → NVIDIA Reflex" }
+      { "category": "游戏内设置", "label": "分辨率", "value": "2560×1600 (16:10)", "pathHint": "设置 → 视频 → 分辨率" }
     ]
   },
   {
@@ -103,11 +136,21 @@
       "resolution": "1920×1200 (16:10)",
       "updatedAt": "2026-12-19"
     },
+    "history": [
+      {
+        "date": "2026-12-19",
+        "source": "B站直播录像滚动字幕 BV1pTUEzcE2c",
+        "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
+        "summary": "800 DPI / 灵敏度 1.3 (eDPI 1040) / 瞄准 1.1 / FOV 116 / 分辨率 1920×1200 (16:10) / 贴片：皓风琦 Nica",
+        "note": "直播间仅公开以上项；未公开完整 Steam 启动项（若需 116 FOV 仅需在启动项页单独设 +cl_fovScale \"1.632500\"）"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1200 (16:10)",
       "fov": 116,
-      "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +cl_fovScale \"1.632500\"",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
       "hasNvidiaPreset": false
     },
@@ -115,9 +158,8 @@
       { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.3 (eDPI 1040)", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
       { "category": "游戏内设置", "label": "开镜灵敏度 (ADS)", "value": "1.1", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（需启动项 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
-      { "category": "游戏内设置", "label": "分辨率", "value": "1920×1200 (16:10)", "pathHint": "设置 → 视频 → 分辨率" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频 → NVIDIA Reflex" }
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "116（游戏内上限 110，需在启动项页单独开启 +cl_fovScale \"1.632500\"）", "pathHint": "Steam 启动项 → +cl_fovScale" },
+      { "category": "游戏内设置", "label": "分辨率", "value": "1920×1200 (16:10)", "pathHint": "设置 → 视频 → 分辨率" }
     ]
   },
   {
@@ -134,11 +176,20 @@
       "ads": "1.0",
       "edpi": 2400
     },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "ProSettings 公开页面",
+        "sourceUrl": "https://prosettings.net/players/faide/",
+        "summary": "1600 DPI / 灵敏度 1.5 / ADS 1.0 / FOV 110 / 1920×1080"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
       "fov": 110,
-      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
       "hasNvidiaPreset": false
     },
@@ -146,7 +197,6 @@
       { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "1600 DPI", "pathHint": "鼠标官方驱动" },
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.5", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
       { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" },
       { "category": "游戏内设置", "label": "视野 (FOV)", "value": "110", "pathHint": "设置 → 视频 → 视野范围" }
     ]
   },
@@ -164,19 +214,27 @@
       "ads": "1.0",
       "edpi": 800
     },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "ProSettings 公开赛事档案",
+        "sourceUrl": "https://prosettings.net/players/imperialhal/",
+        "summary": "400 DPI / 灵敏度 2.0 / ADS 1.0 / FOV 110 / 1920×1080"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
       "fov": 110,
-      "launchOptions": "-novid +fps_max 0",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
       { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "400 DPI", "pathHint": "鼠标官方驱动" },
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "2.0", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" }
+      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" }
     ]
   },
   {
@@ -193,19 +251,27 @@
       "ads": "1.0",
       "edpi": 1440
     },
+    "history": [
+      {
+        "date": "2026-12-22",
+        "source": "ProSettings 公开页面",
+        "sourceUrl": "https://prosettings.net/players/yukaf/",
+        "summary": "800 DPI / 灵敏度 1.8 / ADS 1.0 / FOV 110 / 1920×1080"
+      }
+    ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
       "fov": 110,
-      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
       { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
       { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.8", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
-      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
-      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" }
+      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" }
     ]
   }
 ]
