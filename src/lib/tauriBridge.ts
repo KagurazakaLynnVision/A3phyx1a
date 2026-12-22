@@ -328,11 +328,15 @@ export function loadSavedPlayers(): SavedPlayer[] {
     const raw = localStorage.getItem(LS_SAVED_PLAYERS);
     if (!raw) {
       return [
-        { uid: '1011154225845', name: 'Kisssshot', platform: 'PC', label: '本人' },
         { uid: '2059735707', name: 'iHateTheWorld', platform: 'PC', label: '无名参考' },
       ];
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw) as SavedPlayer[];
+    const cleaned = parsed.filter((p) => p.uid !== '1011154225845' && p.name !== 'Kisssshot');
+    if (cleaned.length !== parsed.length) {
+      localStorage.setItem(LS_SAVED_PLAYERS, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
     return [];
   }
@@ -555,7 +559,7 @@ export const bridge = {
       accounts: [
         {
           steamId3: '1122334455',
-          personaName: 'Kisssshot (演示账号)',
+          personaName: '演示 Steam 账号',
           vdfPath: 'C:\\Program Files (x86)\\Steam\\userdata\\1122334455\\config\\localconfig.vdf',
           launchOptions: savedLaunch,
         },
@@ -716,8 +720,8 @@ export const bridge = {
     return {
       live: false,
       player: {
-        uid: /^\d{6,}$/.test(query.trim()) ? query.trim() : '1011154225845',
-        name: query.trim() || 'Kisssshot',
+        uid: /^\d{6,}$/.test(query.trim()) ? query.trim() : '0',
+        name: query.trim() || '演示玩家',
         platform,
         level: 619,
         rankName: '铂金',

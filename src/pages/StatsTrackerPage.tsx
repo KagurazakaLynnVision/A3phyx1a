@@ -38,7 +38,7 @@ interface StatsTrackerPageProps {
 }
 
 export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrackerPageProps) {
-  const [query, setQuery] = useState('Kisssshot');
+  const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState<'PC' | 'PS4' | 'X1' | 'SWITCH'>('PC');
   const [player, setPlayer] = useState<PlayerSnapshot | null>(null);
   const [isLive, setIsLive] = useState(false);
@@ -108,7 +108,6 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   };
 
   useEffect(() => {
-    handleSearch('Kisssshot', 'PC');
     bridge.getMatchHistory().then(setHistory);
     bridge.getGameProcessStatus().then(setGameStatus);
     bridge.getTrackerStatus().then((st) => {
@@ -520,7 +519,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
             type="text"
             value={bindUidInput}
             onChange={(e) => setBindUidInput(e.target.value)}
-            placeholder="粘贴纯数字 EA UID（如 1011154225845）"
+            placeholder="粘贴纯数字 EA UID（从 ALS 官网 Steam 登录查询）"
             className="min-w-[220px] flex-1 rounded-2xl border px-3.5 py-2 font-mono text-xs outline-none focus:border-[var(--accent)]"
             style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
           />
