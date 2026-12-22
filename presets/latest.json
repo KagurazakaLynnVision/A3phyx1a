@@ -1,12 +1,12 @@
 {
-  "version": "0.1.2",
-  "pub_date": "2026-12-22T12:00:00Z",
-  "notes": "v0.1.2-beta：新增版本更新日志弹窗、第 31 赛季 Cipher 强势武器 S/A/B/C 分级榜、HYPERMYST 与官方新闻搬运通道、25 位海内外主播与实时开播检测、ALGS 赛场积分表、多主播键位库、低占用省帧模式。",
+  "version": "0.1.3",
+  "pub_date": "2026-12-22T14:45:00Z",
+  "notes": "v0.1.3-beta：液态玻璃 × 绯红主题与 5 套配色、百科式选手主页（含 ALGS 冠军/MVP 荣誉）、2026 官方赛果、41 项启动项与手柄键位库、近 3 个月 Apex 资讯与分类筛选、账号隔离战绩追分与多项稳定性修复。",
   "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest/download/ApexStudio_0.1.2_x64-setup.exe",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest/download/ApexStudio_0.1.3_x64-setup.exe",
       "signature": ""
     }
   }

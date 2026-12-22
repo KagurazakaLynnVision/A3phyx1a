@@ -16,7 +16,7 @@ from pathlib import Path
 
 NEWS_PATH = Path(__file__).resolve().parent.parent / "presets" / "news.json"
 MAX_ITEMS = 40
-UA = "ApexStudio/0.1.2 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
+UA = "ApexStudio/0.1.3 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
 
 
 def remote_id(prefix: str, url: str) -> str:
