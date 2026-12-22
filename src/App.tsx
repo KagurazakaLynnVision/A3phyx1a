@@ -45,7 +45,7 @@ import {
 } from './data/playerPresets';
 
 export function App() {
-  const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick } = useTheme();
+  const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
   const [activeTab, setActiveTab] = useState<NavTab>('video');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -386,7 +386,7 @@ export function App() {
                 {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'stats' && (
-                  <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
+                  <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
                 )}
                 {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
               </Suspense>
@@ -405,6 +405,8 @@ export function App() {
       />
 
       <SettingsModal
+        accent={accent}
+        onChangeAccent={setAccent}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         themeMode={themeMode}

@@ -34,11 +34,12 @@ import { SlidingNumber } from '../components/ui/SlidingNumber';
 
 interface StatsTrackerPageProps {
   settings: AppSettings;
+  accent?: string;
   resolvedTheme: 'light' | 'dark';
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrackerPageProps) {
+export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: StatsTrackerPageProps) {
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState<'PC' | 'PS4' | 'X1' | 'SWITCH'>('PC');
   const [player, setPlayer] = useState<PlayerSnapshot | null>(null);
@@ -230,75 +231,80 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
       chartInstance.current = echarts.init(chartRef.current);
     }
 
-    const isDark = resolvedTheme === 'dark';
-    const textColor = isDark ? '#c4c7c5' : '#444746';
-    const splitLineColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
-    const lineColor = isDark ? '#8ab4f8' : '#1a73e8';
+    // Read CSS after the parent theme effects update the root element.
+    const frame = requestAnimationFrame(() => {
+      const isDark = resolvedTheme === 'dark';
+      const textColor = isDark ? '#c4c7c5' : '#444746';
+      const splitLineColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+      const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
+        || (isDark ? '#fa2d48' : '#d9213a');
 
-    chartInstance.current.setOption({
-      backgroundColor: 'transparent',
-      grid: { top: 24, left: 52, right: 20, bottom: 32 },
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: isDark ? '#28292a' : '#ffffff',
-        borderColor: isDark ? '#3f4247' : '#e3e8ee',
-        textStyle: { color: isDark ? '#e3e3e3' : '#1f1f1f', fontSize: 12 },
-        formatter: (params: unknown) => {
-          const arr = params as { dataIndex: number }[];
-          const m = history[arr[0]?.dataIndex ?? 0];
-          if (!m) return '';
-          const sign = m.rpDelta >= 0 ? `+${m.rpDelta}` : `${m.rpDelta}`;
-          const color = m.rpDelta >= 0 ? '#34a853' : '#ea4335';
-          return `<div style="line-height:1.6">
-            <strong>${m.timestamp} · ${m.mapName}</strong><br/>
-            传奇：${m.legend}<br/>
-            分数：<strong>${m.rpAfter}</strong> (<span style="color:${color};font-weight:600">${sign} RP</span>)<br/>
-            击杀/伤害：${m.killsDelta ?? '--'} / ${m.damageDelta ?? '--'}
-          </div>`;
-        },
-      },
-      xAxis: {
-        type: 'category',
-        data: history.map((m) => m.timestamp.slice(6)),
-        axisLabel: { color: textColor, fontSize: 11 },
-        axisLine: { lineStyle: { color: splitLineColor } },
-      },
-      yAxis: {
-        type: 'value',
-        scale: true,
-        axisLabel: { color: textColor, fontSize: 11 },
-        splitLine: { lineStyle: { color: splitLineColor, type: 'dashed' } },
-      },
-      series: [
-        {
-          name: '排位 RP',
-          type: 'line',
-          smooth: 0.35,
-          symbol: 'circle',
-          symbolSize: 8,
-          data: history.map((m) => m.rpAfter),
-          lineStyle: { color: lineColor, width: 3 },
-          itemStyle: {
-            color: (p: { dataIndex: number }) => (history[p.dataIndex]?.rpDelta >= 0 ? '#34a853' : '#ea4335'),
-            borderWidth: 2,
-            borderColor: isDark ? '#1e1f20' : '#ffffff',
-          },
-          areaStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-              { offset: 0, color: isDark ? 'rgba(138,180,248,0.28)' : 'rgba(26,115,232,0.22)' },
-              { offset: 1, color: 'rgba(26,115,232,0.01)' },
-            ]),
+      chartInstance.current?.setOption({
+        backgroundColor: 'transparent',
+        grid: { top: 24, left: 52, right: 20, bottom: 32 },
+        tooltip: {
+          trigger: 'axis',
+          backgroundColor: isDark ? '#28292a' : '#ffffff',
+          borderColor: isDark ? '#3f4247' : '#e3e8ee',
+          textStyle: { color: isDark ? '#e3e3e3' : '#1f1f1f', fontSize: 12 },
+          formatter: (params: unknown) => {
+            const arr = params as { dataIndex: number }[];
+            const m = history[arr[0]?.dataIndex ?? 0];
+            if (!m) return '';
+            const sign = m.rpDelta >= 0 ? `+${m.rpDelta}` : `${m.rpDelta}`;
+            const color = m.rpDelta >= 0 ? '#34a853' : '#ea4335';
+            return `<div style="line-height:1.6">
+              <strong>${m.timestamp} · ${m.mapName}</strong><br/>
+              传奇：${m.legend}<br/>
+              分数：<strong>${m.rpAfter}</strong> (<span style="color:${color};font-weight:600">${sign} RP</span>)<br/>
+              击杀/伤害：${m.killsDelta ?? '--'} / ${m.damageDelta ?? '--'}
+            </div>`;
           },
         },
-      ],
+        xAxis: {
+          type: 'category',
+          data: history.map((m) => m.timestamp.slice(6)),
+          axisLabel: { color: textColor, fontSize: 11 },
+          axisLine: { lineStyle: { color: splitLineColor } },
+        },
+        yAxis: {
+          type: 'value',
+          scale: true,
+          axisLabel: { color: textColor, fontSize: 11 },
+          splitLine: { lineStyle: { color: splitLineColor, type: 'dashed' } },
+        },
+        series: [
+          {
+            name: '排位 RP',
+            type: 'line',
+            smooth: 0.35,
+            symbol: 'circle',
+            symbolSize: 8,
+            data: history.map((m) => m.rpAfter),
+            lineStyle: { color: lineColor, width: 3 },
+            itemStyle: {
+              color: (p: { dataIndex: number }) => (history[p.dataIndex]?.rpDelta >= 0 ? '#34a853' : '#ea4335'),
+              borderWidth: 2,
+              borderColor: isDark ? '#1e1f20' : '#ffffff',
+            },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: echarts.color.modifyAlpha(lineColor, isDark ? 0.28 : 0.22) },
+                { offset: 1, color: echarts.color.modifyAlpha(lineColor, 0.01) },
+              ]),
+            },
+          },
+        ],
+      });
     });
 
     const onResize = () => chartInstance.current?.resize();
     window.addEventListener('resize', onResize);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('resize', onResize);
     };
-  }, [history, resolvedTheme]);
+  }, [history, resolvedTheme, accent]);
 
   const handleSaveCurrent = () => {
     if (!player) return;

@@ -14,7 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { ThemeMode } from '../hooks/useTheme';
+import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
 import { AppSettings, AppUpdateInfo, RemotePresetInfo, bridge } from '../lib/tauriBridge';
 import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
@@ -22,6 +22,8 @@ import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
+  accent: AccentTheme;
+  onChangeAccent: (accent: AccentTheme) => void;
   themeMode: ThemeMode;
   onChangeThemeMode: (mode: ThemeMode) => void;
   settings: AppSettings;
@@ -42,6 +44,14 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
   { id: 'custom', label: '自定义端口' },
 ];
 
+const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
+  { id: 'crimson', label: 'Apex 绯红 · 默认', color: '#fa2d48' },
+  { id: 'mono', label: '极简黑白灰', color: '#71717a' },
+  { id: 'amber', label: '暖琥珀金', color: '#d97706' },
+  { id: 'emerald', label: '翡翠松绿', color: '#10b981' },
+  { id: 'blue', label: '经典天蓝', color: '#1a73e8' },
+];
+
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [
   { id: 'auto', label: '自动日夜', desc: '07:00–19:00 白天，其余黑夜', icon: Clock },
   { id: 'system', label: '跟随系统', desc: '随 Windows 外观切换', icon: Monitor },
@@ -52,6 +62,8 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof 
 export function SettingsModal({
   open,
   onClose,
+  accent,
+  onChangeAccent,
   themeMode,
   onChangeThemeMode,
   settings,
@@ -231,6 +243,29 @@ export function SettingsModal({
                     </button>
                   );
                 })}
+              </div>
+            </section>
+
+            <section className="mb-6 space-y-3">
+              <h3 className="flex justify-between text-xs font-semibold text-[var(--text-muted)]">
+                主题强调色
+                <span className="text-[var(--accent-text)]">{ACCENT_OPTIONS.find(opt => opt.id === accent)?.label}</span>
+              </h3>
+              <div className="flex gap-3" role="group" aria-label="主题强调色">
+                {ACCENT_OPTIONS.map(({ id, label, color }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    title={label}
+                    aria-label={label}
+                    aria-pressed={accent === id}
+                    onClick={() => onChangeAccent(id)}
+                    className="grid h-8 w-8 place-items-center rounded-full shadow-sm transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-[var(--accent-text)] aria-pressed:ring-offset-2 aria-pressed:ring-offset-[var(--bg-canvas)]"
+                    style={{ backgroundColor: color }}
+                  >
+                    {accent === id && <CheckCircle2 className="h-5 w-5 text-white drop-shadow" />}
+                  </button>
+                ))}
               </div>
             </section>
 

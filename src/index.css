@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Google Sans Flex", "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace;
 }
 
 :root {
-  --bg-canvas: #f5f7fb;
-  --bg-sidebar: rgba(244, 247, 252, 0.74);
+  --bg-canvas: #f6f6f8;
+  --bg-sidebar: rgba(246, 246, 248, 0.74);
   --bg-card: rgba(255, 255, 255, 0.84);
-  --bg-card-subtle: rgba(240, 244, 251, 0.76);
-  --bg-input: rgba(240, 244, 249, 0.88);
-  --bg-hover: rgba(26, 115, 232, 0.06);
+  --bg-card-subtle: rgba(240, 240, 242, 0.76);
+  --bg-input: rgba(240, 240, 243, 0.88);
+  --bg-hover: rgba(217, 33, 58, 0.06);
   --border-subtle: rgba(15, 23, 42, 0.08);
   --border-strong: rgba(15, 23, 42, 0.16);
   --glass-bg: rgba(255, 255, 255, 0.68);
@@ -20,20 +20,19 @@
   --glass-border: rgba(255, 255, 255, 0.78);
   --glass-border-outer: rgba(15, 23, 42, 0.09);
   --glass-specular: rgba(255, 255, 255, 0.92);
-  --glass-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.16), 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.05);
+  --glass-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.16), 0 2px 8px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 var(--glass-specular), inset 0 -1px 1px rgba(15, 23, 42, 0.05);
   --text-primary: #181a1f;
   --text-secondary: #43474f;
   --text-muted: #707580;
-  --accent: #1a73e8;
-  --accent-soft: rgba(26, 115, 232, 0.11);
-  --accent-text: #0b57d0;
-  --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 54%, #9b72cb 100%);
+  --accent: #d9213a;
+  --accent-soft: rgba(217, 33, 58, 0.10);
+  --accent-text: #c21830;
+  --accent-gradient: linear-gradient(135deg, #fa2d48 0%, #c81e3a 100%);
   --gemini-glow:
-    radial-gradient(760px circle at 88% -8%, rgba(66, 133, 244, 0.15), transparent 58%),
-    radial-gradient(620px circle at 10% 96%, rgba(155, 114, 203, 0.12), transparent 56%),
-    radial-gradient(500px circle at 52% 48%, rgba(56, 189, 248, 0.06), transparent 62%);
+    radial-gradient(760px circle at 88% -8%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 58%),
+    radial-gradient(620px circle at 10% 96%, rgba(255, 255, 255, 0.8), transparent 56%);
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --shadow-card-hover: 0 6px 18px rgba(15, 23, 42, 0.07), 0 20px 42px -18px rgba(26, 115, 232, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-card-hover: 0 6px 18px rgba(15, 23, 42, 0.07), 0 20px 42px -18px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --success: #137333;
   --success-soft: rgba(19, 115, 51, 0.11);
   --warning: #b06000;
@@ -43,9 +42,9 @@
 }
 
 .dark {
-  --bg-canvas: #0f1012;
-  --bg-sidebar: rgba(22, 23, 27, 0.72);
-  --bg-card: rgba(28, 30, 35, 0.78);
+  --bg-canvas: #0b0b0d;
+  --bg-sidebar: rgba(18, 18, 22, 0.74);
+  --bg-card: rgba(28, 28, 34, 0.74);
   --bg-card-subtle: rgba(38, 40, 47, 0.72);
   --bg-input: rgba(36, 38, 44, 0.85);
   --bg-hover: rgba(255, 255, 255, 0.06);
@@ -57,20 +56,19 @@
   --glass-border: rgba(255, 255, 255, 0.18);
   --glass-border-outer: rgba(0, 0, 0, 0.45);
   --glass-specular: rgba(255, 255, 255, 0.28);
-  --glass-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.75), 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.75), 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--glass-specular), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
   --text-primary: #eceef2;
   --text-secondary: #c0c4cc;
   --text-muted: #8b909a;
-  --accent: #8ab4f8;
-  --accent-soft: rgba(138, 180, 248, 0.15);
-  --accent-text: #a8c7fa;
-  --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #818cf8 54%, #b694e8 100%);
+  --accent: #fa2d48;
+  --accent-soft: rgba(250, 45, 72, 0.15);
+  --accent-text: #ff6b7d;
+  --accent-gradient: linear-gradient(135deg, #fa2d48 0%, #d41c38 100%);
   --gemini-glow:
-    radial-gradient(760px circle at 88% -8%, rgba(96, 165, 250, 0.13), transparent 58%),
-    radial-gradient(620px circle at 10% 96%, rgba(167, 139, 250, 0.11), transparent 56%),
-    radial-gradient(500px circle at 50% 45%, rgba(56, 189, 248, 0.05), transparent 60%);
+    radial-gradient(760px circle at 88% -8%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 58%),
+    radial-gradient(620px circle at 10% 96%, rgba(45, 45, 48, 0.32), transparent 56%);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.52), 0 22px 44px -18px rgba(138, 180, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.52), 0 22px 44px -18px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.11);
   --success: #81c995;
   --success-soft: rgba(129, 201, 149, 0.15);
   --warning: #fdd663;
@@ -78,6 +76,68 @@
   --danger: #f28b82;
   --danger-soft: rgba(242, 139, 130, 0.15);
 }
+
+:root:not(.dark)[data-accent="mono"] {
+  --bg-hover: rgba(39, 39, 42, 0.06);
+  --accent: #27272a;
+  --accent-soft: rgba(39, 39, 42, 0.10);
+  --accent-text: #27272a;
+  --accent-gradient: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+}
+
+:root:not(.dark)[data-accent="amber"] {
+  --bg-hover: rgba(180, 83, 9, 0.06);
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.10);
+  --accent-text: #92400e;
+  --accent-gradient: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+}
+
+:root:not(.dark)[data-accent="emerald"] {
+  --bg-hover: rgba(4, 120, 87, 0.06);
+  --accent: #047857;
+  --accent-soft: rgba(4, 120, 87, 0.10);
+  --accent-text: #065f46;
+  --accent-gradient: linear-gradient(135deg, #047857 0%, #065f46 100%);
+}
+
+:root:not(.dark)[data-accent="blue"] {
+  --bg-hover: rgba(26, 115, 232, 0.06);
+  --accent: #1a73e8;
+  --accent-soft: rgba(26, 115, 232, 0.10);
+  --accent-text: #0b57d0;
+  --accent-gradient: linear-gradient(135deg, #1a73e8 0%, #0b57d0 100%);
+}
+
+.dark[data-accent="mono"] {
+  --accent: #52525b;
+  --accent-soft: rgba(255,255,255,0.12);
+  --accent-text: #f4f4f5;
+  --accent-gradient: linear-gradient(135deg, #52525b 0%, #3f3f46 100%);
+}
+
+.dark[data-accent="amber"] {
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.15);
+  --accent-text: #fbbf24;
+  --accent-gradient: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+}
+
+.dark[data-accent="emerald"] {
+  --accent: #047857;
+  --accent-soft: rgba(4, 120, 87, 0.15);
+  --accent-text: #6ee7b7;
+  --accent-gradient: linear-gradient(135deg, #047857 0%, #065f46 100%);
+}
+
+.dark[data-accent="blue"] {
+  --accent: #1a73e8;
+  --accent-soft: rgba(26, 115, 232, 0.15);
+  --accent-text: #93c5fd;
+  --accent-gradient: linear-gradient(135deg, #1a73e8 0%, #0b57d0 100%);
+}
+
+h1, h2 { letter-spacing: -0.02em; }
 
 * {
   box-sizing: border-box;
@@ -123,8 +183,8 @@ body {
 /* Apple Liquid Glass surface (Modals & Floating Controls) */
 .liquid-glass {
   background-color: var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
@@ -133,8 +193,8 @@ body {
 .liquid-glass-pill {
   position: relative;
   background: var(--glass-pill-bg);
-  backdrop-filter: blur(28px) saturate(210%) contrast(1.04);
-  -webkit-backdrop-filter: blur(28px) saturate(210%) contrast(1.04);
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
   border: 1px solid var(--glass-border);
   outline: 1px solid var(--glass-border-outer);
   box-shadow: var(--glass-shadow);
