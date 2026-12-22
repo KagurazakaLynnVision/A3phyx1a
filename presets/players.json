@@ -138,6 +138,13 @@
         "sourceUrl": "https://live.bilibili.com/1882958350",
         "summary": "主号 蛋蛋鼠的BJ (UID 1230315976)，副号 BJ的蛋蛋鼠 (471173378)；当日直播标题：鍵鼠單排大師------>手把獵排。常规手柄参考为线性 4-3（小死区/无死区），以最新直播间展示为准。",
         "note": "已纠偏错误标注"
+      },
+      {
+        "date": "2026-12-16",
+        "source": "鼠哥 12.16 日 43+41 Bug 设置与游戏设置 (BV1JfUuzeEDH)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1JfUuzeEDH",
+        "summary": "79秒视频记录 2026-12-16 当日 43+41 Bug 设置与游戏设置（简介确认直播号 1882958350、大号 471173378）。具体各项数值请结合原视频查看。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ],
     "autoApply": {
@@ -216,6 +223,13 @@
         "sourceUrl": "https://liquipedia.net/apexlegends/JR",
         "summary": "800 DPI / 灵敏度 1.2 (eDPI 960) / ADS 1.0 / 鼠标 HTX Ultra / 显示器 Sony M10S / 耳机 EPOS GSP370",
         "note": "早期百科存档，12 月已更换 1600 DPI 体系与外设"
+      },
+      {
+        "date": "2024-03-22",
+        "source": "早期画面与按键设置录屏 (BV1gx421k7iz)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1gx421k7iz",
+        "summary": "69秒画面与按键设置记录（简介含空间 174322669 与直播间 5760379），与 2026-12-16 最新记录分期留档。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ],
     "autoApply": {
@@ -296,6 +310,13 @@
         "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
         "summary": "800 DPI / 灵敏度 1.3 (eDPI 1040) / 瞄准 1.1 / FOV 116 / 分辨率 1920×1200 (16:10) / 贴片：皓风琦 Nica",
         "note": "直播间仅公开以上项；未公开完整 Steam 启动项"
+      },
+      {
+        "date": "2025-07-24",
+        "source": "2507版 QQ推荐画面/灵敏度/键位 (0721直播 · BV1utbfzgEhV)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1utbfzgEhV",
+        "summary": "2025年7月21日直播录播（16分33秒，UP：我仍将一无所知），与当前 2026-12-19 记录分期留档；具体该期画面/灵敏度/键位数值请点击原视频对照。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ],
     "autoApply": {
@@ -466,6 +487,13 @@
         "note": "百科日期较早，如有最新直播间参数欢迎补充更新"
       },
       {
+        "date": "2023-02-14",
+        "source": "小皮键位/画面/DPI 录播归档 (BV1Zv4y1s7SJ)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1Zv4y1s7SJ",
+        "summary": "11分20秒录播（UP：皮皮的直播日常），覆盖当时键位、画面与 DPI 灵敏度说明，具体数值请点击原视频核对。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+      },
+      {
         "date": "2023-02-13",
         "source": "Liquipedia Hardware Table",
         "sourceUrl": "https://liquipedia.net/apexlegends/Pite",
@@ -594,7 +622,8 @@
       "algs": "https://apexlegendsstatus.com/algs/",
       "douyu": "https://www.douyu.com/6429174",
       "bilibiliUid": "3493269266762688",
-      "liveRoomUrl": "https://live.bilibili.com/1733394496"
+      "liveRoomUrl": "https://live.bilibili.com/1733394496",
+      "huya": "https://www.huya.com/kasha233"
     },
     "sensitivityMeta": {
       "dpi": 800,
@@ -619,6 +648,13 @@
         "source": "Liquipedia Hardware Table",
         "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa",
         "summary": "Corsair K65 RGB MINI / ASUS VG258QM 24.5\" TN / HyperX Cloud II"
+      },
+      {
+        "date": "2023-05-27",
+        "source": "独特键位录播：大拇指Shift / 小拇指Tab (BV15M4y1e7N4)",
+        "sourceUrl": "https://www.bilibili.com/video/BV15M4y1e7N4",
+        "summary": "13分11秒录播（UP：贫穷的千岁同学），标题明确标注独特键位习惯：大拇指按 Shift、小拇指按 Tab；附虎牙直播间 huya.com/kasha233。具体其余键位请点击原视频查看。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ],
     "autoApply": {
@@ -973,6 +1009,13 @@
         "source": "ProSettings / Liquipedia 交叉核对",
         "sourceUrl": "https://prosettings.net/players/yukaf/",
         "summary": "1600 DPI / 0.6 (eDPI 960) / ADS 1.0 / 1728×1080 (16:10) / FOV 110 / OP1 8k V2 / Wooting 60HE+ / SONY M10S。"
+      },
+      {
+        "date": "2026-02-01",
+        "source": "B站双语搬运 · 2026年设置大公开 (BV1iC6sBhEvh)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1iC6sBhEvh",
+        "summary": "8分22秒设置详解，搬运自 YouTube (6mVSoDaaxhk)；本页当前 DPI/分辨率/外设参数已结合 ProSettings 与 Liquipedia 核对，视频逐项画面/键位细节可点击出处对照。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ],
     "autoApply": {
@@ -1982,5 +2025,160 @@
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Reps"
     }
+  },
+  {
+    "id": "koyful",
+    "name": "Koyful",
+    "tag": "手柄 · NA",
+    "region": "NA",
+    "sourceLabel": "B站 BV1s7QiBMEUZ (2026-04-14) / ProSettings",
+    "sourceUrl": "https://www.bilibili.com/video/BV1s7QiBMEUZ",
+    "verifiedDate": "2026-04-14",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/Koyful",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "peripherals": {
+      "monitor": "Sony INZONE M10S (27寸 480Hz OLED)"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 116,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄（Controller）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "FOV",
+        "value": "116（BV1s7QiBMEUZ 简介标注；ProSettings 曾记录 1680×1050 / FOV 108）",
+        "pathHint": "设置 → 视频"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "显示器",
+        "value": "Sony INZONE M10S 27寸 480Hz OLED",
+        "pathHint": "BV1s7QiBMEUZ 简介"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "手柄设置",
+        "value": "具体手柄灵敏度/按键请参考原视频或最新直播",
+        "pathHint": "设置 → 控制器"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-04-14",
+        "source": "【2026】Koyful最新设置 (BV1s7QiBMEUZ)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1s7QiBMEUZ",
+        "summary": "简介记录：显示器 Sony M10S 27寸 480Hz OLED、FOV 116。ProSettings 另留有 1680×1050 (16:10) / FOV 108 历史记录，未在简介列出的具体灵敏度请看原视频。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+      }
+    ]
+  },
+  {
+    "id": "riko_lily",
+    "name": "Riko · Lily",
+    "tag": "手柄 · APAC-N",
+    "region": "APAC-N",
+    "sourceLabel": "B站 BV1Z38Q6DErP (2026-08-26)",
+    "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
+    "verifiedDate": "2026-08-26",
+    "links": {
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "1920×1440 (4:3)",
+      "fov": 116,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄（Controller）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度",
+        "value": "线性 3-3 / 1.1，无死区（BV1Z38Q6DErP 简介）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分辨率",
+        "value": "1920×1440 (4:3) · FOV 116",
+        "pathHint": "设置 → 视频"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-08-26",
+        "source": "顶级日本手柄 riko大爹 Lily 灵敏度设置 (BV1Z38Q6DErP)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
+        "summary": "简介明确标注：灵敏度 线性 3-3 / 1.1 无死区，分辨率 1920×1440，FOV 116。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+      }
+    ]
+  },
+  {
+    "id": "sacred",
+    "name": "Sacred",
+    "tag": "手柄 · NA",
+    "region": "NA",
+    "sourceLabel": "B站双语搬运 BV14jkHzFESh (2026-12-04) / YouTube",
+    "sourceUrl": "https://www.bilibili.com/video/BV14jkHzFESh",
+    "verifiedDate": "2026-12-04",
+    "links": {
+      "youtube": "https://www.youtube.com/watch?v=FAZgdBDUQ44",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 0,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄（Controller）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度 / ALC",
+        "value": "完整灵敏度/ALC 与实战演示见双语视频（12分01秒）与 YouTube 原片",
+        "pathHint": "设置 → 控制器"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-04",
+        "source": "2026年第一手柄玩家Sacred完整设置 (BV14jkHzFESh)",
+        "sourceUrl": "https://www.bilibili.com/video/BV14jkHzFESh",
+        "summary": "12分01秒双语视频（搬运自 YouTube FAZgdBDUQ44），暂未整理文字版具体数值，可点击出处查看完整设置与实战演示。",
+        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+      }
+    ]
   }
 ]
