@@ -9,6 +9,7 @@ import {
   Map as MapIcon,
   TrendingUp,
   Cpu,
+  Zap,
   Sun,
   Moon,
   Settings,
@@ -34,6 +35,7 @@ const DOCK_ITEMS: { id: NavTab; label: string; icon: typeof Cpu }[] = [
   { id: 'maps', label: '地图/服', icon: MapIcon },
   { id: 'stats', label: '战绩追分', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡', icon: Cpu },
+  { id: 'system', label: '系统优化', icon: Zap },
 ];
 
 export function LiquidGlassDock({

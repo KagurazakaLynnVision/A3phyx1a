@@ -5,6 +5,7 @@ import {
   Map as MapIcon,
   TrendingUp,
   Cpu,
+  Zap,
   Settings,
   Sun,
   Moon,
@@ -20,7 +21,7 @@ import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets'
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'nvidia';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'nvidia' | 'system';
 
 interface SidebarProps {
   active: NavTab;
@@ -51,6 +52,7 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[]
   { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
   { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
+  { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
 ];
 
 export function Sidebar({
@@ -172,7 +174,7 @@ export function Sidebar({
       </div>
 
       {/* Navigation list */}
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.id;

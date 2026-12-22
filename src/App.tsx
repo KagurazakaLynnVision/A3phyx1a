@@ -19,6 +19,7 @@ const NewsMetaPage = lazy(() => import('./pages/NewsMetaPage').then((m) => ({ de
 const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
+const SystemTweaksPage = lazy(() => import('./pages/SystemTweaksPage').then((m) => ({ default: m.SystemTweaksPage })));
 import { useTheme } from './hooks/useTheme';
 import {
   AppSettings,
@@ -398,6 +399,7 @@ export function App() {
                   <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
                 )}
                 {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+                {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
               </Suspense>
             </motion.div>
           </AnimatePresence>
