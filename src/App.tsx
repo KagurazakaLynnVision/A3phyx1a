@@ -77,6 +77,7 @@ export function App() {
   const [refreshingAllDb, setRefreshingAllDb] = useState(false);
   const [gameRunning, setGameRunning] = useState(false);
   const [manualGameMode, setManualGameMode] = useState(false);
+  const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
   const isGameMode = gameRunning || manualGameMode;
 
   useEffect(() => {
@@ -369,9 +370,19 @@ export function App() {
                     onPlayerDbMutated={() => setDbRefreshVersion((v) => v + 1)}
                     onSelectAsReference={handleSelectReferenceProfile}
                     onToast={pushToast}
+                    initialPlayerJump={pendingPlayerJump}
+                    onConsumeInitialPlayer={() => setPendingPlayerJump(null)}
                   />
                 )}
-                {activeTab === 'matches' && <MatchesPage onToast={pushToast} />}
+                {activeTab === 'matches' && (
+                  <MatchesPage
+                    onToast={pushToast}
+                    onOpenPlayerProfile={(name) => {
+                      setPendingPlayerJump(name);
+                      setActiveTab('prodb');
+                    }}
+                  />
+                )}
                 {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'stats' && (

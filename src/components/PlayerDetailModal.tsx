@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   X,
@@ -18,6 +18,9 @@ import {
   SlidersHorizontal,
   RefreshCw,
   History,
+  BookOpen,
+  Quote,
+  List,
 } from 'lucide-react';
 import { M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
@@ -47,6 +50,48 @@ const VIDEO_PRESET_LABELS: Record<string, string> = {
   no_lighting: '无光影',
 };
 
+type CiteFormat = 'wikipedia' | 'harvard' | 'markdown';
+
+interface RefItem {
+  num: number;
+  title: string;
+  publisher: string;
+  date: string;
+  url: string;
+}
+
+function formatAccessDateEn(): string {
+  return new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function buildCitation(
+  format: CiteFormat,
+  playerName: string,
+  primaryRef: RefItem | undefined,
+  fallbackUrl: string,
+  fallbackPublisher: string,
+  updatedAt: string,
+): string {
+  const url = primaryRef?.url || fallbackUrl || 'https://liquipedia.net/apexlegends/';
+  const title = primaryRef?.title || `${playerName} - Apex Legends Profile`;
+  const publisher = primaryRef?.publisher || fallbackPublisher || 'Liquipedia';
+  const year = (updatedAt || new Date().toISOString().slice(0, 4)).slice(0, 4);
+  const accessEn = formatAccessDateEn();
+  const accessIso = new Date().toISOString().slice(0, 10);
+
+  if (format === 'wikipedia') {
+    return `{{cite web |title=${title} |url=${url} |website=${publisher} |date=${updatedAt || accessIso} |access-date=${accessIso}}}`;
+  }
+  if (format === 'harvard') {
+    return `${publisher} (${year}) *${title}*. Available at: ${url} (Accessed: ${accessEn}).`;
+  }
+  return `[${title}](${url}) — ${publisher} (${updatedAt || accessIso})`;
+}
+
 export function PlayerDetailModal({
   target,
   onClose,
@@ -59,6 +104,8 @@ export function PlayerDetailModal({
   refreshing = false,
   onToast,
 }: PlayerDetailModalProps) {
+  const [citeFormat, setCiteFormat] = useState<CiteFormat>('harvard');
+
   useEffect(() => {
     if (!target) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -77,23 +124,27 @@ export function PlayerDetailModal({
     }
   };
 
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <AnimatePresence>
       {target && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/40 backdrop-blur-md"
+            className="absolute inset-0 bg-black/45 backdrop-blur-md"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[28px] p-6"
+            className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[28px] p-5 sm:p-6"
           >
             {(() => {
               const isDyn = target.kind === 'dynamic';
@@ -105,6 +156,11 @@ export function PlayerDetailModal({
               const sourceLabel = isDyn
                 ? target.profile.sourceLabel
                 : `Liquipedia (${target.entry.hardwareUpdated || target.entry.lastUpdated || '未知日期'})`;
+              const regionText = isDyn
+                ? target.profile.region || 'CN / 国际'
+                : REGION_LABELS[target.entry.region] || target.entry.region;
+              const teamText = !isDyn ? target.entry.team || '' : '';
+              const countryText = !isDyn ? target.entry.country || '' : '';
 
               const dpiNum = isDyn
                 ? Number(target.profile.sensitivityMeta?.dpi ?? 0)
@@ -160,164 +216,82 @@ export function PlayerDetailModal({
               const convertedSens = canCalc ? (dpiNum * sensNum) / Math.max(1, myDpi) : 0;
               const cm360 = canCalc ? calcCm360(dpiNum, sensNum) : 0;
 
+              // Collect deduplicated Wikipedia-style references
+              const refs: RefItem[] = [];
+              const seenUrls = new Set<string>();
+              const pushRef = (url: string | undefined, title: string, publisher: string, date: string) => {
+                const u = (url || '').trim();
+                if (!u || seenUrls.has(u)) return;
+                seenUrls.add(u);
+                refs.push({ num: refs.length + 1, title, publisher, date, url: u });
+              };
+              pushRef(sourceUrl, `${name} · ${sourceLabel}`, isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia Apex Legends Wiki', updatedAt);
+              if (isDyn && target.profile.links) {
+                pushRef(target.profile.links.liquipedia, `${name} - Liquipedia Apex Legends Wiki`, 'Liquipedia', updatedAt);
+                pushRef(target.profile.links.bilibili, `${target.profile.links.bilibiliLabel || name} - Bilibili 主页`, 'Bilibili', updatedAt);
+                pushRef(target.profile.links.algs, `ALGS 赛事统计与榜单`, 'Apex Legends Status', updatedAt);
+                if (target.profile.history) {
+                  for (const h of target.profile.history) {
+                    pushRef(h.sourceUrl, `${name} · ${h.source}`, h.source, h.date);
+                  }
+                }
+              }
+
+              const wikiLinks: Array<{ label: string; url: string; highlight?: boolean; color?: string }> = [];
+              if (isDyn && target.profile.links) {
+                if (target.profile.links.liquipedia) wikiLinks.push({ label: 'Liquipedia 百科', url: target.profile.links.liquipedia });
+                if (target.profile.links.bilibili) wikiLinks.push({ label: `B站：${target.profile.links.bilibiliLabel || '主页'}`, url: target.profile.links.bilibili, color: 'var(--accent-text)' });
+                if (target.profile.links.liveRoomUrl) wikiLinks.push({ label: 'B站直播间', url: target.profile.links.liveRoomUrl, highlight: true });
+                if (target.profile.links.twitch) wikiLinks.push({ label: 'Twitch', url: target.profile.links.twitch, color: '#9146ff' });
+                if (target.profile.links.youtube) wikiLinks.push({ label: 'YouTube', url: target.profile.links.youtube });
+                if (target.profile.links.douyu) wikiLinks.push({ label: '斗鱼直播', url: target.profile.links.douyu });
+                if (target.profile.links.huya) wikiLinks.push({ label: '虎牙直播', url: target.profile.links.huya });
+                if (target.profile.links.twitter) wikiLinks.push({ label: 'X / Twitter', url: target.profile.links.twitter });
+                if (target.profile.links.algs) wikiLinks.push({ label: 'ALGS 赛事统计', url: target.profile.links.algs, color: 'var(--success)' });
+              } else if (sourceUrl) {
+                wikiLinks.push({ label: 'Liquipedia 百科主页', url: sourceUrl, color: 'var(--accent-text)' });
+                wikiLinks.push({ label: 'ALGS 赛事统计', url: 'https://apexlegendsstatus.com/algs/', color: 'var(--success)' });
+              }
+
+              const tocItems: Array<{ id: string; num: string; label: string }> = [
+                { id: 'wiki-settings', num: '1', label: '游戏设置与灵敏度' },
+              ];
+              if (isDyn) tocItems.push({ id: 'wiki-launch', num: '2', label: 'Steam 启动项与预设' });
+              if (isDyn && target.profile.history && target.profile.history.length > 0) {
+                tocItems.push({ id: 'wiki-history', num: String(tocItems.length + 1), label: '历史设置存档' });
+              }
+              tocItems.push({ id: 'wiki-gear', num: String(tocItems.length + 1), label: '外设与硬件' });
+              if (isDyn && target.profile.manualInGame.length > 0) {
+                tocItems.push({ id: 'wiki-manual', num: String(tocItems.length + 1), label: '游戏内手调项清单' });
+              }
+              tocItems.push({ id: 'wiki-refs', num: String(tocItems.length + 1), label: '参考资料与引用' });
+
+              const citationText = buildCitation(
+                citeFormat,
+                name,
+                refs[0],
+                sourceUrl || '',
+                isDyn ? sourceLabel : 'Liquipedia Apex Legends Wiki',
+                updatedAt,
+              );
+
               return (
                 <>
-                  {/* Header */}
-                  <div className="mb-5 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-                          {name}
-                        </h2>
-                        {isDyn ? (
-                          <span
-                            className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                            style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
-                          >
-                            {target.profile.tag}
-                          </span>
-                        ) : (
-                          <>
-                            <span
-                              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                              style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                            >
-                              {REGION_LABELS[target.entry.region] || target.entry.region}
-                            </span>
-                            {target.entry.team && (
-                              <span
-                                className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                              >
-                                {target.entry.team}
-                              </span>
-                            )}
-                            {target.entry.country && (
-                              <span
-                                className="rounded-full px-2 py-0.5 text-[11px]"
-                                style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
-                              >
-                                {target.entry.country}
-                              </span>
-                            )}
-                          </>
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                        <span className="inline-flex items-center gap-1 font-mono">
-                          <Calendar className="h-3.5 w-3.5" />
-                          更新：{updatedAt}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-mono">
-                          <Eye className="h-3.5 w-3.5" />
-                          访问 {visitCount} 次
-                        </span>
-                        <span className="break-all">来源：{sourceLabel}</span>
-                      </div>
-
-                      {isDyn && target.profile.links && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                          {target.profile.links.bilibili && (
-                            <a
-                              href={target.profile.links.bilibili}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--accent-text)' }}
-                            >
-                              B站：{target.profile.links.bilibiliLabel || '主页'} <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.liquipedia && (
-                            <a
-                              href={target.profile.links.liquipedia}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}
-                            >
-                              Liquipedia 百科 <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.algs && (
-                            <a
-                              href={target.profile.links.algs}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--success)' }}
-                            >
-                              ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.liveRoomUrl && (
-                            <a
-                              href={target.profile.links.liveRoomUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--success)', backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-                            >
-                              B站直播间 <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.twitch && (
-                            <a
-                              href={target.profile.links.twitch}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: '#9146ff' }}
-                            >
-                              Twitch <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.youtube && (
-                            <a
-                              href={target.profile.links.youtube}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                            >
-                              YouTube <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.huya && (
-                            <a
-                              href={target.profile.links.huya}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                            >
-                              虎牙直播 <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.douyu && (
-                            <a
-                              href={target.profile.links.douyu}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                            >
-                              斗鱼直播 <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                          {target.profile.links.twitter && (
-                            <a
-                              href={target.profile.links.twitter}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 hover:bg-[var(--bg-hover)]"
-                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                            >
-                              X / Twitter <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          )}
-                        </div>
+                  {/* Top Wiki Breadcrumb + Actions */}
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <BookOpen className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                      <span>选手百科</span>
+                      <span>/</span>
+                      <span>{regionText}</span>
+                      {teamText && (
+                        <>
+                          <span>/</span>
+                          <span>{teamText}</span>
+                        </>
                       )}
+                      <span>/</span>
+                      <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{name}</span>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -328,7 +302,6 @@ export function PlayerDetailModal({
                           disabled={refreshing}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-90 disabled:opacity-60"
                           style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                          title={isDyn ? '刷新远程主播预设' : '直连 Liquipedia 实时刷新该选手最新设置与外设'}
                         >
                           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                           {refreshing ? '刷新中…' : isDyn ? '刷新预设' : '实时刷新百科'}
@@ -348,293 +321,614 @@ export function PlayerDetailModal({
                       <button
                         type="button"
                         onClick={onClose}
-                        className="cursor-pointer rounded-full p-2 transition-colors hover:bg-[var(--bg-hover)]"
+                        className="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-[var(--bg-hover)]"
                         style={{ color: 'var(--text-secondary)' }}
+                        aria-label="关闭"
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Core Sensitivity & Display Settings */}
-                  <section className="mb-5">
-                    <h3 className="mb-2.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                      已知游戏设置与灵敏度
-                    </h3>
-                    {statCells.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        {statCells.map((cell) => (
-                          <div
-                            key={cell.label}
-                            className="rounded-2xl border p-3"
-                            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
-                          >
-                            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                              {cell.label}
-                            </div>
-                            <div
-                              className="mt-1 break-words font-mono text-sm font-semibold"
-                              style={{ color: 'var(--text-primary)' }}
+                  {/* Two-column Wikipedia / Liquipedia layout */}
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_272px]">
+                    {/* LEFT: Encyclopedic Article Body */}
+                    <div className="min-w-0 space-y-6">
+                      {/* Title + Lead paragraph */}
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                            {name}
+                          </h2>
+                          {isDyn ? (
+                            <span
+                              className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                              style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
                             >
-                              {cell.value}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div
-                        className="rounded-2xl border px-4 py-3 text-xs"
-                        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-                      >
-                        该来源暂未公开 DPI / 灵敏度等数值参数。
-                      </div>
-                    )}
-
-                    {canCalc && (
-                      <div
-                        className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
-                        style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                      >
-                        <span className="font-mono">
-                          按你当前 {myDpi} DPI 换算：填 <strong>{convertedSens.toFixed(3)}</strong> · {cm360.toFixed(1)} cm/360°
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onLoadCalculator({ name, dpi: dpiNum, sens: sensNum });
-                            onClose();
-                          }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-white"
-                          style={{ backgroundColor: 'var(--accent)' }}
-                        >
-                          <Calculator className="h-3.5 w-3.5" />
-                          载入换算器
-                        </button>
-                      </div>
-                    )}
-                  </section>
-
-                  {/* Dynamic streamer launch options & preset badges */}
-                  {isDyn && (
-                    <section className="mb-5 rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                          <Terminal className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                          Steam 启动项与预设信息
-                        </div>
-                        {target.profile.autoApply.launchOptions.trim() && (
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(target.profile.autoApply.launchOptions, '启动项')}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
-                            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                          >
-                            <Copy className="h-3 w-3" /> 复制启动项
-                          </button>
-                        )}
-                      </div>
-                      {target.profile.autoApply.launchOptions.trim() ? (
-                        <pre
-                          className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11.5px] whitespace-pre-wrap break-all"
-                          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                        >
-                          {target.profile.autoApply.launchOptions}
-                        </pre>
-                      ) : (
-                        <div
-                          className="rounded-xl border px-3 py-2.5 text-xs leading-relaxed"
-                          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-                        >
-                          该主播未公开 Steam 启动项（为保证数据真实，软件不编造填充）。
-                          {target.profile.autoApply.fov > 110 && (
-                            <span>
-                              {' '}
-                              如需复现其 FOV {target.profile.autoApply.fov}，可在「Steam 启动项」页单独开启 <code className="font-mono">+cl_fovScale</code>。
+                              {target.profile.tag}
                             </span>
-                          )}
+                          ) : teamText ? (
+                            <span
+                              className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                            >
+                              {teamText}
+                            </span>
+                          ) : null}
                         </div>
-                      )}
-                      <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
-                        <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                          画质预设：{VIDEO_PRESET_LABELS[target.profile.autoApply.videoPresetId] ?? target.profile.autoApply.videoPresetId}
-                        </span>
-                        <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                          专属键位：{target.profile.autoApply.hasCustomKeybinds ? '已收录' : '未收录'}
-                        </span>
-                        <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                          N 卡 14 项预设：{target.profile.autoApply.hasNvidiaPreset ? '已收录' : '未收录'}
-                        </span>
-                      </div>
-                    </section>
-                  )}
 
-                  {/* Chronological Archive History */}
-                  {isDyn && target.profile.history && target.profile.history.length > 0 && (
-                    <section className="mb-5">
-                      <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                        <History className="h-3.5 w-3.5" />
-                        按采集时间留档（历史设置存档）
-                      </h3>
-                      <div className="space-y-2">
-                        {target.profile.history.map((snap, idx) => (
-                          <div
-                            key={`${snap.date}-${idx}`}
-                            className="rounded-2xl border p-3.5 text-xs"
-                            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span
-                                  className="rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold"
-                                  style={{ backgroundColor: idx === 0 ? 'var(--accent-soft)' : 'var(--bg-card)', color: idx === 0 ? 'var(--accent-text)' : 'var(--text-secondary)' }}
+                        <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                          <strong style={{ color: 'var(--text-primary)' }}>{name}</strong>
+                          {countryText ? `（${countryText}）` : ''} 是一名《Apex 英雄》
+                          {isDyn ? '主播 / 职业选手' : '职业选手'}，赛区归属{' '}
+                          <strong style={{ color: 'var(--text-primary)' }}>{regionText}</strong>
+                          {teamText ? (
+                            <>
+                              ，现效力 / 登记于战队 <strong style={{ color: 'var(--text-primary)' }}>{teamText}</strong>
+                            </>
+                          ) : null}
+                          。本页参数整理自公开来源并按百科格式留档核验（最后更新：<span className="font-mono">{updatedAt}</span>）
+                          {refs[0] && (
+                            <button
+                              type="button"
+                              onClick={() => scrollToSection('wiki-refs')}
+                              className="ml-0.5 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                              style={{ color: 'var(--accent-text)' }}
+                              title="跳转到参考资料"
+                            >
+                              [{refs[0].num}]
+                            </button>
+                          )}
+                          。
+                        </p>
+
+                        {/* Wikipedia-style TOC */}
+                        <div
+                          className="mt-4 inline-block min-w-[210px] rounded-2xl border p-3.5 text-xs"
+                          style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                        >
+                          <div className="mb-1.5 flex items-center gap-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            <List className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                            目录
+                          </div>
+                          <ol className="space-y-1 text-[11.5px]" style={{ color: 'var(--accent-text)' }}>
+                            {tocItems.map((item) => (
+                              <li key={item.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => scrollToSection(item.id)}
+                                  className="cursor-pointer hover:underline"
                                 >
-                                  {snap.date}
-                                </span>
-                                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                                  {snap.source}
-                                </span>
+                                  <span className="mr-1.5 font-mono" style={{ color: 'var(--text-muted)' }}>
+                                    {item.num}.
+                                  </span>
+                                  {item.label}
+                                </button>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      </div>
+
+                      {/* 1. Settings & Sensitivity */}
+                      <section id="wiki-settings" className="scroll-mt-4">
+                        <h3
+                          className="mb-3 border-b pb-1.5 text-sm font-semibold"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                        >
+                          1. 游戏设置与灵敏度
+                          {refs[0] && (
+                            <button
+                              type="button"
+                              onClick={() => scrollToSection('wiki-refs')}
+                              className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                              style={{ color: 'var(--accent-text)' }}
+                            >
+                              [{refs[0].num}]
+                            </button>
+                          )}
+                        </h3>
+                        {statCells.length > 0 ? (
+                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                            {statCells.map((cell) => (
+                              <div
+                                key={cell.label}
+                                className="rounded-2xl border p-3"
+                                style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                              >
+                                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                  {cell.label}
+                                </div>
+                                <div
+                                  className="mt-1 break-words font-mono text-sm font-semibold"
+                                  style={{ color: 'var(--text-primary)' }}
+                                >
+                                  {cell.value}
+                                </div>
                               </div>
-                              {snap.sourceUrl && (
-                                <a
-                                  href={snap.sourceUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1 text-[11px] hover:underline"
-                                  style={{ color: 'var(--accent-text)' }}
+                            ))}
+                          </div>
+                        ) : (
+                          <div
+                            className="rounded-2xl border px-4 py-3 text-xs"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                          >
+                            该来源暂未公开 DPI / 灵敏度等数值参数。
+                          </div>
+                        )}
+
+                        {canCalc && (
+                          <div
+                            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+                            style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                          >
+                            <span className="font-mono">
+                              按你当前 {myDpi} DPI 换算：填 <strong>{convertedSens.toFixed(3)}</strong> · {cm360.toFixed(1)} cm/360°
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onLoadCalculator({ name, dpi: dpiNum, sens: sensNum });
+                                onClose();
+                              }}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-white"
+                              style={{ backgroundColor: 'var(--accent)' }}
+                            >
+                              <Calculator className="h-3.5 w-3.5" />
+                              载入换算器
+                            </button>
+                          </div>
+                        )}
+                      </section>
+
+                      {/* 2. Launch options */}
+                      {isDyn && (
+                        <section id="wiki-launch" className="scroll-mt-4">
+                          <h3
+                            className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                          >
+                            <Terminal className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                            2. Steam 启动项与预设信息
+                          </h3>
+                          <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
+                            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                仅展示经公开来源核验的启动项
+                              </span>
+                              {target.profile.autoApply.launchOptions.trim() && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopy(target.profile.autoApply.launchOptions, '启动项')}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
+                                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
                                 >
-                                  出处 <ExternalLink className="h-3 w-3" />
-                                </a>
+                                  <Copy className="h-3 w-3" /> 复制启动项
+                                </button>
                               )}
                             </div>
-                            <p className="mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                              {snap.summary}
-                            </p>
-                            {snap.note && (
-                              <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                                备注：{snap.note}
-                              </p>
+                            {target.profile.autoApply.launchOptions.trim() ? (
+                              <pre
+                                className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11.5px] whitespace-pre-wrap break-all"
+                                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                              >
+                                {target.profile.autoApply.launchOptions}
+                              </pre>
+                            ) : (
+                              <div
+                                className="rounded-xl border px-3 py-2.5 text-xs leading-relaxed"
+                                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                              >
+                                该主播未公开 Steam 启动项（为保证数据真实，软件不编造填充）。
+                                {target.profile.autoApply.fov > 110 && (
+                                  <span>
+                                    {' '}
+                                    如需复现其 FOV {target.profile.autoApply.fov}，可在「Steam 启动项」页单独开启 <code className="font-mono">+cl_fovScale</code>。
+                                  </span>
+                                )}
+                              </div>
                             )}
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-
-                  {/* Peripherals (full, never truncated) */}
-                  <section className="mb-5">
-                    <h3 className="mb-2.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                      全部已知外设与硬件
-                    </h3>
-                    {peripheralRows.length > 0 ? (
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {peripheralRows.map((row) => {
-                          const Icon = row.icon;
-                          return (
-                            <div
-                              key={row.label}
-                              className="flex items-start gap-2.5 rounded-2xl border p-3"
-                              style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
-                            >
-                              <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                              <div className="min-w-0">
-                                <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                                  {row.label}
-                                </div>
-                                <div className="mt-0.5 break-words text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
-                                  {row.value}
-                                </div>
-                              </div>
+                            <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
+                              <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
+                                画质预设：{VIDEO_PRESET_LABELS[target.profile.autoApply.videoPresetId] ?? target.profile.autoApply.videoPresetId}
+                              </span>
+                              <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
+                                专属键位：{target.profile.autoApply.hasCustomKeybinds ? '已收录' : '未收录'}
+                              </span>
+                              <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
+                                N 卡 14 项预设：{target.profile.autoApply.hasNvidiaPreset ? '已收录' : '未收录'}
+                              </span>
                             </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div
-                        className="rounded-2xl border px-4 py-3 text-xs"
-                        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-                      >
-                        百科 / 直播间暂未公开外设型号。
-                      </div>
-                    )}
+                          </div>
+                        </section>
+                      )}
 
-                    {hasM10sMonitor(periph?.monitor) && (
-                      <div
-                        className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          borderColor: 'rgba(26, 115, 232, 0.25)',
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        <div className="mb-1.5 font-semibold" style={{ color: 'var(--accent-text)' }}>
-                          {M10S_DISPLAY_TIP.title}
-                        </div>
-                        <ul className="space-y-1 text-[11.5px]">
-                          {M10S_DISPLAY_TIP.items.map((item) => (
-                            <li key={item}>• {item}</li>
-                          ))}
-                        </ul>
-                        <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          {M10S_DISPLAY_TIP.note}
-                        </p>
-                      </div>
-                    )}
-                  </section>
-
-                  {/* Manual in-game settings checklist (if dynamic profile) */}
-                  {isDyn && target.profile.manualInGame.length > 0 && (
-                    <section className="mb-6">
-                      <h3 className="mb-2.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                        游戏内 / 驱动手调项完整清单
-                      </h3>
-                      <div className="divide-y rounded-2xl border" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
-                        {target.profile.manualInGame.map((item, idx) => (
-                          <div key={`${item.label}-${idx}`} className="flex flex-col gap-1 px-3.5 py-2.5 text-xs sm:flex-row sm:items-start sm:justify-between">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span
-                                  className="rounded-md px-1.5 py-0.5 text-[10px] font-medium"
-                                  style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
+                      {/* 3. Archive History */}
+                      {isDyn && target.profile.history && target.profile.history.length > 0 && (
+                        <section id="wiki-history" className="scroll-mt-4">
+                          <h3
+                            className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                          >
+                            <History className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                            历史设置存档（按采集时间）
+                          </h3>
+                          <div className="space-y-2">
+                            {target.profile.history.map((snap, idx) => {
+                              const refMatch = snap.sourceUrl ? refs.find((r) => r.url === snap.sourceUrl) : undefined;
+                              return (
+                                <div
+                                  key={`${snap.date}-${idx}`}
+                                  className="rounded-2xl border p-3.5 text-xs"
+                                  style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                                 >
-                                  {item.category}
-                                </span>
-                                <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                                  {item.label}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                                路径：{item.pathHint}
-                                {item.note ? ` · ${item.note}` : ''}
-                              </div>
-                            </div>
-                            <div className="shrink-0 font-mono text-xs font-semibold sm:text-right" style={{ color: 'var(--accent-text)' }}>
-                              {item.value}
-                            </div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span
+                                        className="rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold"
+                                        style={{ backgroundColor: idx === 0 ? 'var(--accent-soft)' : 'var(--bg-card)', color: idx === 0 ? 'var(--accent-text)' : 'var(--text-secondary)' }}
+                                      >
+                                        {snap.date}
+                                      </span>
+                                      <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                                        {snap.source}
+                                        {refMatch && (
+                                          <button
+                                            type="button"
+                                            onClick={() => scrollToSection('wiki-refs')}
+                                            className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                            style={{ color: 'var(--accent-text)' }}
+                                          >
+                                            [{refMatch.num}]
+                                          </button>
+                                        )}
+                                      </span>
+                                    </div>
+                                    {snap.sourceUrl && (
+                                      <a
+                                        href={snap.sourceUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1 text-[11px] hover:underline"
+                                        style={{ color: 'var(--accent-text)' }}
+                                      >
+                                        出处 <ExternalLink className="h-3 w-3" />
+                                      </a>
+                                    )}
+                                  </div>
+                                  <p className="mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                                    {snap.summary}
+                                  </p>
+                                  {snap.note && (
+                                    <p className="mt-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                      备注：{snap.note}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
-                        ))}
-                      </div>
-                    </section>
-                  )}
+                        </section>
+                      )}
 
-                  {/* Footer */}
-                  <div className="flex justify-end gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="cursor-pointer rounded-xl px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      关闭
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onSetAsReference(target)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                      style={{ backgroundColor: 'var(--accent)' }}
-                    >
-                      {isSelected && <Check className="h-3.5 w-3.5" />}
-                      {isSelected ? '当前已是参考' : '设为当前参考'}
-                    </button>
+                      {/* 4. Peripherals */}
+                      <section id="wiki-gear" className="scroll-mt-4">
+                        <h3
+                          className="mb-3 border-b pb-1.5 text-sm font-semibold"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                        >
+                          外设与硬件
+                        </h3>
+                        {peripheralRows.length > 0 ? (
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {peripheralRows.map((row) => {
+                              const Icon = row.icon;
+                              return (
+                                <div
+                                  key={row.label}
+                                  className="flex items-start gap-2.5 rounded-2xl border p-3"
+                                  style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                                >
+                                  <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                                  <div className="min-w-0">
+                                    <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                                      {row.label}
+                                    </div>
+                                    <div className="mt-0.5 break-words text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                                      {row.value}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div
+                            className="rounded-2xl border px-4 py-3 text-xs"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                          >
+                            百科 / 直播间暂未公开外设型号。
+                          </div>
+                        )}
+
+                        {hasM10sMonitor(periph?.monitor) && (
+                          <div
+                            className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
+                            style={{
+                              backgroundColor: 'var(--accent-soft)',
+                              borderColor: 'rgba(26, 115, 232, 0.25)',
+                              color: 'var(--text-secondary)',
+                            }}
+                          >
+                            <div className="mb-1.5 font-semibold" style={{ color: 'var(--accent-text)' }}>
+                              {M10S_DISPLAY_TIP.title}
+                            </div>
+                            <ul className="space-y-1 text-[11.5px]">
+                              {M10S_DISPLAY_TIP.items.map((item) => (
+                                <li key={item}>• {item}</li>
+                              ))}
+                            </ul>
+                            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                              {M10S_DISPLAY_TIP.note}
+                            </p>
+                          </div>
+                        )}
+                      </section>
+
+                      {/* 5. Manual Checklist */}
+                      {isDyn && target.profile.manualInGame.length > 0 && (
+                        <section id="wiki-manual" className="scroll-mt-4">
+                          <h3
+                            className="mb-3 border-b pb-1.5 text-sm font-semibold"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                          >
+                            游戏内 / 驱动手调项完整清单
+                          </h3>
+                          <div className="divide-y rounded-2xl border" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
+                            {target.profile.manualInGame.map((item, idx) => (
+                              <div key={`${item.label}-${idx}`} className="flex flex-col gap-1 px-3.5 py-2.5 text-xs sm:flex-row sm:items-start sm:justify-between">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className="rounded-md px-1.5 py-0.5 text-[10px] font-medium"
+                                      style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
+                                    >
+                                      {item.category}
+                                    </span>
+                                    <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                                      {item.label}
+                                    </span>
+                                  </div>
+                                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                                    路径：{item.pathHint}
+                                    {item.note ? ` · ${item.note}` : ''}
+                                  </div>
+                                </div>
+                                <div className="shrink-0 font-mono text-xs font-semibold sm:text-right" style={{ color: 'var(--accent-text)' }}>
+                                  {item.value}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+
+                      {/* 6. Wikipedia References & Citation Generator */}
+                      <section id="wiki-refs" className="scroll-mt-4">
+                        <h3
+                          className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                        >
+                          <Quote className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                          参考资料与引用格式
+                        </h3>
+
+                        {refs.length > 0 && (
+                          <ol className="mb-4 space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                            {refs.map((r) => (
+                              <li key={r.num} className="flex items-start gap-2">
+                                <span className="shrink-0 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>
+                                  [{r.num}]
+                                </span>
+                                <div className="min-w-0 break-all">
+                                  <a
+                                    href={r.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-medium hover:underline"
+                                    style={{ color: 'var(--text-primary)' }}
+                                  >
+                                    {r.title}
+                                  </a>
+                                  <span style={{ color: 'var(--text-muted)' }}>
+                                    {' '}— {r.publisher} ({r.date})
+                                  </span>
+                                </div>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+
+                        <div className="rounded-2xl border p-3.5" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
+                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap gap-1">
+                              {(
+                                [
+                                  { id: 'harvard', label: 'NCUK / Harvard' },
+                                  { id: 'wikipedia', label: 'Wikipedia {{cite web}}' },
+                                  { id: 'markdown', label: 'Markdown' },
+                                ] as const
+                              ).map((fmt) => {
+                                const active = citeFormat === fmt.id;
+                                return (
+                                  <button
+                                    key={fmt.id}
+                                    type="button"
+                                    onClick={() => setCiteFormat(fmt.id)}
+                                    className="cursor-pointer rounded-lg px-2 py-1 text-[10.5px] font-semibold transition-colors"
+                                    style={{
+                                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                                      color: active ? 'var(--accent-text)' : 'var(--text-muted)',
+                                    }}
+                                  >
+                                    {fmt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(citationText, '引用格式')}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                            >
+                              <Copy className="h-3 w-3" /> 复制引用
+                            </button>
+                          </div>
+                          <pre
+                            className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all"
+                            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                          >
+                            {citationText}
+                          </pre>
+                        </div>
+                      </section>
+                    </div>
+
+                    {/* RIGHT: Liquipedia-style Infobox */}
+                    <aside className="self-start lg:sticky lg:top-0">
+                      <div
+                        className="overflow-hidden rounded-2xl border text-xs"
+                        style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card-subtle)' }}
+                      >
+                        <div
+                          className="px-3.5 py-2.5 text-center font-bold"
+                          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                        >
+                          {name}
+                        </div>
+
+                        <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                            选手信息
+                          </div>
+                          {teamText && (
+                            <div className="flex justify-between gap-2 px-3 py-2">
+                              <span style={{ color: 'var(--text-muted)' }}>战队</span>
+                              <span className="text-right font-semibold" style={{ color: 'var(--text-primary)' }}>{teamText}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between gap-2 px-3 py-2">
+                            <span style={{ color: 'var(--text-muted)' }}>赛区</span>
+                            <span className="text-right font-medium" style={{ color: 'var(--text-primary)' }}>{regionText}</span>
+                          </div>
+                          {countryText && (
+                            <div className="flex justify-between gap-2 px-3 py-2">
+                              <span style={{ color: 'var(--text-muted)' }}>国籍</span>
+                              <span className="text-right font-medium" style={{ color: 'var(--text-primary)' }}>{countryText}</span>
+                            </div>
+                          )}
+                          <div className="flex justify-between gap-2 px-3 py-2">
+                            <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                              <Calendar className="h-3 w-3" /> 更新
+                            </span>
+                            <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{updatedAt}</span>
+                          </div>
+                          <div className="flex justify-between gap-2 px-3 py-2">
+                            <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
+                              <Eye className="h-3 w-3" /> 访问
+                            </span>
+                            <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{visitCount} 次</span>
+                          </div>
+
+                          {(dpiNum > 0 || sensNum > 0 || resolutionText || fovNum > 0) && (
+                            <>
+                              <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                                核心参数速览
+                              </div>
+                              {dpiNum > 0 && (
+                                <div className="flex justify-between gap-2 px-3 py-1.5">
+                                  <span style={{ color: 'var(--text-muted)' }}>DPI</span>
+                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{dpiNum}</span>
+                                </div>
+                              )}
+                              {sensNum > 0 && (
+                                <div className="flex justify-between gap-2 px-3 py-1.5">
+                                  <span style={{ color: 'var(--text-muted)' }}>Sens</span>
+                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{sensNum}</span>
+                                </div>
+                              )}
+                              {edpiText && (
+                                <div className="flex justify-between gap-2 px-3 py-1.5">
+                                  <span style={{ color: 'var(--text-muted)' }}>eDPI</span>
+                                  <span className="font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>{edpiText}</span>
+                                </div>
+                              )}
+                              {fovNum > 0 && (
+                                <div className="flex justify-between gap-2 px-3 py-1.5">
+                                  <span style={{ color: 'var(--text-muted)' }}>FOV</span>
+                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{fovNum}</span>
+                                </div>
+                              )}
+                              {resolutionText && (
+                                <div className="flex justify-between gap-2 px-3 py-1.5">
+                                  <span style={{ color: 'var(--text-muted)' }}>分辨率</span>
+                                  <span className="max-w-[155px] break-words text-right font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
+                                    {resolutionText}
+                                  </span>
+                                </div>
+                              )}
+                            </>
+                          )}
+
+                          {wikiLinks.length > 0 && (
+                            <>
+                              <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                                主页与链接
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 p-3">
+                                {wikiLinks.map((lk) => (
+                                  <a
+                                    key={lk.url + lk.label}
+                                    href={lk.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
+                                    style={{
+                                      borderColor: lk.highlight ? 'var(--success)' : 'var(--border-subtle)',
+                                      backgroundColor: lk.highlight ? 'var(--success-soft)' : 'var(--bg-card)',
+                                      color: lk.highlight ? 'var(--success)' : lk.color || 'var(--text-secondary)',
+                                    }}
+                                  >
+                                    {lk.label} <ExternalLink className="h-2.5 w-2.5" />
+                                  </a>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSetAsReference(target)}
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                          style={{ backgroundColor: 'var(--accent)' }}
+                        >
+                          {isSelected && <Check className="h-3.5 w-3.5" />}
+                          {isSelected ? '当前已是参考' : '设为当前参考'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onClose}
+                          className="w-full cursor-pointer rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                        >
+                          关闭百科页
+                        </button>
+                      </div>
+                    </aside>
                   </div>
                 </>
               );

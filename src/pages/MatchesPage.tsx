@@ -127,7 +127,7 @@ const RECENT_MAJORS = [
     note: '9 局赛点总决赛；Zer0 达成职业生涯第 100 场 ALGS 胜利里程碑。',
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs',
     standings: [
-      { rank: 1, team: 'Team Liquid', detail: 'Zer0 / Sikezz / Panic · 91 分 · $600,000' },
+      { rank: 1, team: 'Team Liquid', detail: '91 分 · $600,000', roster: ['Zer0', 'Sikezz', 'Panic'] },
       { rank: 2, team: 'Team Vision', detail: '80 分 · $300,000' },
       { rank: 3, team: 'Forged Wolves', detail: '76 分 · $200,000' },
       { rank: 4, team: 'Aurora Gaming', detail: '71 分 · $150,000' },
@@ -162,7 +162,7 @@ const RECENT_MAJORS = [
     note: '无赞助黑马 Oblivion 从 LCQ 一路突围，9 局赛点总决赛夺冠。',
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Championship',
     standings: [
-      { rank: 1, team: 'Oblivion', detail: 'Monsoon / FunFPS / Blinkzr · 86 分 · 赛点夺冠' },
+      { rank: 1, team: 'Oblivion', detail: '86 分 · 赛点夺冠', roster: ['Monsoon', 'FunFPS', 'Blinkzr'] },
       { rank: 2, team: 'Team Falcons', detail: '75 分' },
       { rank: 3, team: 'ENTER FORCE.36', detail: '75 分' },
       { rank: 4, team: 'GROW Gaming', detail: '第 4 名' },
@@ -259,9 +259,10 @@ const OFFICIAL_LINKS = [
 
 interface MatchesPageProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
+  onOpenPlayerProfile?: (playerName: string) => void;
 }
 
-export function MatchesPage({ onToast }: MatchesPageProps) {
+export function MatchesPage({ onToast, onOpenPlayerProfile }: MatchesPageProps) {
   const [view, setView] = useState<'results' | 'tracker'>('results');
   const [data, setData] = useState<TournamentData>(() => {
     try {
@@ -490,25 +491,47 @@ export function MatchesPage({ onToast }: MatchesPageProps) {
                       {ev.standings.map((s) => (
                         <div
                           key={s.rank}
-                          className="flex items-start justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs"
+                          className="rounded-xl px-2.5 py-1.5 text-xs"
                           style={{
                             backgroundColor: s.rank === 1 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
                           }}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span
-                              className="font-mono text-[11px] font-bold"
-                              style={{ color: s.rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}
-                            >
-                              #{s.rank}
-                            </span>
-                            <span className="truncate font-semibold" style={{ color: 'var(--text-primary)' }}>
-                              {s.team}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="font-mono text-[11px] font-bold"
+                                style={{ color: s.rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}
+                              >
+                                #{s.rank}
+                              </span>
+                              <span className="truncate font-semibold" style={{ color: 'var(--text-primary)' }}>
+                                {s.team}
+                              </span>
+                            </div>
+                            <span className="shrink-0 text-right text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+                              {s.detail}
                             </span>
                           </div>
-                          <span className="shrink-0 text-right text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
-                            {s.detail}
-                          </span>
+                          {'roster' in s && Array.isArray(s.roster) && s.roster.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1 pl-5">
+                              {s.roster.map((playerName) => (
+                                <button
+                                  key={playerName}
+                                  type="button"
+                                  onClick={() => onOpenPlayerProfile?.(playerName)}
+                                  className="cursor-pointer rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                                  style={{
+                                    borderColor: 'var(--border-subtle)',
+                                    backgroundColor: 'var(--bg-card)',
+                                    color: 'var(--accent-text)',
+                                  }}
+                                  title={`查看 ${playerName} 百科主页`}
+                                >
+                                  {playerName}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

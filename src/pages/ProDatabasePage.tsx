@@ -54,6 +54,8 @@ interface ProDatabasePageProps {
   onPlayerDbMutated: () => void;
   onSelectAsReference: (profile: PlayerPresetProfile) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
+  initialPlayerJump?: string | null;
+  onConsumeInitialPlayer?: () => void;
 }
 
 function formatRelativeRefresh(ts: number): string {
@@ -80,6 +82,8 @@ export function ProDatabasePage({
   onPlayerDbMutated,
   onSelectAsReference,
   onToast,
+  initialPlayerJump,
+  onConsumeInitialPlayer,
 }: ProDatabasePageProps) {
   const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
@@ -133,6 +137,37 @@ export function ProDatabasePage({
   useEffect(() => {
     void handleCheckLive(true);
   }, []);
+
+  useEffect(() => {
+    const name = initialPlayerJump?.trim();
+    if (!name) return;
+    const needle = name.toLowerCase();
+    const dynList = [...customStreamers, ...BUILTIN_PLAYER_PRESETS];
+    const dynMatch =
+      dynList.find((p) => p.id.toLowerCase() === needle || p.name.toLowerCase() === needle) ||
+      dynList.find((p) => p.name.toLowerCase().includes(needle));
+    if (dynMatch) {
+      setSourceTab('dynamic');
+      setSelectedDetail({ kind: 'dynamic', profile: dynMatch });
+      setVisits(incrementPlayerVisitCount(dynMatch.id));
+      onConsumeInitialPlayer?.();
+      return;
+    }
+    const wikiMatch =
+      liquipediaDb.players.find((p) => p.name.toLowerCase() === needle || p.wikiTitle.toLowerCase() === needle) ||
+      liquipediaDb.players.find((p) => p.name.toLowerCase().includes(needle));
+    if (wikiMatch) {
+      setSourceTab('wiki');
+      setSelectedDetail({ kind: 'wiki', entry: wikiMatch });
+      setVisits(incrementPlayerVisitCount(`lp_${wikiMatch.id}`));
+      onConsumeInitialPlayer?.();
+      return;
+    }
+    setSourceTab('wiki');
+    setQuery(name);
+    onToast(`百科暂未精确匹配「${name}」，已为你填入搜索框`, 'info');
+    onConsumeInitialPlayer?.();
+  }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast]);
 
   const handleRefreshSingle = async (target: PlayerDetailTarget) => {
     setRefreshingSingle(true);
