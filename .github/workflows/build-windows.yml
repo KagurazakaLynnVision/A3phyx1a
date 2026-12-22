@@ -24,7 +24,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
       - name: Build Tauri 2 Windows bundle
-        run: npx tauri build
+        run: npm run tauri -- build
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
