@@ -13,7 +13,16 @@ const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ 
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
 import { useTheme } from './hooks/useTheme';
-import { AppSettings, AppUpdateInfo, RemotePresetInfo, bridge, loadSettings, saveSettings } from './lib/tauriBridge';
+import {
+  AppSettings,
+  AppUpdateInfo,
+  RemotePresetInfo,
+  bridge,
+  loadLastDbRefreshAt,
+  loadSettings,
+  saveLastDbRefreshAt,
+  saveSettings,
+} from './lib/tauriBridge';
 import { NONAME_BASE_CONFIG, VIDEO_PRESETS } from './data/videoPresets';
 import { buildLaunchOptionsString, createNonameLaunchState } from './data/launchOptions';
 import { generateNipXml } from './data/nvidiaPresets';
@@ -41,6 +50,9 @@ export function App() {
   const [keybindSyncVersion, setKeybindSyncVersion] = useState(0);
   const [playerPresets, setPlayerPresets] = useState<PlayerPresetProfile[]>(() => loadAllPlayerPresets());
   const [activePlayerId, setActivePlayerId] = useState<string>(() => loadActivePlayerId());
+  const [dbRefreshVersion, setDbRefreshVersion] = useState(0);
+  const [lastDbRefreshAt, setLastDbRefreshAt] = useState<number>(() => loadLastDbRefreshAt());
+  const [refreshingAllDb, setRefreshingAllDb] = useState(false);
 
   const activePlayer = playerPresets.find((p) => p.id === activePlayerId) ?? playerPresets[0];
 
@@ -52,10 +64,66 @@ export function App() {
     }, 3400);
   }, []);
 
+  const handleRefreshAllDb = useCallback(
+    async (silent = false) => {
+      setRefreshingAllDb(true);
+      try {
+        const [presetInfo, streamersRes, wikiRes] = await Promise.all([
+          bridge.checkRemoteNonamePreset(settings.presetSyncUrl),
+          bridge.syncStreamersRemote(settings.streamersSyncUrl),
+          bridge.syncLiquipediaRemote(settings.liquipediaSyncUrl),
+        ]);
+        setRemotePreset(presetInfo);
+        const now = Date.now();
+        if (streamersRes.updated || wikiRes.updated || !silent) {
+          if (streamersRes.updated) {
+            setPlayerPresets(loadAllPlayerPresets());
+          }
+          if (wikiRes.updated) {
+            setDbRefreshVersion((v) => v + 1);
+          }
+          if (streamersRes.updated || wikiRes.updated) {
+            saveLastDbRefreshAt(now);
+            setLastDbRefreshAt(now);
+          }
+        }
+        if (!silent) {
+          if (streamersRes.updated || wikiRes.updated) {
+            pushToast(
+              `选手库已刷新：${streamersRes.updated ? `主播 ${streamersRes.total} 位` : ''}${streamersRes.updated && wikiRes.updated ? ' · ' : ''}${wikiRes.updated ? `百科 ${wikiRes.total} 位` : ''}`,
+              'success',
+            );
+          } else {
+            pushToast(
+              `远程全量端口暂未连接（待绑定真实仓库后生效）；百科选手可点开详情页「实时刷新百科」直连更新。`,
+              'info',
+            );
+          }
+        }
+      } finally {
+        setRefreshingAllDb(false);
+      }
+    },
+    [settings.presetSyncUrl, settings.streamersSyncUrl, settings.liquipediaSyncUrl, pushToast],
+  );
+
   useEffect(() => {
-    if (!settings.autoCheckUpdatesOnLaunch) return;
-    bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
-    bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
+    if (settings.autoCheckUpdatesOnLaunch) {
+      bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
+      bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
+    }
+    const intervalMs = settings.autoRefreshIntervalHours * 3600 * 1000;
+    if (intervalMs > 0) {
+      if (Date.now() - lastDbRefreshAt >= intervalMs) {
+        void handleRefreshAllDb(true);
+      }
+      const timer = window.setInterval(() => {
+        if (Date.now() - loadLastDbRefreshAt() >= intervalMs) {
+          void handleRefreshAllDb(true);
+        }
+      }, 60 * 60 * 1000);
+      return () => window.clearInterval(timer);
+    }
   }, []);
 
   const handleSaveSettings = (next: AppSettings) => {
@@ -198,6 +266,12 @@ export function App() {
                   <ProDatabasePage
                     activePlayerId={activePlayer.id}
                     customStreamers={playerPresets}
+                    settings={settings}
+                    dbRefreshVersion={dbRefreshVersion}
+                    lastDbRefreshAt={lastDbRefreshAt}
+                    onRefreshAllDb={() => handleRefreshAllDb(false)}
+                    refreshingAllDb={refreshingAllDb}
+                    onPlayerDbMutated={() => setDbRefreshVersion((v) => v + 1)}
                     onSelectAsReference={handleSelectReferenceProfile}
                     onToast={pushToast}
                   />

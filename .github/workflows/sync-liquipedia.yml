@@ -2,7 +2,7 @@ name: Sync Liquipedia Pro Database
 
 on:
   schedule:
-    - cron: '0 4 * * 0'
+    - cron: '0 4 */2 * *'
   workflow_dispatch:
 
 permissions:

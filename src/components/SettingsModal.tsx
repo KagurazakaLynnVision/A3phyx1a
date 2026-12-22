@@ -83,6 +83,7 @@ export function SettingsModal({
       updateChannel: channel,
       appUpdateUrl: resolved.appManifestUrl,
       presetSyncUrl: resolved.nonamePresetUrl,
+      streamersSyncUrl: resolved.streamersPresetUrl,
       liquipediaSyncUrl: resolved.liquipediaDbUrl,
     }));
   };
@@ -140,20 +141,21 @@ export function SettingsModal({
   const handleSyncHotData = async () => {
     setSyncingData(true);
     try {
-      const [presetInfo, wikiRes] = await Promise.all([
+      const [presetInfo, streamersRes, wikiRes] = await Promise.all([
         bridge.checkRemoteNonamePreset(draft.presetSyncUrl),
+        bridge.syncStreamersRemote(draft.streamersSyncUrl),
         bridge.syncLiquipediaRemote(draft.liquipediaSyncUrl),
       ]);
       onRemotePresetChange(presetInfo);
-      if (wikiRes.updated) {
+      if (wikiRes.updated || streamersRes.updated) {
         onToast(
-          `数据已同步：无名快照 ${presetInfo.version}，百科选手库更新至 ${wikiRes.total} 位`,
+          `数据已同步：无名 ${presetInfo.version}${streamersRes.updated ? ` · 主播 ${streamersRes.total} 位` : ''}${wikiRes.updated ? ` · 百科 ${wikiRes.total} 位` : ''}`,
           'success',
         );
       } else if (presetInfo.hasUpdate) {
-        onToast(`发现无名动态新快照 ${presetInfo.version}（百科端口暂未连接）`, 'info');
+        onToast(`发现无名动态新快照 ${presetInfo.version}（其余端口暂未连接）`, 'info');
       } else {
-        onToast(`无名快照已是最新 (${presetInfo.version}) · ${wikiRes.error ?? '百科端口待发布后启用'}`, 'info');
+        onToast(`无名快照已是最新 (${presetInfo.version}) · ${wikiRes.error ?? '远程端口待发布后启用'}`, 'info');
       }
     } finally {
       setSyncingData(false);
@@ -364,7 +366,19 @@ export function SettingsModal({
                 </div>
                 <div>
                   <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    3. 液体百科选手库热更端口（presets/liquipedia_players.json）
+                    3. 主播合集热更端口（presets/players.json）
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.streamersSyncUrl}
+                    onChange={(e) => setDraft({ ...draft, updateChannel: 'custom', streamersSyncUrl: e.target.value })}
+                    className="w-full rounded-xl border px-3 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    4. 液体百科选手库热更端口（presets/liquipedia_players.json）
                   </label>
                   <input
                     type="text"
@@ -376,16 +390,32 @@ export function SettingsModal({
                 </div>
               </div>
 
-              {/* Auto-check toggle */}
-              <label className="mt-3 flex cursor-pointer items-center gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                <input
-                  type="checkbox"
-                  checked={draft.autoCheckUpdatesOnLaunch}
-                  onChange={(e) => setDraft({ ...draft, autoCheckUpdatesOnLaunch: e.target.checked })}
-                  className="h-3.5 w-3.5 accent-[var(--accent)]"
-                />
-                启动时自动静默检查软件与预设更新
-              </label>
+              {/* Auto-check toggle & refresh interval */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.autoCheckUpdatesOnLaunch}
+                    onChange={(e) => setDraft({ ...draft, autoCheckUpdatesOnLaunch: e.target.checked })}
+                    className="h-3.5 w-3.5 accent-[var(--accent)]"
+                  />
+                  启动时自动静默检查软件与预设更新
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <span style={{ color: 'var(--text-muted)' }}>选手库自动刷新：</span>
+                  <select
+                    value={draft.autoRefreshIntervalHours}
+                    onChange={(e) => setDraft({ ...draft, autoRefreshIntervalHours: Number(e.target.value) })}
+                    className="cursor-pointer rounded-lg border px-2 py-1 text-[11px] outline-none focus:border-[var(--accent)]"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                  >
+                    <option value={6}>每 6 小时</option>
+                    <option value={12}>每 12 小时</option>
+                    <option value={24}>每 24 小时</option>
+                    <option value={0}>仅手动</option>
+                  </select>
+                </div>
+              </div>
 
               {/* Status banner */}
               {appUpdate && (

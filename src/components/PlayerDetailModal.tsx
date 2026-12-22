@@ -16,6 +16,7 @@ import {
   Sparkles,
   Terminal,
   SlidersHorizontal,
+  RefreshCw,
 } from 'lucide-react';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
@@ -33,6 +34,8 @@ interface PlayerDetailModalProps {
   isSelected: boolean;
   onSetAsReference: (target: PlayerDetailTarget) => void;
   onLoadCalculator: (source: CalcSourcePlayer) => void;
+  onRefreshSingle?: (target: PlayerDetailTarget) => Promise<void>;
+  refreshing?: boolean;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
@@ -51,6 +54,8 @@ export function PlayerDetailModal({
   isSelected,
   onSetAsReference,
   onLoadCalculator,
+  onRefreshSingle,
+  refreshing = false,
   onToast,
 }: PlayerDetailModalProps) {
   useEffect(() => {
@@ -211,6 +216,19 @@ export function PlayerDetailModal({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {onRefreshSingle && (
+                        <button
+                          type="button"
+                          onClick={() => onRefreshSingle(target)}
+                          disabled={refreshing}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-90 disabled:opacity-60"
+                          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                          title={isDyn ? '刷新远程主播预设' : '直连 Liquipedia 实时刷新该选手最新设置与外设'}
+                        >
+                          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                          {refreshing ? '刷新中…' : isDyn ? '刷新预设' : '实时刷新百科'}
+                        </button>
+                      )}
                       {sourceUrl && (
                         <a
                           href={sourceUrl}

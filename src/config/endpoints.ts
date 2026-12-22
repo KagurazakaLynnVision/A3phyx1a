@@ -7,6 +7,7 @@ export type UpdateChannel = 'github' | 'jsdelivr' | 'worker' | 'custom';
 export interface ResolvedEndpoints {
   appManifestUrl: string;
   nonamePresetUrl: string;
+  streamersPresetUrl: string;
   liquipediaDbUrl: string;
   releasesPageUrl: string;
 }
@@ -27,6 +28,7 @@ export function buildChannelEndpoints(
       return {
         appManifestUrl: `${cleanWorker}/update/latest.json`,
         nonamePresetUrl: `${cleanWorker}/presets/noname.json`,
+        streamersPresetUrl: `${cleanWorker}/presets/players.json`,
         liquipediaDbUrl: `${cleanWorker}/presets/liquipedia_players.json`,
         releasesPageUrl,
       };
@@ -34,6 +36,7 @@ export function buildChannelEndpoints(
     return {
       appManifestUrl: `${jsdelivrBase}/presets/latest.json`,
       nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
+      streamersPresetUrl: `${jsdelivrBase}/presets/players.json`,
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
       releasesPageUrl,
     };
@@ -43,6 +46,7 @@ export function buildChannelEndpoints(
     return {
       appManifestUrl: `${jsdelivrBase}/presets/latest.json`,
       nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
+      streamersPresetUrl: `${jsdelivrBase}/presets/players.json`,
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
       releasesPageUrl,
     };
@@ -51,6 +55,7 @@ export function buildChannelEndpoints(
   return {
     appManifestUrl: `${githubRawBase}/presets/latest.json`,
     nonamePresetUrl: `${githubRawBase}/presets/noname.json`,
+    streamersPresetUrl: `${githubRawBase}/presets/players.json`,
     liquipediaDbUrl: `${githubRawBase}/presets/liquipedia_players.json`,
     releasesPageUrl,
   };

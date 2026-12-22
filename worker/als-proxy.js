@@ -39,6 +39,9 @@ export default {
     } else if (url.pathname === '/presets/noname.json') {
       target = `${rawBase}/presets/noname.json`;
       ttl = 600;
+    } else if (url.pathname === '/presets/players.json') {
+      target = `${rawBase}/presets/players.json`;
+      ttl = 600;
     } else if (url.pathname === '/presets/liquipedia_players.json') {
       target = `${rawBase}/presets/liquipedia_players.json`;
       ttl = 1800;
@@ -46,7 +49,7 @@ export default {
       return new Response(
         JSON.stringify({
           error:
-            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, or /presets/liquipedia_players.json.',
+            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, /presets/players.json, or /presets/liquipedia_players.json.',
         }),
         {
           status: 404,

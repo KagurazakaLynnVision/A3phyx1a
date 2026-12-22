@@ -8,8 +8,12 @@ import {
 } from '../config/endpoints';
 import {
   LiquipediaDatabase,
+  LiquipediaPlayerEntry,
+  parseLiquipediaWikitext,
   saveCachedLiquipediaDb,
+  updateSingleCachedLiquipediaPlayer,
 } from '../data/liquipediaPlayers';
+import { PlayerPresetProfile, saveCachedBuiltinPresets } from '../data/playerPresets';
 import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
 import { KeybindPatchEntry } from '../data/keybindPresets';
 
@@ -108,10 +112,25 @@ export interface AppSettings {
   updateChannel: UpdateChannel;
   appUpdateUrl: string;
   presetSyncUrl: string;
+  streamersSyncUrl: string;
   liquipediaSyncUrl: string;
   autoCheckUpdatesOnLaunch: boolean;
+  autoRefreshIntervalHours: number;
   autoTrackEnabled: boolean;
   autoTrackIntervalSec: number;
+}
+
+export interface StreamersSyncResult {
+  total: number;
+  updated: boolean;
+  error?: string;
+}
+
+export interface SinglePlayerRefreshResult {
+  entry: LiquipediaPlayerEntry;
+  changedFields: string[];
+  ok: boolean;
+  error?: string;
 }
 
 export interface AppUpdateInfo {
@@ -166,6 +185,16 @@ function makeBackupId(prefix: string): string {
   return `${prefix}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.bak`;
 }
 const LS_SETTINGS = 'apex-studio-settings';
+const LS_LAST_DB_REFRESH = 'apex-studio-last-db-refresh';
+
+export function loadLastDbRefreshAt(): number {
+  const n = Number(localStorage.getItem(LS_LAST_DB_REFRESH));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+export function saveLastDbRefreshAt(ts: number = Date.now()): void {
+  localStorage.setItem(LS_LAST_DB_REFRESH, String(ts));
+}
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
 const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
@@ -209,8 +238,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   updateChannel: 'github',
   appUpdateUrl: DEFAULT_ENDPOINTS.appManifestUrl,
   presetSyncUrl: DEFAULT_ENDPOINTS.nonamePresetUrl,
+  streamersSyncUrl: DEFAULT_ENDPOINTS.streamersPresetUrl,
   liquipediaSyncUrl: DEFAULT_ENDPOINTS.liquipediaDbUrl,
   autoCheckUpdatesOnLaunch: true,
+  autoRefreshIntervalHours: 12,
   autoTrackEnabled: true,
   autoTrackIntervalSec: 45,
 };
@@ -803,6 +834,75 @@ export const bridge = {
         status: 'unreachable',
         error: '无法连接更新源（离线或占位端口尚未绑定真实仓库）',
       };
+    }
+  },
+
+  async syncStreamersRemote(syncUrl: string): Promise<StreamersSyncResult> {
+    const trimmed = syncUrl.trim();
+    if (!trimmed) {
+      return { total: 0, updated: false, error: '未配置主播合集热更端口' };
+    }
+    try {
+      let data: unknown;
+      if (isTauri()) {
+        data = await invoke('fetch_remote_json', { url: trimmed });
+      } else {
+        const resp = await fetch(trimmed, { cache: 'no-store' });
+        if (!resp.ok) {
+          return {
+            total: 0,
+            updated: false,
+            error: resp.status === 404 ? '主播预设端口返回 404（待发布仓库后生效）' : `HTTP ${resp.status}`,
+          };
+        }
+        data = await resp.json();
+      }
+      if (!Array.isArray(data) || data.length === 0) {
+        return { total: 0, updated: false, error: '远程主播合集格式无效' };
+      }
+      const list = data as PlayerPresetProfile[];
+      saveCachedBuiltinPresets(list);
+      return { total: list.length, updated: true };
+    } catch (err) {
+      return { total: 0, updated: false, error: String(err) };
+    }
+  },
+
+  async refreshSingleLiquipediaPlayer(
+    entry: LiquipediaPlayerEntry,
+  ): Promise<SinglePlayerRefreshResult> {
+    const pageTitle = entry.wikiTitle || entry.name;
+    const url = `https://liquipedia.net/apexlegends/api.php?action=parse&page=${encodeURIComponent(
+      pageTitle,
+    )}&prop=wikitext&format=json&origin=*`;
+    try {
+      let data: { parse?: { wikitext?: { '*'?: string } }; error?: { info?: string } };
+      if (isTauri()) {
+        data = await invoke('fetch_remote_json', { url });
+      } else {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) {
+          return {
+            entry,
+            changedFields: [],
+            ok: false,
+            error: `Liquipedia 返回 HTTP ${resp.status}`,
+          };
+        }
+        data = await resp.json();
+      }
+      if (data?.error?.info) {
+        return { entry, changedFields: [], ok: false, error: data.error.info };
+      }
+      const wikitext = data?.parse?.wikitext?.['*'];
+      if (!wikitext) {
+        return { entry, changedFields: [], ok: false, error: '未解析到选手维基正文' };
+      }
+      const { entry: parsed, changedFields } = parseLiquipediaWikitext(wikitext, entry);
+      updateSingleCachedLiquipediaPlayer(parsed);
+      return { entry: parsed, changedFields, ok: true };
+    } catch (err) {
+      return { entry, changedFields: [], ok: false, error: String(err) };
     }
   },
 

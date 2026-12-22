@@ -54,9 +54,35 @@ export interface PlayerPresetProfile {
 }
 
 const LS_CUSTOM_PLAYERS = 'apex-studio-custom-player-presets';
+const LS_BUILTIN_CACHE = 'apex-studio-builtin-players-cache';
 const LS_ACTIVE_PLAYER = 'apex-studio-active-player-id';
 
 export const BUILTIN_PLAYER_PRESETS: PlayerPresetProfile[] = builtInPlayers as PlayerPresetProfile[];
+
+export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
+  try {
+    const raw = localStorage.getItem(LS_BUILTIN_CACHE);
+    if (!raw) return BUILTIN_PLAYER_PRESETS;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr) && arr.length > 0) {
+      const merged = new Map<string, PlayerPresetProfile>();
+      for (const p of BUILTIN_PLAYER_PRESETS) merged.set(p.id, p);
+      for (const p of arr as PlayerPresetProfile[]) {
+        if (p && typeof p.id === 'string' && typeof p.name === 'string') {
+          merged.set(p.id, p);
+        }
+      }
+      return Array.from(merged.values());
+    }
+  } catch {
+    // Fallback to bundled JSON
+  }
+  return BUILTIN_PLAYER_PRESETS;
+}
+
+export function saveCachedBuiltinPresets(list: PlayerPresetProfile[]): void {
+  localStorage.setItem(LS_BUILTIN_CACHE, JSON.stringify(list));
+}
 
 export function loadCustomPlayerPresets(): PlayerPresetProfile[] {
   try {
@@ -74,7 +100,10 @@ export function saveCustomPlayerPresets(list: PlayerPresetProfile[]): void {
 }
 
 export function loadAllPlayerPresets(): PlayerPresetProfile[] {
-  return [...BUILTIN_PLAYER_PRESETS, ...loadCustomPlayerPresets()];
+  const byId = new Map<string, PlayerPresetProfile>();
+  for (const p of loadEffectiveBuiltinPresets()) byId.set(p.id, p);
+  for (const p of loadCustomPlayerPresets()) byId.set(p.id, p);
+  return Array.from(byId.values());
 }
 
 export function loadActivePlayerId(): string {

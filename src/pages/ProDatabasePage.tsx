@@ -16,18 +16,21 @@ import {
   Radio,
   BookOpen,
   ArrowUpDown,
+  RefreshCw,
 } from 'lucide-react';
 import {
   AlgsRegion,
   LiquipediaPlayerEntry,
   REGION_LABELS,
   REGION_ORDER,
+  getFreshnessInfo,
   incrementPlayerVisitCount,
   liquipediaToPlayerProfile,
   loadLiquipediaDb,
   loadPlayerVisitCounts,
 } from '../data/liquipediaPlayers';
 import { BUILTIN_PLAYER_PRESETS, PlayerPresetProfile } from '../data/playerPresets';
+import { AppSettings, bridge } from '../lib/tauriBridge';
 import {
   CalcSourcePlayer,
   SensitivityCalculator,
@@ -38,8 +41,24 @@ import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetai
 interface ProDatabasePageProps {
   activePlayerId: string;
   customStreamers: PlayerPresetProfile[];
+  settings: AppSettings;
+  dbRefreshVersion: number;
+  lastDbRefreshAt: number;
+  onRefreshAllDb: () => Promise<void>;
+  refreshingAllDb: boolean;
+  onPlayerDbMutated: () => void;
   onSelectAsReference: (profile: PlayerPresetProfile) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
+}
+
+function formatRelativeRefresh(ts: number): string {
+  if (!ts) return '内置快照';
+  const diffMin = Math.floor((Date.now() - ts) / 60000);
+  if (diffMin < 1) return '刚刚';
+  if (diffMin < 60) return `${diffMin} 分钟前`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `${diffHour} 小时前`;
+  return `${Math.floor(diffHour / 24)} 天前`;
 }
 
 type SourceTab = 'dynamic' | 'wiki';
@@ -48,6 +67,12 @@ type SortMode = 'visits' | 'updated' | 'edpi';
 export function ProDatabasePage({
   activePlayerId,
   customStreamers,
+  settings,
+  dbRefreshVersion,
+  lastDbRefreshAt,
+  onRefreshAllDb,
+  refreshingAllDb,
+  onPlayerDbMutated,
   onSelectAsReference,
   onToast,
 }: ProDatabasePageProps) {
@@ -63,9 +88,35 @@ export function ProDatabasePage({
     const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
     return saved >= 50 && saved <= 32000 ? saved : 800;
   });
-  const liquipediaDb = useMemo(() => loadLiquipediaDb(), []);
+  const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<PlayerDetailTarget | null>(null);
+  const [refreshingSingle, setRefreshingSingle] = useState(false);
+
+  const handleRefreshSingle = async (target: PlayerDetailTarget) => {
+    setRefreshingSingle(true);
+    try {
+      if (target.kind === 'wiki') {
+        const res = await bridge.refreshSingleLiquipediaPlayer(target.entry);
+        if (res.ok) {
+          setSelectedDetail({ kind: 'wiki', entry: res.entry });
+          onPlayerDbMutated();
+          onToast(
+            res.changedFields.length > 0
+              ? `已更新 ${res.entry.name}：${res.changedFields.join('、')}`
+              : `${res.entry.name} 当前已是 Liquipedia 最新参数`,
+            'success',
+          );
+        } else {
+          onToast(`刷新 ${target.entry.name} 失败：${res.error ?? '网络错误'}`, 'warning');
+        }
+      } else {
+        await onRefreshAllDb();
+      }
+    } finally {
+      setRefreshingSingle(false);
+    }
+  };
 
   const handleMyDpiChange = (dpi: number) => {
     setMyDpi(dpi);
@@ -213,6 +264,24 @@ export function ProDatabasePage({
             按数据来源划分为「动态 / 直播间」与「液体百科」两类；百科支持按 <strong>赛区</strong>、<strong>战队</strong> 与 <strong>被访问次数</strong> 筛选排序（抓取日期：
             <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>）。
           </p>
+        </div>
+        <div className="flex flex-col items-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => onRefreshAllDb()}
+            disabled={refreshingAllDb}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
+            style={{ backgroundColor: 'var(--accent)' }}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshingAllDb ? 'animate-spin' : ''}`} />
+            {refreshingAllDb ? '正在刷新选手库…' : '刷新全部选手'}
+          </button>
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            上次刷新：{formatRelativeRefresh(lastDbRefreshAt)} ·{' '}
+            {settings.autoRefreshIntervalHours > 0
+              ? `每 ${settings.autoRefreshIntervalHours}h 自动检查`
+              : '仅手动刷新'}
+          </span>
         </div>
       </div>
 
@@ -430,12 +499,30 @@ export function ProDatabasePage({
                       >
                         {p.tag}
                       </span>
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                        style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-                      >
-                        <Calendar className="h-3 w-3" /> 更新：{p.verifiedDate}
-                      </span>
+                      {(() => {
+                        const fresh = getFreshnessInfo(p.verifiedDate);
+                        return (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
+                            style={{
+                              backgroundColor:
+                                fresh.tone === 'fresh'
+                                  ? 'var(--success-soft)'
+                                  : fresh.tone === 'stale'
+                                    ? 'var(--warning-soft, rgba(245, 158, 11, 0.14))'
+                                    : 'var(--bg-card-subtle)',
+                              color:
+                                fresh.tone === 'fresh'
+                                  ? 'var(--success)'
+                                  : fresh.tone === 'stale'
+                                    ? 'var(--warning, #d97706)'
+                                    : 'var(--text-secondary)',
+                            }}
+                          >
+                            <Calendar className="h-3 w-3" /> {fresh.label} · {p.verifiedDate}
+                          </span>
+                        );
+                      })()}
                       <span
                         className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
                         style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
@@ -617,10 +704,32 @@ export function ProDatabasePage({
                           )}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                          <span className="inline-flex items-center gap-1 font-mono">
-                            <Calendar className="h-3 w-3" />
-                            {p.lastUpdated || '未标注'}
-                          </span>
+                          {(() => {
+                            const fresh = getFreshnessInfo(p.lastUpdated);
+                            return (
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
+                                style={{
+                                  backgroundColor:
+                                    fresh.tone === 'stale'
+                                      ? 'rgba(245, 158, 11, 0.14)'
+                                      : fresh.tone === 'fresh'
+                                        ? 'var(--success-soft)'
+                                        : 'transparent',
+                                  color:
+                                    fresh.tone === 'stale'
+                                      ? '#d97706'
+                                      : fresh.tone === 'fresh'
+                                        ? 'var(--success)'
+                                        : 'var(--text-muted)',
+                                }}
+                              >
+                                <Calendar className="h-3 w-3" />
+                                {p.lastUpdated || '未标注'}
+                                {fresh.tone === 'stale' ? ' · 建议刷新' : ''}
+                              </span>
+                            );
+                          })()}
                           <span className="inline-flex items-center gap-1 font-mono">
                             <Eye className="h-3 w-3" />
                             访问 {vc} 次
@@ -831,6 +940,8 @@ export function ProDatabasePage({
           setCalcSource(src);
           onToast(`已将 ${src.name} 载入上方灵敏度计算器`, 'info');
         }}
+        onRefreshSingle={handleRefreshSingle}
+        refreshing={refreshingSingle}
         onToast={onToast}
       />
     </div>
