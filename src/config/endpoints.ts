@@ -1,0 +1,79 @@
+export const APP_VERSION = '0.1.0';
+export const DEFAULT_GITHUB_REPO = 'your-org/apex-studio';
+export const DEFAULT_GITHUB_BRANCH = 'main';
+
+export type UpdateChannel = 'github' | 'jsdelivr' | 'worker' | 'custom';
+
+export interface ResolvedEndpoints {
+  appManifestUrl: string;
+  nonamePresetUrl: string;
+  liquipediaDbUrl: string;
+  releasesPageUrl: string;
+}
+
+export function buildChannelEndpoints(
+  channel: UpdateChannel,
+  workerUrl: string,
+  repo: string = DEFAULT_GITHUB_REPO,
+  branch: string = DEFAULT_GITHUB_BRANCH,
+): ResolvedEndpoints {
+  const releasesPageUrl = `https://github.com/${repo}/releases/latest`;
+  const jsdelivrBase = `https://cdn.jsdelivr.net/gh/${repo}@${branch}`;
+  const githubRawBase = `https://raw.githubusercontent.com/${repo}/${branch}`;
+
+  if (channel === 'worker') {
+    const cleanWorker = workerUrl.trim().replace(/\/$/, '');
+    if (cleanWorker) {
+      return {
+        appManifestUrl: `${cleanWorker}/update/latest.json`,
+        nonamePresetUrl: `${cleanWorker}/presets/noname.json`,
+        liquipediaDbUrl: `${cleanWorker}/presets/liquipedia_players.json`,
+        releasesPageUrl,
+      };
+    }
+    return {
+      appManifestUrl: `${jsdelivrBase}/presets/latest.json`,
+      nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
+      liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
+      releasesPageUrl,
+    };
+  }
+
+  if (channel === 'jsdelivr') {
+    return {
+      appManifestUrl: `${jsdelivrBase}/presets/latest.json`,
+      nonamePresetUrl: `${jsdelivrBase}/presets/noname.json`,
+      liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
+      releasesPageUrl,
+    };
+  }
+
+  return {
+    appManifestUrl: `${githubRawBase}/presets/latest.json`,
+    nonamePresetUrl: `${githubRawBase}/presets/noname.json`,
+    liquipediaDbUrl: `${githubRawBase}/presets/liquipedia_players.json`,
+    releasesPageUrl,
+  };
+}
+
+function parseSemver(version: string): [number, number, number] {
+  const cleaned = version.trim().replace(/^v/i, '').split('-')[0] ?? '0.0.0';
+  const parts = cleaned.split('.').map((part) => {
+    const n = Number.parseInt(part, 10);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  });
+  return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0];
+}
+
+/**
+ * Returns 1 if remote > current, -1 if remote < current, 0 if equal.
+ */
+export function compareSemver(remote: string, current: string): number {
+  const r = parseSemver(remote);
+  const c = parseSemver(current);
+  for (let i = 0; i < 3; i += 1) {
+    if (r[i] > c[i]) return 1;
+    if (r[i] < c[i]) return -1;
+  }
+  return 0;
+}

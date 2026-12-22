@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { PlayerPresetProfile } from '../data/playerPresets';
+import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
 export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'maps' | 'stats' | 'nvidia';
@@ -221,7 +222,7 @@ export function Sidebar({
         <div className="px-3 pt-1 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           无名参数致谢：B 站 <span className="font-medium">iHateTheWorld</span>
           <br />
-          MIT 开源协议 · 零内存注入
+          <span className="font-mono">v{APP_VERSION}</span> · MIT 开源 · 零内存注入
         </div>
       </div>
     </aside>

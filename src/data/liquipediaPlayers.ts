@@ -55,6 +55,30 @@ export interface LiquipediaDatabase {
 export const LIQUIPEDIA_DB: LiquipediaDatabase = rawDb as LiquipediaDatabase;
 
 const LS_VISIT_COUNTS = 'apex-studio-player-visits';
+const LS_LIQUIPEDIA_CACHE = 'apex-studio-liquipedia-cache';
+
+export function loadLiquipediaDb(): LiquipediaDatabase {
+  try {
+    const raw = localStorage.getItem(LS_LIQUIPEDIA_CACHE);
+    if (!raw) return LIQUIPEDIA_DB;
+    const parsed = JSON.parse(raw) as Partial<LiquipediaDatabase>;
+    if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+      return {
+        ...LIQUIPEDIA_DB,
+        ...parsed,
+        total: parsed.total ?? parsed.players.length,
+        players: parsed.players,
+      };
+    }
+  } catch {
+    // Fallback to bundled database
+  }
+  return LIQUIPEDIA_DB;
+}
+
+export function saveCachedLiquipediaDb(db: LiquipediaDatabase): void {
+  localStorage.setItem(LS_LIQUIPEDIA_CACHE, JSON.stringify(db));
+}
 
 export function loadPlayerVisitCounts(): Record<string, number> {
   try {

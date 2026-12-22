@@ -1,5 +1,15 @@
 import { invoke } from '@tauri-apps/api/core';
 import nonamePresetJson from '../../presets/noname.json';
+import {
+  APP_VERSION,
+  UpdateChannel,
+  buildChannelEndpoints,
+  compareSemver,
+} from '../config/endpoints';
+import {
+  LiquipediaDatabase,
+  saveCachedLiquipediaDb,
+} from '../data/liquipediaPlayers';
 import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
 import { KeybindPatchEntry } from '../data/keybindPresets';
 
@@ -95,9 +105,32 @@ export interface NvidiaStatus {
 export interface AppSettings {
   alsApiKey: string;
   workerUrl: string;
+  updateChannel: UpdateChannel;
+  appUpdateUrl: string;
   presetSyncUrl: string;
+  liquipediaSyncUrl: string;
+  autoCheckUpdatesOnLaunch: boolean;
   autoTrackEnabled: boolean;
   autoTrackIntervalSec: number;
+}
+
+export interface AppUpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  pubDate: string;
+  notes: string;
+  downloadUrl: string;
+  sourceUrl: string;
+  status: string;
+  error?: string | null;
+}
+
+export interface LiquipediaSyncResult {
+  fetchedAt: string;
+  total: number;
+  updated: boolean;
+  error?: string;
 }
 
 export interface RemotePresetInfo {
@@ -168,10 +201,16 @@ export function translateRank(en: string): string {
   return RANK_CN[en] ?? en;
 }
 
+const DEFAULT_ENDPOINTS = buildChannelEndpoints('github', '');
+
 export const DEFAULT_SETTINGS: AppSettings = {
   alsApiKey: '',
   workerUrl: '',
-  presetSyncUrl: 'https://raw.githubusercontent.com/your-org/apex-studio/main/presets/noname.json',
+  updateChannel: 'github',
+  appUpdateUrl: DEFAULT_ENDPOINTS.appManifestUrl,
+  presetSyncUrl: DEFAULT_ENDPOINTS.nonamePresetUrl,
+  liquipediaSyncUrl: DEFAULT_ENDPOINTS.liquipediaDbUrl,
+  autoCheckUpdatesOnLaunch: true,
   autoTrackEnabled: true,
   autoTrackIntervalSec: 45,
 };
@@ -676,11 +715,175 @@ export const bridge = {
       : '预览模式：已模拟恢复 Apex 专属 14 项 NVIDIA 官方默认设置。';
   },
 
+  async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {
+    const trimmed = manifestUrl.trim();
+    if (!trimmed) {
+      return {
+        currentVersion: APP_VERSION,
+        latestVersion: APP_VERSION,
+        hasUpdate: false,
+        pubDate: '',
+        notes: '',
+        downloadUrl: '',
+        sourceUrl: '',
+        status: 'unconfigured',
+        error: '未配置更新清单端口地址',
+      };
+    }
+
+    if (isTauri()) {
+      return invoke<AppUpdateInfo>('check_app_update', {
+        manifestUrl: trimmed,
+        currentVersion: APP_VERSION,
+      });
+    }
+
+    try {
+      const resp = await fetch(trimmed, { cache: 'no-store' });
+      if (!resp.ok) {
+        return {
+          currentVersion: APP_VERSION,
+          latestVersion: APP_VERSION,
+          hasUpdate: false,
+          pubDate: '',
+          notes: '',
+          downloadUrl: '',
+          sourceUrl: trimmed,
+          status: resp.status === 404 ? 'not_found' : 'http_error',
+          error:
+            resp.status === 404
+              ? '端口返回 404（若尚未发布 GitHub 仓库，属正常预留状态）'
+              : `更新源返回 HTTP ${resp.status}`,
+        };
+      }
+      const data = await resp.json();
+      const rawVer = String(data.version ?? data.tag_name ?? '').trim().replace(/^v/i, '');
+      if (!rawVer) {
+        return {
+          currentVersion: APP_VERSION,
+          latestVersion: APP_VERSION,
+          hasUpdate: false,
+          pubDate: '',
+          notes: '',
+          downloadUrl: '',
+          sourceUrl: trimmed,
+          status: 'invalid_manifest',
+          error: '更新清单缺少 version / tag_name 字段',
+        };
+      }
+      const assets: Array<{ browser_download_url?: string }> = Array.isArray(data.assets) ? data.assets : [];
+      const winAsset = assets.find((a) => /\.(exe|msi)$/i.test(a.browser_download_url ?? ''));
+      const downloadUrl =
+        data.platforms?.['windows-x86_64']?.url ??
+        winAsset?.browser_download_url ??
+        data.download_url ??
+        data.html_url ??
+        '';
+      const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
+      return {
+        currentVersion: APP_VERSION,
+        latestVersion: rawVer,
+        hasUpdate,
+        pubDate: String(data.pub_date ?? data.published_at ?? ''),
+        notes: String(data.notes ?? data.body ?? ''),
+        downloadUrl: String(downloadUrl),
+        sourceUrl: trimmed,
+        status: hasUpdate ? 'update_available' : 'up_to_date',
+        error: null,
+      };
+    } catch {
+      return {
+        currentVersion: APP_VERSION,
+        latestVersion: APP_VERSION,
+        hasUpdate: false,
+        pubDate: '',
+        notes: '',
+        downloadUrl: '',
+        sourceUrl: trimmed,
+        status: 'unreachable',
+        error: '无法连接更新源（离线或占位端口尚未绑定真实仓库）',
+      };
+    }
+  },
+
+  async syncLiquipediaRemote(syncUrl: string): Promise<LiquipediaSyncResult> {
+    const trimmed = syncUrl.trim();
+    if (!trimmed) {
+      return { fetchedAt: '', total: 0, updated: false, error: '未配置液体百科选手库热更端口' };
+    }
+    try {
+      let data: Partial<LiquipediaDatabase>;
+      if (isTauri()) {
+        data = await invoke<Partial<LiquipediaDatabase>>('fetch_remote_json', { url: trimmed });
+      } else {
+        const resp = await fetch(trimmed, { cache: 'no-store' });
+        if (!resp.ok) {
+          return {
+            fetchedAt: '',
+            total: 0,
+            updated: false,
+            error: resp.status === 404 ? '端口返回 404（待发布仓库后生效）' : `HTTP ${resp.status}`,
+          };
+        }
+        data = (await resp.json()) as Partial<LiquipediaDatabase>;
+      }
+      if (!data || !Array.isArray(data.players) || data.players.length === 0) {
+        return { fetchedAt: '', total: 0, updated: false, error: '远程选手库格式无效' };
+      }
+      const normalized = {
+        source: data.source ?? 'Liquipedia',
+        license: data.license ?? 'CC-BY-SA-3.0',
+        sourceUrl: data.sourceUrl ?? 'https://liquipedia.net/apexlegends/',
+        fetchedAt: data.fetchedAt ?? new Date().toISOString(),
+        total: data.total ?? data.players.length,
+        enrichedHardwareCount: data.enrichedHardwareCount ?? 0,
+        players: data.players,
+      } as LiquipediaDatabase;
+      saveCachedLiquipediaDb(normalized);
+      return {
+        fetchedAt: normalized.fetchedAt,
+        total: normalized.total,
+        updated: true,
+      };
+    } catch (err) {
+      return {
+        fetchedAt: '',
+        total: 0,
+        updated: false,
+        error: String(err),
+      };
+    }
+  },
+
+  async openExternalUrl(url: string): Promise<void> {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    if (isTauri()) {
+      await invoke('open_external_url', { url: trimmed });
+      return;
+    }
+    window.open(trimmed, '_blank', 'noopener,noreferrer');
+  },
+
   async checkRemoteNonamePreset(syncUrl: string): Promise<RemotePresetInfo> {
     try {
-      const resp = await fetch(syncUrl, { cache: 'no-store' });
-      if (resp.ok) {
-        const data = await resp.json();
+      let data: Partial<{
+        version: string;
+        source: { updatedAt?: string; author?: string };
+        launchOptions: string;
+        fov: number;
+        resolution: { label?: string };
+        crosshair: { r: number; g: number; b: number };
+      }> | null = null;
+      if (isTauri()) {
+        data = await invoke('fetch_remote_json', { url: syncUrl.trim() });
+      } else {
+        const resp = await fetch(syncUrl, { cache: 'no-store' });
+        if (resp.ok) {
+          data = await resp.json();
+        }
+      }
+      if (data) {
         return {
           version: data.version ?? nonamePresetJson.version,
           updatedAt: data.source?.updatedAt ?? nonamePresetJson.source.updatedAt,

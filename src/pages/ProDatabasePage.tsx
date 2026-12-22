@@ -19,12 +19,12 @@ import {
 } from 'lucide-react';
 import {
   AlgsRegion,
-  LIQUIPEDIA_DB,
   LiquipediaPlayerEntry,
   REGION_LABELS,
   REGION_ORDER,
   incrementPlayerVisitCount,
   liquipediaToPlayerProfile,
+  loadLiquipediaDb,
   loadPlayerVisitCounts,
 } from '../data/liquipediaPlayers';
 import { BUILTIN_PLAYER_PRESETS, PlayerPresetProfile } from '../data/playerPresets';
@@ -62,6 +62,7 @@ export function ProDatabasePage({
     const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
     return saved >= 50 && saved <= 32000 ? saved : 800;
   });
+  const liquipediaDb = useMemo(() => loadLiquipediaDb(), []);
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
 
   const handleMyDpiChange = (dpi: number) => {
@@ -103,19 +104,19 @@ export function ProDatabasePage({
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
-    const map: Record<string, number> = { all: LIQUIPEDIA_DB.players.length };
+    const map: Record<string, number> = { all: liquipediaDb.players.length };
     for (const r of REGION_ORDER) map[r] = 0;
-    for (const p of LIQUIPEDIA_DB.players) {
+    for (const p of liquipediaDb.players) {
       map[p.region] = (map[p.region] || 0) + 1;
     }
     return map;
-  }, []);
+  }, [liquipediaDb]);
 
   // Team list scoped to currently selected region
   const teamOptions = useMemo(() => {
     const counts: Record<string, number> = {};
     let freeAgents = 0;
-    for (const p of LIQUIPEDIA_DB.players) {
+    for (const p of liquipediaDb.players) {
       if (regionFilter !== 'all' && p.region !== regionFilter) continue;
       if (!p.team) {
         freeAgents += 1;
@@ -125,12 +126,12 @@ export function ProDatabasePage({
     }
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return { teams: sorted, freeAgents };
-  }, [regionFilter]);
+  }, [liquipediaDb, regionFilter]);
 
   // Source 2: Liquipedia Wiki players filtered by region / team / query & sorted
   const filteredWiki = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = LIQUIPEDIA_DB.players.filter((p) => {
+    const list = liquipediaDb.players.filter((p) => {
       if (regionFilter !== 'all' && p.region !== regionFilter) return false;
       if (teamFilter === '__free__' && p.team) return false;
       if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
@@ -201,12 +202,12 @@ export function ProDatabasePage({
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
             >
               <Database className="h-3 w-3" />
-              动态/直播间 {dynamicStreamers.length} 位 · 百科 {LIQUIPEDIA_DB.total} 位
+              动态/直播间 {dynamicStreamers.length} 位 · 百科 {liquipediaDb.total} 位
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             按数据来源划分为「动态 / 直播间」与「液体百科」两类；百科支持按 <strong>赛区</strong>、<strong>战队</strong> 与 <strong>被访问次数</strong> 筛选排序（抓取日期：
-            <span className="font-mono">{LIQUIPEDIA_DB.fetchedAt.slice(0, 10)}</span>）。
+            <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>）。
           </p>
         </div>
       </div>
@@ -225,7 +226,7 @@ export function ProDatabasePage({
           {(
             [
               { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
-              { id: 'wiki', label: '液体百科 (Liquipedia)', count: LIQUIPEDIA_DB.total, icon: BookOpen },
+              { id: 'wiki', label: '液体百科 (Liquipedia)', count: liquipediaDb.total, icon: BookOpen },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;

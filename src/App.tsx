@@ -13,7 +13,7 @@ const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ 
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
 import { useTheme } from './hooks/useTheme';
-import { AppSettings, RemotePresetInfo, bridge, loadSettings, saveSettings } from './lib/tauriBridge';
+import { AppSettings, AppUpdateInfo, RemotePresetInfo, bridge, loadSettings, saveSettings } from './lib/tauriBridge';
 import { NONAME_BASE_CONFIG, VIDEO_PRESETS } from './data/videoPresets';
 import { buildLaunchOptionsString, createNonameLaunchState } from './data/launchOptions';
 import { generateNipXml } from './data/nvidiaPresets';
@@ -32,6 +32,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('video');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
@@ -52,7 +53,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!settings.autoCheckUpdatesOnLaunch) return;
     bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
+    bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
   }, []);
 
   const handleSaveSettings = (next: AppSettings) => {
@@ -165,7 +168,7 @@ export function App() {
         resolvedTheme={resolvedTheme}
         themeMode={themeMode}
         onToggleTheme={cycleQuick}
-        hasPresetUpdate={Boolean(remotePreset?.hasUpdate)}
+        hasPresetUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
 
       <main className="flex-1 overflow-y-auto px-6 py-7 lg:px-10">
@@ -218,6 +221,8 @@ export function App() {
         settings={settings}
         onSaveSettings={handleSaveSettings}
         onToast={pushToast}
+        appUpdate={appUpdate}
+        onAppUpdateChange={setAppUpdate}
         remotePreset={remotePreset}
         onRemotePresetChange={setRemotePreset}
         activePlayer={activePlayer}

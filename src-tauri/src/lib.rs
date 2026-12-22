@@ -5,6 +5,7 @@ mod keybinds;
 mod nvidia;
 mod steam;
 mod tracker;
+mod updater;
 mod videoconfig;
 
 use tauri::{Manager, State};
@@ -161,6 +162,24 @@ fn apply_nvidia_preset(
     nvidia::apply_preset(&dir, &mode, &nip_xml)
 }
 
+#[tauri::command]
+async fn check_app_update(
+    manifest_url: String,
+    current_version: String,
+) -> updater::AppUpdateInfo {
+    updater::check_app_update(&manifest_url, &current_version).await
+}
+
+#[tauri::command]
+async fn fetch_remote_json(url: String) -> Result<serde_json::Value, String> {
+    updater::fetch_remote_json(&url).await
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    updater::open_external_url(&url)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -189,6 +208,9 @@ pub fn run() {
             get_tracker_status,
             get_nvidia_status,
             apply_nvidia_preset,
+            check_app_update,
+            fetch_remote_json,
+            open_external_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ApexStudio");

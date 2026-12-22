@@ -3,8 +3,10 @@
  * Caches /maprotation and /servers for 60s at the edge so public open-source users
  * never exhaust a single free API key's rate limit.
  *
- * Environment secret required in Cloudflare Workers:
- *   ALS_API_KEY = your free key from https://api.mozambiquehe.re/
+ * Environment variables in Cloudflare Workers:
+ *   ALS_API_KEY   = (secret) your free key from https://api.mozambiquehe.re/
+ *   GITHUB_REPO   = (optional) e.g. "your-org/apex-studio"
+ *   GITHUB_BRANCH = (optional) defaults to "main"
  */
 export default {
   async fetch(request, env, ctx) {
@@ -19,16 +21,38 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
+    const repo = env.GITHUB_REPO || 'your-org/apex-studio';
+    const branch = env.GITHUB_BRANCH || 'main';
+    const rawBase = `https://raw.githubusercontent.com/${repo}/${branch}`;
+
     let target = null;
+    let ttl = 60;
     if (url.pathname === '/maprotation') {
       target = `https://api.mozambiquehe.re/maprotation?version=2&auth=${encodeURIComponent(env.ALS_API_KEY)}`;
+      ttl = 60;
     } else if (url.pathname === '/servers') {
       target = `https://api.mozambiquehe.re/servers?auth=${encodeURIComponent(env.ALS_API_KEY)}`;
+      ttl = 60;
+    } else if (url.pathname === '/update/latest.json') {
+      target = `${rawBase}/presets/latest.json`;
+      ttl = 300;
+    } else if (url.pathname === '/presets/noname.json') {
+      target = `${rawBase}/presets/noname.json`;
+      ttl = 600;
+    } else if (url.pathname === '/presets/liquipedia_players.json') {
+      target = `${rawBase}/presets/liquipedia_players.json`;
+      ttl = 1800;
     } else {
-      return new Response(JSON.stringify({ error: 'Not found. Use /maprotation or /servers.' }), {
-        status: 404,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({
+          error:
+            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, or /presets/liquipedia_players.json.',
+        }),
+        {
+          status: 404,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        },
+      );
     }
 
     const cache = caches.default;
@@ -42,7 +66,7 @@ export default {
         headers: {
           ...cors,
           'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'public, max-age=60',
+          'Cache-Control': `public, max-age=${ttl}`,
         },
       });
       if (upstream.ok) {

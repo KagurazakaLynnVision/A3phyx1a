@@ -1,8 +1,22 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, RefreshCw, Sun, Moon, Monitor, Clock, ExternalLink, Heart, Download, Upload } from 'lucide-react';
-import { useState } from 'react';
+import {
+  X,
+  RefreshCw,
+  Sun,
+  Moon,
+  Monitor,
+  Clock,
+  ExternalLink,
+  Heart,
+  Download,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ThemeMode } from '../hooks/useTheme';
-import { AppSettings, RemotePresetInfo, bridge } from '../lib/tauriBridge';
+import { AppSettings, AppUpdateInfo, RemotePresetInfo, bridge } from '../lib/tauriBridge';
+import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
 
 interface SettingsModalProps {
@@ -13,11 +27,20 @@ interface SettingsModalProps {
   settings: AppSettings;
   onSaveSettings: (next: AppSettings) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
+  appUpdate: AppUpdateInfo | null;
+  onAppUpdateChange: (info: AppUpdateInfo) => void;
   remotePreset: RemotePresetInfo | null;
   onRemotePresetChange: (info: RemotePresetInfo) => void;
   activePlayer: PlayerPresetProfile;
   onImportPlayerPreset: (profile: PlayerPresetProfile) => void;
 }
+
+const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
+  { id: 'github', label: 'GitHub 官方' },
+  { id: 'jsdelivr', label: 'jsDelivr 国内镜像' },
+  { id: 'worker', label: 'Worker 代理' },
+  { id: 'custom', label: '自定义端口' },
+];
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [
   { id: 'auto', label: '自动日夜', desc: '07:00–19:00 白天，其余黑夜', icon: Clock },
@@ -34,13 +57,35 @@ export function SettingsModal({
   settings,
   onSaveSettings,
   onToast,
+  appUpdate,
+  onAppUpdateChange,
   remotePreset,
   onRemotePresetChange,
   activePlayer,
   onImportPlayerPreset,
 }: SettingsModalProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
-  const [checking, setChecking] = useState(false);
+  const [checkingApp, setCheckingApp] = useState(false);
+  const [syncingData, setSyncingData] = useState(false);
+
+  useEffect(() => {
+    if (open) setDraft(settings);
+  }, [open, settings]);
+
+  const handleSelectChannel = (channel: UpdateChannel) => {
+    if (channel === 'custom') {
+      setDraft((prev) => ({ ...prev, updateChannel: 'custom' }));
+      return;
+    }
+    const resolved = buildChannelEndpoints(channel, draft.workerUrl);
+    setDraft((prev) => ({
+      ...prev,
+      updateChannel: channel,
+      appUpdateUrl: resolved.appManifestUrl,
+      presetSyncUrl: resolved.nonamePresetUrl,
+      liquipediaSyncUrl: resolved.liquipediaDbUrl,
+    }));
+  };
 
   const handleExportPreset = () => {
     const json = exportPresetJson(activePlayer);
@@ -75,14 +120,43 @@ export function SettingsModal({
     onClose();
   };
 
-  const handleSync = async () => {
-    setChecking(true);
+  const handleCheckAppUpdate = async () => {
+    setCheckingApp(true);
     try {
-      const info = await bridge.checkRemoteNonamePreset(draft.presetSyncUrl);
-      onRemotePresetChange(info);
-      onToast(info.hasUpdate ? `发现新版本 ${info.version}！` : `已是最新无名动态快照 (${info.version})`, info.hasUpdate ? 'info' : 'success');
+      const info = await bridge.checkAppUpdate(draft.appUpdateUrl);
+      onAppUpdateChange(info);
+      if (info.hasUpdate) {
+        onToast(`发现新版本 v${info.latestVersion}，可点击前往下载！`, 'info');
+      } else if (info.status === 'up_to_date') {
+        onToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
+      } else {
+        onToast(info.error ?? '更新端口已预留，暂未连接到真实仓库', 'info');
+      }
     } finally {
-      setChecking(false);
+      setCheckingApp(false);
+    }
+  };
+
+  const handleSyncHotData = async () => {
+    setSyncingData(true);
+    try {
+      const [presetInfo, wikiRes] = await Promise.all([
+        bridge.checkRemoteNonamePreset(draft.presetSyncUrl),
+        bridge.syncLiquipediaRemote(draft.liquipediaSyncUrl),
+      ]);
+      onRemotePresetChange(presetInfo);
+      if (wikiRes.updated) {
+        onToast(
+          `数据已同步：无名快照 ${presetInfo.version}，百科选手库更新至 ${wikiRes.total} 位`,
+          'success',
+        );
+      } else if (presetInfo.hasUpdate) {
+        onToast(`发现无名动态新快照 ${presetInfo.version}（百科端口暂未连接）`, 'info');
+      } else {
+        onToast(`无名快照已是最新 (${presetInfo.version}) · ${wikiRes.error ?? '百科端口待发布后启用'}`, 'info');
+      }
+    } finally {
+      setSyncingData(false);
     }
   };
 
@@ -199,39 +273,164 @@ export function SettingsModal({
               </div>
             </section>
 
-            {/* NoName preset sync */}
+            {/* Unified App & Hot-Data Update Endpoints */}
             <section className="mb-6 rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    无名（iHateTheWorld）置顶动态自动同步
+                  <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    软件与数据更新端口
+                    <span
+                      className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium"
+                      style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                    >
+                      v{APP_VERSION}
+                    </span>
                   </div>
-                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    当前快照：{remotePreset?.version ?? '2026-12-22'} · FOV {remotePreset?.fov ?? 116} · {remotePreset?.resolution ?? '1920x1440 (4:3)'}
+                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    无名快照：{remotePreset?.version ?? '2026-12-22'} · FOV {remotePreset?.fov ?? 116} · {remotePreset?.resolution ?? '1920x1440 (4:3)'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleSync}
-                  disabled={checking}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
-                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
-                  检查更新
-                </button>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCheckAppUpdate}
+                    disabled={checkingApp}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition-colors"
+                    style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                  >
+                    <RefreshCw className={`h-3 w-3 ${checkingApp ? 'animate-spin' : ''}`} />
+                    检查软件更新
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSyncHotData}
+                    disabled={syncingData}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                  >
+                    <RefreshCw className={`h-3 w-3 ${syncingData ? 'animate-spin' : ''}`} />
+                    同步热更数据
+                  </button>
+                </div>
               </div>
-              <input
-                type="text"
-                value={draft.presetSyncUrl}
-                onChange={(e) => setDraft({ ...draft, presetSyncUrl: e.target.value })}
-                className="w-full rounded-xl border px-3 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                }}
-              />
+
+              {/* Channel pills */}
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {UPDATE_CHANNELS.map((ch) => {
+                  const active = draft.updateChannel === ch.id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleSelectChannel(ch.id)}
+                      className="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                        color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {ch.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 3 Reserved Endpoint URLs */}
+              <div className="space-y-2">
+                <div>
+                  <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    1. 软件更新清单端口（latest.json / GitHub Releases API）
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.appUpdateUrl}
+                    onChange={(e) => setDraft({ ...draft, updateChannel: 'custom', appUpdateUrl: e.target.value })}
+                    className="w-full rounded-xl border px-3 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    2. 无名（iHateTheWorld）动态热更端口（presets/noname.json）
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.presetSyncUrl}
+                    onChange={(e) => setDraft({ ...draft, updateChannel: 'custom', presetSyncUrl: e.target.value })}
+                    className="w-full rounded-xl border px-3 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    3. 液体百科选手库热更端口（presets/liquipedia_players.json）
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.liquipediaSyncUrl}
+                    onChange={(e) => setDraft({ ...draft, updateChannel: 'custom', liquipediaSyncUrl: e.target.value })}
+                    className="w-full rounded-xl border px-3 py-1.5 font-mono text-[11px] outline-none focus:border-[var(--accent)]"
+                    style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  />
+                </div>
+              </div>
+
+              {/* Auto-check toggle */}
+              <label className="mt-3 flex cursor-pointer items-center gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                <input
+                  type="checkbox"
+                  checked={draft.autoCheckUpdatesOnLaunch}
+                  onChange={(e) => setDraft({ ...draft, autoCheckUpdatesOnLaunch: e.target.checked })}
+                  className="h-3.5 w-3.5 accent-[var(--accent)]"
+                />
+                启动时自动静默检查软件与预设更新
+              </label>
+
+              {/* Status banner */}
+              {appUpdate && (
+                <div
+                  className="mt-3 flex flex-wrap items-start justify-between gap-2 rounded-xl border px-3 py-2 text-[11px]"
+                  style={{
+                    borderColor: appUpdate.hasUpdate ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: appUpdate.hasUpdate ? 'var(--accent-soft)' : 'var(--bg-card)',
+                    color: appUpdate.hasUpdate ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  }}
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-2">
+                    {appUpdate.hasUpdate ? (
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-75" />
+                    )}
+                    <div className="min-w-0">
+                      {appUpdate.hasUpdate ? (
+                        <>
+                          <div className="font-semibold">发现新版本 v{appUpdate.latestVersion}</div>
+                          {appUpdate.notes && (
+                            <p className="mt-0.5 line-clamp-2 opacity-90">{appUpdate.notes}</p>
+                          )}
+                        </>
+                      ) : appUpdate.status === 'up_to_date' ? (
+                        <span>当前已是最新版本 v{appUpdate.currentVersion}</span>
+                      ) : (
+                        <span>{appUpdate.error ?? '更新端口已预留，绑定正式 GitHub 仓库后即刻生效'}</span>
+                      )}
+                    </div>
+                  </div>
+                  {appUpdate.hasUpdate && appUpdate.downloadUrl && (
+                    <button
+                      type="button"
+                      onClick={() => bridge.openExternalUrl(appUpdate.downloadUrl)}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                    >
+                      前往下载
+                      <ExternalLink className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              )}
             </section>
 
             {/* Community Player Preset Import / Export */}
