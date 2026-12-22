@@ -5,7 +5,7 @@
  *
  * Environment variables in Cloudflare Workers:
  *   ALS_API_KEY   = (secret) your free key from https://api.mozambiquehe.re/
- *   GITHUB_REPO   = (optional) e.g. "your-org/apex-studio"
+ *   GITHUB_REPO   = (optional) e.g. "KagurazakaLynnVision/A3phyx1a"
  *   GITHUB_BRANCH = (optional) defaults to "main"
  */
 export default {
@@ -21,7 +21,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
-    const repo = env.GITHUB_REPO || 'your-org/apex-studio';
+    const repo = env.GITHUB_REPO || 'KagurazakaLynnVision/A3phyx1a';
     const branch = env.GITHUB_BRANCH || 'main';
     const rawBase = `https://raw.githubusercontent.com/${repo}/${branch}`;
 

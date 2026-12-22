@@ -1,5 +1,5 @@
 export const APP_VERSION = '0.1.0';
-export const DEFAULT_GITHUB_REPO = 'your-org/apex-studio';
+export const DEFAULT_GITHUB_REPO = 'KagurazakaLynnVision/A3phyx1a';
 export const DEFAULT_GITHUB_BRANCH = 'main';
 
 export type UpdateChannel = 'github' | 'jsdelivr' | 'worker' | 'custom';

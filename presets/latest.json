@@ -2,11 +2,11 @@
   "version": "0.1.0",
   "pub_date": "2026-12-22T00:00:00Z",
   "notes": "ApexStudio 初始开源版本：画质 CFG 只读锁定、Steam 启动项审计库、无名键位与日期备份、340 位液体百科选手库、角度制/cm制双模式灵敏度换算器。",
-  "download_url": "https://github.com/your-org/apex-studio/releases/latest",
+  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/your-org/apex-studio/releases/latest/download/ApexStudio_0.1.0_x64-setup.exe",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest/download/ApexStudio_0.1.0_x64-setup.exe",
       "signature": ""
     }
   }
