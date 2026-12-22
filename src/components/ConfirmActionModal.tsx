@@ -6,6 +6,7 @@ interface ConfirmActionModalProps {
   open: boolean;
   title: string;
   description: string;
+  warning?: string;
   changes: string[];
   backupNote: string;
   confirmLabel?: string;
@@ -18,6 +19,7 @@ export function ConfirmActionModal({
   open,
   title,
   description,
+  warning,
   changes,
   backupNote,
   confirmLabel = '确认备份并应用',
@@ -80,7 +82,13 @@ export function ConfirmActionModal({
               </button>
             </div>
 
-            <div
+            {warning && (
+              <div role="alert" className="mt-4 rounded-2xl p-3.5 text-xs font-semibold leading-relaxed"
+                style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}>
+                {warning}
+              </div>
+            )}
+            {changes.length > 0 && <div
               className="mt-4 rounded-2xl border p-3.5 text-xs"
               style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
             >
@@ -91,13 +99,13 @@ export function ConfirmActionModal({
                 {changes.map((c) => (
                   <li key={c} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-                    <span>{c}</span>
+                    <span className="break-all">{c}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </div>}
 
-            <div
+            {backupNote && <div
               className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-[11.5px]"
               style={{
                 backgroundColor: 'var(--success-soft)',
@@ -107,7 +115,7 @@ export function ConfirmActionModal({
             >
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{backupNote}</span>
-            </div>
+            </div>}
 
             <div className="mt-5 flex justify-end gap-2">
               <button
@@ -117,7 +125,7 @@ export function ConfirmActionModal({
                 className="cursor-pointer rounded-xl px-4 py-2 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-50"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                取消
+                {changes.length ? '取消' : '关闭'}
               </button>
               <button
                 type="button"

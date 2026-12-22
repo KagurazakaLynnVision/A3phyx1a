@@ -16,7 +16,7 @@ import {
   Newspaper,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
-import { PlayerPresetProfile } from '../data/playerPresets';
+import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
@@ -29,10 +29,11 @@ interface SidebarProps {
   onOpenChangelog: () => void;
   playerPresets: PlayerPresetProfile[];
   activePlayerId: string;
+  plan: ReturnType<typeof getPlayerSwitchPlan>;
   onSelectPlayer: (id: string) => void;
-  onApplyNonameVisuals: () => void;
+  onApplyVisuals: () => void;
   applyingVisuals: boolean;
-  onApplyNonameKeybinds: () => void;
+  onApplyKeybinds: () => void;
   applyingKeybinds: boolean;
   resolvedTheme: 'light' | 'dark';
   themeMode: ThemeMode;
@@ -59,16 +60,21 @@ export function Sidebar({
   onOpenChangelog,
   playerPresets,
   activePlayerId,
+  plan,
   onSelectPlayer,
-  onApplyNonameVisuals,
+  onApplyVisuals,
   applyingVisuals,
-  onApplyNonameKeybinds,
+  onApplyKeybinds,
   applyingKeybinds,
   resolvedTheme,
   themeMode,
   onToggleTheme,
   hasPresetUpdate,
 }: SidebarProps) {
+  const { shortName, available, missing, entries } = plan;
+  const dateHint = plan.freshnessWarning
+    ? plan.freshnessWarning.startsWith('记录于') ? '记录较久' : '日期待确认'
+    : '';
   return (
     <aside
       className="liquid-glass-sidebar hidden h-full w-64 shrink-0 flex-col border-r px-3.5 py-5 transition-colors lg:flex"
@@ -106,11 +112,15 @@ export function Sidebar({
           <Users className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <select
             value={activePlayerId}
+            title={playerPresets.find(p => p.id === activePlayerId)?.name}
             onChange={(e) => onSelectPlayer(e.target.value)}
             aria-label="选择主播预设"
-            className="w-full cursor-pointer bg-transparent text-xs font-medium outline-none"
+            className="min-w-0 w-full truncate cursor-pointer bg-transparent text-xs font-medium outline-none"
             style={{ color: 'var(--text-primary)' }}
           >
+            {!playerPresets.some(p => p.id === activePlayerId) && (
+              <option disabled value={activePlayerId}>请选择选手</option>
+            )}
             {playerPresets.map((p) => (
               <option key={p.id} value={p.id} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
                 {p.name} ({p.tag})
@@ -121,24 +131,25 @@ export function Sidebar({
 
         <button
           type="button"
-          onClick={onApplyNonameVisuals}
+          onClick={onApplyVisuals}
           disabled={applyingVisuals}
           className="gemini-pill-gradient flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-65"
         >
           <Sparkles className={`h-4 w-4 shrink-0 ${applyingVisuals ? 'animate-spin' : ''}`} />
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold leading-tight">
-              {applyingVisuals ? '正在切换画面设置…' : '一键切换画面设置'}
+            <div className="break-all text-xs font-semibold leading-tight">
+              {applyingVisuals ? '正在切换画面设置…' : `一键切换${shortName}画面设置`}
             </div>
             <div className="truncate text-[10px] text-white/85">
-              画质 CFG + 启动项 + N 卡
+              {dateHint ? `${!available.length ? '未收录画面' : missing.length ? '部分缺失' : '画面设置'} · ${dateHint}`
+                : !available.length ? '暂未收录画面配置' : missing.length ? '部分缺失（点击查看）' : '画质 CFG + 启动项 + N 卡'}
             </div>
           </div>
         </button>
 
         <button
           type="button"
-          onClick={onApplyNonameKeybinds}
+          onClick={onApplyKeybinds}
           disabled={applyingKeybinds}
           className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border px-3.5 py-2 text-left transition-all hover:bg-[var(--bg-hover)] active:scale-[0.99] disabled:opacity-65"
           style={{
@@ -149,11 +160,12 @@ export function Sidebar({
         >
           <Keyboard className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold leading-tight">
-              {applyingKeybinds ? '正在备份并同步键位…' : '一键切换无名键位'}
+            <div className="break-all text-xs font-semibold leading-tight">
+              {applyingKeybinds ? '正在备份并同步键位…' : `一键切换${shortName}键位`}
             </div>
             <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              自动备份原键位 + settings.cfg
+              {dateHint ? `${entries.length ? '自动备份键位' : '未收录键位'} · ${dateHint}`
+                : entries.length ? '自动备份原键位 + settings.cfg' : '暂未收录键位（点击查看）'}
             </div>
           </div>
         </button>

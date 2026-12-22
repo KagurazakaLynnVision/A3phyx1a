@@ -1,5 +1,6 @@
 import builtInPlayers from '../../presets/players.json';
-import { VideoPresetId } from './videoPresets';
+import { buildKeybindPatchEntries, loadAllKeybindPresets } from './keybindPresets';
+import { VIDEO_PRESETS, VideoPresetId } from './videoPresets';
 
 export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板';
 
@@ -104,7 +105,7 @@ export interface PlayerPresetProfile {
   links?: PlayerProfileLinks;
   history?: PlayerArchiveSnapshot[];
   autoApply: {
-    videoPresetId: VideoPresetId;
+    videoPresetId: VideoPresetId | '';
     resolutionLabel: string;
     fov: number;
     launchOptions: string;
@@ -196,21 +197,79 @@ export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
     region: typeof data.region === 'string' && data.region.trim() ? data.region.trim() : 'CUSTOM',
     sourceLabel: typeof data.sourceLabel === 'string' ? data.sourceLabel : '用户导入预设',
     sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : undefined,
-    verifiedDate: typeof data.verifiedDate === 'string' ? data.verifiedDate : new Date().toISOString().slice(0, 10),
+    verifiedDate: typeof data.verifiedDate === 'string' ? data.verifiedDate : '',
     isCustom: true,
     sensitivityMeta: data.sensitivityMeta,
     peripherals: data.peripherals,
     links: data.links,
     history: Array.isArray(data.history) ? data.history : undefined,
     autoApply: {
-      videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || 'ultra_low_skin',
-      resolutionLabel: data.autoApply?.resolutionLabel || '1920×1080 (16:9)',
-      fov: Number(data.autoApply?.fov) || 110,
+      videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || '',
+      resolutionLabel: data.autoApply?.resolutionLabel || '',
+      fov: Number(data.autoApply?.fov) || 0,
       launchOptions: data.autoApply?.launchOptions || '',
-      launchOptionsVerified: Boolean(data.autoApply?.launchOptionsVerified),
-      hasCustomKeybinds: Boolean(data.autoApply?.hasCustomKeybinds),
-      hasNvidiaPreset: Boolean(data.autoApply?.hasNvidiaPreset),
+      launchOptionsVerified: data.autoApply?.launchOptionsVerified === true,
+      hasCustomKeybinds: data.autoApply?.hasCustomKeybinds === true,
+      hasNvidiaPreset: data.autoApply?.hasNvidiaPreset === true,
     },
     manualInGame: Array.isArray(data.manualInGame) ? data.manualInGame : [],
   };
+}
+
+export function getPlayerFreshnessWarning(verifiedDate?: string): string | null {
+  const unknown = '未标注记录日期，请确认是否仍为该选手当前配置';
+  if (!verifiedDate || !/^\d{4}-\d{2}(-\d{2})?$/.test(verifiedDate)) return unknown;
+
+  // Match PlayerDetailModal's UTC convention for month-only records.
+  const date = verifiedDate.length === 7 ? verifiedDate + '-01' : verifiedDate;
+  const timestamp = Date.parse(date);
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== date) return unknown;
+
+  const days = Math.floor((Date.now() - timestamp) / 86_400_000);
+  if (days < 0) return unknown;
+  if (days > 365) return `记录于 ${verifiedDate}（约 ${Math.floor(days / 365)} 年前，时间过久，可能已更换设置）`;
+  if (days > 180) return `记录于 ${verifiedDate}（约 ${Math.floor(days / 30)} 个月前，建议对照最新直播间）`;
+  return null;
+}
+
+export function getPlayerSwitchPlan(player?: PlayerPresetProfile) {
+  const shortName = player?.name.split('·')[0].trim() || player?.id || '未知选手';
+  // Liquipedia imports synthesize a CFG, FOV and default resolution for display.
+  const auto = player?.id.startsWith('lp_')
+    ? { ...player.autoApply, videoPresetId: '', fov: 0, resolutionLabel: player.peripherals?.resolution }
+    : player?.autoApply;
+  const noname = player?.id === 'noname' && !player.isCustom;
+  const video = VIDEO_PRESETS.find(p => p.id === auto?.videoPresetId && (p.id !== 'noname' || noname));
+  const nvidia = noname && auto?.hasNvidiaPreset === true;
+  const preset = auto?.hasCustomKeybinds === true
+    ? loadAllKeybindPresets().find(p => p.id === player?.id && (p.id !== 'noname' || noname))
+    : undefined;
+  const entries = Array.isArray(preset?.keybinds) ? buildKeybindPatchEntries(preset.keybinds) : [];
+
+  // A label with multiple alternatives cannot identify a single display mode.
+  const resolution = String(auto?.resolutionLabel ?? '').trim()
+    .match(/^([1-9]\d{2,4})\s*[×xX]\s*([1-9]\d{2,4})(?:\s*[(（][^×xX]*[)）])?$/);
+  const launch = auto?.launchOptionsVerified === true && typeof auto.launchOptions === 'string'
+    ? auto.launchOptions.trim() : '';
+  // FOV is only writable through an actual verified Steam command.
+  const scale = launch.match(/(?:^|\s)\+cl_fovScale\s+"?([\d.]+)"?(?=\s|$)/i)?.[1];
+  const available: string[] = [];
+  const missing: string[] = [];
+  const backups: string[] = [];
+  if (video || resolution) backups.push('videoconfig.txt（保留音量与亮度，写入后锁定只读）');
+  if (video) available.push(`画质 CFG：${video.name}`);
+  else missing.push('画质 CFG');
+  if (resolution) available.push(`分辨率：${resolution[1]}×${resolution[2]}`);
+  else missing.push('明确的分辨率');
+  if (launch) {
+    available.push(`Steam 启动项：${launch}`);
+    backups.push('localconfig.vdf');
+  } else missing.push('已验证的 Steam 启动项');
+  if (scale) available.push(`FOV：${auto?.fov || '按启动项设置'}（cl_fovScale ${scale}）`);
+  else missing.push(auto?.fov ? `FOV 自动配置（参考值 ${auto.fov}，需手调）` : 'FOV');
+  if (nvidia) available.push('NVIDIA Apex 专属 14 项 3D 配置');
+  else missing.push('N 卡预设');
+
+  const freshnessWarning = player ? getPlayerFreshnessWarning(player.verifiedDate) : null;
+  return { shortName, freshnessWarning, video, resolution, launch, scale, nvidia, available, missing, backups, entries };
 }
