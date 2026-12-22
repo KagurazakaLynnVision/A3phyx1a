@@ -22,6 +22,7 @@ export interface SystemTweak {
   risk: 'low' | 'medium' | 'high';
   riskNote: string;
   howTo: string;
+  sourceUrl?: string;
   command?: 'powercfg /list';
 }
 
@@ -89,6 +90,20 @@ export const systemTweaks: SystemTweak[] = [
     risk: 'low',
     riskNote: '笔记本续航可能缩短。',
     howTo: '先换直连端口，核对断连时间。若曾改过高级电源选项，逐项恢复原值。',
+  },
+  {
+    id: 'ai-assisted-tuning',
+    title: 'AI 辅助诊断与超频调校（参考社区流程）',
+    category: categories[0],
+    verdict: 'risky',
+    verdictLabel: verdictLabels.risky,
+    summary: '用 AI 协助读取本机运行数据排查掉帧/CPU 调度瓶颈，再按流程整理后台、内存与显卡调校（参考 B站 UP DcC-鬼切 2026-12-15 视频 BV12JUKzeEGw，灵感 @51972 BV1TFyzzQErm）。',
+    reality: '有价值的部分是「数据化排查思路」——例如发现旧版所谓“优化软件”反而在现代 Windows 下拖累性能或增加后台调度干扰。但 AI 本身不具备你这台主机的硬件体质信息，给出的超频/BIOS/注册表指令可能过时甚至导致蓝屏或掉驱动。',
+    controversy: '同一套 BIOS/电压/后台禁用参数在不同 CPU、主板与内存体质下表现差异很大；参考视频作者本人也明确提示：切勿盲目执行 AI 建议。',
+    risk: 'high',
+    riskNote: '修改 BIOS、超频、电压或删除系统服务前必须先记录/备份原值；每次只改一项并做游戏实测与烤机稳定性验证。',
+    howTo: '推荐顺序：① 先卸载无用的第三方“一键优化/内存清理”工具；② 仅用 AI 解读只读监控数据（帧时间/占用/温度），不直接复制粘贴管理员注册表或 bcdedit 脚本；③ 确认出处与回退方式后再动手。',
+    sourceUrl: 'https://www.bilibili.com/video/BV12JUKzeEGw',
   },
   {
     id: 'hags',

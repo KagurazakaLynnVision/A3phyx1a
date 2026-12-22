@@ -2190,5 +2190,50 @@
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
     ]
+  },
+  {
+    "id": "eastyy_dengyuandong",
+    "name": "邓远东 · Eastyy",
+    "tag": "职业 · APAC-S",
+    "region": "APAC-S",
+    "sourceLabel": "B站切片 BV1cLgF6bE4M (2026-08-14) / Liquipedia",
+    "sourceUrl": "https://www.bilibili.com/video/BV1cLgF6bE4M",
+    "verifiedDate": "2026-08-14",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/Eastyy",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 0,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "DPI / 灵敏度 / 分辨率",
+        "value": "公开数据库暂未收录固定 DPI / 灵敏度 / 分辨率，具体以本人最新直播为准",
+        "pathHint": "查看本人最新直播"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "瞄准姿势",
+        "value": "该视频（BV1cLgF6bE4M，155秒）重点分享手腕摆放方式、鼠标握姿、健康坐姿与缓解肩膀酸胀建议",
+        "pathHint": "查看 B站切片 BV1cLgF6bE4M"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-08-14",
+        "source": "B站切片 · 21个切片 (BV1cLgF6bE4M)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1cLgF6bE4M",
+        "summary": "分享硬核瞄准心得：手腕摆放、鼠标握姿、健康坐姿与肩膀酸胀缓解；视频未提供文字版 DPI / 灵敏度 / 键位参数。",
+        "note": "具体设置以本人最新直播为准"
+      }
+    ]
   }
 ]

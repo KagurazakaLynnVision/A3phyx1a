@@ -172,6 +172,9 @@ export function SystemTweaksPage({ onToast }: Props) {
               <h3 className="font-semibold text-[var(--text-primary)]">安全操作/回退提示</h3>
               <p>{item.riskNote}</p>
               <p>{item.howTo}</p>
+              {item.sourceUrl && (
+                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">查看 B站原视频</a>
+              )}
               {item.command && (
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <code className="select-text">{item.command}</code>
