@@ -158,7 +158,7 @@ export function VideoConfigPage({ onToast }: VideoConfigPageProps) {
           </div>
           {hw && (
             <>
-              <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 text-xs xl:grid-cols-4">
                 <div className="rounded-2xl p-2.5" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                   <div style={{ color: 'var(--text-muted)' }}>显卡 / 显存</div>
                   <div className="mt-0.5 truncate font-semibold" style={{ color: 'var(--text-primary)' }} title={hw.gpu}>
@@ -227,7 +227,7 @@ export function VideoConfigPage({ onToast }: VideoConfigPageProps) {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            选择画质预设（串流预算上限：很低 `160000` · 橡皮泥 `0`）
+            选择画质预设（串流预算上限：很低 160000 · 橡皮泥 0）
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

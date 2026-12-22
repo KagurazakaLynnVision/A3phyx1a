@@ -1,9 +1,12 @@
+export type LaunchStatusTag = '实测有效' | '按需谨慎' | '老引擎兼容';
+
 export interface LaunchOptionItem {
   id: string;
   flag: string;
   label: string;
   category: '性能与帧率' | '画面与视野' | '调试与显示' | '语音与杂项';
   description: string;
+  statusTag?: LaunchStatusTag;
   hasValue?: boolean;
   defaultValue?: string;
   valuePlaceholder?: string;
@@ -50,6 +53,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '跳过开场动画 (-novid)',
     category: '性能与帧率',
     description: '跳过启动时的 Respawn / EA Logo 动画，加快进游戏速度。',
+    statusTag: '实测有效',
     inNoname: true,
   },
   {
@@ -57,7 +61,8 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     flag: '+fps_max',
     label: '帧率上限 (+fps_max)',
     category: '性能与帧率',
-    description: '0 表示解除帧率限制；若帧率波动明显，可设为显示器刷新率或稳定值（如 190 / 240）。',
+    description: '0 表示解除限制；海外 G-SYNC 玩家常设为「刷新率 - 3」（如 144Hz→141 / 240Hz→237）以保持低延迟与稳帧时间。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: '0',
     valuePlaceholder: '0',
@@ -65,19 +70,59 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     nonameValue: '0',
   },
   {
+    id: 'lobby_max_fps',
+    flag: '+lobby_max_fps',
+    label: '大厅帧率上限 (+lobby_max_fps)',
+    category: '性能与帧率',
+    description: '单独限制大厅菜单帧率（如 60），避免挂机等队友时显卡满载发热和啸叫。',
+    statusTag: '实测有效',
+    hasValue: true,
+    defaultValue: '60',
+    valuePlaceholder: '60',
+  },
+  {
+    id: 'reflex_toggle',
+    flag: '+gfx_nvnUseLowLatency',
+    label: 'NVIDIA Reflex 开关 (+gfx_nvnUseLowLatency)',
+    category: '性能与帧率',
+    description: '1=强制开启低延迟；0=强制关闭（部分 G-SYNC 玩家遇到微卡顿排查时使用）。',
+    statusTag: '实测有效',
+    hasValue: true,
+    defaultValue: '1',
+    valuePlaceholder: '1',
+  },
+  {
     id: 'no_render_on_input_thread',
     flag: '-no_render_on_input_thread',
     label: '输入线程分离渲染 (-no_render_on_input_thread)',
     category: '性能与帧率',
     description: '无名置顶动态同款参数，降低渲染阻塞对鼠标输入线程的影响。',
+    statusTag: '实测有效',
     inNoname: true,
+  },
+  {
+    id: 'dx12',
+    flag: '-anticheat_settings=SettingsDX12.json',
+    label: '强制 DX12 模式 (-anticheat_settings=SettingsDX12.json)',
+    category: '性能与帧率',
+    description: 'Apex 新版 EAC 兼容的 DX12 启动参数（替代旧 -dx12），有助于改善帧时间稳定性。',
+    statusTag: '实测有效',
+  },
+  {
+    id: 'preload',
+    flag: '-preload',
+    label: '预加载资源 (-preload)',
+    category: '性能与帧率',
+    description: '启动时提前把贴图加载进内存，减少落地瞬间卡顿；机械硬盘或加完反而掉帧/闪退请关闭。',
+    statusTag: '按需谨慎',
   },
   {
     id: 'high',
     flag: '-high',
     label: '高进程优先级 (-high)',
     category: '性能与帧率',
-    description: '启动时尝试将游戏进程优先级设为高（部分平台效果因 CPU 调度而异）。',
+    description: '尝试把进程优先级设为高。r/CompetitiveApex 反馈：现代 Win 调度下有时会引发输入异常或顿卡，异常请关闭。',
+    statusTag: '按需谨慎',
   },
   {
     id: 'forcenovsync',
@@ -85,13 +130,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '强制禁用垂直同步 (-forcenovsync)',
     category: '性能与帧率',
     description: '强制关闭垂直同步以降低画面延迟。',
-  },
-  {
-    id: 'dx12',
-    flag: '-dx12',
-    label: '指定 DX12 启动 (-dx12)',
-    category: '性能与帧率',
-    description: '强制以 DirectX 12 模式启动（部分新版本已默认 DX12）。',
+    statusTag: '老引擎兼容',
   },
   {
     id: 'letterbox',
@@ -99,6 +138,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '4:3 拉伸去黑边 (+mat_letterbox_aspect_min)',
     category: '画面与视野',
     description: '使用 4:3 / 16:10 拉伸分辨率时自动勾选，消除上下/左右黑边。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: '1.0',
     valuePlaceholder: '1.0',
@@ -106,11 +146,34 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     nonameValue: '1.0',
   },
   {
+    id: 'softened_locale',
+    flag: '+cl_is_softened_locale',
+    label: '减少血液飞溅特效 (+cl_is_softened_locale)',
+    category: '画面与视野',
+    description: '海外竞技玩家常用：设为 1 可弱化受击血雾，让近战跟枪视野更干净。',
+    statusTag: '实测有效',
+    hasValue: true,
+    defaultValue: '1',
+    valuePlaceholder: '1',
+  },
+  {
+    id: 'freq',
+    flag: '-freq',
+    label: '指定显示器刷新率 (-freq)',
+    category: '画面与视野',
+    description: '显式指定目标刷新率（如 144 / 240 / 360）；大部分现代 Windows/Steam 会自动匹配显示器。',
+    statusTag: '老引擎兼容',
+    hasValue: true,
+    defaultValue: '240',
+    valuePlaceholder: '240',
+  },
+  {
     id: 'fullscreen',
     flag: '-fullscreen',
     label: '强制全屏 (-fullscreen)',
     category: '画面与视野',
     description: '启动时强制进入独占全屏模式。',
+    statusTag: '实测有效',
   },
   {
     id: 'noborder',
@@ -118,6 +181,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '无边框窗口 (-noborder)',
     category: '画面与视野',
     description: '启动时使用无边框窗口模式（切屏更快，延迟略高于独占全屏）。',
+    statusTag: '实测有效',
   },
   {
     id: 'showpos',
@@ -125,6 +189,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '显示速度与坐标 (+cl_showpos)',
     category: '调试与显示',
     description: '左上角实时显示移速 (vel)、坐标与视角角度，练习身法必备。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: '1',
     valuePlaceholder: '1',
@@ -137,6 +202,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '详细帧率监控 (+cl_showfps)',
     category: '调试与显示',
     description: '右上角显示 FPS、Ping、丢包率与帧时间。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: '4',
     valuePlaceholder: '4',
@@ -146,7 +212,8 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     flag: '-dev',
     label: '开发者跳过提示 (-dev)',
     category: '调试与显示',
-    description: '跳过部分初始提示信息并允许更多控制台调试输出。',
+    description: '跳过部分初始提示信息并允许更多控制台调试输出（一般只留 -novid 即可）。',
+    statusTag: '老引擎兼容',
   },
   {
     id: 'miles_language',
@@ -154,6 +221,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '语音语言 (+miles_language)',
     category: '语音与杂项',
     description: '可选 english / mandarin / japanese，仅改变配音语言，保留中文字幕。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: 'english',
     valuePlaceholder: 'english',
@@ -164,11 +232,22 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
     label: '自动加载脚本 (+exec)',
     category: '语音与杂项',
     description: '启动时自动执行 cfg/ 目录下的自定义脚本文件（例如 autoexec.cfg）。',
+    statusTag: '实测有效',
     hasValue: true,
     defaultValue: 'autoexec',
     valuePlaceholder: 'autoexec',
   },
+  {
+    id: 'nojoy',
+    flag: '-nojoy',
+    label: '禁用手柄轮询 (-nojoy)',
+    category: '语音与杂项',
+    description: '纯键鼠玩家可减少启动时的手柄检测开销（老 Source 引擎兼容参数）。',
+    statusTag: '老引擎兼容',
+  },
 ];
+
+export type CrosshairMode = 'noname' | 'black' | 'neon_green' | 'magenta' | 'custom';
 
 export interface LaunchBuilderState {
   enabledIds: Record<string, boolean>;
@@ -178,8 +257,11 @@ export interface LaunchBuilderState {
   enableFov: boolean;
   fov: number;
   enableCrosshair: boolean;
+  crosshairMode: CrosshairMode;
   crosshair: { r: number; g: number; b: number };
 }
+
+export const BLACK_CROSSHAIR_LAUNCH = '+reticle_color 2147483648-2147483648-2147483648';
 
 export function createNonameLaunchState(): LaunchBuilderState {
   const enabledIds: Record<string, boolean> = {};
@@ -198,6 +280,7 @@ export function createNonameLaunchState(): LaunchBuilderState {
     enableFov: true,
     fov: 116,
     enableCrosshair: false,
+    crosshairMode: 'noname',
     crosshair: { r: 28, g: 234, b: 255 },
   };
 }
@@ -223,7 +306,17 @@ export function buildLaunchOptionsString(state: LaunchBuilderState): string {
     }
   }
   if (state.enableCrosshair) {
-    tokens.push(`+reticle_color "${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}"`);
+    if (state.crosshairMode === 'black') {
+      tokens.push(BLACK_CROSSHAIR_LAUNCH);
+    } else if (state.crosshairMode === 'noname') {
+      tokens.push('+reticle_color "28 234 255"');
+    } else if (state.crosshairMode === 'neon_green') {
+      tokens.push('+reticle_color "0 255 0"');
+    } else if (state.crosshairMode === 'magenta') {
+      tokens.push('+reticle_color "255 0 255"');
+    } else {
+      tokens.push(`+reticle_color "${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}"`);
+    }
   }
   return tokens.join(' ');
 }

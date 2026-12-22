@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair } from 'lucide-react';
 import {
+  BLACK_CROSSHAIR_LAUNCH,
+  CrosshairMode,
   LAUNCH_OPTIONS_CATALOG,
   LaunchBuilderState,
   RESOLUTION_PRESETS,
@@ -92,9 +94,34 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
     }
   };
 
-  const rgbHex = `#${[state.crosshair.r, state.crosshair.g, state.crosshair.b]
-    .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
-    .join('')}`;
+  const isBlackCrosshair = state.crosshairMode === 'black';
+  const rgbHex = isBlackCrosshair
+    ? '#000000'
+    : state.crosshairMode === 'noname'
+    ? '#1ceaff'
+    : state.crosshairMode === 'neon_green'
+    ? '#00ff00'
+    : state.crosshairMode === 'magenta'
+    ? '#ff00ff'
+    : `#${[state.crosshair.r, state.crosshair.g, state.crosshair.b]
+        .map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
+        .join('')}`;
+
+  const setCrosshairMode = (mode: CrosshairMode) => {
+    setState((prev) => ({
+      ...prev,
+      enableCrosshair: true,
+      crosshairMode: mode,
+      crosshair:
+        mode === 'noname'
+          ? { r: 28, g: 234, b: 255 }
+          : mode === 'neon_green'
+          ? { r: 0, g: 255, b: 0 }
+          : mode === 'magenta'
+          ? { r: 255, g: 0, b: 255 }
+          : prev.crosshair,
+    }));
+  };
 
   return (
     <div className="space-y-6">
@@ -290,52 +317,105 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
             </div>
 
             <div className="mb-3 flex items-center gap-3 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900">
-                <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: rgbHex, boxShadow: `0 0 8px ${rgbHex}` }} />
+              <div
+                className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border ${
+                  isBlackCrosshair ? 'border-slate-300 bg-slate-200' : 'border-transparent bg-slate-900'
+                }`}
+              >
+                <div
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: rgbHex,
+                    boxShadow: isBlackCrosshair ? '0 0 0 1px rgba(255,255,255,0.55)' : `0 0 8px ${rgbHex}`,
+                  }}
+                />
               </div>
-              <div className="min-w-0">
-                <div className="font-mono text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {state.crosshair.r} {state.crosshair.g} {state.crosshair.b}
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-mono text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {state.crosshairMode === 'black'
+                    ? '纯黑准星 (溢出值)'
+                    : state.crosshairMode === 'noname'
+                    ? '无名青蓝 (28 234 255)'
+                    : state.crosshairMode === 'neon_green'
+                    ? '霓虹绿 (0 255 0)'
+                    : state.crosshairMode === 'magenta'
+                    ? '高亮品红 (255 0 255)'
+                    : `${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}`}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setState((prev) => ({ ...prev, crosshair: { r: 28, g: 234, b: 255 }, enableCrosshair: true }))}
-                  className="mt-0.5 cursor-pointer text-[11px] font-medium hover:underline"
-                  style={{ color: 'var(--accent-text)' }}
-                >
-                  恢复无名青蓝 (28 234 255)
-                </button>
+                <div className="mt-0.5 truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  {state.crosshairMode === 'black'
+                    ? BLACK_CROSSHAIR_LAUNCH
+                    : state.crosshairMode === 'noname'
+                    ? '+reticle_color "28 234 255"'
+                    : state.crosshairMode === 'neon_green'
+                    ? '+reticle_color "0 255 0"'
+                    : state.crosshairMode === 'magenta'
+                    ? '+reticle_color "255 0 255"'
+                    : `+reticle_color "${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}"`}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {(['r', 'g', 'b'] as const).map((ch) => (
-                <label key={ch} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  <span className="mb-1 block uppercase">{ch}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={255}
-                    value={state.crosshair[ch]}
-                    onChange={(e) =>
-                      setState((prev) => ({
-                        ...prev,
-                        crosshair: { ...prev.crosshair, [ch]: Math.max(0, Math.min(255, Number(e.target.value) || 0)) },
-                      }))
-                    }
-                    className="w-full rounded-xl border px-2 py-1 font-mono text-xs outline-none focus:border-[var(--accent)]"
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'noname', label: '无名青蓝' },
+                  { id: 'black', label: '纯黑准星' },
+                  { id: 'neon_green', label: '霓虹绿' },
+                  { id: 'magenta', label: '高亮品红' },
+                  { id: 'custom', label: '自定义' },
+                ] as const
+              ).map((preset) => {
+                const active = state.crosshairMode === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => setCrosshairMode(preset.id)}
+                    className="cursor-pointer rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors"
                     style={{
-                      backgroundColor: 'var(--bg-card)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-primary)',
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
                     }}
-                  />
-                </label>
-              ))}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
+
+            {state.crosshairMode === 'custom' && (
+              <div className="grid grid-cols-3 gap-2">
+                {(['r', 'g', 'b'] as const).map((ch) => (
+                  <label key={ch} className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="mb-1 block uppercase">{ch}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={255}
+                      value={state.crosshair[ch]}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          crosshairMode: 'custom',
+                          crosshair: { ...prev.crosshair, [ch]: Math.max(0, Math.min(255, Number(e.target.value) || 0)) },
+                        }))
+                      }
+                      className="w-full rounded-xl border px-2 py-1 font-mono text-xs outline-none focus:border-[var(--accent)]"
+                      style={{
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
           <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            默认关闭（避免覆盖游戏内准心）；开启后写入 <code className="font-mono">+reticle_color</code>。
+            默认关闭（避免覆盖游戏内准心）；支持无名青蓝、溢出纯黑准星与自定义 RGB（0–255）。
           </p>
         </div>
       </div>
@@ -372,6 +452,27 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
                               style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
                             >
                               无名
+                            </span>
+                          )}
+                          {item.statusTag && (
+                            <span
+                              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                              style={{
+                                backgroundColor:
+                                  item.statusTag === '实测有效'
+                                    ? 'var(--success-soft)'
+                                    : item.statusTag === '按需谨慎'
+                                    ? 'var(--warning-soft)'
+                                    : 'var(--bg-card)',
+                                color:
+                                  item.statusTag === '实测有效'
+                                    ? 'var(--success)'
+                                    : item.statusTag === '按需谨慎'
+                                    ? 'var(--warning)'
+                                    : 'var(--text-muted)',
+                              }}
+                            >
+                              {item.statusTag}
                             </span>
                           )}
                         </div>
