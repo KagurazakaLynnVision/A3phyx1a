@@ -25,6 +25,25 @@ function articleLabel(url: string) {
   return landing ? '来源主页' : '原文';
 }
 
+const weaponPaths: Record<string, string> = {
+  '突击步枪': 'M1 4h4l2 1h2V3h5v1h7v1h6v2h-6v1h-6l2 4-3 1-2-5h-2l-1 4H6l1-5-6 3Z',
+  '冲锋枪': 'M3 5h5V3h4V2h3v1h6v2h4v2h-4v1h-3v5h-3V8h-4l-1 4H7l1-5H5v2H3Z',
+  '霰弹枪': 'M1 8l7-3h3V4h16v2H13v2h-3l-2 2-2-1-5 3ZM14 7h9v2h-9Z',
+  '手枪': 'M6 3h2V2h2v1h10V2h2v5h-6v3h-5l-1 3H5l3-7H6Zm6 4-1 2h4V7Z',
+  '能量武器': 'M1 4h5l2-2h10l3 2h4v1h2v3h-3v2H13l-2-2-2 5H5l1-5H1Zm10 0v3h2V4Zm4 0v3h2V4Zm4 1v2h2V5Z',
+  '狙击 / 射手': 'M1 6h6V5h10v1h8V5h2v3h-2V7h-8v1h-5v3H9V8H6l-5 3Zm5-4h6l3-1v3H6Z',
+};
+
+function WeaponIcon({ category }: { category?: string }) {
+  const path = category && weaponPaths[category];
+  if (!path) return null;
+  return (
+    <svg viewBox="0 0 28 14" className="h-3.5 w-7 shrink-0 opacity-75" fill="currentColor" aria-hidden="true">
+      <path d={path} fillRule="evenodd" />
+    </svg>
+  );
+}
+
 interface WeaponEntry {
   name: string;
   category: string;
@@ -43,7 +62,7 @@ interface WeaponMetaData {
   season: string;
   updatedAt: string;
   dataNote: string;
-  carePackage: { name: string; note: string }[];
+  carePackage: { name: string; category?: string; note: string }[];
   tiers: WeaponTier[];
 }
 
@@ -225,7 +244,10 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   className="rounded-2xl border px-3.5 py-2.5 text-xs"
                   style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                 >
-                  <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>{cp.name}</div>
+                  <div className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <WeaponIcon category={cp.category} />
+                    {cp.name}
+                  </div>
                   <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{cp.note}</div>
                 </div>
               ))}
@@ -282,7 +304,8 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            <span className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                              <WeaponIcon category={w.category} />
                               {w.name}
                             </span>
                             <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
@@ -326,6 +349,28 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
               );
             })}
           </div>
+
+          <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>TTK 排行参考与数据引用</h3>
+            <p>上方分级综合考虑武器表现，暂未收录经核验的 S31 TTK 排名。比较击倒时间（TTK）时，先统一目标总血量（紫甲 200 HP / 红甲 225 HP）、命中部位和距离。铁壁减伤可能增加击倒所需的命中次数。</p>
+            <p>理论 TTK 通常从首发命中算到击倒，假设连续命中。实战从按下扳机算起，还要考虑专注的射速爬升、哈沃克的开火预热和空枪。R-301 更稳定，平行步枪单发伤害更高。猎兽五连发爆发强，若需再打一轮，连发间隔也要计入。</p>
+            <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>引用与致谢（数据提供者署名）</h4>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>查找资料（尚未作为排名依据）</span>
+                {[
+                  ['B 站 · S31 TTK', 'https://search.bilibili.com/all?keyword=Apex%20S31%20TTK'],
+                  ['r/apexuniversity', 'https://www.reddit.com/r/apexuniversity/search/?q=S31%20TTK&restrict_sr=1'],
+                  ['Apex Legends Status', 'https://apexlegendsstatus.com/'],
+                ].map(([label, url]) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>
+                    {label} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+              <p>若你在 B 站看到准确的 S31 TTK 统计表或视频，欢迎提交至 GitHub Issue 或反馈链接；录入后将逐条核验并在本页明确署名致谢 UP 主、标注版本日期与标准引用。</p>
+            </div>
+          </section>
         </div>
       )}
 
