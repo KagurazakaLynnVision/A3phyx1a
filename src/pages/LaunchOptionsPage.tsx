@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair } from 'lucide-react';
+import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle } from 'lucide-react';
 import {
   BLACK_CROSSHAIR_LAUNCH,
   CrosshairMode,
+  FPS_MAX_STOPS,
   LAUNCH_OPTIONS_CATALOG,
   LaunchBuilderState,
+  LaunchCategory,
+  LaunchReliability,
   RESOLUTION_PRESETS,
   buildLaunchOptionsString,
   createNonameLaunchState,
@@ -14,16 +17,19 @@ import { SteamAccount, bridge } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
 
 interface LaunchOptionsPageProps {
+  syncVersion?: number;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-const CATEGORIES = ['性能与帧率', '画面与视野', '调试与显示', '语音与杂项'] as const;
+const CATEGORIES: LaunchCategory[] = ['性能与帧率', '画面与视野', '调试与显示', '语音与杂项', '已失效/避坑'];
+type FilterMode = 'all' | LaunchReliability;
 
-export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
+export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPageProps) {
   const [accounts, setAccounts] = useState<SteamAccount[]>([]);
   const [steamRunning, setSteamRunning] = useState(false);
   const [selectedSteamId, setSelectedSteamId] = useState('');
   const [state, setState] = useState<LaunchBuilderState>(() => createNonameLaunchState());
+  const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [copied, setCopied] = useState(false);
   const [applying, setApplying] = useState(false);
 
@@ -36,11 +42,30 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
     })();
   }, []);
 
+  useEffect(() => {
+    if (syncVersion > 0) {
+      setState(createNonameLaunchState());
+    }
+  }, [syncVersion]);
+
   const commandString = useMemo(() => buildLaunchOptionsString(state), [state]);
   const selectedRes = useMemo(
     () => RESOLUTION_PRESETS.find((r) => r.id === state.resolutionId),
     [state.resolutionId]
   );
+
+  const counts = useMemo(() => {
+    const map: Record<FilterMode, number> = {
+      all: LAUNCH_OPTIONS_CATALOG.length,
+      实测有效: 0,
+      按需谨慎: 0,
+      '已失效/安慰剂': 0,
+    };
+    for (const item of LAUNCH_OPTIONS_CATALOG) {
+      map[item.reliability] += 1;
+    }
+    return map;
+  }, []);
 
   const handleApplyNoname = () => {
     setState(createNonameLaunchState());
@@ -123,6 +148,8 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
     }));
   };
 
+  const inBhopWarningZone = state.enableFpsMax && state.fpsMax >= 279;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -133,7 +160,7 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             自动定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>
-            （AppID <span className="font-mono">1172470</span>），自由开关参数、分辨率与 110–120 精确 FOV。
+            （AppID <span className="font-mono">1172470</span>），已收录全部常见启动项并逐项标注可信度与使用程度。
           </p>
         </div>
 
@@ -211,6 +238,116 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
           }}
         >
           {commandString || '（未启用任何启动项）'}
+        </div>
+      </div>
+
+      {/* Dedicated +fps_max Slider Card */}
+      <div className="gemini-surface rounded-3xl p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Gauge className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              帧率上限 (+fps_max)
+            </h2>
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+            >
+              实测有效 · 必选推荐
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <input
+              type="number"
+              min={0}
+              max={300}
+              value={state.fpsMax}
+              disabled={!state.enableFpsMax}
+              onChange={(e) =>
+                setState((prev) => ({
+                  ...prev,
+                  fpsMax: Math.max(0, Math.min(300, Number(e.target.value) || 0)),
+                }))
+              }
+              className="w-20 rounded-xl border px-2.5 py-1 text-center font-mono text-xs font-semibold outline-none focus:border-[var(--accent)] disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-primary)',
+              }}
+            />
+            <span className="rounded-full px-2.5 py-1 font-mono text-xs font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+              {state.fpsMax === 0 ? '0 (无上限)' : `${state.fpsMax} FPS`}
+            </span>
+            <Switch
+              checked={state.enableFpsMax}
+              onChange={(v) => setState((prev) => ({ ...prev, enableFpsMax: v }))}
+              label="启用 fps_max"
+            />
+          </div>
+        </div>
+
+        <input
+          type="range"
+          min={0}
+          max={300}
+          step={1}
+          value={state.fpsMax}
+          disabled={!state.enableFpsMax}
+          onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
+          className="gemini-slider my-2 w-full disabled:opacity-40"
+        />
+
+        {/* Clickable preset stops */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {FPS_MAX_STOPS.map((stop) => {
+            const active = state.enableFpsMax && state.fpsMax === stop;
+            const isDangerStop = stop >= 279;
+            return (
+              <button
+                key={stop}
+                type="button"
+                onClick={() => setState((prev) => ({ ...prev, enableFpsMax: true, fpsMax: stop }))}
+                className="cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-all"
+                style={{
+                  borderColor: active
+                    ? isDangerStop
+                      ? 'var(--warning)'
+                      : 'var(--accent)'
+                    : 'var(--border-subtle)',
+                  backgroundColor: active
+                    ? isDangerStop
+                      ? 'var(--warning-soft)'
+                      : 'var(--accent-soft)'
+                    : 'var(--bg-card-subtle)',
+                  color: active
+                    ? isDangerStop
+                      ? 'var(--warning)'
+                      : 'var(--accent-text)'
+                    : 'var(--text-secondary)',
+                }}
+              >
+                {stop === 0 ? '0 (无名/不限)' : stop}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 279–300 explicit bhop jitter warning */}
+        <div
+          className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+          style={{
+            backgroundColor: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
+            borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
+            color: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning)' : 'var(--text-muted)',
+          }}
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            <strong>279–300 档位提示：</strong>超过该帧数会导致兔子跳地震，选择性使用。
+            {state.fpsMax === 0 && '（当前为 0 不限帧，实际跑满超过 279 FPS 时同样可能触发兔子跳地震。）'}
+          </span>
         </div>
       </div>
 
@@ -420,18 +557,61 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
         </div>
       </div>
 
-      {/* Categorized launch options */}
+      {/* Filter pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { id: 'all', label: '全部启动项' },
+            { id: '实测有效', label: '实测有效' },
+            { id: '按需谨慎', label: '按需谨慎' },
+            { id: '已失效/安慰剂', label: '已失效 / 安慰剂' },
+          ] as { id: FilterMode; label: string }[]
+        ).map((pill) => {
+          const active = filterMode === pill.id;
+          return (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setFilterMode(pill.id)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all"
+              style={{
+                borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              <span>{pill.label}</span>
+              <span className="font-mono text-[10.5px] opacity-75">{counts[pill.id]}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Categorized audited launch options */}
       <div className="space-y-4">
         {CATEGORIES.map((category) => {
-          const items = LAUNCH_OPTIONS_CATALOG.filter((i) => i.category === category);
+          const items = LAUNCH_OPTIONS_CATALOG.filter(
+            (i) => i.category === category && (filterMode === 'all' || i.reliability === filterMode)
+          );
+          if (items.length === 0) return null;
           return (
             <div key={category} className="gemini-surface rounded-3xl p-5">
-              <h3 className="mb-3 text-xs font-semibold tracking-wide" style={{ color: 'var(--accent-text)' }}>
+              <h3 className="mb-3 text-xs font-semibold tracking-wide" style={{ color: category === '已失效/避坑' ? 'var(--danger)' : 'var(--accent-text)' }}>
                 {category}
               </h3>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((item) => {
                   const enabled = Boolean(state.enabledIds[item.id]);
+                  const relColor =
+                    item.reliability === '实测有效'
+                      ? { bg: 'var(--success-soft)', fg: 'var(--success)' }
+                      : item.reliability === '按需谨慎'
+                      ? { bg: 'var(--warning-soft)', fg: 'var(--warning)' }
+                      : { bg: 'var(--danger-soft)', fg: 'var(--danger)' };
+                  const usageColor =
+                    item.usageLevel === '必选推荐' || item.usageLevel === '竞技常用'
+                      ? { bg: 'var(--accent-soft)', fg: 'var(--accent-text)' }
+                      : { bg: 'var(--bg-card)', fg: 'var(--text-muted)' };
                   return (
                     <div
                       key={item.id}
@@ -454,27 +634,18 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
                               无名
                             </span>
                           )}
-                          {item.statusTag && (
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-                              style={{
-                                backgroundColor:
-                                  item.statusTag === '实测有效'
-                                    ? 'var(--success-soft)'
-                                    : item.statusTag === '按需谨慎'
-                                    ? 'var(--warning-soft)'
-                                    : 'var(--bg-card)',
-                                color:
-                                  item.statusTag === '实测有效'
-                                    ? 'var(--success)'
-                                    : item.statusTag === '按需谨慎'
-                                    ? 'var(--warning)'
-                                    : 'var(--text-muted)',
-                              }}
-                            >
-                              {item.statusTag}
-                            </span>
-                          )}
+                          <span
+                            className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                            style={{ backgroundColor: relColor.bg, color: relColor.fg }}
+                          >
+                            {item.reliability}
+                          </span>
+                          <span
+                            className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                            style={{ backgroundColor: usageColor.bg, color: usageColor.fg }}
+                          >
+                            {item.usageLevel}
+                          </span>
                         </div>
                         <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                           {item.description}
@@ -501,12 +672,15 @@ export function LaunchOptionsPage({ onToast }: LaunchOptionsPageProps) {
                       </div>
                       <Switch
                         checked={enabled}
-                        onChange={(checked) =>
+                        onChange={(checked) => {
+                          if (checked && item.reliability === '已失效/安慰剂') {
+                            onToast(`提示：${item.flag} 在当前 Apex 版本中多为已失效/安慰剂参数`, 'warning');
+                          }
                           setState((prev) => ({
                             ...prev,
                             enabledIds: { ...prev.enabledIds, [item.id]: checked },
-                          }))
-                        }
+                          }));
+                        }}
                         label={item.label}
                       />
                     </div>

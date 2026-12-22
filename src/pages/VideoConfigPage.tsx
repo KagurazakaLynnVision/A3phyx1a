@@ -26,12 +26,13 @@ import { VideoConfigState, bridge } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
 
 interface VideoConfigPageProps {
+  syncVersion?: number;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
 const GROUPS = ['纹理与模型', '光影与雾效', '粒子与物理', '显示与同步', '高级与基础'] as const;
 
-export function VideoConfigPage({ onToast }: VideoConfigPageProps) {
+export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPageProps) {
   const [hw, setHw] = useState<HardwareInfo | null>(null);
   const [cfgState, setCfgState] = useState<VideoConfigState | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<VideoPresetId>('noname');
@@ -48,8 +49,9 @@ export function VideoConfigPage({ onToast }: VideoConfigPageProps) {
       setCfgState(s);
       setDraft({ ...s.config });
       setSetReadOnly(true);
+      if (syncVersion > 0) setSelectedPreset('noname');
     })();
-  }, []);
+  }, [syncVersion]);
 
   const rec = useMemo(() => (hw ? recommendVideoPreset(hw) : null), [hw]);
 

@@ -4,16 +4,17 @@ import { NVIDIA_EXTRA_GUIDES, NVIDIA_NONAME_SETTINGS, generateNipXml } from '../
 import { NvidiaStatus, bridge } from '../lib/tauriBridge';
 
 interface NvidiaPageProps {
+  syncVersion?: number;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-export function NvidiaPage({ onToast }: NvidiaPageProps) {
+export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
   const [status, setStatus] = useState<NvidiaStatus | null>(null);
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
     bridge.getNvidiaStatus().then(setStatus);
-  }, []);
+  }, [syncVersion]);
 
   const handleApply = async (mode: 'default' | 'noname') => {
     setApplying(true);

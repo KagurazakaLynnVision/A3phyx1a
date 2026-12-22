@@ -18,6 +18,8 @@ interface SidebarProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
   onOpenSettings: () => void;
+  onApplyAllNoname: () => void;
+  applyingAllNoname: boolean;
   resolvedTheme: 'light' | 'dark';
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -36,6 +38,8 @@ export function Sidebar({
   active,
   onSelect,
   onOpenSettings,
+  onApplyAllNoname,
+  applyingAllNoname,
   resolvedTheme,
   themeMode,
   onToggleTheme,
@@ -50,7 +54,7 @@ export function Sidebar({
       }}
     >
       {/* Brand header */}
-      <div className="mb-6 flex items-center gap-3 px-2.5">
+      <div className="mb-4 flex items-center gap-3 px-2.5">
         <div className="gemini-pill-gradient flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-sm">
           <Sparkles className="h-5 w-5" />
         </div>
@@ -71,6 +75,24 @@ export function Sidebar({
           </p>
         </div>
       </div>
+
+      {/* Global one-click NoName sync */}
+      <button
+        type="button"
+        onClick={onApplyAllNoname}
+        disabled={applyingAllNoname}
+        className="gemini-pill-gradient mb-4 flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-65"
+      >
+        <Sparkles className={`h-4 w-4 shrink-0 ${applyingAllNoname ? 'animate-spin' : ''}`} />
+        <div className="min-w-0">
+          <div className="truncate text-xs font-semibold leading-tight">
+            {applyingAllNoname ? '正在同步无名同款…' : '一键切换无名同款'}
+          </div>
+          <div className="truncate text-[10px] text-white/85">
+            画质 + 启动项 + N 卡全同步
+          </div>
+        </div>
+      </button>
 
       {/* Navigation list */}
       <nav className="flex flex-1 flex-col gap-1">
