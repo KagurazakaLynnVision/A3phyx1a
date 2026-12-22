@@ -42,6 +42,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   const [platform, setPlatform] = useState<'PC' | 'PS4' | 'X1' | 'SWITCH'>('PC');
   const [player, setPlayer] = useState<PlayerSnapshot | null>(null);
   const [isLive, setIsLive] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [savedPlayers, setSavedPlayers] = useState<SavedPlayer[]>(() => loadSavedPlayers());
   const [history, setHistory] = useState<MatchRecord[]>([]);
@@ -98,10 +99,15 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
   const handleSearch = async (targetQuery = query, targetPlatform = platform) => {
     if (!targetQuery.trim()) return;
     setSearching(true);
+    setSearchError(null);
     try {
       const res = await bridge.searchPlayer(targetQuery, targetPlatform, settings);
       setPlayer(res.player);
       setIsLive(res.live);
+      if (res.error) {
+        setSearchError(res.error);
+        onToast(res.error, 'warning');
+      }
     } finally {
       setSearching(false);
     }
@@ -578,6 +584,35 @@ export function StatsTrackerPage({ settings, resolvedTheme, onToast }: StatsTrac
           </ul>
         </div>
       </div>
+
+      {/* Search Error Banner (never silently fake player stats) */}
+      {searchError && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+          style={{
+            backgroundColor: 'var(--warning-soft)',
+            borderColor: 'rgba(245, 158, 11, 0.35)',
+            color: 'var(--warning)',
+          }}
+        >
+          <span className="leading-relaxed">{searchError}</span>
+          {query.trim() && (
+            <button
+              type="button"
+              onClick={() =>
+                bridge.openExternalUrl(
+                  `https://apexlegendsstatus.com/profile/${platform}/${encodeURIComponent(query.trim())}`,
+                )
+              }
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-semibold hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'currentColor', color: 'inherit' }}
+            >
+              在 ALS 官网直查「{query.trim()}」
+              <ExternalLink className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Player card + Tracker status */}
       {player && (

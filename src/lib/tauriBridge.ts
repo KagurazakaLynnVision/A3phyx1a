@@ -674,71 +674,93 @@ export const bridge = {
     };
   },
 
-  async searchPlayer(query: string, platform: 'PC' | 'PS4' | 'X1' | 'SWITCH', settings: AppSettings): Promise<{ player: PlayerSnapshot; live: boolean }> {
-    if (isTauri()) {
-      return invoke('search_player_stats', { query, platform, apiKey: settings.alsApiKey });
+  async searchPlayer(
+    query: string,
+    platform: 'PC' | 'PS4' | 'X1' | 'SWITCH',
+    settings: AppSettings,
+  ): Promise<{ player: PlayerSnapshot | null; live: boolean; error?: string }> {
+    const cleanQuery = query.trim();
+    if (!cleanQuery) {
+      return { player: null, live: false, error: '请输入 EA ID 或纯数字 UID' };
     }
-    const key = settings.alsApiKey.trim();
-    if (key) {
+    if (isTauri()) {
       try {
-        const isUid = /^\d{6,}$/.test(query.trim());
-        const param = isUid ? `uid=${encodeURIComponent(query.trim())}` : `player=${encodeURIComponent(query.trim())}`;
-        const url = `https://api.mozambiquehe.re/bridge?${param}&platform=${platform}&auth=${encodeURIComponent(key)}`;
-        const resp = await fetch(url);
-        if (resp.ok) {
-          const data = await resp.json();
-          const g = data.global;
-          const rt = data.realtime;
-          const legendName = data.legends?.selected?.LegendName ?? '未知传奇';
-          const trackers: PlayerTracker[] = (data.legends?.selected?.data ?? []).slice(0, 3).map((t: { name?: string; value?: number }) => ({
-            name: t.name ?? '追踪器',
-            value: Number(t.value ?? 0),
-          }));
-          return {
-            live: true,
-            player: {
-              uid: String(g?.uid ?? query),
-              name: g?.name ?? query,
-              platform,
-              level: Number(g?.level ?? 0),
-              rankName: translateRank(g?.rank?.rankName ?? 'Unranked'),
-              rankDiv: Number(g?.rank?.rankDiv ?? 0),
-              rp: Number(g?.rank?.rankScore ?? 0),
-              rpDelta: 0,
-              state: rt?.isInGame === 1 ? 'inMatch' : rt?.isOnline === 1 ? 'lobby' : 'offline',
-              selectedLegend: legendName,
-              trackers,
-              timestamp: new Date().toLocaleString('zh-CN'),
-            },
-          };
-        }
-      } catch {
-        // Fallback below
+        const res = await invoke<{ player: PlayerSnapshot; live: boolean }>('search_player_stats', {
+          query: cleanQuery,
+          platform,
+          apiKey: settings.alsApiKey,
+        });
+        return res;
+      } catch (err) {
+        return { player: null, live: false, error: `桌面端接口请求失败：${String(err)}` };
       }
     }
+    const key = settings.alsApiKey.trim();
+    if (!key) {
+      return {
+        player: null,
+        live: false,
+        error: '尚未在右下角「设置」中填入免费 ALS API Key（api.mozambiquehe.re），无法拉取实时战绩。',
+      };
+    }
 
-    return {
-      live: false,
-      player: {
-        uid: /^\d{6,}$/.test(query.trim()) ? query.trim() : '0',
-        name: query.trim() || '演示玩家',
-        platform,
-        level: 619,
-        rankName: '铂金',
-        rankDiv: 2,
-        rp: 10320,
-        rpDelta: 103,
-        state: 'lobby',
-        selectedLegend: 'Ash (艾什)',
-        trackers: [
-          { name: '击杀数', value: 1248 },
-          { name: '伤害量', value: 408935 },
-          { name: '胜场数', value: 0 },
-        ],
-        mapName: '风暴点',
-        timestamp: new Date().toLocaleString('zh-CN'),
-      },
-    };
+    try {
+      const isUid = /^\d{6,}$/.test(cleanQuery);
+      const param = isUid
+        ? `uid=${encodeURIComponent(cleanQuery)}`
+        : `player=${encodeURIComponent(cleanQuery)}`;
+      const url = `https://api.mozambiquehe.re/bridge?${param}&platform=${platform}&auth=${encodeURIComponent(key)}`;
+      const resp = await fetch(url);
+      let data: Record<string, unknown> = {};
+      try {
+        data = (await resp.json()) as Record<string, unknown>;
+      } catch {
+        // non-JSON response
+      }
+      if (!resp.ok) {
+        const apiErr = typeof data.Error === 'string' ? `（${data.Error}）` : '';
+        return {
+          player: null,
+          live: false,
+          error: `ALS 接口返回 HTTP ${resp.status}${apiErr}`,
+        };
+      }
+      if (typeof data.Error === 'string' && data.Error) {
+        return { player: null, live: false, error: `ALS 接口报错：${data.Error}` };
+      }
+      const g = (data.global ?? {}) as Record<string, unknown>;
+      const rank = (g.rank ?? {}) as Record<string, unknown>;
+      const rt = (data.realtime ?? {}) as Record<string, unknown>;
+      const legends = (data.legends ?? {}) as { selected?: { LegendName?: string; data?: Array<{ name?: string; value?: number }> } };
+      const legendName = legends.selected?.LegendName ?? '未知传奇';
+      const trackers: PlayerTracker[] = (legends.selected?.data ?? []).slice(0, 3).map((t) => ({
+        name: t.name ?? '追踪器',
+        value: Number(t.value ?? 0),
+      }));
+      return {
+        live: true,
+        player: {
+          uid: String(g.uid ?? cleanQuery),
+          name: String(g.name ?? cleanQuery),
+          platform,
+          level: Number(g.level ?? 0),
+          rankName: translateRank(String(rank.rankName ?? 'Unranked')),
+          rankDiv: Number(rank.rankDiv ?? 0),
+          rp: Number(rank.rankScore ?? 0),
+          rpDelta: 0,
+          state: rt.isInGame === 1 ? 'inMatch' : rt.isOnline === 1 ? 'lobby' : 'offline',
+          selectedLegend: legendName,
+          trackers,
+          timestamp: new Date().toLocaleString('zh-CN'),
+        },
+      };
+    } catch (err) {
+      return {
+        player: null,
+        live: false,
+        error: `浏览器直连 ALS 接口失败（可能是跨域 CORS、网络阻断或 Key 无效；建议在 Windows 客户端内使用）：${String(err)}`,
+      };
+    }
   },
 
   async getMatchHistory(): Promise<MatchRecord[]> {
