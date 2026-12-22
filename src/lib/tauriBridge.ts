@@ -1,14 +1,29 @@
 import { invoke } from '@tauri-apps/api/core';
 import nonamePresetJson from '../../presets/noname.json';
 import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
+import { KeybindPatchEntry } from '../data/keybindPresets';
+
+export interface BackupEntry {
+  id: string;
+  createdAt: string;
+  note: string;
+  isInitial?: boolean;
+}
 
 export interface VideoConfigState {
   path: string;
   exists: boolean;
   readOnly: boolean;
   hasInitialBackup: boolean;
-  backups: string[];
+  backups: BackupEntry[];
   config: VideoConfigMap;
+}
+
+export interface KeybindsState {
+  path: string;
+  exists: boolean;
+  hasInitialBackup: boolean;
+  backups: BackupEntry[];
 }
 
 export interface SteamAccount {
@@ -102,7 +117,21 @@ export const isTauri = (): boolean =>
 const LS_VIDEOCFG = 'apex-studio-mock-videocfg';
 const LS_READONLY = 'apex-studio-mock-readonly';
 const LS_BACKUP = 'apex-studio-mock-videocfg-backup';
+const LS_BACKUP_LIST = 'apex-studio-mock-videocfg-backups';
+const LS_KEYBIND_BACKUP_LIST = 'apex-studio-mock-keybind-backups';
 const LS_STEAM = 'apex-studio-mock-steam';
+
+function formatLocalNow(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function makeBackupId(prefix: string): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${prefix}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.bak`;
+}
 const LS_SETTINGS = 'apex-studio-settings';
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
@@ -222,15 +251,41 @@ export const bridge = {
     const raw = localStorage.getItem(LS_VIDEOCFG);
     const config: VideoConfigMap = raw ? JSON.parse(raw) : { ...NONAME_BASE_CONFIG };
     const readOnly = localStorage.getItem(LS_READONLY) !== '0';
-    const hasInitialBackup = Boolean(localStorage.getItem(LS_BACKUP));
+    let backups: BackupEntry[] = [];
+    try {
+      const listRaw = localStorage.getItem(LS_BACKUP_LIST);
+      if (listRaw) backups = JSON.parse(listRaw);
+    } catch {
+      backups = [];
+    }
+    const hasInitialBackup = backups.some((b) => b.isInitial) || Boolean(localStorage.getItem(LS_BACKUP));
     return {
       path: 'C:\\Users\\Demo\\Saved Games\\Respawn\\Apex\\local\\videoconfig.txt',
       exists: true,
       readOnly,
       hasInitialBackup,
-      backups: hasInitialBackup ? ['videoconfig.initial.bak'] : [],
+      backups,
       config,
     };
+  },
+
+  async backupVideoConfigNow(note = '手动备份画质配置'): Promise<VideoConfigState> {
+    if (isTauri()) {
+      return invoke<VideoConfigState>('backup_videoconfig_now', { note });
+    }
+    const current = localStorage.getItem(LS_VIDEOCFG) ?? JSON.stringify(NONAME_BASE_CONFIG);
+    const listRaw = localStorage.getItem(LS_BACKUP_LIST);
+    const backups: (BackupEntry & { payload?: string })[] = listRaw ? JSON.parse(listRaw) : [];
+    const entry = {
+      id: makeBackupId('videoconfig'),
+      createdAt: formatLocalNow(),
+      note,
+      isInitial: false,
+      payload: current,
+    };
+    const next = [entry, ...backups].slice(0, 30);
+    localStorage.setItem(LS_BACKUP_LIST, JSON.stringify(next));
+    return this.getVideoConfigState();
   },
 
   async applyVideoConfig(config: VideoConfigMap, setReadOnly: boolean, preserveAudioGamma: boolean): Promise<VideoConfigState> {
@@ -241,10 +296,27 @@ export const bridge = {
         preserveAudioGamma,
       });
     }
+    const current = localStorage.getItem(LS_VIDEOCFG) ?? JSON.stringify(NONAME_BASE_CONFIG);
+    const listRaw = localStorage.getItem(LS_BACKUP_LIST);
+    const backups: (BackupEntry & { payload?: string })[] = listRaw ? JSON.parse(listRaw) : [];
     if (!localStorage.getItem(LS_BACKUP)) {
-      const current = localStorage.getItem(LS_VIDEOCFG) ?? JSON.stringify(NONAME_BASE_CONFIG);
       localStorage.setItem(LS_BACKUP, current);
+      backups.unshift({
+        id: 'videoconfig.initial.bak',
+        createdAt: formatLocalNow(),
+        note: '首次原始备份（受保护）',
+        isInitial: true,
+        payload: current,
+      });
     }
+    backups.unshift({
+      id: makeBackupId('videoconfig'),
+      createdAt: formatLocalNow(),
+      note: '应用画质预设前自动备份',
+      isInitial: false,
+      payload: current,
+    });
+    localStorage.setItem(LS_BACKUP_LIST, JSON.stringify(backups.slice(0, 30)));
     let next = { ...config };
     if (preserveAudioGamma) {
       const prevRaw = localStorage.getItem(LS_VIDEOCFG);
@@ -259,15 +331,94 @@ export const bridge = {
     return this.getVideoConfigState();
   },
 
+  async restoreVideoConfigById(backupId: string): Promise<VideoConfigState> {
+    if (isTauri()) {
+      return invoke<VideoConfigState>('restore_videoconfig_by_id', { backupId });
+    }
+    const listRaw = localStorage.getItem(LS_BACKUP_LIST);
+    const backups: (BackupEntry & { payload?: string })[] = listRaw ? JSON.parse(listRaw) : [];
+    const target = backups.find((b) => b.id === backupId);
+    if (target?.payload) {
+      localStorage.setItem(LS_VIDEOCFG, target.payload);
+      localStorage.setItem(LS_READONLY, '1');
+    } else if (backupId === 'videoconfig.initial.bak') {
+      const backup = localStorage.getItem(LS_BACKUP);
+      if (backup) localStorage.setItem(LS_VIDEOCFG, backup);
+    }
+    return this.getVideoConfigState();
+  },
+
   async restoreVideoConfigBackup(): Promise<VideoConfigState> {
     if (isTauri()) {
       return invoke<VideoConfigState>('restore_videoconfig_backup');
     }
-    const backup = localStorage.getItem(LS_BACKUP);
-    if (backup) {
-      localStorage.setItem(LS_VIDEOCFG, backup);
+    return this.restoreVideoConfigById('videoconfig.initial.bak');
+  },
+
+  async getKeybindsState(): Promise<KeybindsState> {
+    if (isTauri()) {
+      return invoke<KeybindsState>('get_keybinds_state');
     }
-    return this.getVideoConfigState();
+    let backups: BackupEntry[] = [];
+    try {
+      const listRaw = localStorage.getItem(LS_KEYBIND_BACKUP_LIST);
+      if (listRaw) backups = JSON.parse(listRaw);
+    } catch {
+      backups = [];
+    }
+    return {
+      path: 'C:\\Users\\Demo\\Saved Games\\Respawn\\Apex\\local\\settings.cfg',
+      exists: true,
+      hasInitialBackup: backups.some((b) => b.isInitial),
+      backups,
+    };
+  },
+
+  async backupKeybindsNow(note = '手动备份键位'): Promise<KeybindsState> {
+    if (isTauri()) {
+      return invoke<KeybindsState>('backup_keybinds_now', { note });
+    }
+    const listRaw = localStorage.getItem(LS_KEYBIND_BACKUP_LIST);
+    const backups: BackupEntry[] = listRaw ? JSON.parse(listRaw) : [];
+    const entry: BackupEntry = {
+      id: makeBackupId('settings'),
+      createdAt: formatLocalNow(),
+      note,
+      isInitial: backups.length === 0,
+    };
+    localStorage.setItem(LS_KEYBIND_BACKUP_LIST, JSON.stringify([entry, ...backups].slice(0, 30)));
+    return this.getKeybindsState();
+  },
+
+  async applyKeybinds(entries: KeybindPatchEntry[]): Promise<KeybindsState> {
+    if (isTauri()) {
+      return invoke<KeybindsState>('apply_keybinds', { entries });
+    }
+    const listRaw = localStorage.getItem(LS_KEYBIND_BACKUP_LIST);
+    const backups: BackupEntry[] = listRaw ? JSON.parse(listRaw) : [];
+    if (!backups.some((b) => b.isInitial)) {
+      backups.unshift({
+        id: 'settings.initial.bak',
+        createdAt: formatLocalNow(),
+        note: '首次原始键位备份（受保护）',
+        isInitial: true,
+      });
+    }
+    backups.unshift({
+      id: makeBackupId('settings'),
+      createdAt: formatLocalNow(),
+      note: '套用无名键位前自动备份',
+      isInitial: false,
+    });
+    localStorage.setItem(LS_KEYBIND_BACKUP_LIST, JSON.stringify(backups.slice(0, 30)));
+    return this.getKeybindsState();
+  },
+
+  async restoreKeybindsById(backupId: string): Promise<KeybindsState> {
+    if (isTauri()) {
+      return invoke<KeybindsState>('restore_keybinds_by_id', { backupId });
+    }
+    return this.getKeybindsState();
   },
 
   async setVideoConfigReadOnly(readOnly: boolean): Promise<boolean> {

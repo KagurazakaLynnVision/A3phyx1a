@@ -5,6 +5,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
+import { KeybindsPage } from './pages/KeybindsPage';
 import { MapServerPage } from './pages/MapServerPage';
 import { StatsTrackerPage } from './pages/StatsTrackerPage';
 import { NvidiaPage } from './pages/NvidiaPage';
@@ -13,6 +14,7 @@ import { AppSettings, RemotePresetInfo, bridge, loadSettings, saveSettings } fro
 import { NONAME_BASE_CONFIG } from './data/videoPresets';
 import { buildLaunchOptionsString, createNonameLaunchState } from './data/launchOptions';
 import { generateNipXml } from './data/nvidiaPresets';
+import { NONAME_KEYBINDS, buildKeybindPatchEntries } from './data/keybindPresets';
 
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick } = useTheme();
@@ -21,8 +23,10 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [applyingAllNoname, setApplyingAllNoname] = useState(false);
-  const [globalSyncVersion, setGlobalSyncVersion] = useState(0);
+  const [applyingVisuals, setApplyingVisuals] = useState(false);
+  const [applyingKeybinds, setApplyingKeybinds] = useState(false);
+  const [visualSyncVersion, setVisualSyncVersion] = useState(0);
+  const [keybindSyncVersion, setKeybindSyncVersion] = useState(0);
 
   const pushToast = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -41,14 +45,14 @@ export function App() {
     saveSettings(next);
   };
 
-  const handleApplyAllNoname = useCallback(async () => {
-    setApplyingAllNoname(true);
+  const handleApplyNonameVisuals = useCallback(async () => {
+    setApplyingVisuals(true);
     const done: string[] = [];
     const notes: string[] = [];
 
     try {
       await bridge.applyVideoConfig(NONAME_BASE_CONFIG, true, true);
-      done.push('画质 CFG（已锁只读）');
+      done.push('画质 CFG（已备份+锁只读）');
     } catch {
       notes.push('画质 CFG 写入失败');
     }
@@ -70,16 +74,29 @@ export function App() {
       notes.push('N 卡需导出 .nip 手动导入');
     }
 
-    setGlobalSyncVersion((v) => v + 1);
-    setApplyingAllNoname(false);
+    setVisualSyncVersion((v) => v + 1);
+    setApplyingVisuals(false);
 
     if (done.length > 0) {
       pushToast(
-        `已一键同步无名同款：${done.join(' / ')}${notes.length ? `（${notes.join('，')}）` : ''}`,
+        `已一键切换无名画面设置：${done.join(' / ')}${notes.length ? `（${notes.join('，')}）` : ''}`,
         notes.length ? 'info' : 'success'
       );
     } else {
-      pushToast(`同步失败：${notes.join('，')}`, 'warning');
+      pushToast(`切换失败：${notes.join('，')}`, 'warning');
+    }
+  }, [pushToast]);
+
+  const handleApplyNonameKeybinds = useCallback(async () => {
+    setApplyingKeybinds(true);
+    try {
+      await bridge.applyKeybinds(buildKeybindPatchEntries(NONAME_KEYBINDS));
+      setKeybindSyncVersion((v) => v + 1);
+      pushToast('已自动按日期备份原键位，并切换为无名同款键位（settings.cfg）', 'success');
+    } catch (e) {
+      pushToast(`切换键位失败：${String(e)}`, 'warning');
+    } finally {
+      setApplyingKeybinds(false);
     }
   }, [pushToast]);
 
@@ -89,8 +106,10 @@ export function App() {
         active={activeTab}
         onSelect={setActiveTab}
         onOpenSettings={() => setSettingsOpen(true)}
-        onApplyAllNoname={handleApplyAllNoname}
-        applyingAllNoname={applyingAllNoname}
+        onApplyNonameVisuals={handleApplyNonameVisuals}
+        applyingVisuals={applyingVisuals}
+        onApplyNonameKeybinds={handleApplyNonameKeybinds}
+        applyingKeybinds={applyingKeybinds}
         resolvedTheme={resolvedTheme}
         themeMode={themeMode}
         onToggleTheme={cycleQuick}
@@ -107,13 +126,14 @@ export function App() {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              {activeTab === 'video' && <VideoConfigPage syncVersion={globalSyncVersion} onToast={pushToast} />}
-              {activeTab === 'launch' && <LaunchOptionsPage syncVersion={globalSyncVersion} onToast={pushToast} />}
+              {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+              {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+              {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
               {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
               {activeTab === 'stats' && (
                 <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
               )}
-              {activeTab === 'nvidia' && <NvidiaPage syncVersion={globalSyncVersion} onToast={pushToast} />}
+              {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             </motion.div>
           </AnimatePresence>
         </div>

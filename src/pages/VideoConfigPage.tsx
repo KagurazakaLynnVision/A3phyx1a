@@ -13,6 +13,8 @@ import {
   Check,
   FolderOpen,
   Info,
+  Archive,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   HardwareInfo,
@@ -94,6 +96,19 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
     onToast('已恢复首次修改前的 videoconfig.txt 备份', 'success');
   };
 
+  const handleBackupNow = async () => {
+    const next = await bridge.backupVideoConfigNow('手动备份画质设置');
+    setCfgState(next);
+    onToast('已创建带日期的画质备份', 'success');
+  };
+
+  const handleRestoreById = async (id: string, createdAt: string) => {
+    const next = await bridge.restoreVideoConfigById(id);
+    setCfgState(next);
+    setDraft({ ...next.config });
+    onToast(`已还原至 ${createdAt} 的画质备份（并重新锁定只读）`, 'success');
+  };
+
   const handleToggleLockNow = async (checked: boolean) => {
     setSetReadOnly(checked);
     await bridge.setVideoConfigReadOnly(checked);
@@ -116,6 +131,15 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleBackupNow}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+          >
+            <Archive className="h-3.5 w-3.5" />
+            备份当前画质
+          </button>
           {cfgState?.hasInitialBackup && (
             <button
               type="button"
@@ -308,6 +332,58 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
             );
           })}
         </div>
+      </div>
+
+      {/* Dated backup history */}
+      <div className="gemini-surface rounded-3xl p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <ShieldCheck className="h-4 w-4" style={{ color: 'var(--success)' }} />
+            我的画质备份历史（按日期保留，防误删）
+          </span>
+          <span className="rounded-full px-2.5 py-0.5 font-mono text-[11px]" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
+            {cfgState?.backups.length ?? 0} 份
+          </span>
+        </div>
+        {cfgState && cfgState.backups.length > 0 ? (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {cfgState.backups.slice(0, 8).map((b) => (
+              <div
+                key={b.id}
+                className="flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+                style={{
+                  backgroundColor: 'var(--bg-card-subtle)',
+                  borderColor: b.isInitial ? 'var(--success)' : 'var(--border-subtle)',
+                }}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate font-medium" style={{ color: 'var(--text-primary)' }}>{b.note}</span>
+                    {b.isInitial && (
+                      <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
+                        受保护
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{b.createdAt}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRestoreById(b.id, b.createdAt)}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  还原
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed p-4 text-center text-xs" style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}>
+            暂无历史快照。点击「备份当前画质」或每次应用预设时都会自动生成带日期的备份。
+          </div>
+        )}
       </div>
 
       {/* Expandable parameter editor */}

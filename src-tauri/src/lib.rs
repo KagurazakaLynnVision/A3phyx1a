@@ -1,6 +1,7 @@
 mod als;
 mod db;
 mod hardware;
+mod keybinds;
 mod nvidia;
 mod steam;
 mod videoconfig;
@@ -29,6 +30,36 @@ fn apply_videoconfig(
 #[tauri::command]
 fn restore_videoconfig_backup() -> Result<videoconfig::VideoConfigState, String> {
     videoconfig::restore_initial_backup()
+}
+
+#[tauri::command]
+fn backup_videoconfig_now(note: String) -> Result<videoconfig::VideoConfigState, String> {
+    videoconfig::backup_now(&note)
+}
+
+#[tauri::command]
+fn restore_videoconfig_by_id(backup_id: String) -> Result<videoconfig::VideoConfigState, String> {
+    videoconfig::restore_by_id(&backup_id)
+}
+
+#[tauri::command]
+fn get_keybinds_state() -> Result<keybinds::KeybindsState, String> {
+    keybinds::read_state()
+}
+
+#[tauri::command]
+fn backup_keybinds_now(note: String) -> Result<keybinds::KeybindsState, String> {
+    keybinds::backup_now(&note)
+}
+
+#[tauri::command]
+fn apply_keybinds(entries: Vec<keybinds::KeybindPatchEntry>) -> Result<keybinds::KeybindsState, String> {
+    keybinds::apply_keybinds(&entries)
+}
+
+#[tauri::command]
+fn restore_keybinds_by_id(backup_id: String) -> Result<keybinds::KeybindsState, String> {
+    keybinds::restore_by_id(&backup_id)
 }
 
 #[tauri::command]
@@ -112,7 +143,13 @@ pub fn run() {
             get_videoconfig_state,
             apply_videoconfig,
             restore_videoconfig_backup,
+            backup_videoconfig_now,
+            restore_videoconfig_by_id,
             set_videoconfig_readonly,
+            get_keybinds_state,
+            backup_keybinds_now,
+            apply_keybinds,
+            restore_keybinds_by_id,
             list_steam_accounts,
             apply_steam_launch_options,
             get_map_and_servers,

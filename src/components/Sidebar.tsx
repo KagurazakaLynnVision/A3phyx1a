@@ -9,17 +9,20 @@ import {
   Sun,
   Moon,
   Sparkles,
+  Keyboard,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 
-export type NavTab = 'video' | 'launch' | 'maps' | 'stats' | 'nvidia';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'maps' | 'stats' | 'nvidia';
 
 interface SidebarProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
   onOpenSettings: () => void;
-  onApplyAllNoname: () => void;
-  applyingAllNoname: boolean;
+  onApplyNonameVisuals: () => void;
+  applyingVisuals: boolean;
+  onApplyNonameKeybinds: () => void;
+  applyingKeybinds: boolean;
   resolvedTheme: 'light' | 'dark';
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -29,6 +32,7 @@ interface SidebarProps {
 const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] = [
   { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
   { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
+  { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
   { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
   { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
@@ -38,8 +42,10 @@ export function Sidebar({
   active,
   onSelect,
   onOpenSettings,
-  onApplyAllNoname,
-  applyingAllNoname,
+  onApplyNonameVisuals,
+  applyingVisuals,
+  onApplyNonameKeybinds,
+  applyingKeybinds,
   resolvedTheme,
   themeMode,
   onToggleTheme,
@@ -76,23 +82,47 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Global one-click NoName sync */}
-      <button
-        type="button"
-        onClick={onApplyAllNoname}
-        disabled={applyingAllNoname}
-        className="gemini-pill-gradient mb-4 flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-65"
-      >
-        <Sparkles className={`h-4 w-4 shrink-0 ${applyingAllNoname ? 'animate-spin' : ''}`} />
-        <div className="min-w-0">
-          <div className="truncate text-xs font-semibold leading-tight">
-            {applyingAllNoname ? '正在同步无名同款…' : '一键切换无名同款'}
+      {/* Split one-click NoName actions */}
+      <div className="mb-4 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={onApplyNonameVisuals}
+          disabled={applyingVisuals}
+          className="gemini-pill-gradient flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-65"
+        >
+          <Sparkles className={`h-4 w-4 shrink-0 ${applyingVisuals ? 'animate-spin' : ''}`} />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold leading-tight">
+              {applyingVisuals ? '正在切换画面设置…' : '一键切换画面设置'}
+            </div>
+            <div className="truncate text-[10px] text-white/85">
+              画质 CFG + 启动项 + N 卡
+            </div>
           </div>
-          <div className="truncate text-[10px] text-white/85">
-            画质 + 启动项 + N 卡全同步
+        </button>
+
+        <button
+          type="button"
+          onClick={onApplyNonameKeybinds}
+          disabled={applyingKeybinds}
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border px-3.5 py-2 text-left transition-all hover:bg-[var(--bg-hover)] active:scale-[0.99] disabled:opacity-65"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-card)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Keyboard className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold leading-tight">
+              {applyingKeybinds ? '正在备份并同步键位…' : '一键切换无名键位'}
+            </div>
+            <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              自动备份原键位 + settings.cfg
+            </div>
           </div>
-        </div>
-      </button>
+        </button>
+      </div>
 
       {/* Navigation list */}
       <nav className="flex flex-1 flex-col gap-1">
