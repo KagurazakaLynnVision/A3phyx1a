@@ -71,6 +71,8 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const activePreset = presets.find((p) => p.id === selectedId) ?? presets[0];
+  const entries = activePreset.isReferenceOnly ? [] : buildKeybindPatchEntries(activePreset.keybinds);
+  const canApply = entries.length > 0;
 
   useEffect(() => {
     bridge.getKeybindsState().then(setState);
@@ -90,10 +92,10 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
   };
 
   const executeApply = async () => {
+    if (!canApply) return;
     setBusy(true);
     try {
       await bridge.backupKeybindsNow(`套用「${activePreset.name}」键位前自动备份`);
-      const entries = buildKeybindPatchEntries(activePreset.keybinds);
       const next = await bridge.applyKeybinds(entries);
       setState(next);
       setConfirmOpen(false);
@@ -156,6 +158,10 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         sourceUrl: parsed.sourceUrl,
         verifiedDate: parsed.verifiedDate || new Date().toISOString().slice(0, 10),
         note: parsed.note,
+        region: parsed.region,
+        updatedAt: parsed.updatedAt,
+        isReferenceOnly: parsed.isReferenceOnly === true,
+        verifiedNote: parsed.verifiedNote,
         mouseSettings: Array.isArray(parsed.mouseSettings) ? parsed.mouseSettings : [],
         keybinds: parsed.keybinds,
         audioReference: parsed.audioReference,
@@ -232,7 +238,8 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               <button
                 type="button"
                 onClick={handleCopySnippet}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                disabled={!canApply}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
                 style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
               >
                 <Keyboard className="h-3.5 w-3.5" />
@@ -241,7 +248,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                disabled={busy}
+                disabled={busy || !canApply}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
@@ -278,8 +285,16 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
                     {p.name}
                   </div>
                   <div className="mt-0.5 text-[10.5px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
-                    {p.tag} · {p.verifiedDate}
+                    {p.region && `${p.region} · `}{p.tag} · {p.updatedAt ?? p.verifiedDate}
                   </div>
+                  {p.isReferenceOnly && (
+                    <span
+                      className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                      style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+                    >
+                      仅参考 · 暂不支持一键写入
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -317,7 +332,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               className="inline-flex items-center gap-1 font-medium hover:underline"
               style={{ color: 'var(--accent-text)' }}
             >
-              查看原视频 / 资料 <ExternalLink className="h-3 w-3" />
+              {activePreset.isReferenceOnly ? '查看原视频' : '查看原视频 / 资料'} <ExternalLink className="h-3 w-3" />
             </a>
           )}
         </div>
@@ -325,6 +340,14 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
 
       {/* File location & backup history */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {activePreset.isReferenceOnly ? (
+          <div className="gemini-surface rounded-3xl p-5">
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{activePreset.name}</h2>
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              {activePreset.verifiedNote}
+            </p>
+          </div>
+        ) : (
         <div className="gemini-surface rounded-3xl p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
@@ -362,6 +385,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             )}
           </div>
         </div>
+        )}
 
         {/* Dated Backup History */}
         <div className="gemini-surface flex flex-col justify-between rounded-3xl p-5">
@@ -495,11 +519,11 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
       )}
 
       <ConfirmActionModal
-        open={confirmOpen}
+        open={confirmOpen && canApply}
         title={`确认套用「${activePreset.name}」键位？`}
         description="将只修改本预设中列出的对应按键映射，保留你的灵敏度、DPI 与音频。"
         changes={[
-          `目标文件：settings.cfg（共 ${activePreset.keybinds.filter((k) => k.cfgCommand && k.cfgKey1).length} 条绑定）`,
+          `目标文件：settings.cfg（共 ${entries.length} 条绑定）`,
           `数据来源：${activePreset.sourceLabel}`,
         ]}
         backupNote="套用前会自动按日期时间备份当前的 settings.cfg，随时可在上方「我的键位备份历史」一键还原。"

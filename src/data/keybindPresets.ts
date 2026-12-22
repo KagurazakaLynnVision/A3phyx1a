@@ -38,6 +38,10 @@ export interface KeybindPresetProfile {
   sourceLabel: string;
   sourceUrl?: string;
   verifiedDate: string;
+  region?: string;
+  updatedAt?: string;
+  isReferenceOnly?: boolean;
+  verifiedNote?: string;
   note?: string;
   mouseSettings: KeybindMouseSetting[];
   keybinds: KeybindItem[];
@@ -227,6 +231,34 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
       { labelEn: 'DPI / Sensitivity', labelCn: 'DPI / 灵敏度参考', value: '1600 / 0.7' },
     ],
     keybinds: YUKAF_KEYBINDS,
+  },
+  {
+    id: 'kasssa',
+    name: 'Kasssa · 卡莎（部分已知）',
+    region: 'APAC-S',
+    updatedAt: '2023-05-27',
+    tag: '手型参考',
+    verifiedDate: '2023-05-27',
+    sourceLabel: 'B站录播 BV15M4y1e7N4',
+    sourceUrl: 'https://www.bilibili.com/video/BV15M4y1e7N4',
+    isReferenceOnly: true,
+    verifiedNote: '标题明确记录独特手型习惯：大拇指按 Shift、小拇指按 Tab；其余完整键位暂未逐帧整理，请点击原视频查看。为避免误覆盖你的按键，本条仅供浏览参考，不直接写入 settings.cfg。',
+    mouseSettings: [],
+    keybinds: [],
+  },
+  {
+    id: 'apex_qq_2507',
+    name: 'Apex-QQ（2507版 · 待补全）',
+    region: 'APAC-S',
+    updatedAt: '2025-07-24',
+    tag: '直播参考',
+    verifiedDate: '2025-07-24',
+    sourceLabel: 'B站录播 BV1utbfzgEhV（0721直播）',
+    sourceUrl: 'https://www.bilibili.com/video/BV1utbfzgEhV',
+    isReferenceOnly: true,
+    verifiedNote: '对应 2025-07-21 直播推荐版画面/灵敏度/键位（16分33秒），完整键位暂未逐帧整理，请点击原视频对照。为避免误覆盖你的按键，本条仅供浏览参考，不直接写入 settings.cfg。',
+    mouseSettings: [],
+    keybinds: [],
   },
 ];
 

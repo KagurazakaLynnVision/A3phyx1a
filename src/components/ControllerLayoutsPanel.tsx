@@ -35,19 +35,17 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
 
   return (
     <div className="space-y-5">
-      {/* Honest notice */}
       <div
-        className="flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-relaxed"
-        style={{
-          backgroundColor: 'var(--bg-card-subtle)',
-          borderColor: 'var(--border-subtle)',
-          color: 'var(--text-secondary)',
-        }}
+        role="note"
+        className="flex items-start gap-3 rounded-2xl border px-4 py-4"
+        style={{ backgroundColor: 'var(--warning-soft)', borderColor: 'var(--warning)', color: 'var(--warning)' }}
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+        <Info className="h-5 w-5 shrink-0" />
         <div>
-          手柄布局需在游戏内 <strong>设置 → 控制器 → 按钮布局</strong> 中手动切换（或使用手柄官方驱动配置背键）。
-          ApexStudio 不改写、不注入任何手柄输入信号，完全符合 EAC 安全规范。
+          <h2 className="text-sm font-semibold">需在游戏内手动修改（本软件暂不支持自动写入手柄布局）</h2>
+          <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+            手柄按键布局与灵敏度 / ALC 不会由 ApexStudio 自动修改您的配置文件。请参考下方布局，前往游戏内「设置 → 手柄 → 按键配置」（或 Steam 控制器输入 / 手柄厂商驱动）手动调整。
+          </p>
         </div>
       </div>
 
