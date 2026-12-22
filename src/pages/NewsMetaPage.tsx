@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Users,
+  X,
   Newspaper,
   Crosshair,
   ExternalLink,
@@ -11,6 +13,8 @@ import {
   Radio,
   RefreshCw,
 } from 'lucide-react';
+import { weaponDetails } from '../data/weaponDetails';
+import { LegendPickRates } from './LegendPickRates';
 import ttkData from '../../presets/weapon_ttk.json';
 import rawMeta from '../../presets/weapon_meta.json';
 import rawNews from '../../presets/news.json';
@@ -55,26 +59,18 @@ const weaponSlugs: Record<string, string> = {
   '充能步枪': 'charge-rifle',
 };
 
-function WeaponSilhouette({ name, compact = false }: { name: string; compact?: boolean }) {
-  const slugs = name.split('/').flatMap(part => {
-    const key = Object.keys(weaponSlugs).find(alias => part.includes(alias));
-    return key ? [weaponSlugs[key]] : [];
-  });
-  if (!slugs.length) return null;
+function weaponSlug(name: string) {
+  const alias = Object.keys(weaponSlugs).find(key => name.includes(key));
+  return alias ? weaponSlugs[alias] : Object.values(weaponSlugs).find(slug => name.toLowerCase() === slug);
+}
 
+function WeaponSilhouette({ name, compact, large }: { name: string; compact?: boolean; large?: boolean }) {
+  const slug = weaponSlug(name);
+  if (!slug) return null;
+  const mask = `url("${import.meta.env.BASE_URL}weapons/${slug}.svg") center / contain no-repeat`;
   return (
-    <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1">
-      {slugs.map(slug => {
-        const mask = `url("${import.meta.env.BASE_URL}weapons/${slug}.svg") center / contain no-repeat`;
-        return (
-          <span
-            key={slug}
-            className={compact ? 'h-5 w-12' : 'h-6 w-14'}
-            style={{ backgroundColor: 'currentColor', WebkitMask: mask, mask }}
-          />
-        );
-      })}
-    </span>
+    <span aria-hidden="true" className={`inline-block shrink-0 ${large ? 'h-16 w-40' : compact ? 'h-5 w-12' : 'h-6 w-14'}`}
+      style={{ backgroundColor: 'currentColor', WebkitMask: mask, mask }} />
   );
 }
 
@@ -84,7 +80,7 @@ function bodyDamage(body: number | string) {
   return damage * pellets;
 }
 
-function WeaponTtkTable() {
+function WeaponTtkTable({ open }: { open: (name: string) => void }) {
   const [sort, setSort] = useState<'ttk' | 'dps' | 'body'>('ttk');
   const rows = [...ttkData.weapons].sort((a, b) => {
     if (sort === 'body') return bodyDamage(b.body) - bodyDamage(a.body);
@@ -121,11 +117,11 @@ function WeaponTtkTable() {
           </thead>
           <tbody>
             {rows.map(w => (
-              <tr key={w.name} className="border-t border-current/10 [&>td]:px-2">
+              <tr key={w.name} onClick={() => open(w.name)} className="cursor-pointer hover:bg-current/5 focus-within:bg-current/5 border-t border-current/10 [&>td]:px-2">
                 <th scope="row" className="px-2 py-2 text-left font-normal">
-                  <div className="flex items-center gap-2 font-medium" style={{ color: 'var(--text-primary)' }}>
+                  <button type="button" aria-haspopup="dialog" className="flex cursor-pointer items-center gap-2 font-medium" style={{ color: 'var(--text-primary)' }}>
                     <WeaponSilhouette name={w.name} compact />{w.name}
-                  </div>
+                  </button>
                   {w.s31Note && (
                     <div className="mt-1 max-w-xs text-[11px]">
                       <span className="mr-1 inline-block rounded bg-amber-500/10 px-1 text-amber-500">
@@ -204,8 +200,86 @@ const TIER_STYLES: Record<string, { bg: string; color: string; border: string }>
   C: { bg: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: 'var(--border-subtle)' },
 };
 
+function WeaponDialog({ name, meta, dismiss }: { name: string; meta: WeaponMetaData; dismiss: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  const slug = weaponSlug(name);
+  const matches = (item: { name: string }) =>
+    item.name.split(' / ').some(part => part === name || (slug && weaponSlug(part) === slug));
+  const care = meta.carePackage.find(matches);
+  const tier = meta.tiers.find(group => group.weapons.some(matches));
+  const entry = tier?.weapons.find(matches);
+  const stats = ttkData.weapons.find(matches);
+  const patch = slug && weaponDetails[slug];
+  const fields = [
+    ['身体伤害', stats?.body], ['击杀弹数', stats?.shots], ['RPM', stats?.rpm],
+    ['DPS', stats?.dps], ['TTK (s)', stats?.ttk?.toFixed(2)], ['类别', stats?.class], ['弹药', stats?.ammo],
+  ];
+
+  return (
+    <dialog ref={ref} role="dialog" aria-modal="true" aria-labelledby="weapon-title"
+      onCancel={dismiss} onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
+      className="m-auto max-h-[90dvh] w-[min(92vw,32rem)] overflow-y-auto rounded-3xl border p-0 shadow-2xl backdrop-blur-2xl backdrop:bg-black/45 backdrop:backdrop-blur-sm"
+      style={{ background: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
+      <div className="relative space-y-4 p-6 text-xs leading-relaxed">
+        <button type="button" aria-label="关闭详情" onClick={dismiss}
+          className="absolute right-4 top-4 cursor-pointer rounded-full bg-current/10 p-2"><X size={16} /></button>
+        <div className="flex justify-center" style={{ color: 'var(--accent)' }}>
+          <WeaponSilhouette name={name} large />
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="weapon-title" className="text-lg font-semibold">{care?.name ?? name}</h2>
+            <strong className="rounded-lg px-2 py-1" style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+              {care ? '空投' : tier?.tier ?? '未分级'}
+            </strong>
+            {entry && <span className="rounded-full bg-current/5 px-2 py-1">
+              {entry.name.includes(' / ') && '同组'}选取率参考 {entry.pickRate} · {{ up: '上升', down: '下降', steady: '稳定' }[entry.trend]}
+            </span>}
+          </div>
+          <p className="mt-1">{care?.note ?? entry?.summary}</p>
+        </div>
+        <section>
+          <h3 className="mb-2 font-medium">S30 紫甲 200 HP 基准 · ApexLens 2026-09-28</h3>
+          {stats && stats.name !== name && <p className="mb-2">基准武器：{stats.name}</p>}
+          <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {fields.map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-current/5 p-2">
+                <dt style={{ color: 'var(--text-muted)' }}>{label}</dt>
+                <dd className="font-semibold tabular-nums">{value ?? '—'}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section className="rounded-2xl border p-4" style={{ borderColor: 'var(--border-subtle)' }}>
+          <h3 className="mb-1 text-sm font-semibold">最近平衡改动</h3>
+          {patch ? (
+            <>
+              <div className="flex flex-wrap justify-between gap-1">
+                <strong style={{ color: { nerf: 'var(--danger)', buff: 'var(--success)', rework: 'var(--accent-text)' }[patch.type] }}>
+                  {patch.title}
+                </strong>
+                <time>{patch.date}</time>
+              </div>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {patch.changes.map(change => <li key={change}>{change}</li>)}
+              </ul>
+            </>
+          ) : '近期暂无已收录的重大数值改动，请关注后续平衡补丁。'}
+        </section>
+      </div>
+    </dialog>
+  );
+}
+
 export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
-  const [tab, setTab] = useState<'weapons' | 'news'>('weapons');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<'weapons' | 'legends' | 'news'>('weapons');
   const [catFilter, setCatFilter] = useState<string>('全部');
   const [weaponMeta, setWeaponMeta] = useState<WeaponMetaData>(() =>
     loadCachedHotJson<WeaponMetaData>('weaponMeta', DEFAULT_WEAPON_META, isValidWeaponMeta),
@@ -269,14 +343,14 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {selected && <WeaponDialog name={selected} meta={weaponMeta} dismiss={() => setSelected(null)} />}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            版本武器榜与海外资讯
+            武器榜、传奇与海外资讯
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
+            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级与传奇选取率，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
           </p>
         </div>
 
@@ -291,10 +365,11 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             {refreshing ? '同步中…' : '刷新远程数据'}
           </button>
-          <div className="flex rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+          <div className="flex flex-wrap rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
           {(
             [
               { id: 'weapons', label: '强势武器排行', icon: Crosshair },
+              { id: 'legends', label: '角色选取率', icon: Users },
               { id: 'news', label: 'X 爆料 / 官方新闻', icon: Newspaper },
             ] as const
           ).map((item) => {
@@ -319,6 +394,8 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           </div>
         </div>
       </div>
+
+      {tab === 'legends' && <LegendPickRates />}
 
       {tab === 'weapons' && (
         <div className="space-y-4">
@@ -345,17 +422,17 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {weaponMeta.carePackage.map((cp) => (
-                <div
+                <button type="button" aria-haspopup="dialog" onClick={() => setSelected(cp.name)}
                   key={cp.name}
-                  className="rounded-2xl border px-3.5 py-2.5 text-xs"
+                  className="cursor-pointer rounded-2xl text-left transition-shadow hover:shadow-md border px-3.5 py-2.5 text-xs"
                   style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                 >
-                  <div className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  <span className="flex items-center gap-2 font-semibold" style={{ color: 'var(--text-primary)' }}>
                     <WeaponSilhouette name={cp.name} />
                     {cp.name}
-                  </div>
-                  <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{cp.note}</div>
-                </div>
+                  </span>
+                  <span className="block mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>{cp.note}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -402,14 +479,14 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                    {items.map((w) => (
-                      <div
+                    {items.flatMap(w => w.name.split(' / ').map(name => ({ ...w, name, grouped: name !== w.name }))).map((w) => (
+                      <button type="button" aria-haspopup="dialog" onClick={() => setSelected(w.name)}
                         key={w.name}
-                        className="rounded-2xl border p-3.5 text-xs"
+                        className="cursor-pointer rounded-2xl text-left transition-shadow hover:shadow-md border p-3.5 text-xs"
                         style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                        <span className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="flex items-center gap-2">
                             <span className="flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                               <WeaponSilhouette name={w.name} />
                               {w.name}
@@ -417,7 +494,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                             <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
                               {w.category}
                             </span>
-                          </div>
+                          </span>
                           <span
                             className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-medium"
                             style={{
@@ -442,13 +519,13 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                             ) : (
                               <Minus className="h-3 w-3" />
                             )}
-                            选取率 {w.pickRate}
+                            {w.grouped && '同组'}选取率 {w.pickRate}
                           </span>
-                        </div>
-                        <p className="mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        </span>
+                        <span className="block mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                           {w.summary}
-                        </p>
-                      </div>
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -458,7 +535,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
 
           <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>TTK 排行参考与数据引用</h3>
-            <WeaponTtkTable />
+            <WeaponTtkTable open={setSelected} />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
               <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>来源致谢与标准引用</h4>
               <a href={ttkData.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent)' }}>

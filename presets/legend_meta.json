@@ -1,0 +1,457 @@
+{
+  "sourceName": "Apex Legends Status",
+  "sourceUrl": "https://apexlegendsstatus.com/game-stats/legends-pick-rates",
+  "updatedAt": "2026-12-22",
+  "ranks": [
+    {
+      "id": "overall",
+      "label": "全段位"
+    },
+    {
+      "id": "masterpred",
+      "label": "大师 / 猎杀"
+    },
+    {
+      "id": "diamond",
+      "label": "钻石"
+    },
+    {
+      "id": "platinum",
+      "label": "铂金"
+    },
+    {
+      "id": "gold",
+      "label": "黄金"
+    },
+    {
+      "id": "silver",
+      "label": "白银"
+    },
+    {
+      "id": "bronze",
+      "label": "青铜"
+    }
+  ],
+  "legends": [
+    {
+      "id": "pathfinder",
+      "nameEn": "Pathfinder",
+      "nameZh": "探路者",
+      "avatar": "legends/pathfinder.webp",
+      "pickRates": {
+        "overall": 13.8,
+        "masterpred": 20.9,
+        "diamond": 19.2,
+        "platinum": 15.4,
+        "gold": 11.4,
+        "silver": 9.9,
+        "bronze": 8.5
+      }
+    },
+    {
+      "id": "octane",
+      "nameEn": "Octane",
+      "nameZh": "动力小子",
+      "avatar": "legends/octane.webp",
+      "pickRates": {
+        "overall": 8.0,
+        "masterpred": 11.1,
+        "diamond": 7.8,
+        "platinum": 7.6,
+        "gold": 8.4,
+        "silver": 9.3,
+        "bronze": 9.7
+      }
+    },
+    {
+      "id": "mad-maggie",
+      "nameEn": "Mad Maggie",
+      "nameZh": "疯玛吉",
+      "avatar": "legends/mad-maggie.webp",
+      "pickRates": {
+        "overall": 7.6,
+        "masterpred": 6.2,
+        "diamond": 9.4,
+        "platinum": 9.3,
+        "gold": 6.9,
+        "silver": 5.3,
+        "bronze": 3.9
+      }
+    },
+    {
+      "id": "loba",
+      "nameEn": "Loba",
+      "nameZh": "罗芭",
+      "avatar": "legends/loba.webp",
+      "pickRates": {
+        "overall": 6.6,
+        "masterpred": 16.6,
+        "diamond": 11.8,
+        "platinum": 6.8,
+        "gold": 4.8,
+        "silver": 4.1,
+        "bronze": 4.2
+      }
+    },
+    {
+      "id": "wraith",
+      "nameEn": "Wraith",
+      "nameZh": "恶灵",
+      "avatar": "legends/wraith.webp",
+      "pickRates": {
+        "overall": 5.3,
+        "masterpred": 3.1,
+        "diamond": 3.6,
+        "platinum": 4.5,
+        "gold": 5.3,
+        "silver": 6.4,
+        "bronze": 6.5
+      }
+    },
+    {
+      "id": "bangalore",
+      "nameEn": "Bangalore",
+      "nameZh": "班加罗尔",
+      "avatar": "legends/bangalore.webp",
+      "pickRates": {
+        "overall": 5.3,
+        "masterpred": 3.7,
+        "diamond": 5.2,
+        "platinum": 5.3,
+        "gold": 5.0,
+        "silver": 5.2,
+        "bronze": 5.4
+      }
+    },
+    {
+      "id": "revenant",
+      "nameEn": "Revenant",
+      "nameZh": "亡灵",
+      "avatar": "legends/revenant.webp",
+      "pickRates": {
+        "overall": 5.2,
+        "masterpred": 12.2,
+        "diamond": 8.6,
+        "platinum": 5.1,
+        "gold": 4.3,
+        "silver": 4.1,
+        "bronze": 4.4
+      }
+    },
+    {
+      "id": "lifeline",
+      "nameEn": "Lifeline",
+      "nameZh": "命脉",
+      "avatar": "legends/lifeline.webp",
+      "pickRates": {
+        "overall": 5.1,
+        "masterpred": 1.4,
+        "diamond": 2.1,
+        "platinum": 4.0,
+        "gold": 6.0,
+        "silver": 6.8,
+        "bronze": 7.9
+      }
+    },
+    {
+      "id": "vantage",
+      "nameEn": "Vantage",
+      "nameZh": "万蒂奇",
+      "avatar": "legends/vantage.webp",
+      "pickRates": {
+        "overall": 3.6,
+        "masterpred": 1.6,
+        "diamond": 2.2,
+        "platinum": 4.0,
+        "gold": 4.5,
+        "silver": 3.6,
+        "bronze": 2.9
+      }
+    },
+    {
+      "id": "fuse",
+      "nameEn": "Fuse",
+      "nameZh": "暴雷",
+      "avatar": "legends/fuse.webp",
+      "pickRates": {
+        "overall": 3.5,
+        "masterpred": 0.4,
+        "diamond": 1.5,
+        "platinum": 3.3,
+        "gold": 4.6,
+        "silver": 4.6,
+        "bronze": 4.7
+      }
+    },
+    {
+      "id": "alter",
+      "nameEn": "Alter",
+      "nameZh": "变幻",
+      "avatar": "legends/alter.webp",
+      "pickRates": {
+        "overall": 3.0,
+        "masterpred": 3.2,
+        "diamond": 3.8,
+        "platinum": 3.3,
+        "gold": 2.9,
+        "silver": 2.4,
+        "bronze": 2.2
+      }
+    },
+    {
+      "id": "conduit",
+      "nameEn": "Conduit",
+      "nameZh": "导雷者",
+      "avatar": "legends/conduit.webp",
+      "pickRates": {
+        "overall": 2.9,
+        "masterpred": 1.1,
+        "diamond": 2.7,
+        "platinum": 3.1,
+        "gold": 3.0,
+        "silver": 2.7,
+        "bronze": 2.7
+      }
+    },
+    {
+      "id": "sparrow",
+      "nameEn": "Sparrow",
+      "nameZh": "Sparrow",
+      "avatar": "legends/sparrow.webp",
+      "pickRates": {
+        "overall": 2.8,
+        "masterpred": 1.5,
+        "diamond": 2.0,
+        "platinum": 2.8,
+        "gold": 3.4,
+        "silver": 3.3,
+        "bronze": 3.2
+      }
+    },
+    {
+      "id": "gibraltar",
+      "nameEn": "Gibraltar",
+      "nameZh": "直布罗陀",
+      "avatar": "legends/gibraltar.webp",
+      "pickRates": {
+        "overall": 2.8,
+        "masterpred": 2.8,
+        "diamond": 2.8,
+        "platinum": 2.7,
+        "gold": 2.6,
+        "silver": 2.4,
+        "bronze": 2.8
+      }
+    },
+    {
+      "id": "caustic",
+      "nameEn": "Caustic",
+      "nameZh": "侵蚀",
+      "avatar": "legends/caustic.webp",
+      "pickRates": {
+        "overall": 2.5,
+        "masterpred": 0.5,
+        "diamond": 1.4,
+        "platinum": 2.5,
+        "gold": 3.1,
+        "silver": 3.1,
+        "bronze": 3.2
+      }
+    },
+    {
+      "id": "axle",
+      "nameEn": "Axle",
+      "nameZh": "Axle",
+      "avatar": "legends/axle.webp",
+      "pickRates": {
+        "overall": 2.5,
+        "masterpred": 1.6,
+        "diamond": 2.6,
+        "platinum": 2.5,
+        "gold": 2.6,
+        "silver": 2.7,
+        "bronze": 2.1
+      }
+    },
+    {
+      "id": "seer",
+      "nameEn": "Seer",
+      "nameZh": "希尔",
+      "avatar": "legends/seer.webp",
+      "pickRates": {
+        "overall": 2.4,
+        "masterpred": 1.4,
+        "diamond": 2.2,
+        "platinum": 2.8,
+        "gold": 2.5,
+        "silver": 2.4,
+        "bronze": 2.5
+      }
+    },
+    {
+      "id": "valkyrie",
+      "nameEn": "Valkyrie",
+      "nameZh": "瓦尔基里",
+      "avatar": "legends/valkyrie.webp",
+      "pickRates": {
+        "overall": 2.3,
+        "masterpred": 1.2,
+        "diamond": 1.3,
+        "platinum": 1.8,
+        "gold": 2.8,
+        "silver": 3.6,
+        "bronze": 3.5
+      }
+    },
+    {
+      "id": "ash",
+      "nameEn": "Ash",
+      "nameZh": "艾什",
+      "avatar": "legends/ash.webp",
+      "pickRates": {
+        "overall": 2.2,
+        "masterpred": 0.7,
+        "diamond": 1.1,
+        "platinum": 1.9,
+        "gold": 2.6,
+        "silver": 3.3,
+        "bronze": 3.4
+      }
+    },
+    {
+      "id": "wattson",
+      "nameEn": "Wattson",
+      "nameZh": "华森",
+      "avatar": "legends/wattson.webp",
+      "pickRates": {
+        "overall": 2.0,
+        "masterpred": 0.7,
+        "diamond": 1.4,
+        "platinum": 2.2,
+        "gold": 2.1,
+        "silver": 2.0,
+        "bronze": 1.8
+      }
+    },
+    {
+      "id": "mirage",
+      "nameEn": "Mirage",
+      "nameZh": "幻象",
+      "avatar": "legends/mirage.webp",
+      "pickRates": {
+        "overall": 2.0,
+        "masterpred": 0.4,
+        "diamond": 1.0,
+        "platinum": 1.8,
+        "gold": 2.3,
+        "silver": 2.6,
+        "bronze": 2.7
+      }
+    },
+    {
+      "id": "horizon",
+      "nameEn": "Horizon",
+      "nameZh": "地平线",
+      "avatar": "legends/horizon.webp",
+      "pickRates": {
+        "overall": 1.6,
+        "masterpred": 4.2,
+        "diamond": 1.9,
+        "platinum": 1.5,
+        "gold": 1.5,
+        "silver": 1.5,
+        "bronze": 1.5
+      }
+    },
+    {
+      "id": "crypto",
+      "nameEn": "Crypto",
+      "nameZh": "密客",
+      "avatar": "legends/crypto.webp",
+      "pickRates": {
+        "overall": 1.5,
+        "masterpred": 1.6,
+        "diamond": 1.3,
+        "platinum": 1.6,
+        "gold": 1.7,
+        "silver": 1.7,
+        "bronze": 1.6
+      }
+    },
+    {
+      "id": "bloodhound",
+      "nameEn": "Bloodhound",
+      "nameZh": "寻血猎犬",
+      "avatar": "legends/bloodhound.webp",
+      "pickRates": {
+        "overall": 1.5,
+        "masterpred": 0.3,
+        "diamond": 0.4,
+        "platinum": 0.5,
+        "gold": 1.1,
+        "silver": 2.3,
+        "bronze": 3.7
+      }
+    },
+    {
+      "id": "catalyst",
+      "nameEn": "Catalyst",
+      "nameZh": "卡特莉丝",
+      "avatar": "legends/catalyst.webp",
+      "pickRates": {
+        "overall": 1.3,
+        "masterpred": 0.9,
+        "diamond": 1.2,
+        "platinum": 1.5,
+        "gold": 1.4,
+        "silver": 1.2,
+        "bronze": 1.4
+      }
+    },
+    {
+      "id": "rampart",
+      "nameEn": "Rampart",
+      "nameZh": "兰伯特",
+      "avatar": "legends/rampart.webp",
+      "pickRates": {
+        "overall": 1.2,
+        "masterpred": 0.4,
+        "diamond": 0.7,
+        "platinum": 1.0,
+        "gold": 1.4,
+        "silver": 1.8,
+        "bronze": 1.9
+      }
+    },
+    {
+      "id": "newcastle",
+      "nameEn": "Newcastle",
+      "nameZh": "纽卡斯尔",
+      "avatar": "legends/newcastle.webp",
+      "pickRates": {
+        "overall": 0.9,
+        "masterpred": 0.4,
+        "diamond": 0.5,
+        "platinum": 0.9,
+        "gold": 1.1,
+        "silver": 1.1,
+        "bronze": 1.0
+      }
+    },
+    {
+      "id": "ballistic",
+      "nameEn": "Ballistic",
+      "nameZh": "弹道",
+      "avatar": "legends/ballistic.webp",
+      "pickRates": {
+        "overall": 0.5,
+        "masterpred": 0.1,
+        "diamond": 0.3,
+        "platinum": 0.4,
+        "gold": 0.6,
+        "silver": 0.7,
+        "bronze": 0.7
+      }
+    }
+  ]
+}
