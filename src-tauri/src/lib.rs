@@ -278,6 +278,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_hardware_info,
             system_tweaks::get_system_tweaks_status,
+            system_tweaks::scan_running_bloatware,
+            system_tweaks::open_windows_setting,
             system_tweaks::apply_safe_system_tweaks,
             system_tweaks::restore_safe_system_tweaks,
             get_videoconfig_state,

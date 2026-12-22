@@ -167,3 +167,112 @@ mod windows_settings {
         })
     }
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DetectedProcessItem {
+    process_name: String,
+    category: &'static str,
+    impact: &'static str,
+    count: usize,
+    memory_mb: u64,
+    title: &'static str,
+    advice: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    setting_uri: Option<&'static str>,
+}
+
+const STARTUP: &str = "ms-settings:startupapps";
+const DVR: &str = "ms-settings:gaming-gamedvr";
+
+fn classify(process_name: &str) -> Option<DetectedProcessItem> {
+    let name = process_name.strip_suffix(".exe").unwrap_or(process_name);
+    let startup = Some(STARTUP);
+    let (title, category, impact, advice, setting_uri) = match name {
+        "360safe" | "360tray" =>
+            ("360 安全卫士", "安全工具", "medium", "将全盘扫描安排在游戏外，保留实时防护。", None),
+        "memreduct" => ("Mem Reduct", "内存清理", "high", "暂停定时清理，观察缓存重载造成的卡顿是否减少。", startup),
+        "islc" | "intelligent standby list cleaner" =>
+            ("ISLC", "内存清理", "high", "暂停自动清理待机列表，对比 1% 低帧。", startup),
+        "overwolf" => ("Overwolf", "叠加层", "medium", "关闭不用的游戏插件和自动录制。", startup),
+        "razercentral" | "razer central" | "razer synapse" | "synapse" =>
+            ("Razer Synapse", "外设", "medium", "保留按键配置，先暂停动态灯效。", startup),
+        "icue" => ("iCUE", "外设", "medium", "减少灯效同步，保留散热控制。", startup),
+        "armourycrate" | "armourycrateservice" =>
+            ("Armoury Crate", "硬件管理", "medium", "减少监控和灯效，保留风扇控制服务。", startup),
+        "wallpaper64" | "wallpaper32" =>
+            ("Wallpaper Engine", "动态壁纸", "medium", "设置全屏游戏时暂停壁纸。", startup),
+        "obs64" => ("OBS Studio", "录制", "high", "检查编码负载，避免同时开启系统后台录制。", Some(DVR)),
+        "gamebar" => ("Xbox Game Bar", "录制", "medium", "检查是否开启后台录制。", Some(DVR)),
+        "nvidia share" | "nvcontainer" | "nvidia overlay" =>
+            ("NVIDIA", "驱动与叠加层", "low", "容器运行不代表叠加层开启。按需关闭即时回放，保留驱动服务。", None),
+        "discord" => ("Discord", "语音", "medium", "在应用内分别测试游戏叠加层和硬件加速开关。", startup),
+        "chrome" | "msedge" => ("浏览器", "后台标签页", "medium", "关闭闲置标签页和视频，检查退出后后台运行选项。", startup),
+        "steamwebhelper" => ("Steam", "客户端", "low", "低优先级，先关闭商店视频和闲置窗口。", None),
+        _ => return None,
+    };
+    Some(DetectedProcessItem {
+        process_name: process_name.to_owned(),
+        category,
+        impact,
+        count: 0,
+        memory_mb: 0,
+        title,
+        advice,
+        setting_uri,
+    })
+}
+
+#[tauri::command]
+pub async fn scan_running_bloatware() -> Vec<DetectedProcessItem> {
+    let mut sys = sysinfo::System::new();
+    sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+    let mut totals = std::collections::BTreeMap::new();
+    for process in sys.processes().values() {
+        let name = process.name().to_string_lossy().to_ascii_lowercase();
+        let (count, bytes) = totals.entry(name).or_insert((0usize, 0u64));
+        *count += 1;
+        *bytes += process.memory();
+    }
+    let mut results: Vec<_> = totals.into_iter()
+        .filter_map(|(name, (count, bytes))| {
+            let mut item = classify(&name)?;
+            item.count = count;
+            item.memory_mb = bytes / (1024 * 1024);
+            Some(item)
+        })
+        .collect();
+    results.sort_by_key(|item| {
+        let priority = match item.impact {
+            "high" => 0,
+            "medium" => 1,
+            _ => 2,
+        };
+        (priority, std::cmp::Reverse(item.memory_mb))
+    });
+    results
+}
+
+#[tauri::command]
+pub fn open_windows_setting(uri: String) -> Result<(), String> {
+    #[cfg(not(windows))]
+    {
+        let _ = uri;
+        Err("仅 Windows 桌面端支持直达系统设置页".into())
+    }
+    #[cfg(windows)]
+    {
+        if !matches!(uri.as_str(),
+            "ms-settings:gaming-gamemode" | DVR | "ms-settings:display-advancedgraphics"
+            | "ms-settings:powersleep" | STARTUP | "ms-settings:windowsdefender"
+            | "ms-settings:windowsupdate"
+        ) {
+            return Err("不支持的系统设置入口".into());
+        }
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", uri.as_str()])
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("打开系统设置失败：{e}"))
+    }
+}

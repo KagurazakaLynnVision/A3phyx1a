@@ -416,6 +416,17 @@ export function saveSavedPlayers(list: SavedPlayer[]): void {
   localStorage.setItem(LS_SAVED_PLAYERS, JSON.stringify(list));
 }
 
+export interface DetectedProcessItem {
+  processName: string;
+  category: string;
+  impact: 'high' | 'medium' | 'low';
+  count: number;
+  memoryMb: number;
+  title: string;
+  advice: string;
+  settingUri?: string;
+}
+
 export interface SystemTweaksStatus {
   supported: boolean;
   hasBackup: boolean;
@@ -432,6 +443,15 @@ const previewOriginal: SystemTweaksStatus = {
 let previewTweaks = previewOriginal;
 
 export const bridge = {
+  async scanRunningBloatware(): Promise<DetectedProcessItem[]> {
+    return isTauri() ? invoke<DetectedProcessItem[]>('scan_running_bloatware') : [];
+  },
+
+  async openWindowsSetting(uri: string): Promise<void> {
+    if (!isTauri()) throw new Error('网页预览无法打开设置，请使用 Windows 桌面端');
+    await invoke('open_windows_setting', { uri });
+  },
+
   async getSystemTweaksStatus(): Promise<SystemTweaksStatus> {
     return isTauri() ? invoke<SystemTweaksStatus>('get_system_tweaks_status') : previewTweaks;
   },

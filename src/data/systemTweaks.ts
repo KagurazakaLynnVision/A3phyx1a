@@ -1,3 +1,14 @@
+export const shortcuts = {
+  game: { label: '游戏模式', uri: 'ms-settings:gaming-gamemode' },
+  capture: { label: '后台录制', uri: 'ms-settings:gaming-gamedvr' },
+  hags: { label: '显卡与 HAGS', uri: 'ms-settings:display-advancedgraphics' },
+  plan: { label: '电源与睡眠', uri: 'ms-settings:powersleep' },
+  startup: { label: '启动项管理', uri: 'ms-settings:startupapps' },
+  vbs: { label: '内核隔离安全页', uri: 'ms-settings:windowsdefender' },
+} as const;
+
+export const referenceVideo = 'https://www.bilibili.com/video/BV12JUKzeEGw';
+
 export const categories = ['电源与电压', 'Windows 与调度', 'BIOS 与内存', '延迟、外设与网络'] as const;
 
 export const verdictLabels = {
@@ -22,6 +33,8 @@ export interface SystemTweak {
   risk: 'low' | 'medium' | 'high';
   riskNote: string;
   howTo: string;
+  settingsUri?: string;
+  actionKind?: 'auto-safe' | 'settings-jump' | 'manual-guide';
   sourceUrl?: string;
   command?: 'powercfg /list';
 }
@@ -29,6 +42,8 @@ export interface SystemTweak {
 export const systemTweaks: SystemTweak[] = [
   {
     id: 'plan',
+    actionKind: 'settings-jump',
+    settingsUri: shortcuts.plan.uri,
     title: 'Windows 电源计划：卓越性能 / 高性能 / 平衡',
     category: categories[0],
     verdict: 'conditional',
@@ -43,6 +58,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'gpu',
+    actionKind: 'manual-guide',
     title: 'GPU 降压（Undervolting）',
     category: categories[0],
     verdict: 'conditional',
@@ -56,6 +72,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'pbo',
+    actionKind: 'manual-guide',
     title: 'CPU PBO2 / Curve Optimizer 降压',
     category: categories[0],
     verdict: 'risky',
@@ -68,6 +85,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'park',
+    actionKind: 'manual-guide',
     title: '禁用 CPU 核心停车 / 最小状态 100%',
     category: categories[0],
     verdict: 'controversial',
@@ -81,6 +99,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'aspm',
+    actionKind: 'manual-guide',
     title: '关闭 USB 选择性暂停 / PCIe ASPM',
     category: categories[0],
     verdict: 'conditional',
@@ -93,6 +112,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'ai-assisted-tuning',
+    actionKind: 'manual-guide',
     title: 'AI 辅助诊断与超频调校（参考社区流程）',
     category: categories[0],
     verdict: 'risky',
@@ -103,10 +123,12 @@ export const systemTweaks: SystemTweak[] = [
     risk: 'high',
     riskNote: '修改 BIOS、超频、电压或删除系统服务前必须先记录/备份原值；每次只改一项并做游戏实测与烤机稳定性验证。',
     howTo: '推荐顺序：① 先卸载无用的第三方“一键优化/内存清理”工具；② 仅用 AI 解读只读监控数据（帧时间/占用/温度），不直接复制粘贴管理员注册表或 bcdedit 脚本；③ 确认出处与回退方式后再动手。',
-    sourceUrl: 'https://www.bilibili.com/video/BV12JUKzeEGw',
+    sourceUrl: referenceVideo,
   },
   {
     id: 'hags',
+    actionKind: 'settings-jump',
+    settingsUri: shortcuts.hags.uri,
     title: '硬件加速 GPU 计划（HAGS）',
     category: categories[1],
     verdict: 'conditional',
@@ -119,6 +141,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'game',
+    actionKind: 'auto-safe',
     title: 'Windows 游戏模式（Game Mode）',
     category: categories[1],
     verdict: 'conditional',
@@ -131,6 +154,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'fso',
+    actionKind: 'manual-guide',
     title: '禁用全屏优化（FSO）',
     category: categories[1],
     verdict: 'controversial',
@@ -144,6 +168,8 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'vbs',
+    actionKind: 'settings-jump',
+    settingsUri: shortcuts.vbs.uri,
     title: '内核隔离 / VBS（Memory Integrity）',
     category: categories[1],
     verdict: 'risky',
@@ -156,6 +182,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'mpo',
+    actionKind: 'manual-guide',
     title: '禁用 MPO（Multi-Plane Overlay）',
     category: categories[1],
     verdict: 'controversial',
@@ -168,6 +195,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'capture',
+    actionKind: 'auto-safe',
     title: '关闭 Xbox Game Bar 后台录制',
     category: categories[1],
     verdict: 'effective',
@@ -180,6 +208,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'xmp',
+    actionKind: 'manual-guide',
     title: '开启 XMP / EXPO 内存超频',
     category: categories[2],
     verdict: 'conditional',
@@ -192,6 +221,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'bar',
+    actionKind: 'manual-guide',
     title: 'Resizable BAR / SAM',
     category: categories[2],
     verdict: 'conditional',
@@ -204,6 +234,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'smt',
+    actionKind: 'manual-guide',
     title: '关闭超线程（SMT / Hyper-Threading）',
     category: categories[2],
     verdict: 'controversial',
@@ -216,6 +247,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'reflex',
+    actionKind: 'manual-guide',
     title: 'G-Sync/FreeSync + Reflex 限帧组合',
     category: categories[3],
     verdict: 'effective',
@@ -229,6 +261,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'mouse',
+    actionKind: 'manual-guide',
     title: '4K / 8K 鼠标轮询率',
     category: categories[3],
     verdict: 'conditional',
@@ -241,6 +274,8 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'timer',
+    actionKind: 'settings-jump',
+    settingsUri: shortcuts.startup.uri,
     title: 'HPET / bcdedit 计时器与 ISLC',
     category: categories[3],
     verdict: 'placebo',
@@ -253,6 +288,7 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'nic',
+    actionKind: 'manual-guide',
     title: '网卡节能关闭 vs TCPNoDelay',
     category: categories[3],
     verdict: 'placebo',
@@ -265,6 +301,8 @@ export const systemTweaks: SystemTweak[] = [
   },
   {
     id: 'ram',
+    actionKind: 'settings-jump',
+    settingsUri: shortcuts.startup.uri,
     title: '一键清理内存 / 禁用 SysMain',
     category: categories[3],
     verdict: 'placebo',
