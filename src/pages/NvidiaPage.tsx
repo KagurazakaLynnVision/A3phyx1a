@@ -173,10 +173,13 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
                 {guide.title}
               </h3>
               <span
-                className="rounded-full px-2.5 py-0.5 text-[10.5px] font-medium"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                style={{
+                  backgroundColor: guide.id === 'display_scaling' ? 'var(--danger-soft)' : 'var(--warning-soft)',
+                  color: guide.id === 'display_scaling' ? 'var(--danger)' : 'var(--warning)',
+                }}
               >
-                {guide.badge}
+                {guide.id === 'display_scaling' ? '需 N 卡控制面板手动确认' : '需游戏内手动设置'}
               </span>
             </div>
             <ol className="space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "noname",
+    "name": "无名 · iHateTheWorld",
+    "tag": "置顶 · B站",
+    "region": "CN",
+    "sourceLabel": "置顶动态 1048231075476668425",
+    "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
+    "verifiedDate": "2026-12-22",
+    "peripherals": {
+      "mouse": "Finalmouse 霜主 S v4 pro 搬板 (8kHz)",
+      "mousepad": "空翎 / 雾雨 (脚贴: 雾雨 simo)",
+      "keyboard": "Wooting v2 (全八宝轴展会限定)",
+      "monitor": "索尼 M10S 一代 (27寸模式)",
+      "headset": "森海塞尔 HD 490 Pro + DX5 II / 水月雨 Blessing 3",
+      "updatedAt": "2026-12-22"
+    },
+    "autoApply": {
+      "videoPresetId": "noname",
+      "resolutionLabel": "1920×1440 (4:3 拉伸)",
+      "fov": 116,
+      "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +mat_letterbox_aspect_min 1.0 +cl_fovScale \"1.632500\" -no_render_on_input_thread",
+      "hasCustomKeybinds": true,
+      "hasNvidiaPreset": true
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI / 回报率", "value": "1600 DPI / 8000Hz", "pathHint": "鼠标官方驱动", "note": "仅参考，请按自己的鼠标与手感微调" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "0.82（视频期曾为 0.89）", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度", "note": "软件不自动覆盖灵敏度，请进游戏手动输入" },
+      { "category": "游戏内设置", "label": "开镜灵敏度 / 开镜模式", "value": "全 1.0 · 长按开镜", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "鼠标加速 / 反转 / 锁窗 / 灯光", "value": "全部 Off", "pathHint": "设置 → 鼠标/键盘" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强（或已开启）", "pathHint": "设置 → 视频 → NVIDIA Reflex" },
+      { "category": "游戏内设置", "label": "准心颜色（如未用启动项）", "value": "28 234 255", "pathHint": "设置 → 游戏玩法 → 准星 → 自定义" },
+      { "category": "游戏内设置", "label": "音频混音 / 声道 / 音量", "value": "Focused / Stereo / 6%", "pathHint": "设置 → 音频" },
+      { "category": "游戏内设置", "label": "色盲模式", "value": "按个人视感选择（Tritanopia 常见）", "pathHint": "设置 → 游戏玩法 → 色盲模式" },
+      { "category": "N卡控制面板", "label": "显示器缩放与覆盖缩放", "value": "全屏 · 显示器 · 勾选覆盖", "pathHint": "NVIDIA 控制面板 → 调整桌面尺寸和位置", "note": "笔记本混合输出可能无此项，软件不强改注册表" }
+    ]
+  },
+  {
+    "id": "faide",
+    "name": "Faide",
+    "tag": "海外身法参考",
+    "region": "NA",
+    "sourceLabel": "ProSettings / 直播公开参数",
+    "sourceUrl": "https://prosettings.net/players/faide/",
+    "verifiedDate": "2026-12-22",
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "1600 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.5", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
+      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" },
+      { "category": "游戏内设置", "label": "视野 (FOV)", "value": "110", "pathHint": "设置 → 视频 → 视野范围" }
+    ]
+  },
+  {
+    "id": "imperialhal",
+    "name": "ImperialHal",
+    "tag": "ALGS 冠军参考",
+    "region": "NA",
+    "sourceLabel": "ProSettings / 公开赛事参数",
+    "sourceUrl": "https://prosettings.net/players/imperialhal/",
+    "verifiedDate": "2026-12-22",
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "-novid +fps_max 0",
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "400 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "2.0", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
+      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" }
+    ]
+  },
+  {
+    "id": "yukaf",
+    "name": "YukaF",
+    "tag": "日本身法参考",
+    "region": "APAC-N",
+    "sourceLabel": "ProSettings / 公开参数",
+    "sourceUrl": "https://prosettings.net/players/yukaf/",
+    "verifiedDate": "2026-12-22",
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1080 (16:9)",
+      "fov": 110,
+      "launchOptions": "-novid +fps_max 0 +cl_showpos 1",
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      { "category": "鼠标驱动", "label": "鼠标 DPI", "value": "800 DPI", "pathHint": "鼠标官方驱动" },
+      { "category": "游戏内设置", "label": "鼠标灵敏度", "value": "1.8", "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度" },
+      { "category": "游戏内设置", "label": "开镜灵敏度", "value": "1.0", "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度" },
+      { "category": "游戏内设置", "label": "NVIDIA Reflex 低延迟", "value": "已开启 + 增强", "pathHint": "设置 → 视频" }
+    ]
+  }
+]

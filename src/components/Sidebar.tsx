@@ -10,15 +10,21 @@ import {
   Moon,
   Sparkles,
   Keyboard,
+  Users,
+  Database,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
+import { PlayerPresetProfile } from '../data/playerPresets';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'maps' | 'stats' | 'nvidia';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'maps' | 'stats' | 'nvidia';
 
 interface SidebarProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
   onOpenSettings: () => void;
+  playerPresets: PlayerPresetProfile[];
+  activePlayerId: string;
+  onSelectPlayer: (id: string) => void;
   onApplyNonameVisuals: () => void;
   applyingVisuals: boolean;
   onApplyNonameKeybinds: () => void;
@@ -33,6 +39,7 @@ const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[]
   { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
   { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
   { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
+  { id: 'prodb', label: '主播数据库', desc: '液体百科外设与参数', icon: Database },
   { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
   { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
   { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
@@ -42,6 +49,9 @@ export function Sidebar({
   active,
   onSelect,
   onOpenSettings,
+  playerPresets,
+  activePlayerId,
+  onSelectPlayer,
   onApplyNonameVisuals,
   applyingVisuals,
   onApplyNonameKeybinds,
@@ -82,8 +92,28 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Split one-click NoName actions */}
+      {/* Player / Pro Preset selector + Split one-click actions */}
       <div className="mb-4 flex flex-col gap-2">
+        <div
+          className="flex items-center gap-2 rounded-2xl border px-3 py-1.5"
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)' }}
+        >
+          <Users className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <select
+            value={activePlayerId}
+            onChange={(e) => onSelectPlayer(e.target.value)}
+            aria-label="选择主播预设"
+            className="w-full cursor-pointer bg-transparent text-xs font-medium outline-none"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {playerPresets.map((p) => (
+              <option key={p.id} value={p.id} style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}>
+                {p.name} ({p.tag})
+              </option>
+            ))}
+          </select>
+        </div>
+
         <button
           type="button"
           onClick={onApplyNonameVisuals}

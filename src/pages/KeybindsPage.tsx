@@ -149,10 +149,21 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
       {/* File location & backup history */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="gemini-surface rounded-3xl p-5">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-            <Mouse className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-            基础鼠标设置（游戏内顶部栏）
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <Mouse className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+              基础鼠标设置（游戏内顶部栏）
+            </span>
+            <span
+              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+            >
+              需游戏内手动设置
+            </span>
           </div>
+          <p className="mb-2.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            「一键切换无名键位」仅修改 <code className="font-mono">settings.cfg</code> 按键绑定，<strong>不会覆盖</strong>灵敏度、DPI 或音量，以下项目请进游戏/鼠标驱动手动确认。
+          </p>
           <div className="space-y-2">
             {NONAME_MOUSE_SETTINGS.map((ms) => (
               <div key={ms.labelEn} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
@@ -272,9 +283,17 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
 
       {/* Audio reference card */}
       <div className="gemini-surface rounded-3xl p-5">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-          <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-          视频开头音频设置参考（纯展示，不覆盖你的音量）
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+            视频开头音频设置参考（纯展示，不覆盖你的音量）
+          </span>
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+          >
+            需游戏内手动设置
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {NONAME_AUDIO_REFERENCE.map((a) => (

@@ -2,19 +2,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { SettingsModal } from './components/SettingsModal';
+import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 import { KeybindsPage } from './pages/KeybindsPage';
+import { ProDatabasePage } from './pages/ProDatabasePage';
 import { MapServerPage } from './pages/MapServerPage';
 import { StatsTrackerPage } from './pages/StatsTrackerPage';
 import { NvidiaPage } from './pages/NvidiaPage';
 import { useTheme } from './hooks/useTheme';
 import { AppSettings, RemotePresetInfo, bridge, loadSettings, saveSettings } from './lib/tauriBridge';
-import { NONAME_BASE_CONFIG } from './data/videoPresets';
+import { NONAME_BASE_CONFIG, VIDEO_PRESETS } from './data/videoPresets';
 import { buildLaunchOptionsString, createNonameLaunchState } from './data/launchOptions';
 import { generateNipXml } from './data/nvidiaPresets';
 import { NONAME_KEYBINDS, buildKeybindPatchEntries } from './data/keybindPresets';
+import {
+  PlayerPresetProfile,
+  loadActivePlayerId,
+  loadAllPlayerPresets,
+  loadCustomPlayerPresets,
+  saveActivePlayerId,
+  saveCustomPlayerPresets,
+} from './data/playerPresets';
 
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick } = useTheme();
@@ -27,6 +37,10 @@ export function App() {
   const [applyingKeybinds, setApplyingKeybinds] = useState(false);
   const [visualSyncVersion, setVisualSyncVersion] = useState(0);
   const [keybindSyncVersion, setKeybindSyncVersion] = useState(0);
+  const [playerPresets, setPlayerPresets] = useState<PlayerPresetProfile[]>(() => loadAllPlayerPresets());
+  const [activePlayerId, setActivePlayerId] = useState<string>(() => loadActivePlayerId());
+
+  const activePlayer = playerPresets.find((p) => p.id === activePlayerId) ?? playerPresets[0];
 
   const pushToast = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -45,13 +59,42 @@ export function App() {
     saveSettings(next);
   };
 
+  const handleSelectPlayer = (id: string) => {
+    setActivePlayerId(id);
+    saveActivePlayerId(id);
+    const target = playerPresets.find((p) => p.id === id);
+    if (target) {
+      pushToast(`已切换参考预设：${target.name}（可展开顶部黄色清单查看需游戏内手调项）`, 'info');
+    }
+  };
+
+  const handleImportPlayerPreset = (profile: PlayerPresetProfile) => {
+    const custom = loadCustomPlayerPresets().filter((p) => p.id !== profile.id);
+    const nextCustom = [profile, ...custom];
+    saveCustomPlayerPresets(nextCustom);
+    setPlayerPresets(loadAllPlayerPresets());
+    setActivePlayerId(profile.id);
+    saveActivePlayerId(profile.id);
+  };
+
+  const handleSelectReferenceProfile = (profile: PlayerPresetProfile) => {
+    if (profile.id.startsWith('lp_')) {
+      handleImportPlayerPreset(profile);
+      return;
+    }
+    setActivePlayerId(profile.id);
+    saveActivePlayerId(profile.id);
+  };
+
   const handleApplyNonameVisuals = useCallback(async () => {
     setApplyingVisuals(true);
     const done: string[] = [];
     const notes: string[] = [];
+    const videoPreset =
+      VIDEO_PRESETS.find((p) => p.id === activePlayer.autoApply.videoPresetId)?.config ?? NONAME_BASE_CONFIG;
 
     try {
-      await bridge.applyVideoConfig(NONAME_BASE_CONFIG, true, true);
+      await bridge.applyVideoConfig(videoPreset, true, true);
       done.push('画质 CFG（已备份+锁只读）');
     } catch {
       notes.push('画质 CFG 写入失败');
@@ -59,19 +102,24 @@ export function App() {
 
     try {
       const steamRes = await bridge.listSteamAccounts();
-      const nonameCmd = buildLaunchOptionsString(createNonameLaunchState());
+      const targetCmd =
+        activePlayer.id === 'noname'
+          ? buildLaunchOptionsString(createNonameLaunchState())
+          : activePlayer.autoApply.launchOptions;
       const targetId = steamRes.accounts[0]?.steamId3 ?? 'demo';
-      await bridge.applySteamLaunchOptions(targetId, nonameCmd, false);
+      await bridge.applySteamLaunchOptions(targetId, targetCmd, false);
       done.push('Steam 启动项');
     } catch {
       notes.push('Steam 启动项未写入');
     }
 
-    try {
-      await bridge.applyNvidiaPreset('noname', generateNipXml('noname'));
-      done.push('N 卡 14 项');
-    } catch {
-      notes.push('N 卡需导出 .nip 手动导入');
+    if (activePlayer.autoApply.hasNvidiaPreset) {
+      try {
+        await bridge.applyNvidiaPreset('noname', generateNipXml('noname'));
+        done.push('N 卡 14 项');
+      } catch {
+        notes.push('N 卡需导出 .nip 手动导入');
+      }
     }
 
     setVisualSyncVersion((v) => v + 1);
@@ -79,13 +127,13 @@ export function App() {
 
     if (done.length > 0) {
       pushToast(
-        `已一键切换无名画面设置：${done.join(' / ')}${notes.length ? `（${notes.join('，')}）` : ''}`,
+        `已切换「${activePlayer.name}」画面设置：${done.join(' / ')}${notes.length ? `（${notes.join('，')}）` : ''}`,
         notes.length ? 'info' : 'success'
       );
     } else {
       pushToast(`切换失败：${notes.join('，')}`, 'warning');
     }
-  }, [pushToast]);
+  }, [activePlayer, pushToast]);
 
   const handleApplyNonameKeybinds = useCallback(async () => {
     setApplyingKeybinds(true);
@@ -106,6 +154,9 @@ export function App() {
         active={activeTab}
         onSelect={setActiveTab}
         onOpenSettings={() => setSettingsOpen(true)}
+        playerPresets={playerPresets}
+        activePlayerId={activePlayer.id}
+        onSelectPlayer={handleSelectPlayer}
         onApplyNonameVisuals={handleApplyNonameVisuals}
         applyingVisuals={applyingVisuals}
         onApplyNonameKeybinds={handleApplyNonameKeybinds}
@@ -117,7 +168,10 @@ export function App() {
       />
 
       <main className="flex-1 overflow-y-auto px-6 py-7 lg:px-10">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-5xl space-y-5">
+          {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds' || activeTab === 'nvidia') && (
+            <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
+          )}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -129,6 +183,13 @@ export function App() {
               {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
               {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
               {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
+              {activeTab === 'prodb' && (
+                <ProDatabasePage
+                  activePlayerId={activePlayer.id}
+                  onSelectAsReference={handleSelectReferenceProfile}
+                  onToast={pushToast}
+                />
+              )}
               {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
               {activeTab === 'stats' && (
                 <StatsTrackerPage settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
@@ -149,6 +210,8 @@ export function App() {
         onToast={pushToast}
         remotePreset={remotePreset}
         onRemotePresetChange={setRemotePreset}
+        activePlayer={activePlayer}
+        onImportPlayerPreset={handleImportPlayerPreset}
       />
 
       <ToastContainer toasts={toasts} />

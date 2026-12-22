@@ -1,0 +1,110 @@
+import builtInPlayers from '../../presets/players.json';
+import { VideoPresetId } from './videoPresets';
+
+export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板';
+
+export interface ManualSettingItem {
+  category: ManualSettingCategory;
+  label: string;
+  value: string;
+  pathHint: string;
+  note?: string;
+}
+
+export interface PlayerPeripherals {
+  mouse?: string;
+  mousepad?: string;
+  keyboard?: string;
+  monitor?: string;
+  headset?: string;
+  controller?: string;
+  resolution?: string;
+  updatedAt?: string;
+}
+
+export interface PlayerPresetProfile {
+  id: string;
+  name: string;
+  tag: string;
+  region: string;
+  sourceLabel: string;
+  sourceUrl?: string;
+  verifiedDate: string;
+  isCustom?: boolean;
+  peripherals?: PlayerPeripherals;
+  autoApply: {
+    videoPresetId: VideoPresetId;
+    resolutionLabel: string;
+    fov: number;
+    launchOptions: string;
+    hasCustomKeybinds: boolean;
+    hasNvidiaPreset: boolean;
+  };
+  manualInGame: ManualSettingItem[];
+}
+
+const LS_CUSTOM_PLAYERS = 'apex-studio-custom-player-presets';
+const LS_ACTIVE_PLAYER = 'apex-studio-active-player-id';
+
+export const BUILTIN_PLAYER_PRESETS: PlayerPresetProfile[] = builtInPlayers as PlayerPresetProfile[];
+
+export function loadCustomPlayerPresets(): PlayerPresetProfile[] {
+  try {
+    const raw = localStorage.getItem(LS_CUSTOM_PLAYERS);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPlayerPresets(list: PlayerPresetProfile[]): void {
+  localStorage.setItem(LS_CUSTOM_PLAYERS, JSON.stringify(list));
+}
+
+export function loadAllPlayerPresets(): PlayerPresetProfile[] {
+  return [...BUILTIN_PLAYER_PRESETS, ...loadCustomPlayerPresets()];
+}
+
+export function loadActivePlayerId(): string {
+  return localStorage.getItem(LS_ACTIVE_PLAYER) || 'noname';
+}
+
+export function saveActivePlayerId(id: string): void {
+  localStorage.setItem(LS_ACTIVE_PLAYER, id);
+}
+
+export function exportPresetJson(profile: PlayerPresetProfile): string {
+  return JSON.stringify(profile, null, 2);
+}
+
+export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
+  const data = JSON.parse(raw) as Partial<PlayerPresetProfile>;
+  if (!data || typeof data.name !== 'string' || !data.name.trim()) {
+    throw new Error('预设 JSON 缺少有效的 name 字段');
+  }
+  const safeId =
+    typeof data.id === 'string' && data.id.trim()
+      ? data.id.trim()
+      : `custom_${Date.now()}`;
+  return {
+    id: safeId,
+    name: data.name.trim(),
+    tag: typeof data.tag === 'string' && data.tag.trim() ? data.tag.trim() : '社区导入',
+    region: typeof data.region === 'string' && data.region.trim() ? data.region.trim() : 'CUSTOM',
+    sourceLabel: typeof data.sourceLabel === 'string' ? data.sourceLabel : '用户导入预设',
+    sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : undefined,
+    verifiedDate: typeof data.verifiedDate === 'string' ? data.verifiedDate : new Date().toISOString().slice(0, 10),
+    isCustom: true,
+    autoApply: {
+      videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || 'ultra_low_skin',
+      resolutionLabel: data.autoApply?.resolutionLabel || '1920×1080 (16:9)',
+      fov: Number(data.autoApply?.fov) || 110,
+      launchOptions: data.autoApply?.launchOptions || '-novid +fps_max 0',
+      hasCustomKeybinds: Boolean(data.autoApply?.hasCustomKeybinds),
+      hasNvidiaPreset: Boolean(data.autoApply?.hasNvidiaPreset),
+    },
+    manualInGame: Array.isArray(data.manualInGame) ? data.manualInGame : [],
+  };
+}

@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, RefreshCw, Sun, Moon, Monitor, Clock, ExternalLink, Heart } from 'lucide-react';
+import { X, RefreshCw, Sun, Moon, Monitor, Clock, ExternalLink, Heart, Download, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { ThemeMode } from '../hooks/useTheme';
 import { AppSettings, RemotePresetInfo, bridge } from '../lib/tauriBridge';
+import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
 
 interface SettingsModalProps {
   open: boolean;
@@ -14,6 +15,8 @@ interface SettingsModalProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   remotePreset: RemotePresetInfo | null;
   onRemotePresetChange: (info: RemotePresetInfo) => void;
+  activePlayer: PlayerPresetProfile;
+  onImportPlayerPreset: (profile: PlayerPresetProfile) => void;
 }
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [
@@ -33,9 +36,38 @@ export function SettingsModal({
   onToast,
   remotePreset,
   onRemotePresetChange,
+  activePlayer,
+  onImportPlayerPreset,
 }: SettingsModalProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [checking, setChecking] = useState(false);
+
+  const handleExportPreset = () => {
+    const json = exportPresetJson(activePlayer);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apex_preset_${activePlayer.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onToast(`已导出预设：${a.download}`, 'success');
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const profile = parseImportedPresetJson(text);
+      onImportPlayerPreset(profile);
+      onToast(`已导入社区预设：${profile.name}`, 'success');
+    } catch (err) {
+      onToast(`导入失败：${String(err)}`, 'warning');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const handleSave = () => {
     onSaveSettings(draft);
@@ -200,6 +232,35 @@ export function SettingsModal({
                   color: 'var(--text-secondary)',
                 }}
               />
+            </section>
+
+            {/* Community Player Preset Import / Export */}
+            <section className="mb-6 rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
+              <div className="mb-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                社区主播预设导入 / 导出（.json）
+              </div>
+              <p className="mb-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                针对直播间滚动文字、没有公开 API 的主播，社区玩家可手动整理成 <code className="font-mono">.json</code> 文件相互分享并一键导入侧边栏预设库。
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportPreset}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  导出当前预设 ({activePlayer.id})
+                </button>
+                <label
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  导入 .json 预设
+                  <input type="file" accept=".json,application/json" onChange={handleImportFile} className="hidden" />
+                </label>
+              </div>
             </section>
 
             {/* Attribution */}
