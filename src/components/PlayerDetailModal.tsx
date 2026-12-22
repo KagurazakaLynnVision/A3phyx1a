@@ -92,6 +92,33 @@ function buildCitation(
   return `[${title}](${url}) — ${publisher} (${updatedAt || accessIso})`;
 }
 
+function getStalenessBadge(dateStr: string): { label: string; color: string; bg: string } | null {
+  const m = (dateStr || '').match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+  if (!m) return null;
+  const ts = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3] || '1'));
+  const days = Math.floor((Date.now() - ts) / 86_400_000);
+  if (!Number.isFinite(days) || days < 0) return null;
+  if (days >= 365) {
+    return {
+      label: `距今约 ${Math.floor(days / 365)} 年 · 数据较旧`,
+      color: 'var(--danger)',
+      bg: 'var(--danger-soft)',
+    };
+  }
+  if (days >= 180) {
+    return {
+      label: `距今约 ${Math.floor(days / 30)} 个月 · 请核验`,
+      color: 'var(--warning)',
+      bg: 'var(--warning-soft)',
+    };
+  }
+  return {
+    label: '近期核验',
+    color: 'var(--success)',
+    bg: 'var(--success-soft)',
+  };
+}
+
 export function PlayerDetailModal({
   target,
   onClose,
@@ -144,7 +171,7 @@ export function PlayerDetailModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[28px] p-5 sm:p-6"
+            className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-[28px] p-5 sm:p-6"
           >
             {(() => {
               const isDyn = target.kind === 'dynamic';
@@ -256,7 +283,7 @@ export function PlayerDetailModal({
               const tocItems: Array<{ id: string; num: string; label: string }> = [
                 { id: 'wiki-settings', num: '1', label: '游戏设置与灵敏度' },
               ];
-              if (isDyn) tocItems.push({ id: 'wiki-launch', num: '2', label: 'Steam 启动项与预设' });
+              if (isDyn) tocItems.push({ id: 'wiki-launch', num: String(tocItems.length + 1), label: 'Steam 启动项与预设' });
               if (isDyn && target.profile.history && target.profile.history.length > 0) {
                 tocItems.push({ id: 'wiki-history', num: String(tocItems.length + 1), label: '历史设置存档' });
               }
@@ -265,6 +292,14 @@ export function PlayerDetailModal({
                 tocItems.push({ id: 'wiki-manual', num: String(tocItems.length + 1), label: '游戏内手调项清单' });
               }
               tocItems.push({ id: 'wiki-refs', num: String(tocItems.length + 1), label: '参考资料与引用' });
+
+              const secNum = (id: string) => tocItems.find((i) => i.id === id)?.num ?? '';
+              const sourceShort = isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia';
+              const gearDate = isDyn
+                ? target.profile.peripherals?.updatedAt || updatedAt
+                : target.entry.hardwareUpdated || updatedAt;
+              const settingsFresh = getStalenessBadge(updatedAt);
+              const gearFresh = getStalenessBadge(gearDate);
 
               const citationText = buildCitation(
                 citeFormat,
@@ -412,22 +447,38 @@ export function PlayerDetailModal({
 
                       {/* 1. Settings & Sensitivity */}
                       <section id="wiki-settings" className="scroll-mt-4">
-                        <h3
-                          className="mb-3 border-b pb-1.5 text-sm font-semibold"
-                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                        >
-                          1. 游戏设置与灵敏度
-                          {refs[0] && (
-                            <button
-                              type="button"
-                              onClick={() => scrollToSection('wiki-refs')}
-                              className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
-                              style={{ color: 'var(--accent-text)' }}
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            {secNum('wiki-settings')}. 游戏设置与灵敏度
+                            {refs[0] && (
+                              <button
+                                type="button"
+                                onClick={() => scrollToSection('wiki-refs')}
+                                className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                style={{ color: 'var(--accent-text)' }}
+                              >
+                                [{refs[0].num}]
+                              </button>
+                            )}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
                             >
-                              [{refs[0].num}]
-                            </button>
-                          )}
-                        </h3>
+                              <Calendar className="h-3 w-3 opacity-70" />
+                              {sourceShort} · {updatedAt}
+                            </span>
+                            {settingsFresh && (
+                              <span
+                                className="rounded-full px-2 py-0.5 font-medium"
+                                style={{ backgroundColor: settingsFresh.bg, color: settingsFresh.color }}
+                              >
+                                {settingsFresh.label}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                         {statCells.length > 0 ? (
                           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                             {statCells.map((cell) => (
@@ -484,13 +535,19 @@ export function PlayerDetailModal({
                       {/* 2. Launch options */}
                       {isDyn && (
                         <section id="wiki-launch" className="scroll-mt-4">
-                          <h3
-                            className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
-                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                          >
-                            <Terminal className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                            2. Steam 启动项与预设信息
-                          </h3>
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                            <h3 className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                              <Terminal className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                              {secNum('wiki-launch')}. Steam 启动项与预设信息
+                            </h3>
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px]"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
+                            >
+                              <Calendar className="h-3 w-3 opacity-70" />
+                              核验于 {updatedAt}
+                            </span>
+                          </div>
                           <div className="rounded-2xl border p-4" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -551,7 +608,7 @@ export function PlayerDetailModal({
                             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                           >
                             <History className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                            历史设置存档（按采集时间）
+                            {secNum('wiki-history')}. 历史设置存档（按采集时间）
                           </h3>
                           <div className="space-y-2">
                             {target.profile.history.map((snap, idx) => {
@@ -613,12 +670,28 @@ export function PlayerDetailModal({
 
                       {/* 4. Peripherals */}
                       <section id="wiki-gear" className="scroll-mt-4">
-                        <h3
-                          className="mb-3 border-b pb-1.5 text-sm font-semibold"
-                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                        >
-                          外设与硬件
-                        </h3>
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            {secNum('wiki-gear')}. 外设与硬件
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono"
+                              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                            >
+                              <Calendar className="h-3 w-3 opacity-70" />
+                              {sourceShort} · {gearDate}
+                            </span>
+                            {gearFresh && (
+                              <span
+                                className="rounded-full px-2 py-0.5 font-medium"
+                                style={{ backgroundColor: gearFresh.bg, color: gearFresh.color }}
+                              >
+                                {gearFresh.label}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                         {peripheralRows.length > 0 ? (
                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {peripheralRows.map((row) => {
@@ -682,7 +755,7 @@ export function PlayerDetailModal({
                             className="mb-3 border-b pb-1.5 text-sm font-semibold"
                             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                           >
-                            游戏内 / 驱动手调项完整清单
+                            {secNum('wiki-manual')}. 游戏内 / 驱动手调项完整清单
                           </h3>
                           <div className="divide-y rounded-2xl border" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
                             {target.profile.manualInGame.map((item, idx) => (
@@ -720,7 +793,7 @@ export function PlayerDetailModal({
                           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                         >
                           <Quote className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                          参考资料与引用格式
+                          {secNum('wiki-refs')}. 参考资料与引用格式
                         </h3>
 
                         {refs.length > 0 && (
@@ -796,7 +869,7 @@ export function PlayerDetailModal({
                     </div>
 
                     {/* RIGHT: Liquipedia-style Infobox */}
-                    <aside className="self-start lg:sticky lg:top-0">
+                    <aside className="min-w-0 self-start lg:sticky lg:top-0">
                       <div
                         className="overflow-hidden rounded-2xl border text-xs"
                         style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card-subtle)' }}
