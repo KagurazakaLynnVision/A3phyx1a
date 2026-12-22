@@ -1,0 +1,558 @@
+import { invoke } from '@tauri-apps/api/core';
+import nonamePresetJson from '../../presets/noname.json';
+import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
+
+export interface VideoConfigState {
+  path: string;
+  exists: boolean;
+  readOnly: boolean;
+  hasInitialBackup: boolean;
+  backups: string[];
+  config: VideoConfigMap;
+}
+
+export interface SteamAccount {
+  steamId3: string;
+  personaName: string;
+  vdfPath: string;
+  launchOptions: string;
+}
+
+export interface MapRotationEntry {
+  mode: string;
+  currentMap: string;
+  currentMapEn: string;
+  nextMap: string;
+  nextMapEn: string;
+  remainingSeconds: number;
+}
+
+export interface ServerStatusEntry {
+  region: string;
+  group: 'EA 登录' | 'Apex 匹配' | '跨平台' | '社区区服';
+  status: 'UP' | 'SLOW' | 'DOWN';
+  responseTimeMs: number;
+}
+
+export interface PlayerTracker {
+  name: string;
+  value: number;
+}
+
+export interface PlayerSnapshot {
+  id?: number;
+  uid: string;
+  name: string;
+  platform: 'PC' | 'PS4' | 'X1' | 'SWITCH';
+  level: number;
+  rankName: string;
+  rankDiv: number;
+  rp: number;
+  rpDelta: number;
+  state: 'offline' | 'lobby' | 'inMatch';
+  selectedLegend: string;
+  trackers: PlayerTracker[];
+  mapName?: string;
+  timestamp: string;
+}
+
+export interface MatchRecord {
+  id: number;
+  timestamp: string;
+  mapName: string;
+  legend: string;
+  rpBefore: number;
+  rpAfter: number;
+  rpDelta: number;
+  killsDelta?: number;
+  damageDelta?: number;
+}
+
+export interface NvidiaStatus {
+  isNvidia: boolean;
+  gpuName: string;
+  driverVersion: string;
+  inspectorAvailable: boolean;
+  hasBackup: boolean;
+  activeMode: 'unknown' | 'default' | 'noname';
+}
+
+export interface AppSettings {
+  alsApiKey: string;
+  workerUrl: string;
+  presetSyncUrl: string;
+  autoTrackEnabled: boolean;
+  autoTrackIntervalSec: number;
+}
+
+export interface RemotePresetInfo {
+  version: string;
+  updatedAt: string;
+  author: string;
+  launchOptions: string;
+  fov: number;
+  resolution: string;
+  crosshair: { r: number; g: number; b: number };
+  hasUpdate: boolean;
+}
+
+export const isTauri = (): boolean =>
+  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+const LS_VIDEOCFG = 'apex-studio-mock-videocfg';
+const LS_READONLY = 'apex-studio-mock-readonly';
+const LS_BACKUP = 'apex-studio-mock-videocfg-backup';
+const LS_STEAM = 'apex-studio-mock-steam';
+const LS_SETTINGS = 'apex-studio-settings';
+const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
+const LS_HISTORY = 'apex-studio-mock-match-history';
+const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
+
+const MAP_CN: Record<string, string> = {
+  "World's Edge": '世界尽头',
+  'Storm Point': '风暴点',
+  'Olympus': '奥林匹斯',
+  'Broken Moon': '破碎月球',
+  "Kings Canyon": '诸王峡谷',
+  'E-District': '电流区',
+  'Skull Town': '骷髅镇',
+  'Habitat 4': '栖息地 4',
+  'Wattsons Pylon': '沃特森塔',
+};
+
+const RANK_CN: Record<string, string> = {
+  Rookie: '菜鸟',
+  Bronze: '青铜',
+  Silver: '白银',
+  Gold: '黄金',
+  Platinum: '铂金',
+  Diamond: '钻石',
+  Master: '大师',
+  'Apex Predator': '猎杀者',
+};
+
+export function translateMap(en: string): string {
+  return MAP_CN[en] ?? en;
+}
+
+export function translateRank(en: string): string {
+  return RANK_CN[en] ?? en;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  alsApiKey: '',
+  workerUrl: '',
+  presetSyncUrl: 'https://raw.githubusercontent.com/your-org/apex-studio/main/presets/noname.json',
+  autoTrackEnabled: true,
+  autoTrackIntervalSec: 45,
+};
+
+export function loadSettings(): AppSettings {
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS);
+    if (!raw) return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export function saveSettings(next: AppSettings): void {
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(next));
+}
+
+export const DEFAULT_MATCH_HISTORY: MatchRecord[] = [
+  { id: 1, timestamp: '12-21 19:15', mapName: '电流区', legend: '艾什', rpBefore: 9820, rpAfter: 9884, rpDelta: 64, killsDelta: 3, damageDelta: 1120 },
+  { id: 2, timestamp: '12-21 19:42', mapName: '电流区', legend: '艾什', rpBefore: 9884, rpAfter: 9844, rpDelta: -40, killsDelta: 0, damageDelta: 310 },
+  { id: 3, timestamp: '12-21 20:09', mapName: '世界尽头', legend: '探路者', rpBefore: 9844, rpAfter: 10002, rpDelta: 158, killsDelta: 5, damageDelta: 1840 },
+  { id: 4, timestamp: '12-21 20:36', mapName: '世界尽头', legend: '探路者', rpBefore: 10002, rpAfter: 9972, rpDelta: -30, killsDelta: 1, damageDelta: 490 },
+  { id: 5, timestamp: '12-21 21:05', mapName: '世界尽头', legend: '艾什', rpBefore: 9972, rpAfter: 10125, rpDelta: 153, killsDelta: 4, damageDelta: 1620 },
+  { id: 6, timestamp: '12-22 10:28', mapName: '风暴点', legend: '罗芭', rpBefore: 10125, rpAfter: 10217, rpDelta: 92, killsDelta: 2, damageDelta: 1080 },
+  { id: 7, timestamp: '12-22 11:04', mapName: '风暴点', legend: '艾什', rpBefore: 10217, rpAfter: 10320, rpDelta: 103, killsDelta: 4, damageDelta: 1535 },
+];
+
+export interface SavedPlayer {
+  uid: string;
+  name: string;
+  platform: 'PC' | 'PS4' | 'X1' | 'SWITCH';
+  label?: string;
+}
+
+export function loadSavedPlayers(): SavedPlayer[] {
+  try {
+    const raw = localStorage.getItem(LS_SAVED_PLAYERS);
+    if (!raw) {
+      return [
+        { uid: '1011154225845', name: 'Kisssshot', platform: 'PC', label: '本人' },
+        { uid: '2059735707', name: 'iHateTheWorld', platform: 'PC', label: '无名参考' },
+      ];
+    }
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+export function saveSavedPlayers(list: SavedPlayer[]): void {
+  localStorage.setItem(LS_SAVED_PLAYERS, JSON.stringify(list));
+}
+
+export const bridge = {
+  async getHardwareInfo(): Promise<HardwareInfo> {
+    if (isTauri()) {
+      return invoke<HardwareInfo>('get_hardware_info');
+    }
+    return {
+      cpu: 'AMD Ryzen 7 7800X3D (预览模拟)',
+      gpu: 'NVIDIA GeForce RTX 4070 Ti Super',
+      vramGb: 16,
+      ramGb: 32,
+      monitorWidth: 2560,
+      monitorHeight: 1440,
+      refreshRate: 240,
+      isNvidia: true,
+      isLaptop: false,
+    };
+  },
+
+  async getVideoConfigState(): Promise<VideoConfigState> {
+    if (isTauri()) {
+      return invoke<VideoConfigState>('get_videoconfig_state');
+    }
+    const raw = localStorage.getItem(LS_VIDEOCFG);
+    const config: VideoConfigMap = raw ? JSON.parse(raw) : { ...NONAME_BASE_CONFIG };
+    const readOnly = localStorage.getItem(LS_READONLY) !== '0';
+    const hasInitialBackup = Boolean(localStorage.getItem(LS_BACKUP));
+    return {
+      path: 'C:\\Users\\Demo\\Saved Games\\Respawn\\Apex\\local\\videoconfig.txt',
+      exists: true,
+      readOnly,
+      hasInitialBackup,
+      backups: hasInitialBackup ? ['videoconfig.initial.bak'] : [],
+      config,
+    };
+  },
+
+  async applyVideoConfig(config: VideoConfigMap, setReadOnly: boolean, preserveAudioGamma: boolean): Promise<VideoConfigState> {
+    if (isTauri()) {
+      return invoke<VideoConfigState>('apply_videoconfig', {
+        config,
+        setReadOnly,
+        preserveAudioGamma,
+      });
+    }
+    if (!localStorage.getItem(LS_BACKUP)) {
+      const current = localStorage.getItem(LS_VIDEOCFG) ?? JSON.stringify(NONAME_BASE_CONFIG);
+      localStorage.setItem(LS_BACKUP, current);
+    }
+    let next = { ...config };
+    if (preserveAudioGamma) {
+      const prevRaw = localStorage.getItem(LS_VIDEOCFG);
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw) as VideoConfigMap;
+        if (prev['setting.sound_volume']) next['setting.sound_volume'] = prev['setting.sound_volume'];
+        if (prev['setting.gamma']) next['setting.gamma'] = prev['setting.gamma'];
+      }
+    }
+    localStorage.setItem(LS_VIDEOCFG, JSON.stringify(next));
+    localStorage.setItem(LS_READONLY, setReadOnly ? '1' : '0');
+    return this.getVideoConfigState();
+  },
+
+  async restoreVideoConfigBackup(): Promise<VideoConfigState> {
+    if (isTauri()) {
+      return invoke<VideoConfigState>('restore_videoconfig_backup');
+    }
+    const backup = localStorage.getItem(LS_BACKUP);
+    if (backup) {
+      localStorage.setItem(LS_VIDEOCFG, backup);
+    }
+    return this.getVideoConfigState();
+  },
+
+  async setVideoConfigReadOnly(readOnly: boolean): Promise<boolean> {
+    if (isTauri()) {
+      return invoke<boolean>('set_videoconfig_readonly', { readOnly });
+    }
+    localStorage.setItem(LS_READONLY, readOnly ? '1' : '0');
+    return readOnly;
+  },
+
+  async listSteamAccounts(): Promise<{ accounts: SteamAccount[]; steamRunning: boolean }> {
+    if (isTauri()) {
+      return invoke<{ accounts: SteamAccount[]; steamRunning: boolean }>('list_steam_accounts');
+    }
+    const savedLaunch = localStorage.getItem(LS_STEAM) ?? nonamePresetJson.launchOptions;
+    return {
+      steamRunning: true,
+      accounts: [
+        {
+          steamId3: '1122334455',
+          personaName: 'Kisssshot (演示账号)',
+          vdfPath: 'C:\\Program Files (x86)\\Steam\\userdata\\1122334455\\config\\localconfig.vdf',
+          launchOptions: savedLaunch,
+        },
+      ],
+    };
+  },
+
+  async applySteamLaunchOptions(steamId3: string, launchOptions: string, restartSteam: boolean): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('apply_steam_launch_options', {
+        steamId3,
+        launchOptions,
+        restartSteam,
+      });
+    }
+    localStorage.setItem(LS_STEAM, launchOptions);
+    return restartSteam
+      ? '预览模式：已模拟安全关闭 Steam → 写入 localconfig.vdf → 重启 Steam。'
+      : '预览模式：已保存启动项至本地预览状态。';
+  },
+
+  async getMapAndServers(settings: AppSettings): Promise<{
+    maps: MapRotationEntry[];
+    servers: ServerStatusEntry[];
+    live: boolean;
+  }> {
+    if (isTauri()) {
+      return invoke('get_map_and_servers', {
+        apiKey: settings.alsApiKey,
+        workerUrl: settings.workerUrl,
+      });
+    }
+
+    const endpointBase = settings.workerUrl.trim().replace(/\/$/, '');
+    const apiKey = settings.alsApiKey.trim();
+    if (endpointBase || apiKey) {
+      try {
+        const mapUrl = endpointBase
+          ? `${endpointBase}/maprotation`
+          : `https://api.mozambiquehe.re/maprotation?version=2&auth=${encodeURIComponent(apiKey)}`;
+        const srvUrl = endpointBase
+          ? `${endpointBase}/servers`
+          : `https://api.mozambiquehe.re/servers?auth=${encodeURIComponent(apiKey)}`;
+
+        const [mr, sr] = await Promise.all([fetch(mapUrl), fetch(srvUrl)]);
+        if (mr.ok && sr.ok) {
+          const md = await mr.json();
+          const sd = await sr.json();
+          const maps: MapRotationEntry[] = [
+            {
+              mode: '匹配模式',
+              currentMap: translateMap(md.battle_royale?.current?.map ?? 'Unknown'),
+              currentMapEn: md.battle_royale?.current?.map ?? 'Unknown',
+              nextMap: translateMap(md.battle_royale?.next?.map ?? 'Unknown'),
+              nextMapEn: md.battle_royale?.next?.map ?? 'Unknown',
+              remainingSeconds: md.battle_royale?.current?.remainingSecs ?? 0,
+            },
+            {
+              mode: '排位模式',
+              currentMap: translateMap(md.ranked?.current?.map ?? 'Unknown'),
+              currentMapEn: md.ranked?.current?.map ?? 'Unknown',
+              nextMap: translateMap(md.ranked?.next?.map ?? 'Unknown'),
+              nextMapEn: md.ranked?.next?.map ?? 'Unknown',
+              remainingSeconds: md.ranked?.current?.remainingSecs ?? 0,
+            },
+            {
+              mode: '混战 / 限时模式',
+              currentMap: translateMap(md.ltm?.current?.map ?? 'Unknown'),
+              currentMapEn: md.ltm?.current?.map ?? 'Unknown',
+              nextMap: translateMap(md.ltm?.next?.map ?? 'Unknown'),
+              nextMapEn: md.ltm?.next?.map ?? 'Unknown',
+              remainingSeconds: md.ltm?.current?.remainingSecs ?? 0,
+            },
+          ];
+
+          const servers: ServerStatusEntry[] = [];
+          const pickRegion = (obj: Record<string, { Status?: string; ResponseTime?: number }> | undefined, group: ServerStatusEntry['group']) => {
+            if (!obj) return;
+            for (const [k, v] of Object.entries(obj)) {
+              const st = v?.Status === 'UP' ? 'UP' : v?.Status === 'SLOW' ? 'SLOW' : 'DOWN';
+              servers.push({ region: k, group, status: st, responseTimeMs: v?.ResponseTime ?? 0 });
+            }
+          };
+          pickRegion(sd.EA_accounts, 'EA 登录');
+          pickRegion(sd.ApexOauth_Steam, 'Apex 匹配');
+          pickRegion(sd.ApexOauth_Crossplay, '跨平台');
+          return { maps, servers: servers.slice(0, 12), live: true };
+        }
+      } catch {
+        // Fallback to demo data below
+      }
+    }
+
+    return {
+      live: false,
+      maps: [
+        { mode: '匹配模式', currentMap: '世界尽头', currentMapEn: "World's Edge", nextMap: '风暴点', nextMapEn: 'Storm Point', remainingSeconds: 3167 },
+        { mode: '排位模式', currentMap: '电流区', currentMapEn: 'E-District', nextMap: '世界尽头', nextMapEn: "World's Edge", remainingSeconds: 3167 },
+        { mode: '外卡模式', currentMap: '电流区', currentMapEn: 'E-District', nextMap: '破碎月球', nextMapEn: 'Broken Moon', remainingSeconds: 3167 },
+        { mode: '限时模式 · 混战', currentMap: '沃特森塔', currentMapEn: "Wattson's Pylon", nextMap: '骷髅镇 (团队死斗)', nextMapEn: 'Skull Town', remainingSeconds: 467 },
+      ],
+      servers: [
+        { region: 'Tokyo (东京)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 48 },
+        { region: 'Singapore (新加坡)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 62 },
+        { region: 'Hong Kong (香港)', group: 'Apex 匹配', status: 'SLOW', responseTimeMs: 118 },
+        { region: 'US West (美西)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 152 },
+        { region: 'EA Login (亚太)', group: 'EA 登录', status: 'UP', responseTimeMs: 54 },
+        { region: 'EA Accounts (全球)', group: 'EA 登录', status: 'UP', responseTimeMs: 81 },
+        { region: 'Steam Auth', group: 'Apex 匹配', status: 'UP', responseTimeMs: 42 },
+        { region: 'Crossplay 服务', group: '跨平台', status: 'UP', responseTimeMs: 69 },
+      ],
+    };
+  },
+
+  async searchPlayer(query: string, platform: 'PC' | 'PS4' | 'X1' | 'SWITCH', settings: AppSettings): Promise<{ player: PlayerSnapshot; live: boolean }> {
+    if (isTauri()) {
+      return invoke('search_player_stats', { query, platform, apiKey: settings.alsApiKey });
+    }
+    const key = settings.alsApiKey.trim();
+    if (key) {
+      try {
+        const isUid = /^\d{6,}$/.test(query.trim());
+        const param = isUid ? `uid=${encodeURIComponent(query.trim())}` : `player=${encodeURIComponent(query.trim())}`;
+        const url = `https://api.mozambiquehe.re/bridge?${param}&platform=${platform}&auth=${encodeURIComponent(key)}`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const data = await resp.json();
+          const g = data.global;
+          const rt = data.realtime;
+          const legendName = data.legends?.selected?.LegendName ?? '未知传奇';
+          const trackers: PlayerTracker[] = (data.legends?.selected?.data ?? []).slice(0, 3).map((t: { name?: string; value?: number }) => ({
+            name: t.name ?? '追踪器',
+            value: Number(t.value ?? 0),
+          }));
+          return {
+            live: true,
+            player: {
+              uid: String(g?.uid ?? query),
+              name: g?.name ?? query,
+              platform,
+              level: Number(g?.level ?? 0),
+              rankName: translateRank(g?.rank?.rankName ?? 'Unranked'),
+              rankDiv: Number(g?.rank?.rankDiv ?? 0),
+              rp: Number(g?.rank?.rankScore ?? 0),
+              rpDelta: 0,
+              state: rt?.isInGame === 1 ? 'inMatch' : rt?.isOnline === 1 ? 'lobby' : 'offline',
+              selectedLegend: legendName,
+              trackers,
+              timestamp: new Date().toLocaleString('zh-CN'),
+            },
+          };
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+
+    return {
+      live: false,
+      player: {
+        uid: /^\d{6,}$/.test(query.trim()) ? query.trim() : '1011154225845',
+        name: query.trim() || 'Kisssshot',
+        platform,
+        level: 619,
+        rankName: '铂金',
+        rankDiv: 2,
+        rp: 10320,
+        rpDelta: 103,
+        state: 'lobby',
+        selectedLegend: 'Ash (艾什)',
+        trackers: [
+          { name: '击杀数', value: 1248 },
+          { name: '伤害量', value: 408935 },
+          { name: '胜场数', value: 0 },
+        ],
+        mapName: '风暴点',
+        timestamp: new Date().toLocaleString('zh-CN'),
+      },
+    };
+  },
+
+  async getMatchHistory(): Promise<MatchRecord[]> {
+    if (isTauri()) {
+      return invoke<MatchRecord[]>('get_match_history');
+    }
+    const raw = localStorage.getItem(LS_HISTORY);
+    if (!raw) return DEFAULT_MATCH_HISTORY;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return DEFAULT_MATCH_HISTORY;
+    }
+  },
+
+  async getGameProcessStatus(): Promise<{ running: boolean; exeName: string | null }> {
+    if (isTauri()) {
+      return invoke('get_game_process_status');
+    }
+    return { running: false, exeName: null };
+  },
+
+  async recordManualMatch(record: Omit<MatchRecord, 'id'>): Promise<MatchRecord[]> {
+    if (isTauri()) {
+      return invoke('record_match_snapshot', { record });
+    }
+    const list = await this.getMatchHistory();
+    const next = [...list, { ...record, id: Date.now() }];
+    localStorage.setItem(LS_HISTORY, JSON.stringify(next));
+    return next;
+  },
+
+  async getNvidiaStatus(): Promise<NvidiaStatus> {
+    if (isTauri()) {
+      return invoke<NvidiaStatus>('get_nvidia_status');
+    }
+    const active = (localStorage.getItem(LS_NVIDIA_MODE) as NvidiaStatus['activeMode']) ?? 'unknown';
+    return {
+      isNvidia: true,
+      gpuName: 'NVIDIA GeForce RTX 4070 Ti Super',
+      driverVersion: '576.xx (预览模拟)',
+      inspectorAvailable: true,
+      hasBackup: active !== 'unknown',
+      activeMode: active,
+    };
+  },
+
+  async applyNvidiaPreset(mode: 'default' | 'noname', nipXml: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('apply_nvidia_preset', { mode, nipXml });
+    }
+    localStorage.setItem(LS_NVIDIA_MODE, mode);
+    return mode === 'noname'
+      ? '预览模式：已生成并模拟导入无名同款 Apex 专属 14 项 3D 配置 (.nip)。'
+      : '预览模式：已模拟恢复 Apex 专属 14 项 NVIDIA 官方默认设置。';
+  },
+
+  async checkRemoteNonamePreset(syncUrl: string): Promise<RemotePresetInfo> {
+    try {
+      const resp = await fetch(syncUrl, { cache: 'no-store' });
+      if (resp.ok) {
+        const data = await resp.json();
+        return {
+          version: data.version ?? nonamePresetJson.version,
+          updatedAt: data.source?.updatedAt ?? nonamePresetJson.source.updatedAt,
+          author: data.source?.author ?? 'iHateTheWorld',
+          launchOptions: data.launchOptions ?? nonamePresetJson.launchOptions,
+          fov: data.fov ?? nonamePresetJson.fov,
+          resolution: data.resolution?.label ?? nonamePresetJson.resolution.label,
+          crosshair: data.crosshair ?? nonamePresetJson.crosshair,
+          hasUpdate: data.version !== nonamePresetJson.version,
+        };
+      }
+    } catch {
+      // Offline or placeholder repo URL
+    }
+    return {
+      version: nonamePresetJson.version,
+      updatedAt: nonamePresetJson.source.updatedAt,
+      author: nonamePresetJson.source.author,
+      launchOptions: nonamePresetJson.launchOptions,
+      fov: nonamePresetJson.fov,
+      resolution: nonamePresetJson.resolution.label,
+      crosshair: nonamePresetJson.crosshair,
+      hasUpdate: false,
+    };
+  },
+};

@@ -1,0 +1,148 @@
+import { motion } from 'framer-motion';
+import {
+  SlidersHorizontal,
+  Terminal,
+  Map as MapIcon,
+  TrendingUp,
+  Cpu,
+  Settings,
+  Sun,
+  Moon,
+  Sparkles,
+} from 'lucide-react';
+import { ThemeMode } from '../hooks/useTheme';
+
+export type NavTab = 'video' | 'launch' | 'maps' | 'stats' | 'nvidia';
+
+interface SidebarProps {
+  active: NavTab;
+  onSelect: (tab: NavTab) => void;
+  onOpenSettings: () => void;
+  resolvedTheme: 'light' | 'dark';
+  themeMode: ThemeMode;
+  onToggleTheme: () => void;
+  hasPresetUpdate: boolean;
+}
+
+const NAV_ITEMS: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] = [
+  { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
+  { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
+  { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
+  { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
+  { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
+];
+
+export function Sidebar({
+  active,
+  onSelect,
+  onOpenSettings,
+  resolvedTheme,
+  themeMode,
+  onToggleTheme,
+  hasPresetUpdate,
+}: SidebarProps) {
+  return (
+    <aside
+      className="flex h-full w-64 shrink-0 flex-col border-r px-3 py-5 transition-colors"
+      style={{
+        backgroundColor: 'var(--bg-sidebar)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      {/* Brand header */}
+      <div className="mb-6 flex items-center gap-3 px-2.5">
+        <div className="gemini-pill-gradient flex h-9 w-9 items-center justify-center rounded-2xl text-white shadow-sm">
+          <Sparkles className="h-5 w-5" />
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              ApexStudio
+            </span>
+            <span
+              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            >
+              开源
+            </span>
+          </div>
+          <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            无注入 · 游戏外调优
+          </p>
+        </div>
+      </div>
+
+      {/* Navigation list */}
+      <nav className="flex flex-1 flex-col gap-1">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = active === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
+              style={{
+                color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="sidebar-active-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                  className="absolute inset-0 rounded-2xl"
+                  style={{ backgroundColor: 'var(--accent-soft)' }}
+                />
+              )}
+              <Icon className="relative z-10 h-[18px] w-[18px] shrink-0" />
+              <div className="relative z-10 min-w-0">
+                <div className="truncate text-[13.5px] font-medium leading-tight">{item.label}</div>
+                <div className="truncate text-[11px] opacity-75">{item.desc}</div>
+              </div>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Bottom controls */}
+      <div className="mt-4 flex flex-col gap-1.5 border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          <span className="flex items-center gap-2.5">
+            {resolvedTheme === 'light' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {resolvedTheme === 'light' ? '白天模式' : '黑夜模式'}
+          </span>
+          <span className="rounded-full px-2 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+            {themeMode === 'auto' ? '自动' : themeMode === 'system' ? '跟随系统' : '手动'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          <span className="flex items-center gap-2.5">
+            <Settings className="h-4 w-4" />
+            设置与动态同步
+          </span>
+          {hasPresetUpdate && (
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+          )}
+        </button>
+
+        <div className="px-3 pt-1 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          无名参数致谢：B 站 <span className="font-medium">iHateTheWorld</span>
+          <br />
+          MIT 开源协议 · 零内存注入
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Google Sans Flex", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace;
+}
+
+:root {
+  --bg-canvas: #f8f9fa;
+  --bg-sidebar: #f0f4f9;
+  --bg-card: #ffffff;
+  --bg-card-subtle: #f3f6fc;
+  --bg-input: #f0f4f9;
+  --bg-hover: #e9eef6;
+  --border-subtle: #e3e8ee;
+  --border-strong: #d3dae3;
+  --text-primary: #1f1f1f;
+  --text-secondary: #444746;
+  --text-muted: #747775;
+  --accent: #1a73e8;
+  --accent-soft: #e8f0fe;
+  --accent-text: #0b57d0;
+  --accent-gradient: linear-gradient(135deg, #4285f4 0%, #6c7ff2 55%, #9b72cb 100%);
+  --gemini-glow: radial-gradient(640px circle at 85% 0%, rgba(66, 133, 244, 0.11), transparent 60%),
+    radial-gradient(520px circle at 15% 100%, rgba(155, 114, 203, 0.08), transparent 60%);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 16px 36px -16px rgba(26, 115, 232, 0.16);
+  --success: #137333;
+  --success-soft: #e6f4ea;
+  --warning: #b06000;
+  --warning-soft: #fef7e0;
+  --danger: #c5221f;
+  --danger-soft: #fce8e6;
+}
+
+.dark {
+  --bg-canvas: #131314;
+  --bg-sidebar: #1b1c1d;
+  --bg-card: #1e1f20;
+  --bg-card-subtle: #242528;
+  --bg-input: #28292a;
+  --bg-hover: #2d2f33;
+  --border-subtle: #2e3033;
+  --border-strong: #3f4247;
+  --text-primary: #e3e3e3;
+  --text-secondary: #c4c7c5;
+  --text-muted: #8e918f;
+  --accent: #8ab4f8;
+  --accent-soft: rgba(138, 180, 248, 0.14);
+  --accent-text: #a8c7fa;
+  --accent-gradient: linear-gradient(135deg, #6ea8fe 0%, #8e9dff 55%, #b694e8 100%);
+  --gemini-glow: radial-gradient(680px circle at 85% 0%, rgba(138, 180, 248, 0.10), transparent 60%),
+    radial-gradient(520px circle at 15% 100%, rgba(182, 148, 232, 0.08), transparent 60%);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.45), 0 18px 40px -16px rgba(138, 180, 248, 0.18);
+  --success: #81c995;
+  --success-soft: rgba(129, 201, 149, 0.14);
+  --warning: #fdd663;
+  --warning-soft: rgba(253, 214, 99, 0.14);
+  --danger: #f28b82;
+  --danger-soft: rgba(242, 139, 130, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 260ms ease, color 260ms ease;
+}
+
+.gemini-surface {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.gemini-surface-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.gemini-ambient {
+  background-image: var(--gemini-glow);
+  background-attachment: fixed;
+}
+
+.gemini-pill-gradient {
+  background-image: var(--accent-gradient);
+}
+
+.gemini-text-gradient {
+  background-image: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Smooth range slider */
+input[type="range"].gemini-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--bg-hover);
+  outline: none;
+}
+input[type="range"].gemini-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+input[type="range"].gemini-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
