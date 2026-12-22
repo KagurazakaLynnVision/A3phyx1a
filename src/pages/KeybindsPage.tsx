@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Download,
   Upload,
+  Gamepad2,
 } from 'lucide-react';
 import {
   KeybindPresetProfile,
@@ -23,6 +24,7 @@ import {
 } from '../data/keybindPresets';
 import { KeybindsState, bridge } from '../lib/tauriBridge';
 import { ConfirmActionModal } from '../components/ConfirmActionModal';
+import { ControllerLayoutsPanel } from '../components/ControllerLayoutsPanel';
 
 interface KeybindsPageProps {
   syncVersion?: number;
@@ -62,6 +64,7 @@ function KeyCap({ label, highlight = false }: { label: string; highlight?: boole
 
 export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
   const [presets, setPresets] = useState<KeybindPresetProfile[]>(() => loadAllKeybindPresets());
+  const [mode, setMode] = useState<'mnk' | 'controller'>('mnk');
   const [selectedId, setSelectedId] = useState<string>('noname');
   const [state, setState] = useState<KeybindsState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -183,38 +186,72 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleBackupNow}
-            disabled={busy}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
-            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
-          >
-            <Archive className="h-3.5 w-3.5" />
-            备份我的键位
-          </button>
-          <button
-            type="button"
-            onClick={handleCopySnippet}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
-          >
-            <Keyboard className="h-3.5 w-3.5" />
-            复制 cfg 片段
-          </button>
-          <button
-            type="button"
-            onClick={() => setConfirmOpen(true)}
-            disabled={busy}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)' }}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            套用当前键位
-          </button>
+          <div className="flex rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+            <button
+              type="button"
+              onClick={() => setMode('mnk')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: mode === 'mnk' ? 'var(--accent-soft)' : 'transparent',
+                color: mode === 'mnk' ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              <Keyboard className="h-3.5 w-3.5" />
+              键鼠键位
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('controller')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                backgroundColor: mode === 'controller' ? 'var(--accent-soft)' : 'transparent',
+                color: mode === 'controller' ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              手柄键位
+            </button>
+          </div>
+          {mode === 'mnk' && (
+            <>
+              <button
+                type="button"
+                onClick={handleBackupNow}
+                disabled={busy}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+              >
+                <Archive className="h-3.5 w-3.5" />
+                备份我的键位
+              </button>
+              <button
+                type="button"
+                onClick={handleCopySnippet}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+              >
+                <Keyboard className="h-3.5 w-3.5" />
+                复制 cfg 片段
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(true)}
+                disabled={busy}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent)' }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                套用当前键位
+              </button>
+            </>
+          )}
         </div>
       </div>
 
+      {mode === 'controller' ? (
+        <ControllerLayoutsPanel onToast={onToast} />
+      ) : (
+        <>
       {/* Multi-preset selector bar */}
       <div className="gemini-surface rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -447,6 +484,9 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             ))}
           </div>
         </div>
+      )}
+
+        </>
       )}
 
       <ConfirmActionModal
