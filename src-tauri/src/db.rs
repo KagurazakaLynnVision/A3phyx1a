@@ -30,10 +30,12 @@ pub struct NewMatchRecord {
     pub damage_delta: Option<i64>,
 }
 
-fn open_db(app_dir: &Path) -> Result<Connection, String> {
+pub fn open_db(app_dir: &Path) -> Result<Connection, String> {
     fs::create_dir_all(app_dir).map_err(|e| e.to_string())?;
-    let conn = Connection::open(app_dir.join("apex_studio.db")).map_err(|e| e.to_string())?;
-    conn.execute_batch(
+    let mut conn = Connection::open(app_dir.join("apex_studio.db")).map_err(|e| e.to_string())?;
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+        .map_err(|e| e.to_string())?;
+    tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS matches (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT NOT NULL,
@@ -47,22 +49,41 @@ fn open_db(app_dir: &Path) -> Result<Connection, String> {
         );",
     )
     .map_err(|e| e.to_string())?;
+    let columns = {
+        let mut stmt = tx.prepare("PRAGMA table_info(matches)").map_err(|e| e.to_string())?;
+        let rows = stmt.query_map([], |row| row.get::<_, String>(1)).map_err(|e| e.to_string())?;
+        rows.collect::<rusqlite::Result<Vec<_>>>().map_err(|e| e.to_string())?
+    };
+    for (name, sql) in [
+        ("platform", "ALTER TABLE matches ADD COLUMN platform TEXT NOT NULL DEFAULT 'legacy'"),
+        ("uid", "ALTER TABLE matches ADD COLUMN uid TEXT NOT NULL DEFAULT ''"),
+    ] {
+        if !columns.iter().any(|col| col.eq_ignore_ascii_case(name)) {
+            tx.execute(sql, []).map_err(|e| e.to_string())?;
+        }
+    }
+    tx.execute("CREATE INDEX IF NOT EXISTS matches_player_id ON matches(platform, uid, id)", [])
+        .map_err(|e| e.to_string())?;
+    tx.commit().map_err(|e| e.to_string())?;
     Ok(conn)
 }
 
-pub fn list_matches(app_dir: &Path) -> Result<Vec<MatchRecord>, String> {
-    let conn = open_db(app_dir)?;
+pub fn get_matches(
+    conn: &Connection, platform: &str, uid: &str, limit: usize,
+) -> Result<Vec<MatchRecord>, String> {
     let mut stmt = conn
         .prepare(
             "SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
              FROM (
                SELECT id, timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta
-               FROM matches ORDER BY id DESC LIMIT 200
+               FROM matches
+               WHERE (?1 = '' AND ?2 = '') OR (platform = ?1 AND uid = ?2)
+               ORDER BY id DESC LIMIT ?3
              ) ORDER BY id ASC",
         )
         .map_err(|e| e.to_string())?;
     let rows = stmt
-        .query_map([], |row| {
+        .query_map(params![platform.trim(), uid.trim(), limit as i64], |row| {
             Ok(MatchRecord {
                 id: row.get(0)?,
                 timestamp: row.get(1)?,
@@ -84,11 +105,12 @@ pub fn list_matches(app_dir: &Path) -> Result<Vec<MatchRecord>, String> {
     Ok(out)
 }
 
-pub fn insert_match(app_dir: &Path, rec: &NewMatchRecord) -> Result<(), String> {
-    let conn = open_db(app_dir)?;
+pub fn insert_match(
+    conn: &Connection, platform: &str, uid: &str, rec: &NewMatchRecord,
+) -> Result<(), String> {
     conn.execute(
-        "INSERT INTO matches (timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        "INSERT INTO matches (timestamp, map_name, legend, rp_before, rp_after, rp_delta, kills_delta, damage_delta, platform, uid)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
         params![
             rec.timestamp,
             rec.map_name,
@@ -98,8 +120,18 @@ pub fn insert_match(app_dir: &Path, rec: &NewMatchRecord) -> Result<(), String> 
             rec.rp_delta,
             rec.kills_delta,
             rec.damage_delta,
+            if platform.trim().is_empty() { "legacy" } else { platform.trim() },
+            uid.trim(),
         ],
     )
     .map_err(|e| e.to_string())?;
     Ok(())
+}
+
+pub fn clear_matches(conn: &Connection, platform: &str, uid: &str) -> Result<usize, String> {
+    conn.execute(
+        "DELETE FROM matches WHERE platform = ?1 AND uid = ?2",
+        params![platform.trim(), uid.trim()],
+    )
+    .map_err(|e| e.to_string())
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Server, MapPin, Clock, Radio } from 'lucide-react';
 import { AppSettings, MapRotationEntry, ServerStatusEntry, bridge } from '../lib/tauriBridge';
 import { SlidingNumber, formatCountdown } from '../components/ui/SlidingNumber';
@@ -21,10 +21,25 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
   const [isLive, setIsLive] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [error, setError] = useState('');
+  const retries = useRef(new Map<string, number>());
+  const nextRetry = useRef(0);
+  const requestId = useRef(0);
+
   const loadData = async (manual = false) => {
+    const request = ++requestId.current;
     setLoading(true);
     try {
       const res = await bridge.getMapAndServers(settings);
+      if (request !== requestId.current) return;
+      setError(res.error ?? '');
+      if (res.error) {
+        if (manual) onToast(res.error, 'warning');
+        return;
+      }
+      for (const map of res.maps) {
+        if (map.remainingSeconds > 0) retries.current.delete(map.mode);
+      }
       setMaps(res.maps);
       setServers(res.servers);
       setIsLive(res.live);
@@ -32,13 +47,29 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
         onToast(res.live ? '已从 ALS 接口刷新实时数据' : '未配置 ALS Key/代理，当前展示演示数据', res.live ? 'success' : 'info');
       }
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData(false);
+    retries.current.clear();
+    nextRetry.current = 0;
+    setMaps([]);
+    setServers([]);
+    setIsLive(false);
+    void loadData(false);
   }, [settings.alsApiKey, settings.workerUrl]);
+
+  useEffect(() => {
+    if (!isLive || loading || Date.now() < nextRetry.current) return;
+    const expired = maps.filter(m => m.remainingSeconds === 0 && (retries.current.get(m.mode) ?? 0) < 3);
+    if (!expired.length) return;
+    for (const { mode } of expired) {
+      retries.current.set(mode, (retries.current.get(mode) ?? 0) + 1);
+    }
+    nextRetry.current = Date.now() + 30_000;
+    void loadData();
+  }, [maps, loading, isLive]);
 
   // Smooth local 1s countdown without hammering API
   useEffect(() => {
@@ -55,6 +86,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
 
   return (
     <div className="space-y-6">
+      {error && <p role="status" className="text-xs" style={{ color: 'var(--accent-text)' }}>{error}</p>}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -69,7 +101,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
               }}
             >
               <Radio className="h-3 w-3" />
-              {isLive ? '实时 API' : '演示预览'}
+              {error ? '刷新失败' : isLive ? '实时 API' : '演示预览'}
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>

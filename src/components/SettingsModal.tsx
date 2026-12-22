@@ -84,6 +84,15 @@ export function SettingsModal({
     if (open) setDraft(settings);
   }, [open, settings]);
 
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [open, onClose]);
+
   const handleSelectChannel = (channel: UpdateChannel) => {
     if (channel === 'custom') {
       setDraft((prev) => ({ ...prev, updateChannel: 'custom' }));
@@ -186,6 +195,9 @@ export function SettingsModal({
             className="absolute inset-0 bg-black/35 backdrop-blur-md"
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="设置与动态同步"
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}

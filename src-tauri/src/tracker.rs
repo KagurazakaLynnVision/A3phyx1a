@@ -13,6 +13,7 @@ pub struct TrackerStatus {
     pub uid: String,
     pub platform: String,
     pub last_rp: Option<i64>,
+    pub last_error: Option<String>,
     pub last_poll: Option<String>,
     pub game_running: bool,
 }
@@ -32,6 +33,7 @@ impl Default for TrackerState {
                 uid: String::new(),
                 platform: "PC".to_string(),
                 last_rp: None,
+                last_error: None,
                 last_poll: None,
                 game_running: false,
             })),
@@ -40,6 +42,15 @@ impl Default for TrackerState {
 }
 
 impl TrackerState {
+    pub fn clear_history(&self, conn: &rusqlite::Connection, platform: &str, uid: &str) -> Result<usize, String> {
+        let mut st = self.status.lock().unwrap_or_else(|e| e.into_inner());
+        let count = db::clear_matches(conn, platform, uid)?;
+        if st.platform.trim() == platform.trim() && st.uid.trim() == uid.trim() {
+            st.last_rp = None;
+        }
+        Ok(count)
+    }
+
     pub fn get_status(&self) -> TrackerStatus {
         self.status
             .lock()
@@ -68,6 +79,8 @@ impl TrackerState {
         api_key: String,
         interval_sec: u64,
     ) {
+        let platform = platform.trim().to_owned();
+        let uid = uid.trim().to_owned();
         let cancel = Arc::new(AtomicBool::new(false));
         {
             let mut slot = self.active_cancel.lock().unwrap_or_else(|e| e.into_inner());
@@ -81,13 +94,14 @@ impl TrackerState {
             st.uid = uid.clone();
             st.platform = platform.clone();
             st.last_rp = None;
+            st.last_error = None;
+            st.last_poll = None;
         }
 
         let status_arc = self.status.clone();
         let poll_secs = interval_sec.max(20);
 
         tauri::async_runtime::spawn(async move {
-            let mut prev_rp: Option<i64> = None;
             let mut prev_state = String::new();
 
             while !cancel.load(Ordering::SeqCst) {
@@ -97,21 +111,37 @@ impl TrackerState {
                 }
                 {
                     let mut st = status_arc.lock().unwrap_or_else(|e| e.into_inner());
+                    if cancel.load(Ordering::SeqCst) { break; }
                     st.game_running = proc_status.running;
                     st.last_poll = Some(chrono::Local::now().format("%H:%M:%S").to_string());
                 }
 
                 if proc_status.running && !api_key.trim().is_empty() && !uid.trim().is_empty() {
-                    if let Ok(res) = als::search_player(&uid, &platform, &api_key).await {
-                        if cancel.load(Ordering::SeqCst) {
-                            break;
-                        }
+                    let result = als::search_player(&uid, &platform, &api_key).await;
+                    if cancel.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    // Serialize baseline reads and writes with account history clearing.
+                    let mut st = status_arc.lock().unwrap_or_else(|e| e.into_inner());
+                    if cancel.load(Ordering::SeqCst) { break; }
+                    let mut prev_rp = st.last_rp;
+                    if prev_rp.is_none() { prev_state.clear(); }
+                    let poll = result.and_then(|res| {
                         let cur_rp = res.player.rp;
-                        let cur_state = res.player.state.clone();
-                        let mut persisted_ok = true;
-
+                        let cur_state = res.player.state;
+                        if prev_rp.is_none() {
+                            let conn = db::open_db(&app_dir)?;
+                            prev_rp = db::get_matches(&conn, &platform, &uid, 1)?
+                                .last()
+                                .map(|row| row.rp_after);
+                        }
                         if let Some(old_rp) = prev_rp {
-                            if cur_rp != old_rp && (prev_state == "inMatch" || cur_state != "inMatch") {
+                            if cur_rp != old_rp {
+                                if prev_state != "inMatch" && cur_state == "inMatch" {
+                                    // Defer this delta without advancing the persisted baseline.
+                                    prev_state = cur_state;
+                                    return Ok(());
+                                }
                                 let delta = cur_rp - old_rp;
                                 let rec = db::NewMatchRecord {
                                     timestamp: chrono::Local::now().format("%m-%d %H:%M").to_string(),
@@ -123,20 +153,17 @@ impl TrackerState {
                                     kills_delta: None,
                                     damage_delta: None,
                                 };
-                                if db::insert_match(&app_dir, &rec).is_err() {
-                                    // Keep prev_rp unchanged so the next poll retries persisting this delta.
-                                    persisted_ok = false;
-                                }
+                                let conn = db::open_db(&app_dir)?;
+                                db::insert_match(&conn, &platform, &uid, &rec)?;
                             }
                         }
-
-                        if persisted_ok {
-                            prev_rp = Some(cur_rp);
-                            prev_state = cur_state;
-                        }
-                        let mut st = status_arc.lock().unwrap_or_else(|e| e.into_inner());
-                        st.last_rp = Some(cur_rp);
-                    }
+                        prev_rp = Some(cur_rp);
+                        prev_state = cur_state;
+                        Ok(())
+                    });
+                    st.last_rp = prev_rp;
+                    st.last_error = poll.err();
+                    drop(st);
                 }
 
                 for _ in 0..poll_secs {

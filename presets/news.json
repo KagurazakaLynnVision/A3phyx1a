@@ -1,12 +1,12 @@
 {
   "updatedAt": "2026-12-22",
-  "note": "聚合自 Apex Legends 官方新闻接口（ALS）、HYPERMYST 等海外资讯源（经 GitHub Actions 与 Cloudflare Worker 同步缓存，国内无需翻墙即可浏览标题与摘要；点击原文链接可跳转 X / YouTube / 官网）。",
+  "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     { "name": "HYPERMYST (@HYPERMYSTx)", "role": "X 爆料 / 解包资讯", "url": "https://x.com/HYPERMYSTx" },
     { "name": "HYPERMYST (YouTube)", "role": "视频解读与更新汇总", "url": "https://www.youtube.com/@HYPERMYST" },
     { "name": "PlayApex (官方 X)", "role": "重生官方公告", "url": "https://x.com/PlayApex" },
     { "name": "r/ApexUncovered", "role": "海外解包社区汇总", "url": "https://www.reddit.com/r/ApexUncovered/" },
-    { "name": "ALS 武器与传奇数据", "role": "高分段使用率统计页", "url": "https://apexlegendsstatus.com/game-stats/legends-pick-rates" }
+    { "name": "ALS 传奇选取率", "role": "高分段传奇选取率统计", "url": "https://apexlegendsstatus.com/game-stats/legends-pick-rates" }
   ],
   "items": [
     {

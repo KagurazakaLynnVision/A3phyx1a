@@ -24,7 +24,6 @@ import {
   SteamAccount,
   TrackerStatus,
   bridge,
-  isTauri,
   loadSavedPlayers,
   saveSavedPlayers,
 } from '../lib/tauriBridge';
@@ -61,8 +60,10 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     gameRunning: false,
   });
   const [trackerTargetUid, setTrackerTargetUid] = useState(() => loadSavedPlayers()[0]?.uid ?? '');
-  const historyPlayer = player ?? savedPlayers.find((p) => p.uid === trackerTargetUid) ?? savedPlayers[0];
-  const historyScope = !isTauri() && historyPlayer ? `${historyPlayer.platform}:${historyPlayer.uid}` : undefined;
+  const historyPlayer = player ?? savedPlayers.find(p => p.uid === trackerTargetUid)
+    ?? (trackerStatus.uid && trackerStatus.uid === trackerTargetUid ? trackerStatus : savedPlayers[0]);
+  const historyPlatform = historyPlayer?.platform;
+  const historyUid = historyPlayer?.uid;
   const [trackerBusy, setTrackerBusy] = useState(false);
   const lastSeenRpRef = useRef<number | null>(null);
 
@@ -82,7 +83,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     }
     setQuery(cleanUid);
     setPlatform('PC');
-    await handleSearch(cleanUid, 'PC');
+    if (!await handleSearch(cleanUid, 'PC')) return;
     const exists = savedPlayers.some((p) => p.uid === cleanUid);
     if (!exists) {
       const next = [
@@ -112,14 +113,14 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     if (lastRp === snap.rp && currentList.length > 0) return currentList;
     const before = lastRp ?? snap.rp;
     const delta = snap.rp - before;
-    const next = await bridge.recordManualMatch({
+    const next = await bridge.recordMatchSnapshot({
       timestamp: formatNowTs(),
       mapName: currentList.length === 0 ? '初始基准点' : '实时快照',
       legend: snap.selectedLegend.split(' ')[0] || '未知传奇',
       rpBefore: before,
       rpAfter: snap.rp,
       rpDelta: delta,
-    }, isTauri() ? undefined : `${snap.platform}:${snap.uid}`);
+    }, snap.platform, snap.uid);
     setHistory(next);
     return next;
   };
@@ -130,34 +131,43 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     setSearchError(null);
     try {
       const res = await bridge.searchPlayer(targetQuery, targetPlatform, settings);
-      setPlayer(res.player);
-      setIsLive(res.live);
-      if (res.error) {
-        setSearchError(res.error);
-        onToast(res.error, 'warning');
-      } else if (res.live && res.player) {
-        const scope = isTauri() ? undefined : `${res.player.platform}:${res.player.uid}`;
-        const latestList = await bridge.getMatchHistory(scope);
-        setHistory(latestList);
-        const lastRp = latestList[latestList.length - 1]?.rpAfter;
-        if (latestList.length === 0 || lastRp !== res.player.rp) {
-          await recordLiveSnapshot(res.player, latestList);
-          onToast(
-            latestList.length === 0
-              ? `已为你建立初始 RP 基准点：${res.player.rp}`
-              : `检测到 RP 变化，已自动记录：${res.player.rp - (lastRp ?? res.player.rp) >= 0 ? '+' : ''}${res.player.rp - (lastRp ?? res.player.rp)} RP`,
-            'success',
-          );
-        }
+      setPlayer(res.error || !res.live ? null : res.player);
+      setIsLive(!res.error && res.live && !!res.player);
+      if (res.error || !res.live || !res.player) {
+        const error = res.error || '未查到实时玩家数据';
+        setSearchError(error);
+        onToast(error, 'warning');
+        return false;
       }
+      const latestList = await bridge.getMatchHistory(res.player.platform, res.player.uid);
+      setHistory(latestList);
+      const lastRp = latestList[latestList.length - 1]?.rpAfter;
+      if (latestList.length === 0 || lastRp !== res.player.rp) {
+        await recordLiveSnapshot(res.player, latestList);
+        onToast(
+          latestList.length === 0
+            ? `已为你建立初始 RP 基准点：${res.player.rp}`
+            : `检测到 RP 变化，已自动记录：${res.player.rp - (lastRp ?? res.player.rp) >= 0 ? '+' : ''}${res.player.rp - (lastRp ?? res.player.rp)} RP`,
+          'success',
+        );
+      }
+      return true;
+    } catch (err) {
+      onToast(`查询或记录失败：${String(err)}`, 'warning');
+      return false;
     } finally {
       setSearching(false);
     }
   };
 
   useEffect(() => {
-    bridge.getMatchHistory(historyScope).then(setHistory);
-  }, [historyScope]);
+    let active = true;
+    setHistory([]);
+    if (historyUid) bridge.getMatchHistory(historyPlatform, historyUid).then(rows => {
+      if (active) setHistory(rows);
+    }).catch(() => { if (active) onToast('读取战绩失败', 'warning'); });
+    return () => { active = false; };
+  }, [historyPlatform, historyUid]);
 
   useEffect(() => {
     bridge.getGameProcessStatus().then(setGameStatus);
@@ -174,14 +184,14 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
       bridge.getGameProcessStatus().then(setGameStatus);
       bridge.getTrackerStatus().then((st) => {
         setTrackerStatus(st);
-        if (st.lastRp !== null && lastSeenRpRef.current !== null && st.lastRp !== lastSeenRpRef.current) {
-          bridge.getMatchHistory(historyScope).then(setHistory).catch(() => {});
+        if (st.uid === historyUid && st.platform === historyPlatform && st.lastRp !== null && st.lastRp !== lastSeenRpRef.current) {
+          bridge.getMatchHistory(historyPlatform, historyUid).then(setHistory).catch(() => {});
         }
         lastSeenRpRef.current = st.lastRp;
       }).catch(() => {});
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [historyScope]);
+  }, [historyPlatform, historyUid]);
 
   useEffect(() => {
     return () => {
@@ -226,7 +236,11 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
 
   // Render ECharts RP trend chart
   useEffect(() => {
-    if (!chartRef.current || history.length === 0) return;
+    if (!chartRef.current || history.length === 0) {
+      chartInstance.current?.dispose();
+      chartInstance.current = null;
+      return;
+    }
     if (!chartInstance.current) {
       chartInstance.current = echarts.init(chartRef.current);
     }
@@ -329,44 +343,34 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
       onToast('请先搜索获取到实时玩家数据后再打点', 'warning');
       return;
     }
-    const latestList = await bridge.getMatchHistory(historyScope);
+    const latestList = await bridge.getMatchHistory(historyPlatform, historyUid);
     const before = latestList[latestList.length - 1]?.rpAfter ?? player.rp;
     const delta = player.rp - before;
-    const next = await bridge.recordManualMatch({
+    const next = await bridge.recordMatchSnapshot({
       timestamp: formatNowTs(),
       mapName: latestList.length === 0 ? '初始基准点' : '手动快照',
       legend: player.selectedLegend.split(' ')[0] || '未知传奇',
       rpBefore: before,
       rpAfter: player.rp,
       rpDelta: delta,
-    }, historyScope);
+    }, historyPlatform, historyUid);
     setHistory(next);
     onToast(`已记录当前 RP 快照：${player.rp}（${delta >= 0 ? `+${delta}` : delta} RP）`, 'success');
   };
 
-  const handleClearHistory = () => {
-    bridge.clearLocalMatchHistory(historyScope);
-    setHistory([]);
-    chartInstance.current?.dispose();
-    chartInstance.current = null;
-    onToast('已清空本地浏览器记录，下次查询实时战绩时将重新建立基准点', 'info');
-  };
-
-  const handleSimulateMatch = async () => {
-    const lastRp = history[history.length - 1]?.rpAfter ?? player?.rp ?? 10000;
-    const delta = Math.random() > 0.35 ? Math.floor(Math.random() * 110) + 25 : -(Math.floor(Math.random() * 45) + 15);
-    const next = await bridge.recordManualMatch({
-      timestamp: formatNowTs(),
-      mapName: '世界尽头（模拟）',
-      legend: player?.selectedLegend.split(' ')[0] ?? '艾什',
-      rpBefore: lastRp,
-      rpAfter: lastRp + delta,
-      rpDelta: delta,
-      killsDelta: delta > 0 ? Math.floor(Math.random() * 4) + 1 : 0,
-      damageDelta: delta > 0 ? Math.floor(Math.random() * 1200) + 500 : 280,
-    }, historyScope);
-    setHistory(next);
-    onToast(`已模拟记录一局：${delta >= 0 ? `+${delta}` : delta} RP`, delta >= 0 ? 'success' : 'info');
+  const handleClearHistory = async () => {
+    if (!historyPlayer) return;
+    try {
+      const deleted = await bridge.clearMatchHistory(historyPlayer.platform, historyPlayer.uid);
+      setHistory([]);
+      if (trackerStatus.uid === historyPlayer.uid && trackerStatus.platform === historyPlayer.platform) {
+        lastSeenRpRef.current = null;
+        setTrackerStatus(prev => ({ ...prev, lastRp: null }));
+      }
+      onToast(`已清空 ${deleted} 条记录，下次查询将重新建立 RP 基准点`, 'success');
+    } catch (err) {
+      onToast(`清空失败：${String(err)}`, 'warning');
+    }
   };
 
   const totalDelta = history.reduce((acc, m) => acc + m.rpDelta, 0);
@@ -436,6 +440,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
 
             <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               轮询间隔 {Math.max(20, settings.autoTrackIntervalSec || 45)}s
+              {trackerStatus.lastError?.trim() && <span role="status" style={{ color: 'var(--accent-text)' }}> · {trackerStatus.lastError}</span>}
               {trackerStatus.lastPoll ? ` · 上次检测 ${trackerStatus.lastPoll}` : ''}
               {trackerStatus.lastRp !== null ? ` · 最新 RP ${trackerStatus.lastRp}` : ''}
             </span>
@@ -444,7 +449,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => bridge.getMatchHistory(historyScope).then(setHistory).catch(() => {})}
+              onClick={() => bridge.getMatchHistory(historyPlatform, historyUid).then(setHistory).catch(() => {})}
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
               title="刷新本地 SQLite 对局记录"
@@ -576,10 +581,16 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                 <button
                   key={acc.steamId3}
                   type="button"
-                  onClick={() => {
-                    if (s64) {
-                      navigator.clipboard?.writeText(s64).catch(() => {});
+                  onClick={async () => {
+                    if (!s64 || !navigator.clipboard?.writeText) {
+                      onToast('无法复制 Steam64 ID，请检查剪贴板权限', 'warning');
+                      return;
+                    }
+                    try {
+                      await navigator.clipboard.writeText(s64);
                       onToast(`已复制 ${acc.personaName} 的 Steam64 ID (${s64})，可直接在 ALS 官网粘贴查询`, 'info');
+                    } catch {
+                      onToast('复制 Steam64 ID 失败，请检查剪贴板权限', 'warning');
                     }
                   }}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] hover:bg-[var(--bg-hover)]"
@@ -789,21 +800,13 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                 记一笔当前 RP
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleSimulateMatch}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            >
-              模拟一局
-            </button>
-            {!isTauri() && history.length > 0 && (
+            {historyPlayer && history.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearHistory}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition-colors hover:bg-[var(--bg-hover)]"
                 style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-                title="清空本地记录"
+                title={`清空 ${historyPlatform} · ${historyUid} 的记录`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 清空

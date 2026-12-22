@@ -21,7 +21,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
     try {
       const xml = generateNipXml(mode);
       const msg = await bridge.applyNvidiaPreset(mode, xml);
-      setStatus((prev) => (prev ? { ...prev, activeMode: mode, hasBackup: true } : prev));
+      setStatus(await bridge.getNvidiaStatus());
       onToast(msg, 'success');
     } catch (e) {
       onToast(`应用失败：${String(e)}`, 'warning');
@@ -100,7 +100,8 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
               )}
             </div>
             <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              驱动：{status?.driverVersion ?? '--'} · 静默导入组件：{status?.inspectorAvailable ? 'nvidiaProfileInspector 就绪' : '可导出 .nip 手动导入'}
+              {!status ? '检测中…' : status.driverVersion?.trim() ? `驱动：${status.driverVersion}`
+                : status.isNvidia ? '已检测到 NVIDIA 显卡（驱动版本未知）' : '未检测到 NVIDIA 显卡'} · 静默导入组件：{status?.inspectorAvailable ? 'nvidiaProfileInspector 就绪' : '可导出 .nip 手动导入'}
             </div>
           </div>
         </div>

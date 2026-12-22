@@ -23,6 +23,7 @@ pub struct VideoConfigState {
     pub exists: bool,
     pub read_only: bool,
     pub has_initial_backup: bool,
+    pub backup_warning: Option<String>,
     pub backups: Vec<BackupEntry>,
     pub config: std::collections::BTreeMap<String, String>,
 }
@@ -179,18 +180,30 @@ fn backup_dir() -> PathBuf {
         .join("videoconfig")
 }
 
-pub(crate) fn read_manifest_strict(dir: &Path) -> Result<Vec<BackupEntry>, String> {
-    let mp = dir.join("manifest.json");
-    if !mp.exists() {
-        return Ok(Vec::new());
-    }
-    let raw = fs::read_to_string(&mp).map_err(|e| format!("读取备份清单失败：{}", e))?;
+fn read_manifest(mp: &Path) -> Result<Vec<BackupEntry>, String> {
+    let raw = match fs::read_to_string(mp) {
+        Ok(raw) => raw,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("读取备份清单失败：{}", e)),
+    };
     serde_json::from_str::<Vec<BackupEntry>>(&raw)
         .map_err(|e| format!("备份清单已损坏，已阻止覆盖以防数据丢失：{}", e))
 }
 
-pub(crate) fn write_manifest(dir: &Path, entries: &[BackupEntry]) -> Result<(), String> {
-    let mp = dir.join("manifest.json");
+// Keep a damaged original intact. New snapshots use a separate, strictly parsed list.
+pub(crate) fn backup_list(dir: &Path) -> (Result<Vec<BackupEntry>, String>, Option<String>) {
+    match read_manifest(&dir.join("manifest.json")) {
+        Ok(entries) => (Ok(entries), None),
+        Err(warning) => (read_manifest(&dir.join("manifest.recovery.json")), Some(warning)),
+    }
+}
+
+pub(crate) fn read_manifest_strict(dir: &Path) -> Result<Vec<BackupEntry>, String> {
+    backup_list(dir).0
+}
+
+pub(crate) fn write_manifest(dir: &Path, entries: &[BackupEntry], recovery: bool) -> Result<(), String> {
+    let mp = dir.join(if recovery { "manifest.recovery.json" } else { "manifest.json" });
     let json = serde_json::to_string_pretty(entries).map_err(|e| e.to_string())?;
     atomic_write(&mp, json.as_bytes())
 }
@@ -226,7 +239,8 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
     let dir = backup_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    let mut manifest = read_manifest_strict(&dir)?;
+    let (entries, warning) = backup_list(&dir);
+    let mut manifest = entries?;
     let initial_path = dir.join("videoconfig.initial.bak");
     if is_initial && (manifest.iter().any(|e| e.is_initial) || initial_path.exists()) {
         return Ok(None);
@@ -259,7 +273,7 @@ pub fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<Bac
         is_initial,
     };
     manifest.insert(0, entry.clone());
-    write_manifest(&dir, &manifest)?;
+    write_manifest(&dir, &manifest, warning.is_some())?;
     Ok(Some(entry))
 }
 
@@ -331,7 +345,11 @@ pub fn read_state() -> Result<VideoConfigState, String> {
     };
 
     let dir = backup_dir();
-    let backups = read_manifest_strict(&dir).unwrap_or_default();
+    let (entries, warning) = backup_list(&dir);
+    let (backups, backup_warning) = match entries {
+        Ok(entries) => (entries, warning),
+        Err(err) => (Vec::new(), Some(format!("备用清单异常：{}", err))),
+    };
     let has_initial_backup =
         backups.iter().any(|b| b.is_initial) || dir.join("videoconfig.initial.bak").exists();
 
@@ -340,6 +358,7 @@ pub fn read_state() -> Result<VideoConfigState, String> {
         exists,
         read_only,
         has_initial_backup,
+        backup_warning,
         backups,
         config,
     })

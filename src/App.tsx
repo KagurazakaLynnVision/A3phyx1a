@@ -26,6 +26,7 @@ import {
   RemotePresetInfo,
   bridge,
   loadCachedHotJson,
+  isValidChangelog,
   loadLastDbRefreshAt,
   loadSettings,
   saveLastDbRefreshAt,
@@ -51,7 +52,7 @@ export function App() {
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>(() =>
-    loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[]),
+    loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[], isValidChangelog),
   );
 
   useEffect(() => {
@@ -155,7 +156,8 @@ export function App() {
         .fetchHotJson<ChangelogEntry[]>(
           endpoints.changelogUrl,
           'changelog',
-          (d) => Array.isArray(d) && d.length > 0,
+          isValidChangelog,
+          changelogEntries,
         )
         .then((res) => {
           if (res.data) setChangelogEntries(res.data);

@@ -25,6 +25,7 @@ export interface BackupEntry {
 }
 
 export interface VideoConfigState {
+  backupWarning?: string | null;
   path: string;
   exists: boolean;
   readOnly: boolean;
@@ -34,6 +35,7 @@ export interface VideoConfigState {
 }
 
 export interface KeybindsState {
+  backupWarning?: string | null;
   path: string;
   exists: boolean;
   hasInitialBackup: boolean;
@@ -100,7 +102,7 @@ export interface MatchRecord {
 export interface NvidiaStatus {
   isNvidia: boolean;
   gpuName: string;
-  driverVersion: string;
+  driverVersion: string | null;
   inspectorAvailable: boolean;
   hasBackup: boolean;
   activeMode: 'unknown' | 'default' | 'noname';
@@ -134,6 +136,7 @@ export interface SinglePlayerRefreshResult {
 }
 
 export interface TrackerStatus {
+  lastError?: string | null;
   active: boolean;
   uid: string;
   platform: string;
@@ -210,17 +213,79 @@ const LS_WEAPON_META_CACHE = 'apex-studio-cache-weapon-meta';
 const LS_NEWS_CACHE = 'apex-studio-cache-news';
 const LS_MOCK_TRACKER = 'apex-studio-mock-tracker';
 
-export function loadCachedHotJson<T>(key: 'changelog' | 'weaponMeta' | 'news', fallback: T): T {
+function hasFields(value: unknown, fields: string[]): value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return fields.every(key => {
+    const field = (value as Record<string, unknown>)[key];
+    return typeof field === 'string' && field.trim().length > 0;
+  });
+}
+
+function httpUrl(value: unknown) {
+  if (typeof value !== 'string') return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+export function isValidNewsData(d: unknown) {
+  return hasFields(d, ['updatedAt']) && (d.note === undefined || typeof d.note === 'string')
+    && Array.isArray(d.items) && d.items.length > 0
+    && d.items.every(i => hasFields(i, ['id', 'title', 'source', 'tag', 'date', 'summary', 'url']) && httpUrl(i.url))
+    && Array.isArray(d.sources)
+    && d.sources.every(s => hasFields(s, ['name', 'role', 'url']) && httpUrl(s.url));
+}
+
+export function isValidWeaponMeta(d: unknown) {
+  return hasFields(d, ['season', 'updatedAt']) && (d.dataNote === undefined || typeof d.dataNote === 'string')
+    && Array.isArray(d.tiers) && d.tiers.length > 0
+    && d.tiers.every(t => hasFields(t, ['tier', 'label']) && Array.isArray(t.weapons)
+      && t.weapons.every(w => hasFields(w, ['name', 'category', 'pickRate', 'trend', 'summary'])
+        && ['up', 'down', 'steady'].includes(String(w.trend))))
+    && Array.isArray(d.carePackage) && d.carePackage.every(c => hasFields(c, ['name', 'note']));
+}
+
+export function isValidChangelog(d: unknown) {
+  return Array.isArray(d) && d.length > 0
+    && d.every(e => hasFields(e, ['version', 'label', 'date', 'title'])
+      && /^v?\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/.test(String(e.version))
+      && Array.isArray(e.items) && e.items.every(i => typeof i === 'string'));
+}
+
+const hotValidators = { news: isValidNewsData, weaponMeta: isValidWeaponMeta, changelog: isValidChangelog };
+type HotKey = keyof typeof hotValidators;
+
+function olderThan(key: HotKey, candidate: unknown, baseline: unknown) {
+  if (key === 'changelog') {
+    const tuple = (value: unknown) => (value as { version: string }[])[0].version
+      .replace(/^v/, '').split(/[-+]/)[0].split('.').map(Number);
+    const a = tuple(candidate);
+    const b = tuple(baseline);
+    return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) < 0;
+  }
+  type Dated = { updatedAt: string; items?: unknown[] };
+  const a = candidate as Dated;
+  const b = baseline as Dated;
+  const date = (d: Dated) => d.updatedAt.trim().replaceAll('/', '-').replace(' ', 'T');
+  return date(a) < date(b) || (key === 'news' && date(a) === date(b)
+    && (a.items?.length ?? 0) < (b.items?.length ?? 0));
+}
+
+export function loadCachedHotJson<T>(key: HotKey, fallback: T, validate = hotValidators[key]): T {
   const lsKey =
     key === 'changelog' ? LS_CHANGELOG_CACHE : key === 'weaponMeta' ? LS_WEAPON_META_CACHE : LS_NEWS_CACHE;
   try {
     const raw = localStorage.getItem(lsKey);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as T;
-    return parsed ?? fallback;
+    if (raw === null) return fallback;
+    const parsed = JSON.parse(raw);
+    if (validate(parsed)) return fallback && olderThan(key, parsed, fallback) ? fallback : parsed;
   } catch {
-    return fallback;
+    // Corrupt JSON or inaccessible storage.
   }
+  try { localStorage.removeItem(lsKey); } catch { /* Storage disabled */ }
+  return fallback;
 }
 
 export function saveCachedHotJson<T>(key: 'changelog' | 'weaponMeta' | 'news', value: T): void {
@@ -243,7 +308,8 @@ export function saveLastDbRefreshAt(ts: number = Date.now()): void {
 }
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
-const historyKey = (scopeKey?: string) => scopeKey ? `${LS_HISTORY}:${scopeKey}` : LS_HISTORY;
+const historyKey = (platform?: string, uid?: string) =>
+  platform && uid ? `${LS_HISTORY}:${platform}:${uid}` : LS_HISTORY;
 const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
 
 const MAP_CN: Record<string, string> = {
@@ -586,12 +652,18 @@ export const bridge = {
     maps: MapRotationEntry[];
     servers: ServerStatusEntry[];
     live: boolean;
+    error?: string;
   }> {
+    const error = '地图或服务器请求失败，请检查网络、ALS Key 或代理状态';
     if (isTauri()) {
-      return invoke('get_map_and_servers', {
-        apiKey: settings.alsApiKey,
-        workerUrl: settings.workerUrl,
-      });
+      try {
+        return await invoke('get_map_and_servers', {
+          apiKey: settings.alsApiKey,
+          workerUrl: settings.workerUrl,
+        });
+      } catch {
+        return { maps: [], servers: [], live: false, error };
+      }
     }
 
     const endpointBase = settings.workerUrl.trim().replace(/\/$/, '');
@@ -605,10 +677,12 @@ export const bridge = {
           ? `${endpointBase}/servers`
           : `https://api.mozambiquehe.re/servers?auth=${encodeURIComponent(apiKey)}`;
 
-        const [mr, sr] = await Promise.all([fetch(mapUrl), fetch(srvUrl)]);
+        const signal = AbortSignal.timeout(12_000);
+        const [mr, sr] = await Promise.all([fetch(mapUrl, { signal }), fetch(srvUrl, { signal })]);
         if (mr.ok && sr.ok) {
           const md = await mr.json();
           const sd = await sr.json();
+          if (!md?.battle_royale?.current?.map || !sd || sd.Error) throw new Error(error);
           const maps: MapRotationEntry[] = [
             {
               mode: '匹配模式',
@@ -650,8 +724,9 @@ export const bridge = {
           return { maps, servers: servers.slice(0, 12), live: true };
         }
       } catch {
-        // Fallback to demo data below
+        // Only unconfigured clients should see demo data.
       }
+      return { maps: [], servers: [], live: false, error };
     }
 
     return {
@@ -771,11 +846,11 @@ export const bridge = {
     }
   },
 
-  async getMatchHistory(scopeKey?: string): Promise<MatchRecord[]> {
+  async getMatchHistory(platform?: string, uid?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
-      return invoke<MatchRecord[]>('get_match_history');
+      return invoke<MatchRecord[]>('get_match_history', { platform, uid });
     }
-    const raw = localStorage.getItem(historyKey(scopeKey));
+    const raw = localStorage.getItem(historyKey(platform, uid));
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
@@ -785,10 +860,11 @@ export const bridge = {
     }
   },
 
-  clearLocalMatchHistory(scopeKey?: string): void {
-    if (!isTauri()) {
-      localStorage.removeItem(historyKey(scopeKey));
-    }
+  async clearMatchHistory(platform: string, uid: string): Promise<number> {
+    if (isTauri()) return invoke<number>('clear_match_history', { platform, uid });
+    const records = await this.getMatchHistory(platform, uid);
+    localStorage.removeItem(historyKey(platform, uid));
+    return records.length;
   },
 
   async getGameProcessStatus(): Promise<{ running: boolean; exeName: string | null }> {
@@ -798,13 +874,13 @@ export const bridge = {
     return { running: false, exeName: null };
   },
 
-  async recordManualMatch(record: Omit<MatchRecord, 'id'>, scopeKey?: string): Promise<MatchRecord[]> {
+  async recordMatchSnapshot(record: Omit<MatchRecord, 'id'>, platform?: string, uid?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
-      return invoke('record_match_snapshot', { record });
+      return invoke('record_match_snapshot', { record, platform, uid });
     }
-    const list = await this.getMatchHistory(scopeKey);
+    const list = await this.getMatchHistory(platform, uid);
     const next = [...list, { ...record, id: Date.now() }];
-    localStorage.setItem(historyKey(scopeKey), JSON.stringify(next));
+    localStorage.setItem(historyKey(platform, uid), JSON.stringify(next));
     return next;
   },
 
@@ -1148,29 +1224,39 @@ export const bridge = {
 
   async fetchHotJson<T>(
     url: string,
-    cacheKey: 'changelog' | 'weaponMeta' | 'news',
+    cacheKey: HotKey,
     validate: (data: unknown) => boolean,
-  ): Promise<{ data: T | null; updated: boolean; error?: string }> {
-    const trimmed = url.trim();
-    if (!trimmed) return { data: null, updated: false, error: '未配置远程地址' };
+    current?: T,
+  ): Promise<{ data: T | null; updated: boolean; status: 'updated' | 'unchanged' | 'failed'; error?: string }> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10_000);
     try {
-      let data: unknown;
-      if (isTauri()) {
-        data = await invoke('fetch_remote_json', { url: trimmed });
-      } else {
-        const resp = await fetch(trimmed, { cache: 'no-store' });
-        if (!resp.ok) {
-          return { data: null, updated: false, error: `HTTP ${resp.status}` };
-        }
-        data = await resp.json();
-      }
-      if (!validate(data)) {
-        return { data: null, updated: false, error: '远程 JSON 格式不合法' };
-      }
-      saveCachedHotJson(cacheKey, data as T);
-      return { data: data as T, updated: true };
+      const trimmed = url.trim();
+      if (!trimmed) throw new Error('未配置远程地址');
+      const { signal } = controller;
+      const data = isTauri()
+        ? await Promise.race([
+            invoke('fetch_remote_json', { url: trimmed }),
+            new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(new Error('请求超时')))),
+          ])
+        : await fetch(trimmed, { cache: 'no-store', signal }).then(resp => {
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return resp.json();
+          });
+      if (!validate(data)) throw new Error('远程 JSON 格式不合法');
+      const latest = loadCachedHotJson(cacheKey, current, validate);
+      if (latest && olderThan(cacheKey, data, latest)) throw new Error('远程数据早于本地版本');
+      // Rust may serialize object fields in a different order.
+      const canonical = (value: unknown) => JSON.stringify(value, (_, v) =>
+        v && typeof v === 'object' && !Array.isArray(v)
+          ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+      const updated = canonical(data) !== canonical(current ?? latest);
+      saveCachedHotJson(cacheKey, data);
+      return { data: data as T, updated, status: updated ? 'updated' : 'unchanged' };
     } catch (err) {
-      return { data: null, updated: false, error: String(err) };
+      return { data: null, updated: false, status: 'failed', error: String(err) };
+    } finally {
+      clearTimeout(timer);
     }
   },
 

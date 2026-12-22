@@ -14,7 +14,16 @@ import {
 import rawMeta from '../../presets/weapon_meta.json';
 import rawNews from '../../presets/news.json';
 import { buildChannelEndpoints } from '../config/endpoints';
-import { AppSettings, bridge, loadCachedHotJson } from '../lib/tauriBridge';
+import { AppSettings, bridge, isValidNewsData, isValidWeaponMeta, loadCachedHotJson } from '../lib/tauriBridge';
+
+function articleLabel(url: string) {
+  const { hostname, pathname } = new URL(url);
+  const path = pathname.replace(/\/+$/, '');
+  const landing = !path || /\/(news|index(?:\.html?)?|@[^/]+)$/i.test(path)
+    || (/(^|\.)(x|twitter)\.com$/.test(hostname) && /^\/[^/]+$/.test(path))
+    || /^\/(r|channel|user)\/[^/]+$/.test(path);
+  return landing ? '来源主页' : '原文';
+}
 
 interface WeaponEntry {
   name: string;
@@ -74,10 +83,10 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
   const [tab, setTab] = useState<'weapons' | 'news'>('weapons');
   const [catFilter, setCatFilter] = useState<string>('全部');
   const [weaponMeta, setWeaponMeta] = useState<WeaponMetaData>(() =>
-    loadCachedHotJson<WeaponMetaData>('weaponMeta', DEFAULT_WEAPON_META),
+    loadCachedHotJson<WeaponMetaData>('weaponMeta', DEFAULT_WEAPON_META, isValidWeaponMeta),
   );
   const [newsData, setNewsData] = useState<NewsData>(() =>
-    loadCachedHotJson<NewsData>('news', DEFAULT_NEWS_DATA),
+    loadCachedHotJson<NewsData>('news', DEFAULT_NEWS_DATA, isValidNewsData),
   );
   const [newsTag, setNewsTag] = useState('全部');
   const newsTags = Array.from(new Set(['全部', ...newsData.items.map((item) => item.tag)]));
@@ -89,46 +98,37 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
       setRefreshing(true);
       try {
         const endpoints = buildChannelEndpoints(settings.updateChannel, settings.workerUrl);
-        const [metaRes, newsRes] = await Promise.all([
-          bridge.fetchHotJson<WeaponMetaData>(
-            endpoints.weaponMetaUrl,
-            'weaponMeta',
-            (d) => Boolean(d && typeof d === 'object' && Array.isArray((d as WeaponMetaData).tiers)),
-          ),
-          bridge.fetchHotJson<NewsData>(
-            endpoints.newsUrl,
-            'news',
-            (d) => Boolean(d && typeof d === 'object' && Array.isArray((d as NewsData).items)),
-          ),
+        const [meta, news] = await Promise.all([
+          bridge.fetchHotJson(endpoints.weaponMetaUrl, 'weaponMeta', isValidWeaponMeta, weaponMeta).then(result => {
+            if (result.data) setWeaponMeta(result.data);
+            return result.status;
+          }),
+          bridge.fetchHotJson(endpoints.newsUrl, 'news', isValidNewsData, newsData).then(result => {
+            const next = result.data;
+            if (next) {
+              setNewsData(next);
+              setNewsTag(tag => next.items.some(item => item.tag === tag) ? tag : '全部');
+            }
+            return result.status;
+          }),
         ]);
-        if (metaRes.data) setWeaponMeta(metaRes.data);
-        const nextNews = newsRes.data;
-        if (nextNews) {
-          setNewsData(nextNews);
-          setNewsTag((tag) => nextNews.items.some((item) => item.tag === tag) ? tag : '全部');
-        }
         if (!silent) {
-          if (metaRes.updated || newsRes.updated) {
-            onToast(
-              `已同步最新${metaRes.updated ? '武器榜' : ''}${metaRes.updated && newsRes.updated ? '与' : ''}${newsRes.updated ? '资讯' : ''}`,
-              'success',
-            );
-          } else {
-            onToast('远程热更新源暂不可达，已保留本地缓存数据', 'info');
-          }
+          const labels = { updated: '已更新', unchanged: '无变化', failed: '同步失败' };
+          const tone = [meta, news].includes('failed') ? 'warning' : [meta, news].includes('updated') ? 'success' : 'info';
+          onToast(`武器榜${labels[meta]}，资讯${labels[news]}`, tone);
         }
       } finally {
         setRefreshing(false);
       }
     },
-    [settings.updateChannel, settings.workerUrl, onToast],
+    [settings.updateChannel, settings.workerUrl, onToast, weaponMeta, newsData],
   );
 
   useEffect(() => {
     if (!document.documentElement.classList.contains('game-mode')) {
       void handleRefresh(true);
     }
-  }, [handleRefresh]);
+  }, [settings.updateChannel, settings.workerUrl]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(['全部']);
@@ -137,6 +137,10 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
     }
     return Array.from(set);
   }, [weaponMeta.tiers]);
+
+  useEffect(() => {
+    if (!categories.includes(catFilter)) setCatFilter('全部');
+  }, [categories, catFilter]);
 
   return (
     <div className="space-y-6">
@@ -399,7 +403,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                     className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
                     style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
                   >
-                    原文 <ExternalLink className="h-3 w-3" />
+                    {articleLabel(item.url)} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               </div>

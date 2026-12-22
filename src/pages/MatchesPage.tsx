@@ -31,6 +31,28 @@ interface TournamentData {
   teams: TeamStanding[];
 }
 
+function parseTournament(raw: string): TournamentData {
+  const data = JSON.parse(raw);
+  const text = (v: unknown): v is string => typeof v === 'string' && !!v.trim();
+  if (typeof data?.title !== 'string' || !text(data.updatedAt) || !Number.isFinite(data.matchPointThreshold)
+    || !Array.isArray(data.teams)) throw new Error('赛事标题、日期、赛点阈值或队伍列表格式错误');
+  for (const team of data.teams) {
+    if (!text(team?.id) || !text(team.name) || !text(team.region) || !Array.isArray(team.games)) {
+      throw new Error('队伍 ID、名称、赛区或对局列表格式错误');
+    }
+    const tag = team.tag ?? team.short ?? team.name.slice(0, 4);
+    if ('short' in team && !text(team.short)) throw new Error('队伍简称必须是非空字符串');
+    if (!text(tag)) throw new Error('队伍简称必须是非空字符串');
+    team.tag = tag;
+    for (const game of team.games) {
+      if (!Number.isFinite(game?.placement) || game.placement < 1 || !Number.isFinite(game.kills) || game.kills < 0) {
+        throw new Error('对局排名须为至少 1 的数字，击杀数须为非负数字');
+      }
+    }
+  }
+  return data;
+}
+
 const LS_TOURNAMENT = 'apex-studio-tournament-v1';
 
 // Official ALGS Placement Points table (index = placement - 1)
@@ -268,8 +290,7 @@ export function MatchesPage({ onToast, onOpenPlayerProfile }: MatchesPageProps) 
     try {
       const raw = localStorage.getItem(LS_TOURNAMENT);
       if (raw) {
-        const parsed = JSON.parse(raw) as TournamentData;
-        if (parsed && Array.isArray(parsed.teams)) return parsed;
+        return parseTournament(raw);
       }
     } catch {
       // Fallback
@@ -367,8 +388,7 @@ export function MatchesPage({ onToast, onOpenPlayerProfile }: MatchesPageProps) 
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text()) as TournamentData;
-      if (!parsed || !Array.isArray(parsed.teams)) throw new Error('格式不正确');
+      const parsed = parseTournament(await file.text());
       setData(parsed);
       onToast(`已导入赛事积分表：${parsed.title}`, 'success');
     } catch (err) {

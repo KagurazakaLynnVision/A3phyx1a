@@ -101,19 +101,54 @@ async fn search_player_stats(
 }
 
 #[tauri::command]
-fn get_match_history(app: tauri::AppHandle) -> Result<Vec<db::MatchRecord>, String> {
+fn get_match_history(
+    app: tauri::AppHandle,
+    platform: Option<String>,
+    uid: Option<String>,
+    limit: Option<usize>,
+) -> Result<Vec<db::MatchRecord>, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    db::list_matches(&dir)
+    let conn = db::open_db(&dir)?;
+    let platform = platform.as_deref().unwrap_or_default();
+    let uid = uid.as_deref().unwrap_or_default();
+    db::get_matches(&conn, platform, uid, limit.unwrap_or(200))
+}
+
+#[tauri::command]
+fn record_match(
+    app: tauri::AppHandle,
+    platform: Option<String>,
+    uid: Option<String>,
+    record: db::NewMatchRecord,
+) -> Result<Vec<db::MatchRecord>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let conn = db::open_db(&dir)?;
+    let platform = platform.as_deref().unwrap_or_default();
+    let uid = uid.as_deref().unwrap_or_default();
+    db::insert_match(&conn, platform, uid, &record)?;
+    db::get_matches(&conn, platform, uid, 200)
 }
 
 #[tauri::command]
 fn record_match_snapshot(
     app: tauri::AppHandle,
+    platform: Option<String>,
+    uid: Option<String>,
     record: db::NewMatchRecord,
 ) -> Result<Vec<db::MatchRecord>, String> {
+    record_match(app, platform, uid, record)
+}
+
+#[tauri::command]
+fn clear_match_history(
+    state: State<'_, tracker::TrackerState>,
+    app: tauri::AppHandle,
+    platform: String,
+    uid: String,
+) -> Result<usize, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    db::insert_match(&dir, &record)?;
-    db::list_matches(&dir)
+    let conn = db::open_db(&dir)?;
+    state.clear_history(&conn, &platform, &uid)
 }
 
 #[tauri::command]
@@ -207,6 +242,8 @@ pub fn run() {
             search_player_stats,
             get_match_history,
             record_match_snapshot,
+            record_match,
+            clear_match_history,
             get_game_process_status,
             start_auto_tracker,
             stop_auto_tracker,

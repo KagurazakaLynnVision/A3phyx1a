@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -99,7 +99,7 @@ export function ProDatabasePage({
   });
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
-  const [selectedDetail, setSelectedDetail] = useState<PlayerDetailTarget | null>(null);
+  const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [refreshingSingle, setRefreshingSingle] = useState(false);
   const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
@@ -169,11 +169,20 @@ export function ProDatabasePage({
     onConsumeInitialPlayer?.();
   }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast]);
 
+  const detailRequest = useRef(0);
+  function setSelectedDetail(target: PlayerDetailTarget | null) {
+    detailRequest.current++;
+    setRefreshingSingle(false);
+    updateDetail(target);
+  }
+
   const handleRefreshSingle = async (target: PlayerDetailTarget) => {
+    const request = ++detailRequest.current;
     setRefreshingSingle(true);
     try {
       if (target.kind === 'wiki') {
         const res = await bridge.refreshSingleLiquipediaPlayer(target.entry);
+        if (request !== detailRequest.current) return;
         if (res.ok) {
           setSelectedDetail({ kind: 'wiki', entry: res.entry });
           onPlayerDbMutated();
@@ -190,7 +199,7 @@ export function ProDatabasePage({
         await onRefreshAllDb();
       }
     } finally {
-      setRefreshingSingle(false);
+      if (request === detailRequest.current) setRefreshingSingle(false);
     }
   };
 

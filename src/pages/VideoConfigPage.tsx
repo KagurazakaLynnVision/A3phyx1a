@@ -125,6 +125,11 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
 
   return (
     <div className="space-y-6">
+      {cfgState?.backupWarning && (
+        <div role="status" className="rounded-xl px-4 py-2 text-xs" style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+          {cfgState.backupWarning}
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>

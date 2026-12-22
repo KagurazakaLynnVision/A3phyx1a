@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::PathBuf;
 
 use crate::videoconfig::{
-    atomic_write, locate_apex_local_dir, read_manifest_strict, resolve_safe_backup_path,
+    atomic_write, backup_list, locate_apex_local_dir, resolve_safe_backup_path,
     unique_backup_id, write_manifest, BackupEntry,
 };
 
@@ -22,6 +22,7 @@ pub struct KeybindsState {
     pub path: String,
     pub exists: bool,
     pub has_initial_backup: bool,
+    pub backup_warning: Option<String>,
     pub backups: Vec<BackupEntry>,
 }
 
@@ -43,7 +44,8 @@ fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupE
     let dir = backup_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
 
-    let mut manifest = read_manifest_strict(&dir)?;
+    let (entries, warning) = backup_list(&dir);
+    let mut manifest = entries?;
     let initial_path = dir.join("settings.initial.bak");
     if is_initial && (manifest.iter().any(|e| e.is_initial) || initial_path.exists()) {
         return Ok(None);
@@ -76,7 +78,7 @@ fn create_backup_snapshot(note: &str, is_initial: bool) -> Result<Option<BackupE
         is_initial,
     };
     manifest.insert(0, entry.clone());
-    write_manifest(&dir, &manifest)?;
+    write_manifest(&dir, &manifest, warning.is_some())?;
     Ok(Some(entry))
 }
 
@@ -114,7 +116,11 @@ fn is_matching_bind_line(line: &str, commands: &[&str]) -> bool {
 pub fn read_state() -> Result<KeybindsState, String> {
     let path = locate_settings_cfg();
     let dir = backup_dir();
-    let backups = read_manifest_strict(&dir).unwrap_or_default();
+    let (entries, warning) = backup_list(&dir);
+    let (backups, backup_warning) = match entries {
+        Ok(entries) => (entries, warning),
+        Err(err) => (Vec::new(), Some(format!("备用清单异常：{}", err))),
+    };
     let has_initial_backup =
         backups.iter().any(|b| b.is_initial) || dir.join("settings.initial.bak").exists();
 
@@ -122,6 +128,7 @@ pub fn read_state() -> Result<KeybindsState, String> {
         path: path.to_string_lossy().to_string(),
         exists: path.exists(),
         has_initial_backup,
+        backup_warning,
         backups,
     })
 }

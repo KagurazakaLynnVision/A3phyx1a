@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -14,8 +15,47 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 NEWS_PATH = Path(__file__).resolve().parent.parent / "presets" / "news.json"
-MAX_ITEMS = 30
+MAX_ITEMS = 40
 UA = "ApexStudio/0.1.2 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
+
+
+def remote_id(prefix: str, url: str) -> str:
+    return f"{prefix}-{hashlib.sha256(url.encode()).hexdigest()[:12]}"
+
+
+def publication_date(raw: dict) -> str:
+    for field in ("date", "timestamp", "published_at"):
+        value = raw.get(field)
+        try:
+            if type(value) in (int, float) or (isinstance(value, str) and value.isdigit()):
+                return datetime.datetime.fromtimestamp(float(value), datetime.timezone.utc).date().isoformat()
+            if isinstance(value, str):
+                return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).date().isoformat()
+        except (ValueError, OverflowError, OSError):
+            continue
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def merge_items(fetched: list[dict], existing: list[dict]) -> list[dict]:
+    seen_ids, remote_urls = set(), set()
+    merged = []
+    for item in [*fetched, *existing]:
+        key = str(item.get("id") or "").strip()
+        url = str(item.get("url") or "").strip()
+        if not key or key in seen_ids:
+            continue
+        if key.startswith(("als-", "yt-")) and url:
+            if url in remote_urls:
+                continue
+            remote_urls.add(url)
+        seen_ids.add(key)
+        merged.append(item)
+
+    def sort_key(item: dict) -> tuple[str, str]:
+        date = item.get("date") or ""
+        return date[:7], date if len(date) >= 10 else f"{date}-00"
+
+    return sorted(merged, key=sort_key, reverse=True)[:MAX_ITEMS]
 
 
 def fetch_als_news(api_key: str) -> list[dict]:
@@ -38,11 +78,11 @@ def fetch_als_news(api_key: str) -> list[dict]:
             continue
         items.append(
             {
-                "id": f"als-{abs(hash(link)) % 10**10}",
+                "id": remote_id("als", link),
                 "title": title,
                 "source": "EA / ALS 官方新闻",
                 "tag": "官方公告",
-                "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+                "date": publication_date(raw),
                 "summary": desc or "点击原文查看完整官方公告内容。",
                 "url": link,
             }
@@ -64,7 +104,6 @@ def fetch_youtube_rss(channel_id: str, source_name: str = "HYPERMYST (YouTube)")
     }
     items: list[dict] = []
     for entry in root.findall("atom:entry", ns)[:8]:
-        vid = entry.findtext("yt:videoId", default="", namespaces=ns).strip()
         title = entry.findtext("atom:title", default="", namespaces=ns).strip()
         published = entry.findtext("atom:published", default="", namespaces=ns)[:10]
         link_el = entry.find("atom:link", ns)
@@ -73,7 +112,7 @@ def fetch_youtube_rss(channel_id: str, source_name: str = "HYPERMYST (YouTube)")
             continue
         items.append(
             {
-                "id": f"yt-{vid}" if vid else f"yt-{abs(hash(link)) % 10**10}",
+                "id": remote_id("yt", link),
                 "title": title,
                 "source": source_name,
                 "tag": "海外爆料",
@@ -115,16 +154,7 @@ def main() -> int:
         print("[OK] No new remote items fetched; keeping existing presets/news.json untouched.")
         return 0
 
-    seen_keys: set[str] = set()
-    merged: list[dict] = []
-    for item in [*fetched, *existing_items]:
-        key = str(item.get("url") or item.get("id") or "").strip()
-        if not key or key in seen_keys:
-            continue
-        seen_keys.add(key)
-        merged.append(item)
-
-    merged = merged[:MAX_ITEMS]
+    merged = merge_items(fetched, existing_items)
     existing_doc["items"] = merged
     existing_doc["updatedAt"] = datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=8))

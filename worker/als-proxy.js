@@ -93,7 +93,7 @@ export default {
       return new Response(
         JSON.stringify({
           error:
-            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, /presets/players.json, /presets/liquipedia_players.json, or /live/bilibili?uids=...',
+            'Not found. Use /maprotation, /servers, /update/latest.json, /presets/noname.json, /presets/players.json, /presets/liquipedia_players.json, /presets/changelog.json, /presets/weapon_meta.json, /presets/news.json, /news, or /live/bilibili?uids=...',
         }),
         {
           status: 404,

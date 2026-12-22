@@ -8,7 +8,7 @@
       "新增版本更新日志弹窗：启动检测到新版本变化时自动提示，侧边栏底部版本号可随时点击回看",
       "新增「武器榜与资讯」模块：整理第 31 赛季 Cipher 强势武器 S/A/B/C 分级与选取率参考（注明 EA 暂无官方实时武器选取率 API）",
       "新增 X 爆料与官方新闻搬运（涵盖 HYPERMYST / @PlayApex 等来源），支持 GitHub Actions 每 6 小时自动同步，国内免翻墙查看",
-      "接入 Cloudflare Worker 缓存路由：/presets/changelog.json、/presets/weapon_meta.json、/presets/news.json、/news"
+      "更新日志、武器榜与海外资讯均支持在线热更新与本地缓存"
     ]
   },
   {
