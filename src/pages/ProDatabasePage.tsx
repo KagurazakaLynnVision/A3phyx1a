@@ -31,6 +31,7 @@ import {
 } from '../data/liquipediaPlayers';
 import {
   BUILTIN_PLAYER_PRESETS,
+  getBuiltinAvatarUrl,
   M10S_DISPLAY_TIP,
   PlayerPresetProfile,
   hasM10sMonitor,
@@ -41,6 +42,7 @@ import {
   SensitivityCalculator,
   calcCm360,
 } from '../components/SensitivityCalculator';
+import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
 
 interface ProDatabasePageProps {
@@ -644,7 +646,7 @@ export function ProDatabasePage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Sparkles className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                      <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
                       <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
                         {p.name}
                       </h2>
@@ -1048,6 +1050,7 @@ export function ProDatabasePage({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
+                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={getBuiltinAvatarUrl(p.id)} size="sm" />
                           <span className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {p.name}
                           </span>

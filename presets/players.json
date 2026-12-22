@@ -1,6 +1,7 @@
 [
   {
     "id": "noname",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/921f19cbaa4150aa07a2ba15868b3a9cfb448a0e.jpg",
     "name": "无名 · iHateTheWorld",
     "tag": "置顶 · B站",
     "region": "CN",
@@ -117,6 +118,7 @@
   },
   {
     "id": "dandanshu",
+    "avatarUrl": "https://i1.hdslb.com/bfs/face/6d5c23faf3e7f961e63875273e1ea0db3be53642.jpg",
     "name": "蛋蛋鼠的BJ · BJJS_012",
     "tag": "手柄 · B站+百科",
     "region": "APAC-S",
@@ -179,6 +181,7 @@
   },
   {
     "id": "apex_jr",
+    "avatarUrl": "https://i1.hdslb.com/bfs/face/267208a772b68fe4e11e9bde838a6c13c65cbda5.jpg",
     "name": "Apex-JR · JonnyR",
     "tag": "直播间字幕 + 百科",
     "region": "APAC-S",
@@ -277,6 +280,7 @@
   },
   {
     "id": "apex_qq",
+    "avatarUrl": "https://i1.hdslb.com/bfs/face/d7d1bfb45a6d4156a6496dd3ec49b7fe9e279dde.jpg",
     "name": "Apex-QQ · GzWOL_QianQian",
     "tag": "直播间字幕 + 百科",
     "region": "APAC-S",
@@ -388,6 +392,7 @@
   },
   {
     "id": "gugu_gusenpai",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/62293c21e2a645f01e1002d68c7af53500cb5a21.jpg",
     "name": "GuGu · gusenpai (咕咕)",
     "tag": "手柄 · B站+百科",
     "region": "APAC-S",
@@ -451,6 +456,7 @@
   },
   {
     "id": "pite174",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/8191a0425ce56dfea2ec3dc2d1ab87e20035a22b.jpg",
     "name": "Pite · 皮特174",
     "tag": "APAC-S · B站+百科",
     "region": "APAC-S",
@@ -532,6 +538,7 @@
   },
   {
     "id": "lqdud_laodiao",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/b6237bd059b5f797afc3c21c301b7a798a8e641b.jpg",
     "name": "LqDuD · 老吊QuQ",
     "tag": "VKG · B站+百科",
     "region": "APAC-S",
@@ -609,6 +616,7 @@
   },
   {
     "id": "kasssa_kasha",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/f7c77a775f4857bb57a6a516c107ef880b915ccc.jpg",
     "name": "Kasssa · 天才美少女卡莎",
     "tag": "VKG · B站+百科",
     "region": "APAC-S",
@@ -699,6 +707,7 @@
   },
   {
     "id": "roieee",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/fc35388c6305cbe5e5c13897e5949e788aab23f2.jpg",
     "name": "Roieee · 百弟",
     "tag": "APAC-S · B站+百科",
     "region": "APAC-S",
@@ -755,6 +764,7 @@
   },
   {
     "id": "3mz",
+    "avatarUrl": "https://i0.hdslb.com/bfs/face/0eab46da554f6c42b1b9cfc841830ec40466870c.jpg",
     "name": "3Mz · 三明治",
     "tag": "手柄 · B站+百科",
     "region": "APAC-S",

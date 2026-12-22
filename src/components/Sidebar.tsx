@@ -59,7 +59,7 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
       { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
       { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
       { id: 'prodb', label: '主播数据库', desc: '海内外外设与直播间', icon: Database },
-      { id: 'matches', label: '赛场积分表', desc: 'ALGS 计分与赛程', icon: Trophy },
+      { id: 'matches', label: '赛场积分表', desc: 'ALGS 官方赛果', icon: Trophy },
       { id: 'news', label: '武器榜与资讯', desc: 'Meta 分级与海外更新', icon: Newspaper },
     ],
   },

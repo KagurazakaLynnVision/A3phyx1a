@@ -24,7 +24,8 @@ import {
   Quote,
   List,
 } from 'lucide-react';
-import { M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
+import { PlayerAvatar } from './PlayerAvatar';
+import { getBuiltinAvatarUrl, M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
 
@@ -943,6 +944,15 @@ export function PlayerDetailModal({
                           style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                         >
                           {name}
+                        </div>
+                        <div className="flex justify-center py-4">
+                          <PlayerAvatar
+                            name={name}
+                            region={isDyn ? target.profile.region : target.entry.region}
+                            avatarUrl={isDyn ? target.profile.avatarUrl : getBuiltinAvatarUrl(target.entry.id)}
+                            size="xl"
+                            rounded="2xl"
+                          />
                         </div>
 
                         <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>

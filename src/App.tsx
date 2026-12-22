@@ -386,7 +386,6 @@ export function App() {
                 )}
                 {activeTab === 'matches' && (
                   <MatchesPage
-                    onToast={pushToast}
                     onOpenPlayerProfile={(name) => {
                       setPendingPlayerJump(name);
                       setActiveTab('prodb');

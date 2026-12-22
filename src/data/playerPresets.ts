@@ -91,6 +91,7 @@ export interface PlayerHonors {
 }
 
 export interface PlayerPresetProfile {
+  avatarUrl?: string;
   honors?: PlayerHonors;
   id: string;
   name: string;
@@ -121,6 +122,10 @@ const LS_BUILTIN_CACHE = 'apex-studio-builtin-players-cache';
 const LS_ACTIVE_PLAYER = 'apex-studio-active-player-id';
 
 export const BUILTIN_PLAYER_PRESETS: PlayerPresetProfile[] = builtInPlayers as PlayerPresetProfile[];
+
+export function getBuiltinAvatarUrl(id: string) {
+  return BUILTIN_PLAYER_PRESETS.find((player) => player.id === id)?.avatarUrl;
+}
 
 export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
   try {
@@ -186,12 +191,21 @@ export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
   if (!data || typeof data.name !== 'string' || !data.name.trim()) {
     throw new Error('预设 JSON 缺少有效的 name 字段');
   }
+  let avatarUrl: string | undefined;
+  if (typeof data.avatarUrl === 'string' && /^https?:\/\//i.test(data.avatarUrl.trim())) {
+    try {
+      avatarUrl = new URL(data.avatarUrl.trim()).href;
+    } catch {
+      // Ignore malformed optional portraits.
+    }
+  }
   const safeId =
     typeof data.id === 'string' && data.id.trim()
       ? data.id.trim()
       : `custom_${Date.now()}`;
   return {
     id: safeId,
+    avatarUrl,
     name: data.name.trim(),
     tag: typeof data.tag === 'string' && data.tag.trim() ? data.tag.trim() : '社区导入',
     region: typeof data.region === 'string' && data.region.trim() ? data.region.trim() : 'CUSTOM',
