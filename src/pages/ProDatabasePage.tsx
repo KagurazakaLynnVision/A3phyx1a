@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Search,
   ExternalLink,
@@ -11,39 +12,120 @@ import {
   Database,
   Sparkles,
   Gamepad2,
+  Eye,
+  Radio,
+  BookOpen,
+  ArrowUpDown,
 } from 'lucide-react';
-import { LIQUIPEDIA_DB, LiquipediaPlayerEntry, liquipediaToPlayerProfile } from '../data/liquipediaPlayers';
+import {
+  AlgsRegion,
+  LIQUIPEDIA_DB,
+  LiquipediaPlayerEntry,
+  REGION_LABELS,
+  REGION_ORDER,
+  incrementPlayerVisitCount,
+  liquipediaToPlayerProfile,
+  loadPlayerVisitCounts,
+} from '../data/liquipediaPlayers';
 import { BUILTIN_PLAYER_PRESETS, PlayerPresetProfile } from '../data/playerPresets';
 
 interface ProDatabasePageProps {
   activePlayerId: string;
+  customStreamers: PlayerPresetProfile[];
   onSelectAsReference: (profile: PlayerPresetProfile) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-type DbFilter = 'all' | 'recent' | 'full_hw' | 'cn';
+type SourceTab = 'dynamic' | 'wiki';
+type SortMode = 'visits' | 'updated' | 'edpi';
 
 export function ProDatabasePage({
   activePlayerId,
+  customStreamers,
   onSelectAsReference,
   onToast,
 }: ProDatabasePageProps) {
+  const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<DbFilter>('all');
+  const [regionFilter, setRegionFilter] = useState<'all' | AlgsRegion>('all');
+  const [teamFilter, setTeamFilter] = useState<string>('all');
+  const [onlyFullHw, setOnlyFullHw] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('visits');
   const [visibleCount, setVisibleCount] = useState(30);
+  const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
 
-  const nonameProfile = BUILTIN_PLAYER_PRESETS.find((p) => p.id === 'noname')!;
+  const recordVisit = (key: string) => {
+    setVisits(incrementPlayerVisitCount(key));
+  };
 
-  const filtered = useMemo(() => {
+  // Source 1: Dynamic / Live-stream streamers (无名 pinned + community imported non-lp profiles)
+  const dynamicStreamers = useMemo(() => {
+    const noname = BUILTIN_PLAYER_PRESETS.find((p) => p.id === 'noname');
+    const imported = customStreamers.filter((p) => !p.id.startsWith('lp_') && p.id !== 'noname');
+    const list = noname ? [noname, ...imported] : imported;
     const q = query.trim().toLowerCase();
-    return LIQUIPEDIA_DB.players.filter((p) => {
-      if (filter === 'cn') return false;
-      if (filter === 'recent' && !(p.lastUpdated >= '2025-01-01')) return false;
-      if (filter === 'full_hw' && !p.hasFullHardware) return false;
+    const filtered = list.filter((p) => {
+      if (!q) return true;
+      const hay = [
+        p.name,
+        p.tag,
+        p.sourceLabel,
+        p.peripherals?.mouse ?? '',
+        p.peripherals?.mousepad ?? '',
+        p.peripherals?.keyboard ?? '',
+        p.peripherals?.monitor ?? '',
+        p.peripherals?.headset ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+    if (sortMode === 'visits') {
+      return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
+    }
+    return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
+  }, [customStreamers, query, sortMode, visits]);
+
+  // Region counts for Liquipedia tab
+  const regionCounts = useMemo(() => {
+    const map: Record<string, number> = { all: LIQUIPEDIA_DB.players.length };
+    for (const r of REGION_ORDER) map[r] = 0;
+    for (const p of LIQUIPEDIA_DB.players) {
+      map[p.region] = (map[p.region] || 0) + 1;
+    }
+    return map;
+  }, []);
+
+  // Team list scoped to currently selected region
+  const teamOptions = useMemo(() => {
+    const counts: Record<string, number> = {};
+    let freeAgents = 0;
+    for (const p of LIQUIPEDIA_DB.players) {
+      if (regionFilter !== 'all' && p.region !== regionFilter) continue;
+      if (!p.team) {
+        freeAgents += 1;
+      } else {
+        counts[p.team] = (counts[p.team] || 0) + 1;
+      }
+    }
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return { teams: sorted, freeAgents };
+  }, [regionFilter]);
+
+  // Source 2: Liquipedia Wiki players filtered by region / team / query & sorted
+  const filteredWiki = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = LIQUIPEDIA_DB.players.filter((p) => {
+      if (regionFilter !== 'all' && p.region !== regionFilter) return false;
+      if (teamFilter === '__free__' && p.team) return false;
+      if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
+      if (onlyFullHw && !p.hasFullHardware) return false;
       if (!q) return true;
       const hay = [
         p.name,
         p.team,
+        p.country,
+        p.region,
         p.peripherals.mouse,
         p.peripherals.mousepad,
         p.peripherals.keyboard,
@@ -55,31 +137,39 @@ export function ProDatabasePage({
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [query, filter]);
 
-  const showNoname = useMemo(() => {
-    if (filter === 'full_hw' && !nonameProfile.peripherals?.keyboard) return false;
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    const hay = [
-      nonameProfile.name,
-      nonameProfile.peripherals?.mouse ?? '',
-      nonameProfile.peripherals?.mousepad ?? '',
-      nonameProfile.peripherals?.keyboard ?? '',
-      nonameProfile.peripherals?.monitor ?? '',
-      nonameProfile.peripherals?.headset ?? '',
-    ]
-      .join(' ')
-      .toLowerCase();
-    return hay.includes(q);
-  }, [query, filter, nonameProfile]);
+    const sorted = [...list].sort((a, b) => {
+      if (sortMode === 'visits') {
+        const diff = (visits[`lp_${b.id}`] || 0) - (visits[`lp_${a.id}`] || 0);
+        if (diff !== 0) return diff;
+        return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      }
+      if (sortMode === 'edpi') {
+        const ea = parseFloat(a.edpi) || 999999;
+        const eb = parseFloat(b.edpi) || 999999;
+        return ea - eb;
+      }
+      const d = (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      if (d !== 0) return d;
+      return (b.hasFullHardware ? 1 : 0) - (a.hasFullHardware ? 1 : 0);
+    });
+    return sorted;
+  }, [query, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
 
-  const visiblePlayers = filtered.slice(0, visibleCount);
+  const visibleWiki = filteredWiki.slice(0, visibleCount);
 
-  const handleUseEntry = (entry: LiquipediaPlayerEntry) => {
+  const handleUseWikiEntry = (entry: LiquipediaPlayerEntry) => {
+    const visitKey = `lp_${entry.id}`;
+    recordVisit(visitKey);
     const profile = liquipediaToPlayerProfile(entry);
     onSelectAsReference(profile);
-    onToast(`已将 ${entry.name} 设为当前参考（可展开顶部清单查看手调项）`, 'success');
+    onToast(`已将 ${entry.name} 设为当前参考（已累计访问 ${(visits[visitKey] || 0) + 1} 次）`, 'success');
+  };
+
+  const handleUseDynamicEntry = (profile: PlayerPresetProfile) => {
+    recordVisit(profile.id);
+    onSelectAsReference(profile);
+    onToast(`已将 ${profile.name} 设为当前参考`, 'success');
   };
 
   return (
@@ -96,155 +186,317 @@ export function ProDatabasePage({
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
             >
               <Database className="h-3 w-3" />
-              共 {LIQUIPEDIA_DB.total + 1} 位（含 {LIQUIPEDIA_DB.enrichedHardwareCount + 1} 套完整外设）
+              动态/直播间 {dynamicStreamers.length} 位 · 百科 {LIQUIPEDIA_DB.total} 位
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            国内置顶无名（B 站 <span className="font-medium">iHateTheWorld</span>）+ 液体百科（Liquipedia）职业库；抓取时间：
-            <span className="font-mono">{LIQUIPEDIA_DB.fetchedAt.slice(0, 10)}</span>（遵循 CC-BY-SA 3.0）。
+            按数据来源划分为「动态 / 直播间」与「液体百科」两类；百科支持按 <strong>赛区</strong>、<strong>战队</strong> 与 <strong>被访问次数</strong> 筛选排序（抓取日期：
+            <span className="font-mono">{LIQUIPEDIA_DB.fetchedAt.slice(0, 10)}</span>）。
           </p>
         </div>
       </div>
 
-      {/* Search & Filters */}
-      <div className="gemini-surface rounded-3xl p-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisibleCount(30);
-            }}
-            placeholder="搜索选手 ID、战队、鼠标、鼠标垫、键盘、显示器…"
-            className="w-full rounded-2xl border py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[var(--accent)]"
-            style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-          />
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-2">
+      {/* Top-level TWO source tabs */}
+      <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
+        <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: 'all', label: `全部 (${LIQUIPEDIA_DB.total + 1})` },
-              { id: 'cn', label: '国内主播置顶 (1)' },
-              { id: 'full_hw', label: `含完整外设 (${LIQUIPEDIA_DB.enrichedHardwareCount + 1})` },
-              {
-                id: 'recent',
-                label: `2025–2026 近期更新 (${LIQUIPEDIA_DB.players.filter((p) => p.lastUpdated >= '2025-01-01').length + 1})`,
-              },
-            ] as { id: DbFilter; label: string }[]
-          ).map((pill) => {
-            const active = filter === pill.id;
+              { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
+              { id: 'wiki', label: '液体百科 (Liquipedia)', count: LIQUIPEDIA_DB.total, icon: BookOpen },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = sourceTab === tab.id;
             return (
               <button
-                key={pill.id}
+                key={tab.id}
                 type="button"
                 onClick={() => {
-                  setFilter(pill.id);
+                  setSourceTab(tab.id);
                   setVisibleCount(30);
                 }}
-                className="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-all"
-                style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                  backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                  color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
-                }}
+                className="relative inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold transition-colors"
+                style={{ color: active ? 'var(--accent-text)' : 'var(--text-secondary)' }}
               >
-                {pill.label}
+                {active && (
+                  <motion.span
+                    layoutId="prodb-source-tab"
+                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    className="absolute inset-0 rounded-2xl"
+                    style={{ backgroundColor: 'var(--accent-soft)' }}
+                  />
+                )}
+                <Icon className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">{tab.label}</span>
+                <span className="relative z-10 font-mono text-[10.5px] opacity-75">({tab.count})</span>
               </button>
             );
           })}
         </div>
+
+        {/* Sort selector */}
+        <div className="flex items-center gap-1.5 pr-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+          <ArrowUpDown className="h-3.5 w-3.5" />
+          <select
+            value={sortMode}
+            onChange={(e) => setSortMode(e.target.value as SortMode)}
+            aria-label="排序方式"
+            className="cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
+            style={{
+              backgroundColor: 'var(--bg-input)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <option value="visits">按被访问次数（高→低）</option>
+            <option value="updated">按最新更新日期</option>
+            {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
+          </select>
+        </div>
       </div>
 
-      {/* Pinned NoName Card */}
-      {showNoname && (
-        <div
-          className="gemini-surface rounded-3xl border p-5"
-          style={{ borderColor: 'var(--accent)', boxShadow: '0 0 0 1px var(--accent), var(--shadow-card)' }}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Sparkles className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {nonameProfile.name}
-                </h2>
-                <span className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold" style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-                  国内置顶
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
-                  <Calendar className="h-3 w-3" /> 更新：{nonameProfile.verifiedDate}
-                </span>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-xl px-2.5 py-1 font-mono" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>DPI: 1600 / 8kHz</span>
-                <span className="rounded-xl px-2.5 py-1 font-mono" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>灵敏度: 0.82 (视频期 0.89)</span>
-                <span className="rounded-xl px-2.5 py-1 font-mono" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>1920×1440 (4:3)</span>
-                <span className="rounded-xl px-2.5 py-1 font-mono" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>FOV: 116</span>
-                <span className="rounded-xl px-2.5 py-1 text-[11px]" style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}>灵敏度需游戏内手调</span>
-              </div>
-            </div>
+      {/* Search & Wiki Region/Team filters */}
+      <div className="gemini-surface space-y-3 rounded-3xl p-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleCount(30);
+              }}
+              placeholder={
+                sourceTab === 'dynamic'
+                  ? '搜索动态/直播间主播、鼠标、键盘、显示器…'
+                  : '搜索选手 ID、战队、国家、鼠标、鼠标垫、显示器…'
+              }
+              className="w-full rounded-2xl border py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-primary)',
+              }}
+            />
+          </div>
 
-            <div className="flex items-center gap-2">
-              <a
-                href={nonameProfile.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
-                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          {sourceTab === 'wiki' && (
+            <>
+              <select
+                value={teamFilter}
+                onChange={(e) => {
+                  setTeamFilter(e.target.value);
+                  setVisibleCount(30);
+                }}
+                aria-label="按战队筛选"
+                className="max-w-[220px] cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
               >
-                原动态 <ExternalLink className="h-3 w-3" />
-              </a>
+                <option value="all">全部战队 ({filteredWiki.length})</option>
+                <option value="__free__">自由人 / 无战队 ({teamOptions.freeAgents})</option>
+                {teamOptions.teams.map(([team, count]) => (
+                  <option key={team} value={team}>
+                    {team} ({count}人)
+                  </option>
+                ))}
+              </select>
+
               <button
                 type="button"
                 onClick={() => {
-                  onSelectAsReference(nonameProfile);
-                  onToast('已设为无名（iHateTheWorld）参考预设', 'success');
+                  setOnlyFullHw((v) => !v);
+                  setVisibleCount(30);
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
-                style={{ backgroundColor: 'var(--accent)' }}
+                className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
+                style={{
+                  borderColor: onlyFullHw ? 'var(--success)' : 'var(--border-subtle)',
+                  backgroundColor: onlyFullHw ? 'var(--success-soft)' : 'var(--bg-card)',
+                  color: onlyFullHw ? 'var(--success)' : 'var(--text-secondary)',
+                }}
               >
-                {activePlayerId === nonameProfile.id && <Check className="h-3.5 w-3.5" />}
-                当前参考
+                仅看含全套外设
               </button>
-            </div>
-          </div>
-
-          {nonameProfile.peripherals && (
-            <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <Mouse className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span className="truncate" title={nonameProfile.peripherals.mouse}>{nonameProfile.peripherals.mouse}</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <Keyboard className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span className="truncate" title={nonameProfile.peripherals.keyboard}>{nonameProfile.peripherals.keyboard}</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span className="truncate" title={nonameProfile.peripherals.monitor}>{nonameProfile.peripherals.monitor}</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl px-3 py-2 sm:col-span-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <Headphones className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                <span className="truncate" title={nonameProfile.peripherals.headset}>{nonameProfile.peripherals.headset}</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <span className="text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
-                <span className="truncate" title={nonameProfile.peripherals.mousepad}>{nonameProfile.peripherals.mousepad}</span>
-              </div>
-            </div>
+            </>
           )}
+        </div>
+
+        {/* Region pills (wiki tab only) */}
+        {sourceTab === 'wiki' && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setRegionFilter('all');
+                setTeamFilter('all');
+                setVisibleCount(30);
+              }}
+              className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all"
+              style={{
+                borderColor: regionFilter === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
+                backgroundColor: regionFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)',
+                color: regionFilter === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              全部赛区 ({regionCounts.all})
+            </button>
+            {REGION_ORDER.map((r) => {
+              const active = regionFilter === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    setRegionFilter(r);
+                    setTeamFilter('all');
+                    setVisibleCount(30);
+                  }}
+                  className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                    color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {REGION_LABELS[r]} ({regionCounts[r] || 0})
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ===== TAB 1: 动态 / 直播间 ===== */}
+      {sourceTab === 'dynamic' && (
+        <div className="space-y-4">
+          {dynamicStreamers.map((p) => {
+            const isSelected = activePlayerId === p.id;
+            const vc = visits[p.id] || 0;
+            return (
+              <div
+                key={p.id}
+                className="gemini-surface rounded-3xl border p-5"
+                style={{
+                  borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
+                  boxShadow: isSelected ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
+                }}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Sparkles className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                      <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {p.name}
+                      </h2>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
+                        style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+                      >
+                        {p.id === 'noname' ? 'B站置顶动态' : '社区投稿'}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
+                        style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+                      >
+                        <Calendar className="h-3 w-3" /> 更新：{p.verifiedDate}
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
+                        style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
+                      >
+                        <Eye className="h-3 w-3" /> 访问 {vc} 次
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                      来源：{p.sourceLabel} · 灵敏度 / DPI / 音频等需进游戏或驱动手动修改
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {p.sourceUrl && (
+                      <a
+                        href={p.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => recordVisit(p.id)}
+                        className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
+                        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                      >
+                        原动态 <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleUseDynamicEntry(p)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                    >
+                      {isSelected && <Check className="h-3.5 w-3.5" />}
+                      {isSelected ? '当前参考' : '设为当前参考'}
+                    </button>
+                  </div>
+                </div>
+
+                {p.peripherals && (
+                  <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                    {p.peripherals.mouse && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Mouse className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="truncate" title={p.peripherals.mouse}>{p.peripherals.mouse}</span>
+                      </div>
+                    )}
+                    {p.peripherals.keyboard && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Keyboard className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="truncate" title={p.peripherals.keyboard}>{p.peripherals.keyboard}</span>
+                      </div>
+                    )}
+                    {p.peripherals.monitor && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="truncate" title={p.peripherals.monitor}>{p.peripherals.monitor}</span>
+                      </div>
+                    )}
+                    {p.peripherals.headset && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2 sm:col-span-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <Headphones className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                        <span className="truncate" title={p.peripherals.headset}>{p.peripherals.headset}</span>
+                      </div>
+                    )}
+                    {p.peripherals.mousepad && (
+                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                        <span className="text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
+                        <span className="truncate" title={p.peripherals.mousepad}>{p.peripherals.mousepad}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div
+            className="rounded-3xl border border-dashed p-5 text-center text-xs leading-relaxed"
+            style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}
+          >
+            想添加其他国内主播（直播间滚动文字、无公开接口）？<br />
+            可将整理好的 <code className="font-mono">.json</code> 在「设置与动态同步 → 社区主播预设导入/导出」中导入，或截图发给我帮你录入预设库。
+          </div>
         </div>
       )}
 
-      {/* Liquipedia Cards */}
-      {filter !== 'cn' && (
+      {/* ===== TAB 2: 液体百科 (Liquipedia) ===== */}
+      {sourceTab === 'wiki' && (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {visiblePlayers.map((p) => {
-              const isSelected = activePlayerId === `lp_${p.id}`;
+            {visibleWiki.map((p) => {
+              const visitKey = `lp_${p.id}`;
+              const vc = visits[visitKey] || 0;
+              const isSelected = activePlayerId === visitKey;
               return (
                 <div
                   key={`${p.id}-${p.name}`}
@@ -258,25 +510,39 @@ export function ProDatabasePage({
                           <span className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {p.name}
                           </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+                          >
+                            {p.region}
+                          </span>
                           {p.team && (
-                            <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                            <span
+                              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                            >
                               {p.team}
                             </span>
                           )}
                           {p.hasFullHardware && (
-                            <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
+                            <span
+                              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+                            >
                               全套外设
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                           <span className="inline-flex items-center gap-1 font-mono">
                             <Calendar className="h-3 w-3" />
-                            参数更新：{p.lastUpdated || '未标注'}
+                            {p.lastUpdated || '未标注'}
                           </span>
-                          {p.hardwareUpdated && p.hardwareUpdated !== p.lastUpdated && (
-                            <span className="font-mono">外设：{p.hardwareUpdated}</span>
-                          )}
+                          <span className="inline-flex items-center gap-1 font-mono">
+                            <Eye className="h-3 w-3" />
+                            访问 {vc} 次
+                          </span>
+                          {p.country && <span>{p.country}</span>}
                         </div>
                       </div>
 
@@ -284,6 +550,7 @@ export function ProDatabasePage({
                         href={p.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={() => recordVisit(visitKey)}
                         className="shrink-0 rounded-xl p-1.5 transition-colors hover:bg-[var(--bg-hover)]"
                         style={{ color: 'var(--text-muted)' }}
                         title="查看 Liquipedia 原页"
@@ -292,7 +559,6 @@ export function ProDatabasePage({
                       </a>
                     </div>
 
-                    {/* Sensitivity strip */}
                     {(p.dpi || p.sensitivity) && (
                       <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
                         {p.dpi && (
@@ -323,7 +589,6 @@ export function ProDatabasePage({
                       </div>
                     )}
 
-                    {/* Peripherals */}
                     <div className="mt-3 space-y-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                       {p.peripherals.controller && (
                         <div className="flex items-center gap-1.5 truncate">
@@ -364,13 +629,16 @@ export function ProDatabasePage({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t pt-2.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                  <div
+                    className="mt-3 flex items-center justify-between border-t pt-2.5"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
                     <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                      参数需进游戏 / 驱动手动调整
+                      需游戏内 / 驱动手调
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleUseEntry(p)}
+                      onClick={() => handleUseWikiEntry(p)}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-soft)',
@@ -386,18 +654,26 @@ export function ProDatabasePage({
             })}
           </div>
 
-          {filtered.length > visibleCount && (
+          {filteredWiki.length > visibleCount && (
             <div className="flex justify-center pt-2">
               <button
                 type="button"
                 onClick={() => setVisibleCount((n) => n + 30)}
                 className="cursor-pointer rounded-2xl border px-5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-secondary)',
+                }}
               >
-                加载更多（剩余 {filtered.length - visibleCount} 位）
+                加载更多（剩余 {filteredWiki.length - visibleCount} 位）
               </button>
             </div>
           )}
+
+          <p className="text-center text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            注：被访问次数统计当前客户端本地热度（开源无后端追踪）；以后接入 Cloudflare Worker 后可升级为全网访问排行榜。
+          </p>
         </>
       )}
     </div>

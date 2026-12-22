@@ -24,6 +24,85 @@ API_BASE = "https://liquipedia.net/apexlegends/api.php"
 USER_AGENT = "ApexStudio/0.1 (open-source Apex config helper; https://github.com/apexstudio)"
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "presets" / "liquipedia_players.json"
 
+COUNTRY_TO_REGION = {
+    # NA
+    "United States": "NA",
+    "Canada": "NA",
+    "Mexico": "NA",
+    # APAC-N
+    "Japan": "APAC-N",
+    "South Korea": "APAC-N",
+    # APAC-S
+    "China": "APAC-S",
+    "Taiwan": "APAC-S",
+    "Hong Kong": "APAC-S",
+    "Australia": "APAC-S",
+    "New Zealand": "APAC-S",
+    "Thailand": "APAC-S",
+    "Indonesia": "APAC-S",
+    "Malaysia": "APAC-S",
+    "Singapore": "APAC-S",
+    "Philippines": "APAC-S",
+    "Vietnam": "APAC-S",
+    "India": "APAC-S",
+    # SA
+    "Brazil": "SA",
+    "Argentina": "SA",
+    "Chile": "SA",
+    "Peru": "SA",
+    "Colombia": "SA",
+    "Uruguay": "SA",
+    "Venezuela": "SA",
+    "Ecuador": "SA",
+    # EMEA
+    "United Kingdom": "EMEA",
+    "Germany": "EMEA",
+    "France": "EMEA",
+    "Sweden": "EMEA",
+    "Denmark": "EMEA",
+    "Finland": "EMEA",
+    "Norway": "EMEA",
+    "Russia": "EMEA",
+    "Ukraine": "EMEA",
+    "Poland": "EMEA",
+    "Netherlands": "EMEA",
+    "Belgium": "EMEA",
+    "Spain": "EMEA",
+    "Italy": "EMEA",
+    "Portugal": "EMEA",
+    "Switzerland": "EMEA",
+    "Austria": "EMEA",
+    "Czechia": "EMEA",
+    "Czech Republic": "EMEA",
+    "Slovakia": "EMEA",
+    "Hungary": "EMEA",
+    "Romania": "EMEA",
+    "Bulgaria": "EMEA",
+    "Greece": "EMEA",
+    "Turkey": "EMEA",
+    "Israel": "EMEA",
+    "South Africa": "EMEA",
+    "Saudi Arabia": "EMEA",
+    "United Arab Emirates": "EMEA",
+    "Kazakhstan": "EMEA",
+    "Belarus": "EMEA",
+    "Latvia": "EMEA",
+    "Lithuania": "EMEA",
+    "Estonia": "EMEA",
+    "Ireland": "EMEA",
+    "Serbia": "EMEA",
+    "Croatia": "EMEA",
+    "Slovenia": "EMEA",
+    "Bosnia and Herzegovina": "EMEA",
+    "Iceland": "EMEA",
+    "Morocco": "EMEA",
+    "Egypt": "EMEA",
+}
+
+
+def map_country_to_region(country: str) -> str:
+    return COUNTRY_TO_REGION.get(country.strip(), "其他")
+
 FEATURED_HARDWARE_TITLES = [
     "ImperialHal",
     "Zer0",
@@ -108,8 +187,13 @@ def parse_mouse_table(html_text: str) -> list[dict]:
         if len(cells) < 11:
             continue
 
-        # Extract player wiki href for exact title matching
-        m_href = re.search(r'href="/apexlegends/([^"#]+)"', cells[0])
+        # Extract player country from flag link
+        m_country = re.search(r'<span class="flag"><a[^>]*title="([^"]+)"', cells[0])
+        country = html.unescape(m_country.group(1)).strip() if m_country else ""
+        region = map_country_to_region(country)
+
+        # Extract player wiki href for exact title matching (skip Category: flag link)
+        m_href = re.search(r'href="/apexlegends/(?!Category:)([^"#]+)"', cells[0])
         wiki_title = urllib.parse.unquote(m_href.group(1)).replace("_", " ") if m_href else ""
         wiki_url = f"https://liquipedia.net/apexlegends/{m_href.group(1)}" if m_href else ""
 
@@ -141,6 +225,8 @@ def parse_mouse_table(html_text: str) -> list[dict]:
                 "name": name,
                 "wikiTitle": wiki_title or name,
                 "team": team,
+                "country": country,
+                "region": region,
                 "edpi": edpi,
                 "dpi": dpi,
                 "sensitivity": sens,
@@ -230,6 +316,11 @@ def enrich_hardware(players: list[dict]) -> int:
         if not hw:
             continue
 
+        m_c = re.search(r"\|\s*country\s*=\s*([^\n|]+)", content, re.I)
+        w_country = m_c.group(1).strip() if m_c else ""
+        m_t = re.search(r"\|\s*team\s*=\s*([^\n|]+)", content, re.I)
+        w_team = re.sub(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", m_t.group(1).strip()) if m_t else ""
+
         target = by_title.get(title.lower()) or by_name.get(title.lower())
         if target is None:
             # Add featured controller/hardware-only pros (like ImperialHal / Genburten)
@@ -237,7 +328,9 @@ def enrich_hardware(players: list[dict]) -> int:
                 "id": re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or title.lower(),
                 "name": title,
                 "wikiTitle": title,
-                "team": "",
+                "team": w_team,
+                "country": w_country,
+                "region": map_country_to_region(w_country),
                 "edpi": "",
                 "dpi": "",
                 "sensitivity": "",
@@ -263,6 +356,11 @@ def enrich_hardware(players: list[dict]) -> int:
             by_title[title.lower()] = target
 
         per = target["peripherals"]
+        if not target.get("country") and w_country:
+            target["country"] = w_country
+            target["region"] = map_country_to_region(w_country)
+        if not target.get("team") and w_team:
+            target["team"] = w_team
         for key in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution"):
             if hw.get(key):
                 per[key] = hw[key]

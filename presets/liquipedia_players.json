@@ -2,15 +2,17 @@
   "source": "Liquipedia Apex Legends",
   "license": "CC-BY-SA 3.0",
   "sourceUrl": "https://liquipedia.net/apexlegends/List_of_player_mouse_settings",
-  "fetchedAt": "2026-12-22 16:28:10 +08:00",
+  "fetchedAt": "2026-12-22 16:36:52 +08:00",
   "total": 340,
   "enrichedHardwareCount": 29,
   "players": [
     {
       "id": "obly",
       "name": "Obly",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "Obly",
       "team": "E36",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1109.556",
       "dpi": "1666",
       "sensitivity": "0.666",
@@ -29,13 +31,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2026-11-29",
       "hardwareUpdated": "2026-11-29",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Obly"
     },
     {
       "id": "newku",
       "name": "NEWKU",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "NEWKU",
       "team": "ITR",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -54,13 +58,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-10-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/NEWKU"
     },
     {
       "id": "ezflash",
       "name": "EzFlash",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "EzFlash",
       "team": "RRQ",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "1600",
       "sensitivity": "0.75",
@@ -79,13 +85,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-10-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/EzFlash"
     },
     {
       "id": "yukaf",
       "name": "YukaF",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "YukaF",
       "team": "ZETA",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -104,13 +112,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2026-09-02",
       "hardwareUpdated": "2026-09-02",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/YukaF"
     },
     {
       "id": "deathtenys",
       "name": "Deathtenys",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Deathtenys",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "848",
       "dpi": "1600",
       "sensitivity": "0.53",
@@ -129,13 +139,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-07-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Deathtenys"
     },
     {
       "id": "cleaveee",
       "name": "cleaveee",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Cleaveee",
       "team": "RD",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -154,13 +166,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-07-14",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cleaveee"
     },
     {
       "id": "zuni",
       "name": "Zuni",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Zuni",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1008",
       "dpi": "1600",
       "sensitivity": "0.63",
@@ -179,13 +193,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-06-11",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zuni"
     },
     {
       "id": "misplays",
       "name": "misplays",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Misplays",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1440",
       "dpi": "1600",
       "sensitivity": "0.9",
@@ -204,13 +220,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-05-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Misplays"
     },
     {
       "id": "jr",
       "name": "JR",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "JR",
       "team": "VKG",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -229,13 +247,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-04-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/JR"
     },
     {
       "id": "spades",
       "name": "spades",
-      "wikiTitle": "Category:Cook Islands",
+      "wikiTitle": "Spades",
       "team": "CPR",
+      "country": "Cook Islands",
+      "region": "其他",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -254,13 +274,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-03-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Cook_Islands"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Spades"
     },
     {
       "id": "wydfuture",
       "name": "WydFuture",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "WydFuture",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1040",
       "dpi": "1600",
       "sensitivity": "0.65",
@@ -279,13 +301,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-03-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/WydFuture"
     },
     {
       "id": "kurev",
       "name": "Kurev",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Kurev",
       "team": "NIP",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -304,13 +328,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-02-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kurev"
     },
     {
       "id": "imperialhal",
       "name": "ImperialHal",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "ImperialHal",
       "team": "FLCN",
+      "country": "United States",
+      "region": "NA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -329,13 +355,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2026-02-06",
       "hardwareUpdated": "2026-02-06",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ImperialHal"
     },
     {
       "id": "guozi",
       "name": "GuoZi",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "GuoZi",
       "team": "MDYB",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.20",
@@ -354,13 +382,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2026-01-11",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/GuoZi"
     },
     {
       "id": "wenxx",
       "name": "WenXx",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "WenXx",
       "team": "WOL",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2",
@@ -379,13 +409,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-10-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/WenXx"
     },
     {
       "id": "hakis",
       "name": "Hakis",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Hakis",
       "team": "ALL",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "1600",
       "sensitivity": "0.8",
@@ -404,13 +436,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2025-10-17",
       "hardwareUpdated": "2025-10-17",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hakis"
     },
     {
       "id": "ss11",
       "name": "Ss11",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "Ss11",
       "team": "",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1",
@@ -429,13 +463,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ss11"
     },
     {
       "id": "1kxst",
       "name": "1kxst",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "1kxst",
       "team": "ECL",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1062",
       "dpi": "900",
       "sensitivity": "1.18",
@@ -454,13 +490,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/1kxst"
     },
     {
       "id": "xsampe",
       "name": "xsampe",
-      "wikiTitle": "Category:Finland",
+      "wikiTitle": "Xsampe",
       "team": "",
+      "country": "Finland",
+      "region": "EMEA",
       "edpi": "1296",
       "dpi": "1600",
       "sensitivity": "0.81",
@@ -479,13 +517,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Finland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Xsampe"
     },
     {
       "id": "billie",
       "name": "billie",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Billie",
       "team": "PXL",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1088",
       "dpi": "3200",
       "sensitivity": "0.34",
@@ -504,13 +544,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Billie"
     },
     {
       "id": "1tappy",
       "name": "1tappy",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "1tappy",
       "team": "RC",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1968",
       "dpi": "1600",
       "sensitivity": "1.23",
@@ -529,13 +571,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/1tappy"
     },
     {
       "id": "temuchi",
       "name": "Temuchi",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Temuchi",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1920",
       "dpi": "800",
       "sensitivity": "2.4",
@@ -554,13 +598,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-09-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Temuchi"
     },
     {
       "id": "tayko",
       "name": "Tayko",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Tayko",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -579,13 +625,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-08-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Tayko"
     },
     {
       "id": "refra1nnn",
       "name": "refra1nnn",
-      "wikiTitle": "Category:Hong Kong",
+      "wikiTitle": "Refra1nnn",
       "team": "",
+      "country": "Hong Kong",
+      "region": "APAC-S",
       "edpi": "912",
       "dpi": "800",
       "sensitivity": "1.14",
@@ -604,13 +652,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-08-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Hong_Kong"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Refra1nnn"
     },
     {
       "id": "taskmast33r",
       "name": "taskmast33r",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Taskmast33r",
       "team": "TOP",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -629,13 +679,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-07-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Taskmast33r"
     },
     {
       "id": "noname",
       "name": "Noname",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Noname",
       "team": "VKG",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1296",
       "dpi": "1600",
       "sensitivity": "0.81",
@@ -654,13 +706,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-05-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Noname"
     },
     {
       "id": "swarkst3r",
       "name": "Swarkst3r",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Swarkst3r",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "1224",
       "dpi": "800",
       "sensitivity": "1.53",
@@ -679,13 +733,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-05-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Swarkst3r"
     },
     {
       "id": "rj",
       "name": "RJ",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "RJ",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1.0",
@@ -704,13 +760,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-04-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/RJ"
     },
     {
       "id": "albralelie",
       "name": "Albralelie",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Albralelie",
       "team": "STAL",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -729,13 +787,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2025-04-09",
       "hardwareUpdated": "2022-01-11",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Albralelie"
     },
     {
       "id": "chisu",
       "name": "Chisu",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Chisu",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1168",
       "dpi": "1600",
       "sensitivity": "0.73",
@@ -754,13 +814,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-03-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Chisu"
     },
     {
       "id": "mesuko",
       "name": "Mesuko",
-      "wikiTitle": "Category:South Africa",
+      "wikiTitle": "Mesuko",
       "team": "VOID",
+      "country": "South Africa",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -779,13 +841,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-03-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Africa"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mesuko"
     },
     {
       "id": "hartly",
       "name": "hARTLY",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "HARTLY",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -804,13 +868,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-02-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/HARTLY"
     },
     {
       "id": "kasssa",
       "name": "Kasssa",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Kasssa",
       "team": "VKG",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -829,13 +895,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2025-01-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa"
     },
     {
       "id": "razi",
       "name": "Razi",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Razi",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -854,13 +922,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-12-09",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Razi"
     },
     {
       "id": "sudetakin",
       "name": "SudetakiN",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "SudetakiN",
       "team": "ZETA",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -879,13 +949,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-12-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SudetakiN"
     },
     {
       "id": "rogue",
       "name": "Rogue",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Rogue (Canadian player)",
       "team": "TL",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "760",
       "dpi": "400",
       "sensitivity": "1.9",
@@ -904,13 +976,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rogue_(Canadian_player)"
     },
     {
       "id": "ftyan",
       "name": "Ftyan",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Ftyan",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -929,13 +1003,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2024-11-02",
       "hardwareUpdated": "2024-11-02",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ftyan"
     },
     {
       "id": "ranches",
       "name": "RANCHES",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "RANCHES",
       "team": "RD",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -954,13 +1030,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/RANCHES"
     },
     {
       "id": "prestis",
       "name": "Prestis",
-      "wikiTitle": "Category:Non-representing",
+      "wikiTitle": "Prestis",
       "team": "TOP",
+      "country": "Non-representing",
+      "region": "其他",
       "edpi": "880",
       "dpi": "1600",
       "sensitivity": "0.55",
@@ -979,13 +1057,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-08-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Non-representing"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Prestis"
     },
     {
       "id": "reps",
       "name": "Reps",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Reps",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -1004,13 +1084,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2024-08-02",
       "hardwareUpdated": "2024-08-02",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Reps"
     },
     {
       "id": "cloverx",
       "name": "CloverX",
-      "wikiTitle": "Category:Chile",
+      "wikiTitle": "CloverX",
       "team": "",
+      "country": "Chile",
+      "region": "SA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -1029,13 +1111,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-07-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Chile"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CloverX"
     },
     {
       "id": "inkya",
       "name": "inkya",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Inkya",
       "team": "RLZ",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -1054,13 +1138,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-06-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Inkya"
     },
     {
       "id": "calamitous",
       "name": "Calamitous",
-      "wikiTitle": "Category:Romania",
+      "wikiTitle": "Calamitous",
       "team": "",
+      "country": "Romania",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "3200",
       "sensitivity": "0.3",
@@ -1079,13 +1165,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-06-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Romania"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Calamitous"
     },
     {
       "id": "lible_ace",
       "name": "Lible_Ace",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Lible Ace",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -1104,13 +1192,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-05-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Lible_Ace"
     },
     {
       "id": "kingmsg",
       "name": "KingMSG",
-      "wikiTitle": "Category:Hong Kong",
+      "wikiTitle": "KingMSG",
       "team": "TBS",
+      "country": "Hong Kong",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -1129,13 +1219,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-04-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Hong_Kong"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KingMSG"
     },
     {
       "id": "jsavagew",
       "name": "JSavageW",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "JSavageW",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -1154,13 +1246,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-04-23",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/JSavageW"
     },
     {
       "id": "roieee",
       "name": "Roieee",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Roieee",
       "team": "DCG",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -1179,13 +1273,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2024-04-20",
       "hardwareUpdated": "2023-11-27",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Roieee"
     },
     {
       "id": "torje",
       "name": "Torje",
-      "wikiTitle": "Category:Norway",
+      "wikiTitle": "Torje",
       "team": "",
+      "country": "Norway",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -1204,13 +1300,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Norway"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Torje"
     },
     {
       "id": "shark",
       "name": "Shark",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Shark",
       "team": "WMFB",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -1229,13 +1327,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-04-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Shark"
     },
     {
       "id": "koyful",
       "name": "Koyful",
       "wikiTitle": "Koyful",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -1259,8 +1359,10 @@
     {
       "id": "sato_kohai",
       "name": "sato_kohai",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "Sato kohai",
       "team": "TEC",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -1279,13 +1381,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-02-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sato_kohai"
     },
     {
       "id": "4miskam",
       "name": "4Miskam",
-      "wikiTitle": "Category:Germany",
+      "wikiTitle": "4Miskam",
       "team": "",
+      "country": "Germany",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1304,13 +1408,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-01-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Germany"
+      "sourceUrl": "https://liquipedia.net/apexlegends/4Miskam"
     },
     {
       "id": "meltstera",
       "name": "Meltstera",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Meltstera",
       "team": "RID.0",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1040",
       "dpi": "1600",
       "sensitivity": "0.65",
@@ -1329,13 +1435,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2024-01-22",
       "hardwareUpdated": "2024-01-22",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Meltstera"
     },
     {
       "id": "sanya",
       "name": "Sanya",
-      "wikiTitle": "Category:Ukraine",
+      "wikiTitle": "Sanya",
       "team": "",
+      "country": "Ukraine",
+      "region": "EMEA",
       "edpi": "640",
       "dpi": "400",
       "sensitivity": "1.6",
@@ -1354,13 +1462,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2024-01-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Ukraine"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sanya"
     },
     {
       "id": "mande",
       "name": "Mande",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "Mande",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1379,13 +1489,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-11-01",
       "hardwareUpdated": "2023-11-01",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mande"
     },
     {
       "id": "iitztimmy",
       "name": "iiTzTimmy",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "IiTzTimmy",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1620",
       "dpi": "1800",
       "sensitivity": "0.9",
@@ -1404,13 +1516,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-11-01",
       "hardwareUpdated": "2023-11-01",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/IiTzTimmy"
     },
     {
       "id": "taxi",
       "name": "Taxi",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "Taxi",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "520",
       "dpi": "1600",
       "sensitivity": "0.325",
@@ -1429,13 +1543,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-11-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Taxi"
     },
     {
       "id": "aceu",
       "name": "aceu",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Aceu",
       "team": "SEN",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1680",
       "dpi": "1600",
       "sensitivity": "1.05",
@@ -1454,13 +1570,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-11-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aceu"
     },
     {
       "id": "ily",
       "name": "ILY",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "ILY",
       "team": "FNC",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -1479,13 +1597,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-10-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ILY"
     },
     {
       "id": "gnaske",
       "name": "Gnaske",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "Gnaske",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -1504,13 +1624,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-10-07",
       "hardwareUpdated": "2022-11-18",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Gnaske"
     },
     {
       "id": "mereelj",
       "name": "Mereelj",
-      "wikiTitle": "Category:Belgium",
+      "wikiTitle": "Mereelj",
       "team": "",
+      "country": "Belgium",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -1529,13 +1651,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-10-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belgium"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mereelj"
     },
     {
       "id": "aimbot2199",
       "name": "Aimbot2199",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Aimbot2199",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -1554,13 +1678,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aimbot2199"
     },
     {
       "id": "pite",
       "name": "Pite",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Pite",
       "team": "PXX",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "920",
       "dpi": "400",
       "sensitivity": "2.3",
@@ -1579,13 +1705,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-08-27",
       "hardwareUpdated": "2023-02-13",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Pite"
     },
     {
       "id": "xynew",
       "name": "Xynew",
       "wikiTitle": "Xynew",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -1609,8 +1737,10 @@
     {
       "id": "rkn",
       "name": "Rkn",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Rkn",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1629,13 +1759,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-08-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rkn"
     },
     {
       "id": "b1n",
       "name": "B1N",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "B1N",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1654,13 +1786,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/B1N"
     },
     {
       "id": "pkmk",
       "name": "pkmk",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Pkmk",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -1679,13 +1813,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Pkmk"
     },
     {
       "id": "kkhaleeesi",
       "name": "Kkhaleeesi",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Kkhaleeesi",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -1704,13 +1840,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kkhaleeesi"
     },
     {
       "id": "z1ckky",
       "name": "Z1CKKY",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "Z1CKKY",
       "team": "GGC",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "1280",
       "dpi": "1600",
       "sensitivity": "0.8",
@@ -1729,13 +1867,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Z1CKKY"
     },
     {
       "id": "air",
       "name": "Air",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Air",
       "team": "FLAW",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1.0",
@@ -1754,13 +1894,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Air"
     },
     {
       "id": "yuki",
       "name": "Yuki",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Yuki",
       "team": "ALL",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -1779,13 +1921,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-07-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Yuki"
     },
     {
       "id": "chr1s878",
       "name": "Chr1s878",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Chr1s878",
       "team": "STB",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -1804,13 +1948,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-06-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Chr1s878"
     },
     {
       "id": "mingyue",
       "name": "MingYue",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "MingYue",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "892",
       "dpi": "400",
       "sensitivity": "2.23",
@@ -1829,13 +1975,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-06-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/MingYue"
     },
     {
       "id": "carryrubick",
       "name": "CarryRubick",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "CarryRubick",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1854,13 +2002,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-05-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CarryRubick"
     },
     {
       "id": "strafingflame",
       "name": "StrafingFlame",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "StrafingFlame",
       "team": "RRQ",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "944",
       "dpi": "800",
       "sensitivity": "1.18",
@@ -1879,13 +2029,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-05-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/StrafingFlame"
     },
     {
       "id": "asleep",
       "name": "asleep",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Asleep",
       "team": "4M",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1904,13 +2056,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-05-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Asleep"
     },
     {
       "id": "savitar",
       "name": "Savitar",
-      "wikiTitle": "Category:Egypt",
+      "wikiTitle": "Savitar",
       "team": "",
+      "country": "Egypt",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -1929,13 +2083,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-05-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Egypt"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Savitar"
     },
     {
       "id": "taida",
       "name": "Taida",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Taida",
       "team": "RIG",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -1954,13 +2110,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Taida"
     },
     {
       "id": "yunghongkong",
       "name": "YungHongKong",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "YungHongKong",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -1979,13 +2137,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/YungHongKong"
     },
     {
       "id": "urban",
       "name": "urban",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Urban",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -2004,13 +2164,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Urban"
     },
     {
       "id": "nisa",
       "name": "Nisa",
-      "wikiTitle": "Category:Italy",
+      "wikiTitle": "Nisa",
       "team": "TTM",
+      "country": "Italy",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -2029,13 +2191,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Italy"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Nisa"
     },
     {
       "id": "mask",
       "name": "Mask",
-      "wikiTitle": "Category:Italy",
+      "wikiTitle": "Mask",
       "team": "",
+      "country": "Italy",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -2054,13 +2218,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Italy"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mask"
     },
     {
       "id": "jaazzaz",
       "name": "jaazzaz",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Jaazzaz",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2079,13 +2245,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jaazzaz"
     },
     {
       "id": "kolizeum",
       "name": "kolizeum",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Kolizeum",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "3200",
       "dpi": "3200",
       "sensitivity": "1",
@@ -2104,13 +2272,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kolizeum"
     },
     {
       "id": "funfps",
       "name": "FunFPS",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "FunFPS",
       "team": "SEN",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2129,13 +2299,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-04-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/FunFPS"
     },
     {
       "id": "postkill",
       "name": "PostKiLL",
-      "wikiTitle": "Category:Portugal",
+      "wikiTitle": "PostKiLL",
       "team": "",
+      "country": "Portugal",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2154,13 +2326,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-03-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Portugal"
+      "sourceUrl": "https://liquipedia.net/apexlegends/PostKiLL"
     },
     {
       "id": "zer0",
       "name": "Zer0",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Zer0",
       "team": "TL",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -2179,13 +2353,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-03-16",
       "hardwareUpdated": "2023-03-16",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zer0"
     },
     {
       "id": "artinn1",
       "name": "artiNN1",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "ArtiNN1",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -2204,13 +2380,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-03-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ArtiNN1"
     },
     {
       "id": "nai",
       "name": "Nai",
-      "wikiTitle": "Category:Egypt",
+      "wikiTitle": "Nai",
       "team": "",
+      "country": "Egypt",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "1600",
       "sensitivity": "0.8",
@@ -2229,13 +2407,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-03-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Egypt"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Nai"
     },
     {
       "id": "cypher",
       "name": "cYpheR",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "CYpheR",
       "team": "",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "1720",
       "dpi": "400",
       "sensitivity": "4.3",
@@ -2254,13 +2434,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-03-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CYpheR"
     },
     {
       "id": "renatricky",
       "name": "renatricky",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Renatricky",
       "team": "LNW",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -2279,13 +2461,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-02-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Renatricky"
     },
     {
       "id": "weakq",
       "name": "WeakQ",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "WeakQ",
       "team": "ZIP",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1520",
       "dpi": "800",
       "sensitivity": "1.9",
@@ -2304,13 +2488,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-31",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/WeakQ"
     },
     {
       "id": "hill",
       "name": "Hill",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Hill",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -2329,13 +2515,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hill"
     },
     {
       "id": "lykq",
       "name": "Lykq",
       "wikiTitle": "Lykq",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -2359,8 +2547,10 @@
     {
       "id": "7hyperz",
       "name": "7Hyperz",
-      "wikiTitle": "Category:Colombia",
+      "wikiTitle": "7Hyperz",
       "team": "",
+      "country": "Colombia",
+      "region": "SA",
       "edpi": "1100",
       "dpi": "1000",
       "sensitivity": "1.1",
@@ -2379,13 +2569,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Colombia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/7Hyperz"
     },
     {
       "id": "aimbot",
       "name": "Aimbot",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "Aimbot",
       "team": "E36",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2404,13 +2596,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aimbot"
     },
     {
       "id": "788",
       "name": "788",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "788",
       "team": "BLS",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -2429,13 +2623,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/788"
     },
     {
       "id": "9impulse",
       "name": "9impulse",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "9impulse",
       "team": "AUR",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2454,13 +2650,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2023-01-09",
       "hardwareUpdated": "2023-01-09",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/9impulse"
     },
     {
       "id": "darkbloom",
       "name": "DARKBLOOM",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "DARKBLOOM",
       "team": "TBS",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -2479,13 +2677,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2023-01-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/DARKBLOOM"
     },
     {
       "id": "1worst",
       "name": "1Worst",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "1Worst",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "4000",
       "dpi": "800",
       "sensitivity": "5",
@@ -2504,13 +2704,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/1Worst"
     },
     {
       "id": "vaxlon",
       "name": "Vaxlon",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Vaxlon",
       "team": "WRLD",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1008",
       "dpi": "800",
       "sensitivity": "1.26",
@@ -2529,13 +2731,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-23",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Vaxlon"
     },
     {
       "id": "caprah",
       "name": "Caprah",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Caprah",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2554,13 +2758,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Caprah"
     },
     {
       "id": "kizaron",
       "name": "Kizaron",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Kizaron",
       "team": "INF",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -2579,13 +2785,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kizaron"
     },
     {
       "id": "cyqop",
       "name": "Cyqop",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Cyqop",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -2604,13 +2812,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cyqop"
     },
     {
       "id": "kentung",
       "name": "KenTunG",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "KenTunG",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1680",
       "dpi": "800",
       "sensitivity": "2.1",
@@ -2629,13 +2839,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-12-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KenTunG"
     },
     {
       "id": "l1ng",
       "name": "L1ng",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "L1ng",
       "team": "FL",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2654,13 +2866,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/L1ng"
     },
     {
       "id": "hesiko",
       "name": "Hesiko",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Hesiko",
       "team": "RID",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1440",
       "dpi": "1600",
       "sensitivity": "0.9",
@@ -2679,13 +2893,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hesiko"
     },
     {
       "id": "yukio",
       "name": "YUKIO",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "YUKIO",
       "team": "RID",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2704,13 +2920,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/YUKIO"
     },
     {
       "id": "pinky",
       "name": "Pinky",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Pinky",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -2729,13 +2947,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Pinky"
     },
     {
       "id": "maestrojefe",
       "name": "MaestroJefe",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "MaestroJefe",
       "team": "NS",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "2880",
       "dpi": "800",
       "sensitivity": "3.6",
@@ -2754,13 +2974,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/MaestroJefe"
     },
     {
       "id": "restya",
       "name": "Restya",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Restya",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -2779,13 +3001,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Restya"
     },
     {
       "id": "shadi",
       "name": "shadi",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Shadi",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "720",
       "dpi": "1200",
       "sensitivity": "0.6",
@@ -2804,13 +3028,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Shadi"
     },
     {
       "id": "p4niick",
       "name": "P4NiicK",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "P4NiicK",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -2829,13 +3055,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/P4NiicK"
     },
     {
       "id": "maliwan",
       "name": "Maliwan",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Maliwan",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "2240",
       "dpi": "1400",
       "sensitivity": "1.6",
@@ -2854,13 +3082,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Maliwan"
     },
     {
       "id": "kisanss",
       "name": "Kisanss",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "Kisanss",
       "team": "",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "1680",
       "dpi": "1600",
       "sensitivity": "1.05",
@@ -2879,13 +3109,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kisanss"
     },
     {
       "id": "esdesu",
       "name": "Esdesu",
-      "wikiTitle": "Category:Non-representing",
+      "wikiTitle": "Esdesu",
       "team": "FLAW",
+      "country": "Non-representing",
+      "region": "其他",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -2904,13 +3136,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Non-representing"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Esdesu"
     },
     {
       "id": "bborton",
       "name": "bborton",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Bborton",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -2929,13 +3163,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Bborton"
     },
     {
       "id": "yund",
       "name": "YunD",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "YunD",
       "team": "",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1000",
       "dpi": "500",
       "sensitivity": "2",
@@ -2954,13 +3190,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/YunD"
     },
     {
       "id": "taylor",
       "name": "Taylor",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Taylor",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "1600",
       "dpi": "800",
       "sensitivity": "2",
@@ -2979,13 +3217,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Taylor"
     },
     {
       "id": "rondon",
       "name": "rondon",
-      "wikiTitle": "Category:Slovakia",
+      "wikiTitle": "Rondon",
       "team": "So9",
+      "country": "Slovakia",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -3004,13 +3244,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Slovakia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rondon"
     },
     {
       "id": "ojrein",
       "name": "ojrein",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Ojrein",
       "team": "AUR",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -3029,13 +3271,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ojrein"
     },
     {
       "id": "madillerr",
       "name": "Madillerr",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Madillerr",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -3054,13 +3298,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Madillerr"
     },
     {
       "id": "klache",
       "name": "Klache",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "Klache",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -3079,13 +3325,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Klache"
     },
     {
       "id": "jimo",
       "name": "Jimo",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Jimo",
       "team": "TBS",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -3104,13 +3352,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jimo"
     },
     {
       "id": "gallardd",
       "name": "Gallardd",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Gallardd",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -3129,13 +3379,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Gallardd"
     },
     {
       "id": "denzaay",
       "name": "Denzaay",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "Denzaay",
       "team": "",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -3154,13 +3406,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Denzaay"
     },
     {
       "id": "crook",
       "name": "Crook",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Crook",
       "team": "VEX",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -3179,13 +3433,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Crook"
     },
     {
       "id": "1ndraking",
       "name": "1ndraking",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "1ndraking",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1320",
       "dpi": "600",
       "sensitivity": "2.2",
@@ -3204,13 +3460,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/1ndraking"
     },
     {
       "id": "zachy",
       "name": "Zachy",
-      "wikiTitle": "Category:Hong Kong",
+      "wikiTitle": "Zachy",
       "team": "",
+      "country": "Hong Kong",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -3229,13 +3487,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Hong_Kong"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zachy"
     },
     {
       "id": "verhulst",
       "name": "Verhulst",
       "wikiTitle": "Verhulst",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -3259,8 +3519,10 @@
     {
       "id": "uxako",
       "name": "Uxako",
-      "wikiTitle": "Category:Spain",
+      "wikiTitle": "Uxako",
       "team": "WAR",
+      "country": "Spain",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -3279,13 +3541,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "2022-11-18",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Spain"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Uxako"
     },
     {
       "id": "gild",
       "name": "Gild",
       "wikiTitle": "Gild",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -3309,8 +3573,10 @@
     {
       "id": "xaniya",
       "name": "xaniya",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Xaniya",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -3329,13 +3595,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Xaniya"
     },
     {
       "id": "sirdel",
       "name": "SirDel",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "SirDel",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -3354,13 +3622,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SirDel"
     },
     {
       "id": "max_strafe",
       "name": "Max-Strafe",
-      "wikiTitle": "Category:Ukraine",
+      "wikiTitle": "Max-Strafe",
       "team": "",
+      "country": "Ukraine",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "1600",
       "sensitivity": "0.7",
@@ -3379,13 +3649,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Ukraine"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Max-Strafe"
     },
     {
       "id": "kralex",
       "name": "Kralex",
-      "wikiTitle": "Category:Uzbekistan",
+      "wikiTitle": "Kralex",
       "team": "",
+      "country": "Uzbekistan",
+      "region": "其他",
       "edpi": "1040",
       "dpi": "400",
       "sensitivity": "2.6",
@@ -3404,13 +3676,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Uzbekistan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kralex"
     },
     {
       "id": "faenex",
       "name": "Faenex",
-      "wikiTitle": "Category:Netherlands",
+      "wikiTitle": "Faenex",
       "team": "",
+      "country": "Netherlands",
+      "region": "EMEA",
       "edpi": "1360",
       "dpi": "1600",
       "sensitivity": "0.85",
@@ -3429,13 +3703,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Netherlands"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Faenex"
     },
     {
       "id": "blasts",
       "name": "Blasts",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Blasts",
       "team": "GG",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "720",
       "dpi": "400",
       "sensitivity": "1.8",
@@ -3454,13 +3730,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Blasts"
     },
     {
       "id": "effect",
       "name": "Effect",
       "wikiTitle": "Effect",
       "team": "",
+      "country": "xx",
+      "region": "其他",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -3484,8 +3762,10 @@
     {
       "id": "k4shera",
       "name": "K4SHERA",
-      "wikiTitle": "Category:Portugal",
+      "wikiTitle": "K4SHERA",
       "team": "",
+      "country": "Portugal",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "400",
       "sensitivity": "2.6",
@@ -3504,13 +3784,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Portugal"
+      "sourceUrl": "https://liquipedia.net/apexlegends/K4SHERA"
     },
     {
       "id": "kaizer",
       "name": "Kaizer",
-      "wikiTitle": "Category:Hong Kong",
+      "wikiTitle": "Kaizer",
       "team": "",
+      "country": "Hong Kong",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -3529,13 +3811,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-15",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Hong_Kong"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kaizer"
     },
     {
       "id": "jielun",
       "name": "JieLun",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "JieLun",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -3554,13 +3838,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-15",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/JieLun"
     },
     {
       "id": "lqdud",
       "name": "LqDuD",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "LqDuD",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "600",
       "sensitivity": "1.6",
@@ -3579,13 +3865,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-11-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD"
     },
     {
       "id": "n1ks",
       "name": "N1ks",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "N1ks",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -3604,13 +3892,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-10-31",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/N1ks"
     },
     {
       "id": "aurora",
       "name": "Aurora",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "Aurora",
       "team": "ORB",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1800",
       "dpi": "300",
       "sensitivity": "6.0",
@@ -3629,13 +3919,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aurora"
     },
     {
       "id": "aidanthedestroye",
       "name": "aidanthedestroye",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Aidanthedestroye",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -3654,13 +3946,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aidanthedestroye"
     },
     {
       "id": "3mz",
       "name": "3Mz",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "3Mz",
       "team": "DF",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -3679,13 +3973,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-24",
       "hardwareUpdated": "2022-09-24",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/3Mz"
     },
     {
       "id": "youl1ng",
       "name": "YouL1ng",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "YouL1ng",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -3704,13 +4000,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/YouL1ng"
     },
     {
       "id": "4rmy",
       "name": "4rmy",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "4rmy",
       "team": "SZ",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -3729,13 +4027,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-20",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/4rmy"
     },
     {
       "id": "scuwry",
       "name": "scuwry",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Scuwry",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -3754,13 +4054,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-14",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Scuwry"
     },
     {
       "id": "laggerr",
       "name": "laggeRR",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "LaggeRR",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -3779,13 +4081,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-09-14",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/LaggeRR"
     },
     {
       "id": "aj",
       "name": "AJ",
-      "wikiTitle": "Category:Hong Kong",
+      "wikiTitle": "AJ",
       "team": "",
+      "country": "Hong Kong",
+      "region": "APAC-S",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -3804,13 +4108,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-08-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Hong_Kong"
+      "sourceUrl": "https://liquipedia.net/apexlegends/AJ"
     },
     {
       "id": "darkyp",
       "name": "DarkYP",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "DarkYP",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -3829,13 +4135,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-07-31",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/DarkYP"
     },
     {
       "id": "onmuu",
       "name": "Onmuu",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Onmuu",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1.0",
@@ -3854,13 +4162,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-07-23",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Onmuu"
     },
     {
       "id": "n3las",
       "name": "N3LAS",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "N3LAS",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -3879,13 +4189,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-07-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/N3LAS"
     },
     {
       "id": "holiday",
       "name": "Holiday",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Holiday",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -3904,13 +4216,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-07-09",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Holiday"
     },
     {
       "id": "shivfps",
       "name": "ShivFPS",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "ShivFPS",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -3929,13 +4243,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-06-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ShivFPS"
     },
     {
       "id": "wolfx",
       "name": "Wolfx",
-      "wikiTitle": "Category:Chile",
+      "wikiTitle": "Wolfx",
       "team": "",
+      "country": "Chile",
+      "region": "SA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -3954,13 +4270,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-06-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Chile"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Wolfx"
     },
     {
       "id": "dkzeera",
       "name": "DKzeera",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "DKzeera",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1920",
       "dpi": "1600",
       "sensitivity": "1.2",
@@ -3979,13 +4297,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-05-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/DKzeera"
     },
     {
       "id": "n0_cl1ck",
       "name": "N0_CL1CK",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "N0 CL1CK",
       "team": "BRZ",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -4004,13 +4324,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-04-23",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/N0_CL1CK"
     },
     {
       "id": "rosmontis",
       "name": "Rosmontis",
-      "wikiTitle": "Category:Singapore",
+      "wikiTitle": "Rosmontis",
       "team": "",
+      "country": "Singapore",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -4029,13 +4351,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Singapore"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rosmontis"
     },
     {
       "id": "feiju",
       "name": "FeiJu",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "FeiJu",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4054,13 +4378,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-04-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/FeiJu"
     },
     {
       "id": "jonjenk",
       "name": "jonjenk",
-      "wikiTitle": "Category:Austria",
+      "wikiTitle": "Jonjenk",
       "team": "",
+      "country": "Austria",
+      "region": "EMEA",
       "edpi": "1650",
       "dpi": "750",
       "sensitivity": "2.2",
@@ -4079,13 +4405,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-03-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Austria"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jonjenk"
     },
     {
       "id": "yc",
       "name": "Yc",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Yc",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -4104,13 +4432,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-03-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Yc"
     },
     {
       "id": "joker",
       "name": "Joker",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Joker",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "4000",
       "dpi": "1600",
       "sensitivity": "2.5",
@@ -4129,13 +4459,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2022-02-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Joker"
     },
     {
       "id": "dsblf",
       "name": "dsblf",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Dsblf",
       "team": "TOP",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "920",
       "dpi": "800",
       "sensitivity": "1.15",
@@ -4154,13 +4486,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-12-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Dsblf"
     },
     {
       "id": "yuyu",
       "name": "Yuyu",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Yuyu",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -4179,13 +4513,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-11-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Yuyu"
     },
     {
       "id": "yuusaki",
       "name": "Yuusaki",
-      "wikiTitle": "Category:Finland",
+      "wikiTitle": "Yuusaki",
       "team": "",
+      "country": "Finland",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "1600",
       "sensitivity": "0.9",
@@ -4204,13 +4540,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-11-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Finland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Yuusaki"
     },
     {
       "id": "sabz",
       "name": "Sabz",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "Sabz",
       "team": "TSM.T",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -4229,13 +4567,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-11-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sabz"
     },
     {
       "id": "cody",
       "name": "Cody",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Cody",
       "team": "NG",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -4254,13 +4594,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-11-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cody"
     },
     {
       "id": "sweetdreams",
       "name": "sweetdreams",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Sweetdreams",
       "team": "NRG",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -4279,13 +4621,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2021-10-27",
       "hardwareUpdated": "2021-10-27",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sweetdreams"
     },
     {
       "id": "selly",
       "name": "Selly",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "Selly",
       "team": "CR",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "400",
       "sensitivity": "2.8",
@@ -4304,13 +4648,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2021-10-06",
       "hardwareUpdated": "2021-10-06",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Selly"
     },
     {
       "id": "believerxk",
       "name": "believerxk",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Believerxk",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -4329,13 +4675,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Believerxk"
     },
     {
       "id": "7ozzzus",
       "name": "7ozzzus",
-      "wikiTitle": "Category:Non-representing",
+      "wikiTitle": "7ozzzus",
       "team": "TOP",
+      "country": "Non-representing",
+      "region": "其他",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -4354,13 +4702,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Non-representing"
+      "sourceUrl": "https://liquipedia.net/apexlegends/7ozzzus"
     },
     {
       "id": "lutziana",
       "name": "Lutziana",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Lutziana",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -4379,13 +4729,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Lutziana"
     },
     {
       "id": "senoxe",
       "name": "senoxe",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Senoxe",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4404,13 +4756,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Senoxe"
     },
     {
       "id": "immadness",
       "name": "ImMadness",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "ImMadness",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4429,13 +4783,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ImMadness"
     },
     {
       "id": "guhrl",
       "name": "GuhRL",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "GuhRL",
       "team": "SN",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -4454,13 +4810,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/GuhRL"
     },
     {
       "id": "crust",
       "name": "Crust",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Crust",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "920",
       "dpi": "400",
       "sensitivity": "2.3",
@@ -4479,13 +4837,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Crust"
     },
     {
       "id": "bowswer",
       "name": "bowswer",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Bowswer",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -4504,13 +4864,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-09-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Bowswer"
     },
     {
       "id": "erycyoo",
       "name": "ErycYoo",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "ErycYoo",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1080",
       "dpi": "400",
       "sensitivity": "2.7",
@@ -4529,13 +4891,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-31",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ErycYoo"
     },
     {
       "id": "skittlecakes",
       "name": "SkittleCakes",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "SkittleCakes",
       "team": "STAL",
+      "country": "United States",
+      "region": "NA",
       "edpi": "4320",
       "dpi": "1600",
       "sensitivity": "2.7",
@@ -4554,13 +4918,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SkittleCakes"
     },
     {
       "id": "patemre",
       "name": "PatEmre",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "PatEmre",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "1520",
       "dpi": "800",
       "sensitivity": "1.9",
@@ -4579,13 +4945,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-23",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/PatEmre"
     },
     {
       "id": "sabronn",
       "name": "SabroNN",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "SabroNN",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "1100",
       "dpi": "500",
       "sensitivity": "2.2",
@@ -4604,13 +4972,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SabroNN"
     },
     {
       "id": "wrugb",
       "name": "Wrugb",
-      "wikiTitle": "Category:Non-representing",
+      "wikiTitle": "Wrugb",
       "team": "",
+      "country": "Non-representing",
+      "region": "其他",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4629,13 +4999,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-11",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Non-representing"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Wrugb"
     },
     {
       "id": "axell",
       "name": "Axell",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Axell",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -4654,13 +5026,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Axell"
     },
     {
       "id": "apryze",
       "name": "Apryze",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Apryze",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -4679,13 +5053,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-08-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Apryze"
     },
     {
       "id": "bellkun",
       "name": "Bellkun",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "Bellkun",
       "team": "",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4704,13 +5080,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Bellkun"
     },
     {
       "id": "rakiiii",
       "name": "Rakiiii",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Rakiiii",
       "team": "CPR",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -4729,13 +5107,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rakiiii"
     },
     {
       "id": "jaro",
       "name": "Jaro",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Jaro",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -4754,13 +5134,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jaro"
     },
     {
       "id": "bulletl",
       "name": "BulletL",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "BulletL",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -4779,13 +5161,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/BulletL"
     },
     {
       "id": "oh_nocturnal",
       "name": "oh Nocturnal",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Oh Nocturnal",
       "team": "NG",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -4804,13 +5188,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Oh_Nocturnal"
     },
     {
       "id": "flanker",
       "name": "Flanker",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Flanker",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -4829,13 +5215,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Flanker"
     },
     {
       "id": "bigzzy",
       "name": "Bigzzy",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "Bigzzy",
       "team": "",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "1300",
       "dpi": "1000",
       "sensitivity": "1.3",
@@ -4854,13 +5242,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Bigzzy"
     },
     {
       "id": "nightyz",
       "name": "nightyz",
-      "wikiTitle": "Category:Portugal",
+      "wikiTitle": "Nightyz",
       "team": "",
+      "country": "Portugal",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -4879,13 +5269,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Portugal"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Nightyz"
     },
     {
       "id": "sangjoon",
       "name": "SangJoon",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "SangJoon",
       "team": "",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -4904,13 +5296,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2021-07-10",
       "hardwareUpdated": "2021-07-10",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SangJoon"
     },
     {
       "id": "rpr",
       "name": "rpr",
-      "wikiTitle": "Category:Croatia",
+      "wikiTitle": "Rpr",
       "team": "KN",
+      "country": "Croatia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -4929,13 +5323,15 @@
       "hasFullHardware": true,
       "lastUpdated": "2021-07-05",
       "hardwareUpdated": "2021-07-05",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Croatia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rpr"
     },
     {
       "id": "zeroplus",
       "name": "Zeroplus",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Zeroplus",
       "team": "KNG",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "400",
       "sensitivity": "3.0",
@@ -4954,13 +5350,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zeroplus"
     },
     {
       "id": "matafe",
       "name": "MaTaFe",
-      "wikiTitle": "Category:Slovenia",
+      "wikiTitle": "MaTaFe",
       "team": "TF",
+      "country": "Slovenia",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "400",
       "sensitivity": "3",
@@ -4979,13 +5377,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Slovenia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/MaTaFe"
     },
     {
       "id": "desertuk",
       "name": "Desertuk",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "Desertuk",
       "team": "",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5004,13 +5404,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-07-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Desertuk"
     },
     {
       "id": "wxltzy",
       "name": "Wxltzy",
       "wikiTitle": "Wxltzy",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -5036,6 +5438,8 @@
       "name": "Genburten",
       "wikiTitle": "Genburten",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "",
       "dpi": "",
       "sensitivity": "",
@@ -5059,8 +5463,10 @@
     {
       "id": "yus",
       "name": "Yus",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "Yus",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1064",
       "dpi": "400",
       "sensitivity": "2.66",
@@ -5079,13 +5485,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-06-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Yus"
     },
     {
       "id": "felipiant",
       "name": "felipiant",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Felipiant",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1.0",
@@ -5104,13 +5512,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-05-31",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Felipiant"
     },
     {
       "id": "maydeelol",
       "name": "maydeelol",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Maydeelol",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5129,13 +5539,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-05-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Maydeelol"
     },
     {
       "id": "g0_zh",
       "name": "G0_Zh",
-      "wikiTitle": "Category:Non-representing",
+      "wikiTitle": "G0 Zh",
       "team": "",
+      "country": "Non-representing",
+      "region": "其他",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -5154,13 +5566,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-05-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Non-representing"
+      "sourceUrl": "https://liquipedia.net/apexlegends/G0_Zh"
     },
     {
       "id": "amaazz",
       "name": "Amaazz",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Amaazz",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5179,13 +5593,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-04-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Amaazz"
     },
     {
       "id": "beibei",
       "name": "BeiBei",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "BeiBei",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -5204,13 +5620,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/BeiBei"
     },
     {
       "id": "leogri3x6",
       "name": "Leogri3x6",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Leogri3x6",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5229,13 +5647,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Leogri3x6"
     },
     {
       "id": "hardecki",
       "name": "Hardecki",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Hardecki",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5254,13 +5674,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-03-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hardecki"
     },
     {
       "id": "kryp",
       "name": "Kryp",
-      "wikiTitle": "Category:Spain",
+      "wikiTitle": "KRYP",
       "team": "",
+      "country": "Spain",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "400",
       "sensitivity": "2.8",
@@ -5279,13 +5701,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Spain"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KRYP"
     },
     {
       "id": "xron",
       "name": "Xron",
-      "wikiTitle": "Category:Ukraine",
+      "wikiTitle": "Xron",
       "team": "",
+      "country": "Ukraine",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -5304,13 +5728,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Ukraine"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Xron"
     },
     {
       "id": "bronzey",
       "name": "Bronzey",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Bronzey",
       "team": "100T",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1440",
       "dpi": "400",
       "sensitivity": "3.6",
@@ -5329,13 +5755,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-08",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Bronzey"
     },
     {
       "id": "vaifs",
       "name": "Vaifs",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Vaifs",
       "team": "TF",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5354,13 +5782,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Vaifs"
     },
     {
       "id": "rocker",
       "name": "rocker",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Rocker",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -5379,13 +5809,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rocker"
     },
     {
       "id": "nafen",
       "name": "Nafen",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Nafen",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5404,13 +5836,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Nafen"
     },
     {
       "id": "taisheen",
       "name": "Taisheen",
-      "wikiTitle": "Category:Germany",
+      "wikiTitle": "Taisheen",
       "team": "",
+      "country": "Germany",
+      "region": "EMEA",
       "edpi": "1080",
       "dpi": "400",
       "sensitivity": "2.7",
@@ -5429,13 +5863,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-02-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Germany"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Taisheen"
     },
     {
       "id": "forcee",
       "name": "Forcee",
-      "wikiTitle": "Category:Mexico",
+      "wikiTitle": "Forcee",
       "team": "",
+      "country": "Mexico",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -5454,13 +5890,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-01-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Mexico"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Forcee"
     },
     {
       "id": "zolden",
       "name": "zolden",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Zolden",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1638",
       "dpi": "600",
       "sensitivity": "2.73",
@@ -5479,13 +5917,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-01-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zolden"
     },
     {
       "id": "g0pgap",
       "name": "G0PGAP",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "G0PGAP",
       "team": "DOG",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "1160",
       "dpi": "400",
       "sensitivity": "2.9",
@@ -5504,13 +5944,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2021-01-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/G0PGAP"
     },
     {
       "id": "caffezin",
       "name": "Caffezin",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Caffezin",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5529,13 +5971,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-12-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Caffezin"
     },
     {
       "id": "chouchuu",
       "name": "ChouChuu",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "ChouChuu",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1600",
       "dpi": "1600",
       "sensitivity": "1.0",
@@ -5554,13 +5998,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-12-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ChouChuu"
     },
     {
       "id": "lelia",
       "name": "Lelia",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Lelia",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1200",
       "dpi": "1000",
       "sensitivity": "1.2",
@@ -5579,13 +6025,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-12-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Lelia"
     },
     {
       "id": "haru",
       "name": "HaRu",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "HaRu",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1200",
       "dpi": "1200",
       "sensitivity": "1.0",
@@ -5604,13 +6052,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-12-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/HaRu"
     },
     {
       "id": "zdavis",
       "name": "ZDavis",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "ZDavis",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5629,13 +6079,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-12-15",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ZDavis"
     },
     {
       "id": "fendiilyz",
       "name": "FenDiiLYZ",
-      "wikiTitle": "Category:Malaysia",
+      "wikiTitle": "FenDiiLYZ",
       "team": "",
+      "country": "Malaysia",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -5654,13 +6106,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-11-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Malaysia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/FenDiiLYZ"
     },
     {
       "id": "shibuyahal",
       "name": "ShibuyaHAL",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "ShibuyaHAL",
       "team": "TSM",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "720",
       "dpi": "800",
       "sensitivity": "0.9",
@@ -5679,13 +6133,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-11-09",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ShibuyaHAL"
     },
     {
       "id": "brynn",
       "name": "brynn",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Brynn",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -5704,13 +6160,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-11-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Brynn"
     },
     {
       "id": "carazorarg",
       "name": "CaRazorARG",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "CaRazorARG",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "640",
       "dpi": "400",
       "sensitivity": "1.6",
@@ -5729,13 +6187,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-10-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CaRazorARG"
     },
     {
       "id": "rakkinishu",
       "name": "Rakkinishu",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Rakkinishu",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -5754,13 +6214,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-10-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rakkinishu"
     },
     {
       "id": "tempplex",
       "name": "Tempplex",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "Tempplex",
       "team": "GGC",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5779,13 +6241,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-10-11",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Tempplex"
     },
     {
       "id": "theesaar",
       "name": "theesaar",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Theesaar",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1360",
       "dpi": "800",
       "sensitivity": "1.7",
@@ -5804,13 +6268,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-10-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Theesaar"
     },
     {
       "id": "brans",
       "name": "Brans",
-      "wikiTitle": "Category:Chile",
+      "wikiTitle": "Brans",
       "team": "",
+      "country": "Chile",
+      "region": "SA",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -5829,13 +6295,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-10-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Chile"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Brans"
     },
     {
       "id": "k1seki",
       "name": "K1SeKi",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "K1SeKi",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -5854,13 +6322,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-09-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/K1SeKi"
     },
     {
       "id": "jongie",
       "name": "Jongie",
-      "wikiTitle": "Category:Taiwan",
+      "wikiTitle": "Jongie",
       "team": "",
+      "country": "Taiwan",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -5879,13 +6349,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-08-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Taiwan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jongie"
     },
     {
       "id": "jamejys",
       "name": "JamejyS",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "JamejyS",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -5904,13 +6376,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-08-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/JamejyS"
     },
     {
       "id": "emiliazii",
       "name": "EMILIAZII",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "EMILIAZII",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "2530",
       "dpi": "1100",
       "sensitivity": "2.3",
@@ -5929,13 +6403,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-08-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/EMILIAZII"
     },
     {
       "id": "teq",
       "name": "TeQ",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "TeQ",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1280",
       "dpi": "1600",
       "sensitivity": "0.8",
@@ -5954,13 +6430,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-08-02",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/TeQ"
     },
     {
       "id": "rozx",
       "name": "RoZx",
-      "wikiTitle": "Category:Malaysia",
+      "wikiTitle": "RoZx",
       "team": "",
+      "country": "Malaysia",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "1200",
       "sensitivity": "1.0",
@@ -5979,13 +6457,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-07-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Malaysia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/RoZx"
     },
     {
       "id": "bunnyh0p",
       "name": "BunnyH0p",
-      "wikiTitle": "Category:Malaysia",
+      "wikiTitle": "BunnyH0p",
       "team": "",
+      "country": "Malaysia",
+      "region": "APAC-S",
       "edpi": "1600",
       "dpi": "1600",
       "sensitivity": "1",
@@ -6004,13 +6484,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-07-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Malaysia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/BunnyH0p"
     },
     {
       "id": "t3nshy",
       "name": "t3nshy",
-      "wikiTitle": "Category:South Africa",
+      "wikiTitle": "T3nshy",
       "team": "",
+      "country": "South Africa",
+      "region": "EMEA",
       "edpi": "1420",
       "dpi": "1000",
       "sensitivity": "1.42",
@@ -6029,13 +6511,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-07-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Africa"
+      "sourceUrl": "https://liquipedia.net/apexlegends/T3nshy"
     },
     {
       "id": "saiber",
       "name": "SAIBER",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "SAIBER",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -6054,13 +6538,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-07-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SAIBER"
     },
     {
       "id": "altruli",
       "name": "Altruli",
-      "wikiTitle": "Category:South Africa",
+      "wikiTitle": "Altruli",
       "team": "",
+      "country": "South Africa",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -6079,13 +6565,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-07-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Africa"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Altruli"
     },
     {
       "id": "xiaokai",
       "name": "XiaoKai",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "XiaoKai",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "2400",
       "dpi": "800",
       "sensitivity": "3.0",
@@ -6104,13 +6592,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-06-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai"
     },
     {
       "id": "cacall",
       "name": "CacaLL",
-      "wikiTitle": "Category:China",
+      "wikiTitle": "CacaLL",
       "team": "",
+      "country": "China",
+      "region": "APAC-S",
       "edpi": "1200",
       "dpi": "1500",
       "sensitivity": "0.8",
@@ -6129,13 +6619,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-06-22",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:China"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CacaLL"
     },
     {
       "id": "blitziin",
       "name": "blitziin",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Blitziin",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -6154,13 +6646,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-06-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Blitziin"
     },
     {
       "id": "besk9",
       "name": "Besk9",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Besk9",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1120",
       "dpi": "400",
       "sensitivity": "2.8",
@@ -6179,13 +6673,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Besk9"
     },
     {
       "id": "ipn",
       "name": "iPN",
-      "wikiTitle": "Category:Norway",
+      "wikiTitle": "IPN",
       "team": "NG",
+      "country": "Norway",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "1600",
       "sensitivity": "0.6",
@@ -6204,13 +6700,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Norway"
+      "sourceUrl": "https://liquipedia.net/apexlegends/IPN"
     },
     {
       "id": "noiz",
       "name": "Noiz",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Noiz",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -6229,13 +6727,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Noiz"
     },
     {
       "id": "sagiiv2",
       "name": "sAgiiV2",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "SAgiiV2",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -6254,13 +6754,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SAgiiV2"
     },
     {
       "id": "promo_z",
       "name": "Promo_z",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Promo z",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -6279,13 +6781,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Promo_z"
     },
     {
       "id": "fozej",
       "name": "foZej",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "FoZej",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "1600",
       "dpi": "800",
       "sensitivity": "2.0",
@@ -6304,13 +6808,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/FoZej"
     },
     {
       "id": "cathryan",
       "name": "Cathryan",
-      "wikiTitle": "Category:Turkey",
+      "wikiTitle": "Cathryan",
       "team": "",
+      "country": "Turkey",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -6329,13 +6835,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-13",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Turkey"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cathryan"
     },
     {
       "id": "banterstorm",
       "name": "BanterStorm",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "BanterStorm",
       "team": "ALE",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "1520",
       "dpi": "800",
       "sensitivity": "1.9",
@@ -6354,13 +6862,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-12",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/BanterStorm"
     },
     {
       "id": "saku",
       "name": "saku",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Saku",
       "team": "KN",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1400",
       "dpi": "1000",
       "sensitivity": "1.4",
@@ -6379,13 +6889,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Saku"
     },
     {
       "id": "hiarky",
       "name": "Hiarky",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Hiarky",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "2032",
       "dpi": "1600",
       "sensitivity": "1.27",
@@ -6404,13 +6916,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hiarky"
     },
     {
       "id": "cubski",
       "name": "CUBSKi",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "CUBSKi",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "680",
       "dpi": "400",
       "sensitivity": "1.7",
@@ -6429,13 +6943,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/CUBSKi"
     },
     {
       "id": "ak1to",
       "name": "Ak1to",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Ak1to",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -6454,13 +6970,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-05",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ak1to"
     },
     {
       "id": "hanabijaa",
       "name": "hanabijaa",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "Hanabijaa",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -6479,13 +6997,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-05-04",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hanabijaa"
     },
     {
       "id": "aizer",
       "name": "aizer",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Aizer",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -6504,13 +7024,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-04-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Aizer"
     },
     {
       "id": "mimu",
       "name": "Mimu",
-      "wikiTitle": "Category:Finland",
+      "wikiTitle": "Mimu",
       "team": "",
+      "country": "Finland",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -6529,13 +7051,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Finland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mimu"
     },
     {
       "id": "liemek",
       "name": "liemek",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "Liemek",
       "team": "",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -6554,13 +7078,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Liemek"
     },
     {
       "id": "leia",
       "name": "Leia",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Leia",
       "team": "DTN",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -6579,13 +7105,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Leia"
     },
     {
       "id": "funk",
       "name": "Funk",
-      "wikiTitle": "Category:Ireland",
+      "wikiTitle": "Funk",
       "team": "",
+      "country": "Ireland",
+      "region": "EMEA",
       "edpi": "1560",
       "dpi": "1200",
       "sensitivity": "1.3",
@@ -6604,13 +7132,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Ireland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Funk"
     },
     {
       "id": "anbu",
       "name": "Anbu",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Anbu (Nathan Truong)",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "2400",
       "dpi": "800",
       "sensitivity": "3.0",
@@ -6629,13 +7159,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Anbu_(Nathan_Truong)"
     },
     {
       "id": "alelu",
       "name": "Alelu",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Alelu",
       "team": "UNL",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -6654,13 +7186,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-24",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Alelu"
     },
     {
       "id": "evzy",
       "name": "evzy",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Evzy",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1080",
       "dpi": "400",
       "sensitivity": "2.7",
@@ -6679,13 +7213,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Evzy"
     },
     {
       "id": "cybe8",
       "name": "Cybe8",
-      "wikiTitle": "Category:Italy",
+      "wikiTitle": "Cybe8",
       "team": "",
+      "country": "Italy",
+      "region": "EMEA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "",
@@ -6704,13 +7240,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-03-21",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Italy"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cybe8"
     },
     {
       "id": "twizy",
       "name": "Twizy",
-      "wikiTitle": "Category:Indonesia",
+      "wikiTitle": "Twizy",
       "team": "",
+      "country": "Indonesia",
+      "region": "APAC-S",
       "edpi": "1520",
       "dpi": "800",
       "sensitivity": "1.9",
@@ -6729,13 +7267,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-02-26",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Indonesia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Twizy"
     },
     {
       "id": "airsaaan",
       "name": "AirSaaan",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "AirSaaan",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "1224",
       "dpi": "800",
       "sensitivity": "1.53",
@@ -6754,13 +7294,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-02-15",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/AirSaaan"
     },
     {
       "id": "steeeal",
       "name": "STEEEAL",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "STEEEAL",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "4000",
       "dpi": "4000",
       "sensitivity": "1.0",
@@ -6779,13 +7321,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/STEEEAL"
     },
     {
       "id": "sunday",
       "name": "Sunday",
-      "wikiTitle": "Category:South Korea",
+      "wikiTitle": "Sunday",
       "team": "",
+      "country": "South Korea",
+      "region": "APAC-N",
       "edpi": "1120",
       "dpi": "400",
       "sensitivity": "2.8",
@@ -6804,13 +7348,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:South_Korea"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sunday"
     },
     {
       "id": "siign",
       "name": "siigN",
-      "wikiTitle": "Category:Norway",
+      "wikiTitle": "SiigN",
       "team": "",
+      "country": "Norway",
+      "region": "EMEA",
       "edpi": "1840",
       "dpi": "800",
       "sensitivity": "2.3",
@@ -6829,13 +7375,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Norway"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SiigN"
     },
     {
       "id": "row",
       "name": "row",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Row",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -6854,13 +7402,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Row"
     },
     {
       "id": "lerabinou",
       "name": "Lerabinou",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "Lerabinou",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -6879,13 +7429,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Lerabinou"
     },
     {
       "id": "knd",
       "name": "kNd",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "KNd",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "720",
       "dpi": "400",
       "sensitivity": "1.8",
@@ -6904,13 +7456,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-07",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KNd"
     },
     {
       "id": "huskers",
       "name": "HusKers",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "HusKers",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "600",
       "dpi": "400",
       "sensitivity": "1.5",
@@ -6929,13 +7483,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-06",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/HusKers"
     },
     {
       "id": "xeriffer",
       "name": "xeriffer",
-      "wikiTitle": "Category:Slovakia",
+      "wikiTitle": "Xeriffer",
       "team": "Stake",
+      "country": "Slovakia",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "1600",
       "sensitivity": "0.65",
@@ -6954,13 +7510,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Slovakia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Xeriffer"
     },
     {
       "id": "kzyyx",
       "name": "KzyyX",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "KzyyX",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -6979,13 +7537,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2020-01-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KzyyX"
     },
     {
       "id": "vein",
       "name": "Vein",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Vein",
       "team": "NIP",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1000",
       "dpi": "800",
       "sensitivity": "1.25",
@@ -7004,13 +7564,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-12-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Vein"
     },
     {
       "id": "monsoon",
       "name": "Monsoon",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Monsoon",
       "team": "SEN",
+      "country": "United States",
+      "region": "NA",
       "edpi": "640",
       "dpi": "800",
       "sensitivity": "0.8",
@@ -7029,13 +7591,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-12-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Monsoon"
     },
     {
       "id": "ktvsky",
       "name": "KTVSKY",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "KTVSKY",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "400",
       "sensitivity": "3.2",
@@ -7054,13 +7618,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-11-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KTVSKY"
     },
     {
       "id": "nook",
       "name": "nOOK",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "NOOK",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -7079,13 +7645,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-11-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/NOOK"
     },
     {
       "id": "ballong",
       "name": "BallonG",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "BallonG",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -7104,13 +7672,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-10-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/BallonG"
     },
     {
       "id": "baker",
       "name": "Baker",
-      "wikiTitle": "Category:Germany",
+      "wikiTitle": "Baker",
       "team": "",
+      "country": "Germany",
+      "region": "EMEA",
       "edpi": "680",
       "dpi": "400",
       "sensitivity": "1.7",
@@ -7129,13 +7699,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-10-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Germany"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Baker"
     },
     {
       "id": "midnightson",
       "name": "Midnightson",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Midnightson",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -7154,13 +7726,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Midnightson"
     },
     {
       "id": "lionfyd",
       "name": "LionFYD",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "LionFYD",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -7179,13 +7753,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/LionFYD"
     },
     {
       "id": "hambino",
       "name": "Hambino",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Hambino",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "800",
       "sensitivity": "1.5",
@@ -7204,13 +7780,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-30",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Hambino"
     },
     {
       "id": "smax",
       "name": "SMAX",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "SMAX",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "400",
       "dpi": "400",
       "sensitivity": "1",
@@ -7229,13 +7807,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/SMAX"
     },
     {
       "id": "pfitter",
       "name": "pfitter",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Pfitter",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1600",
       "dpi": "400",
       "sensitivity": "4.0",
@@ -7254,13 +7834,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Pfitter"
     },
     {
       "id": "okie",
       "name": "Okie",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "Okie",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2",
@@ -7279,13 +7861,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-29",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Okie"
     },
     {
       "id": "siebakk",
       "name": "Siebakk",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "Siebakk",
       "team": "",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "900",
       "dpi": "450",
       "sensitivity": "2.0",
@@ -7304,13 +7888,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Siebakk"
     },
     {
       "id": "rhythm",
       "name": "Rhythm",
-      "wikiTitle": "Category:Brazil",
+      "wikiTitle": "Rhythm",
       "team": "",
+      "country": "Brazil",
+      "region": "SA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -7329,13 +7915,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Brazil"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Rhythm"
     },
     {
       "id": "overpowered",
       "name": "Overpowered",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Overpowered",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -7354,13 +7942,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Overpowered"
     },
     {
       "id": "help",
       "name": "help",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Help",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -7379,13 +7969,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Help"
     },
     {
       "id": "fyzu",
       "name": "Fyzu",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Fyzu",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "1440",
       "dpi": "800",
       "sensitivity": "1.8",
@@ -7404,13 +7996,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-27",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Fyzu"
     },
     {
       "id": "wserious",
       "name": "wSerious",
-      "wikiTitle": "Category:France",
+      "wikiTitle": "WSerious",
       "team": "",
+      "country": "France",
+      "region": "EMEA",
       "edpi": "3000",
       "dpi": "3000",
       "sensitivity": "1",
@@ -7429,13 +8023,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:France"
+      "sourceUrl": "https://liquipedia.net/apexlegends/WSerious"
     },
     {
       "id": "wacko",
       "name": "WACKO",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "WACKO",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "840",
       "dpi": "400",
       "sensitivity": "2.1",
@@ -7454,13 +8050,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/WACKO"
     },
     {
       "id": "starwraith",
       "name": "StarWraith",
-      "wikiTitle": "Category:Spain",
+      "wikiTitle": "StarWraith",
       "team": "",
+      "country": "Spain",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "400",
       "sensitivity": "2.6",
@@ -7479,13 +8077,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Spain"
+      "sourceUrl": "https://liquipedia.net/apexlegends/StarWraith"
     },
     {
       "id": "smythj",
       "name": "Smythj",
-      "wikiTitle": "Category:Finland",
+      "wikiTitle": "Smythj",
       "team": "",
+      "country": "Finland",
+      "region": "EMEA",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -7504,13 +8104,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Finland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Smythj"
     },
     {
       "id": "shrp",
       "name": "ShRP",
-      "wikiTitle": "Category:Italy",
+      "wikiTitle": "ShRP",
       "team": "",
+      "country": "Italy",
+      "region": "EMEA",
       "edpi": "1470",
       "dpi": "2100",
       "sensitivity": "0.7",
@@ -7529,13 +8131,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Italy"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ShRP"
     },
     {
       "id": "ruabbe",
       "name": "Ruabbe",
-      "wikiTitle": "Category:Finland",
+      "wikiTitle": "Ruabbe",
       "team": "",
+      "country": "Finland",
+      "region": "EMEA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -7554,13 +8158,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Finland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ruabbe"
     },
     {
       "id": "reptar",
       "name": "Reptar",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Reptar",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "640",
       "dpi": "400",
       "sensitivity": "1.6",
@@ -7579,13 +8185,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Reptar"
     },
     {
       "id": "peesh",
       "name": "peesh",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Peesh",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -7604,13 +8212,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Peesh"
     },
     {
       "id": "ottr",
       "name": "ottr",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Ottr",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -7629,13 +8239,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Ottr"
     },
     {
       "id": "noth",
       "name": "Noth",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Noth",
       "team": "ALL",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "2240",
       "dpi": "800",
       "sensitivity": "2.8",
@@ -7654,13 +8266,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Noth"
     },
     {
       "id": "mofferz",
       "name": "mofferz",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Mofferz",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "1000",
       "dpi": "400",
       "sensitivity": "2.5",
@@ -7679,13 +8293,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mofferz"
     },
     {
       "id": "lowley",
       "name": "Lowley",
-      "wikiTitle": "Category:Denmark",
+      "wikiTitle": "Lowley",
       "team": "",
+      "country": "Denmark",
+      "region": "EMEA",
       "edpi": "1600",
       "dpi": "800",
       "sensitivity": "2.0",
@@ -7704,13 +8320,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Denmark"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Lowley"
     },
     {
       "id": "jmw",
       "name": "Jmw",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "Jmw",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -7729,13 +8347,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jmw"
     },
     {
       "id": "graceful",
       "name": "Graceful",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Graceful",
       "team": "",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "1600",
       "dpi": "800",
       "sensitivity": "2",
@@ -7754,13 +8374,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Graceful"
     },
     {
       "id": "geesh",
       "name": "geesh",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Geesh",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2.0",
@@ -7779,13 +8401,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Geesh"
     },
     {
       "id": "fjeldern",
       "name": "Fjeldern",
-      "wikiTitle": "Category:Norway",
+      "wikiTitle": "Fjeldern",
       "team": "",
+      "country": "Norway",
+      "region": "EMEA",
       "edpi": "1080",
       "dpi": "400",
       "sensitivity": "2.7",
@@ -7804,13 +8428,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Norway"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Fjeldern"
     },
     {
       "id": "evokje",
       "name": "evokje",
-      "wikiTitle": "Category:Lithuania",
+      "wikiTitle": "Evokje",
       "team": "",
+      "country": "Lithuania",
+      "region": "EMEA",
       "edpi": "700",
       "dpi": "400",
       "sensitivity": "1.75",
@@ -7829,13 +8455,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Lithuania"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Evokje"
     },
     {
       "id": "dctzr",
       "name": "DcTzr",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "DcTzr",
       "team": "",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "3200",
       "dpi": "800",
       "sensitivity": "4",
@@ -7854,13 +8482,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/DcTzr"
     },
     {
       "id": "cornpops",
       "name": "Cornpops",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Cornpops",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "800",
       "dpi": "400",
       "sensitivity": "2",
@@ -7879,13 +8509,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Cornpops"
     },
     {
       "id": "capi",
       "name": "Capi",
-      "wikiTitle": "Category:Argentina",
+      "wikiTitle": "Capi",
       "team": "",
+      "country": "Argentina",
+      "region": "SA",
       "edpi": "1040",
       "dpi": "800",
       "sensitivity": "1.3",
@@ -7904,13 +8536,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Argentina"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Capi"
     },
     {
       "id": "campar",
       "name": "Campar",
-      "wikiTitle": "Category:Australia",
+      "wikiTitle": "Campar",
       "team": "",
+      "country": "Australia",
+      "region": "APAC-S",
       "edpi": "840",
       "dpi": "800",
       "sensitivity": "1.05",
@@ -7929,13 +8563,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Australia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Campar"
     },
     {
       "id": "birt",
       "name": "Birt",
-      "wikiTitle": "Category:Canada",
+      "wikiTitle": "Birt",
       "team": "",
+      "country": "Canada",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "400",
       "sensitivity": "3.0",
@@ -7954,13 +8590,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-19",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Canada"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Birt"
     },
     {
       "id": "otogi",
       "name": "Otogi",
-      "wikiTitle": "Category:Japan",
+      "wikiTitle": "Otogi",
       "team": "",
+      "country": "Japan",
+      "region": "APAC-N",
       "edpi": "960",
       "dpi": "400",
       "sensitivity": "2.4",
@@ -7979,13 +8617,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-09-17",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Japan"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Otogi"
     },
     {
       "id": "zipeth",
       "name": "Zipeth",
-      "wikiTitle": "Category:Ireland",
+      "wikiTitle": "Zipeth",
       "team": "",
+      "country": "Ireland",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "800",
       "sensitivity": "1.6",
@@ -8004,13 +8644,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-28",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Ireland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Zipeth"
     },
     {
       "id": "vsnz",
       "name": "vsnz",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Vsnz",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1600",
       "dpi": "800",
       "sensitivity": "2.0",
@@ -8029,13 +8671,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Vsnz"
     },
     {
       "id": "viss",
       "name": "Viss",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Viss",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "920",
       "dpi": "400",
       "sensitivity": "2.3",
@@ -8054,13 +8698,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Viss"
     },
     {
       "id": "thump",
       "name": "THump",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "THump",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "600",
       "dpi": "400",
       "sensitivity": "1.5",
@@ -8079,13 +8725,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/THump"
     },
     {
       "id": "querni",
       "name": "QUERNI",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "QUERNI",
       "team": "",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "1280",
       "dpi": "400",
       "sensitivity": "3.2",
@@ -8104,13 +8752,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/QUERNI"
     },
     {
       "id": "mendo",
       "name": "Mendo",
-      "wikiTitle": "Category:Sweden",
+      "wikiTitle": "Mendo",
       "team": "TL",
+      "country": "Sweden",
+      "region": "EMEA",
       "edpi": "945",
       "dpi": "450",
       "sensitivity": "2.1",
@@ -8129,13 +8779,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Sweden"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Mendo"
     },
     {
       "id": "kraftyy",
       "name": "Kraftyy",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Kraftyy",
       "team": "G1",
+      "country": "United States",
+      "region": "NA",
       "edpi": "920",
       "dpi": "400",
       "sensitivity": "2.3",
@@ -8154,13 +8806,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Kraftyy"
     },
     {
       "id": "kingrichard",
       "name": "KingRichard",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "KingRichard",
       "team": "NRG",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "400",
       "sensitivity": "3.0",
@@ -8179,13 +8833,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/KingRichard"
     },
     {
       "id": "dizzy",
       "name": "dizzy",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Dizzy",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -8204,13 +8860,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Dizzy"
     },
     {
       "id": "diegosaurs",
       "name": "diegosaurs",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "Diegosaurs",
       "team": "",
+      "country": "United States",
+      "region": "NA",
       "edpi": "1200",
       "dpi": "400",
       "sensitivity": "3.0",
@@ -8229,13 +8887,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Diegosaurs"
     },
     {
       "id": "chocotaco",
       "name": "chocoTaco",
-      "wikiTitle": "Category:United States",
+      "wikiTitle": "ChocoTaco",
       "team": "TSM",
+      "country": "United States",
+      "region": "NA",
       "edpi": "800",
       "dpi": "800",
       "sensitivity": "1.0",
@@ -8254,13 +8914,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-06-16",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_States"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ChocoTaco"
     },
     {
       "id": "tays",
       "name": "TayS",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "TayS",
       "team": "",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "2000",
       "dpi": "800",
       "sensitivity": "2.5",
@@ -8279,13 +8941,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-05-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/TayS"
     },
     {
       "id": "sadyama",
       "name": "Sadyama",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Sadyama",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -8304,13 +8968,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-05-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Sadyama"
     },
     {
       "id": "jacuu",
       "name": "Jacuu",
-      "wikiTitle": "Category:Poland",
+      "wikiTitle": "Jacuu",
       "team": "",
+      "country": "Poland",
+      "region": "EMEA",
       "edpi": "1125",
       "dpi": "450",
       "sensitivity": "2.5",
@@ -8329,13 +8995,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-05-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Poland"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Jacuu"
     },
     {
       "id": "nikolarn",
       "name": "Nikolarn",
-      "wikiTitle": "Category:Serbia",
+      "wikiTitle": "Nikolarn",
       "team": "",
+      "country": "Serbia",
+      "region": "EMEA",
       "edpi": "880",
       "dpi": "800",
       "sensitivity": "1.1",
@@ -8354,13 +9022,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Serbia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Nikolarn"
     },
     {
       "id": "forsak3n",
       "name": "Forsak3n",
-      "wikiTitle": "Category:Latvia",
+      "wikiTitle": "Forsak3n",
       "team": "",
+      "country": "Latvia",
+      "region": "EMEA",
       "edpi": "1120",
       "dpi": "800",
       "sensitivity": "1.4",
@@ -8379,13 +9049,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-04-18",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Latvia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Forsak3n"
     },
     {
       "id": "exens",
       "name": "Exens",
-      "wikiTitle": "Category:Russia",
+      "wikiTitle": "Exens",
       "team": "",
+      "country": "Russia",
+      "region": "EMEA",
       "edpi": "960",
       "dpi": "800",
       "sensitivity": "1.2",
@@ -8404,13 +9076,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-04-01",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Russia"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Exens"
     },
     {
       "id": "apexsql",
       "name": "apexSQL",
-      "wikiTitle": "Category:Thailand",
+      "wikiTitle": "ApexSQL",
       "team": "",
+      "country": "Thailand",
+      "region": "APAC-S",
       "edpi": "880",
       "dpi": "400",
       "sensitivity": "2.2",
@@ -8429,13 +9103,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-03-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Thailand"
+      "sourceUrl": "https://liquipedia.net/apexlegends/ApexSQL"
     },
     {
       "id": "garpy",
       "name": "GaRpY",
-      "wikiTitle": "Category:United Kingdom",
+      "wikiTitle": "GaRpY",
       "team": "MYZ",
+      "country": "United Kingdom",
+      "region": "EMEA",
       "edpi": "1000",
       "dpi": "400",
       "sensitivity": "2.5",
@@ -8454,13 +9130,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-03-10",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:United_Kingdom"
+      "sourceUrl": "https://liquipedia.net/apexlegends/GaRpY"
     },
     {
       "id": "julez",
       "name": "Julez",
-      "wikiTitle": "Category:Germany",
+      "wikiTitle": "Julez",
       "team": "",
+      "country": "Germany",
+      "region": "EMEA",
       "edpi": "920",
       "dpi": "400",
       "sensitivity": "2.3",
@@ -8479,13 +9157,15 @@
       "hasFullHardware": false,
       "lastUpdated": "2019-02-03",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Germany"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Julez"
     },
     {
       "id": "clawz",
       "name": "clawz",
-      "wikiTitle": "Category:Belarus",
+      "wikiTitle": "Clawz",
       "team": "ZIP",
+      "country": "Belarus",
+      "region": "EMEA",
       "edpi": "1720",
       "dpi": "400",
       "sensitivity": "4.3",
@@ -8504,7 +9184,7 @@
       "hasFullHardware": false,
       "lastUpdated": "2017-10-25",
       "hardwareUpdated": "",
-      "sourceUrl": "https://liquipedia.net/apexlegends/Category:Belarus"
+      "sourceUrl": "https://liquipedia.net/apexlegends/Clawz"
     }
   ]
 }

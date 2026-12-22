@@ -1,11 +1,26 @@
 import rawDb from '../../presets/liquipedia_players.json';
 import { ManualSettingItem, PlayerPresetProfile } from './playerPresets';
 
+export type AlgsRegion = 'NA' | 'EMEA' | 'APAC-N' | 'APAC-S' | 'SA' | '其他';
+
+export const REGION_ORDER: AlgsRegion[] = ['NA', 'EMEA', 'APAC-N', 'APAC-S', 'SA', '其他'];
+
+export const REGION_LABELS: Record<AlgsRegion, string> = {
+  NA: '北美 (NA)',
+  EMEA: '欧洲 (EMEA)',
+  'APAC-N': '亚太北 (APAC-N)',
+  'APAC-S': '亚太南 (APAC-S)',
+  SA: '南美 (SA)',
+  其他: '其他',
+};
+
 export interface LiquipediaPlayerEntry {
   id: string;
   name: string;
   wikiTitle: string;
   team: string;
+  country: string;
+  region: AlgsRegion;
   edpi: string;
   dpi: string;
   sensitivity: string;
@@ -38,6 +53,29 @@ export interface LiquipediaDatabase {
 }
 
 export const LIQUIPEDIA_DB: LiquipediaDatabase = rawDb as LiquipediaDatabase;
+
+const LS_VISIT_COUNTS = 'apex-studio-player-visits';
+
+export function loadPlayerVisitCounts(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(LS_VISIT_COUNTS);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function incrementPlayerVisitCount(playerId: string): Record<string, number> {
+  const current = loadPlayerVisitCounts();
+  const next = {
+    ...current,
+    [playerId]: (current[playerId] || 0) + 1,
+  };
+  localStorage.setItem(LS_VISIT_COUNTS, JSON.stringify(next));
+  return next;
+}
 
 export function liquipediaToPlayerProfile(entry: LiquipediaPlayerEntry): PlayerPresetProfile {
   const manual: ManualSettingItem[] = [];
@@ -76,8 +114,8 @@ export function liquipediaToPlayerProfile(entry: LiquipediaPlayerEntry): PlayerP
   return {
     id: `lp_${entry.id}`,
     name: entry.team ? `${entry.name} (${entry.team})` : entry.name,
-    tag: 'Liquipedia',
-    region: 'PRO',
+    tag: `${REGION_LABELS[entry.region] || entry.region} · 百科`,
+    region: entry.region,
     sourceLabel: `Liquipedia (${entry.lastUpdated || '未知日期'})`,
     sourceUrl: entry.sourceUrl,
     verifiedDate: entry.lastUpdated || LIQUIPEDIA_DB.fetchedAt.slice(0, 10),

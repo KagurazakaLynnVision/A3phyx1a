@@ -186,6 +186,7 @@ export function App() {
               {activeTab === 'prodb' && (
                 <ProDatabasePage
                   activePlayerId={activePlayer.id}
+                  customStreamers={playerPresets}
                   onSelectAsReference={handleSelectReferenceProfile}
                   onToast={pushToast}
                 />
