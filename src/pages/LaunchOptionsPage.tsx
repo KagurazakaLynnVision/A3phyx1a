@@ -16,6 +16,7 @@ import {
 import type { HardwareInfo } from '../data/videoPresets';
 import { SteamAccount, bridge, isTauri } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
+import { AutoResolutionCard } from '../components/AutoResolutionCard';
 
 interface LaunchOptionsPageProps {
   syncVersion?: number;
@@ -510,8 +511,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 </div>
                 {aspect === '16:11' && (
                   <aside
-                    className="mt-3 space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
-                    style={{ color: 'var(--text-secondary)' }}
+                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
                   >
                     <p>
                       16:11 介于 16:10 与 4:3（16:12）之间，常搭配 120 FOV，兼顾模型大小、模型移动速度、信息收集与压枪难度。
@@ -545,6 +546,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           })}
         </div>
       </div>
+
+      {/* Auto desktop resolution switcher (syncs with selected preset) */}
+      <AutoResolutionCard
+        selectedWidth={selectedRes?.width}
+        selectedHeight={selectedRes?.height}
+        onToast={onToast}
+      />
 
       {/* FOV + Crosshair grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

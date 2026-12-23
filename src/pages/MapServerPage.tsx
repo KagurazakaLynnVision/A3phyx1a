@@ -347,7 +347,7 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" disabled={probing} onClick={probe}
-          className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-70">
+          className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-fg)] disabled:opacity-70">
           <RefreshCw className={`h-3.5 w-3.5 ${probing ? 'animate-spin' : ''}`} />
           {probing ? '测速中…' : '立即测速'}
         </button>
@@ -409,7 +409,7 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
           {['按延迟排序', '按赛区排序'].map((label, index) => (
             <button key={label} type="button" aria-pressed={byRegion === (index === 1)}
               onClick={() => setByRegion(index === 1)}
-              className="rounded-full px-3 py-1.5 aria-pressed:bg-[var(--accent)] aria-pressed:text-white">
+              className="rounded-full px-3 py-1.5 aria-pressed:bg-[var(--accent)] aria-pressed:text-[var(--accent-fg)]">
               {label}
             </button>
           ))}

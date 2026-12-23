@@ -477,7 +477,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                     <span
                       className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
                         active
-                          ? 'bg-[var(--accent)] text-white'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                           : 'bg-black/5 text-[var(--text-muted)] dark:bg-white/10'
                       }`}
                     >

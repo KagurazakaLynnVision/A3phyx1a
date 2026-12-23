@@ -265,7 +265,9 @@ pub fn apply_launch_options(
     let was_running = is_steam_running();
     #[cfg(windows)]
     if restart_steam && was_running {
+        use std::os::windows::process::CommandExt;
         let _ = std::process::Command::new("taskkill")
+            .creation_flags(0x0800_0000)
             .args(["/IM", "steam.exe"])
             .status();
         let mut exited = false;

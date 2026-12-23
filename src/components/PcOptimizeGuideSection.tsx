@@ -147,7 +147,7 @@ export function PcOptimizeGuideSection({ onToast }: Props) {
       <div role="tabpanel" id="pc-stage-panel" aria-labelledby={`pc-stage-${index}`} className="liquid-glass space-y-3 rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">{stage.title}</h3>
-          <button type="button" onClick={copyPrompt} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:opacity-90">
+          <button type="button" onClick={copyPrompt} className="flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-[var(--accent-fg)] hover:opacity-90">
             <Copy size={15} />复制本阶段 AI 提示词
           </button>
         </div>

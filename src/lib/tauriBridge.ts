@@ -97,6 +97,27 @@ export interface MatchRecord {
   damageDelta?: number;
 }
 
+export interface AutoResConfig {
+  width: number;
+  height: number;
+  restoreOnAltTab: boolean;
+}
+
+export interface DisplayResStatus {
+  supported: boolean;
+  autoEnabled: boolean;
+  applied: boolean;
+  gameRunning: boolean;
+  gameForeground: boolean;
+  currentWidth: number;
+  currentHeight: number;
+  currentHz: number;
+  targetWidth: number;
+  targetHeight: number;
+  restoreOnAltTab: boolean;
+  lastError: string | null;
+}
+
 export interface NvidiaStatus {
   isNvidia: boolean;
   gpuName: string;
@@ -1130,6 +1151,86 @@ export const bridge = {
       return invoke<string>('open_nvidia_tools_dir');
     }
     return '预览模式：仅 Windows 桌面版支持打开本地 tools 目录。';
+  },
+
+  async getDisplayResStatus(): Promise<DisplayResStatus> {
+    if (isTauri()) {
+      return invoke<DisplayResStatus>('get_display_res_status');
+    }
+    return {
+      supported: false,
+      autoEnabled: false,
+      applied: false,
+      gameRunning: false,
+      gameForeground: false,
+      currentWidth: 2560,
+      currentHeight: 1440,
+      currentHz: 479,
+      targetWidth: 1920,
+      targetHeight: 1440,
+      restoreOnAltTab: true,
+      lastError: null,
+    };
+  },
+
+  async applyDisplayResNow(config: AutoResConfig): Promise<DisplayResStatus> {
+    if (isTauri()) {
+      return invoke<DisplayResStatus>('apply_display_res_now', { config });
+    }
+    return {
+      supported: false,
+      autoEnabled: false,
+      applied: true,
+      gameRunning: false,
+      gameForeground: false,
+      currentWidth: config.width,
+      currentHeight: config.height,
+      currentHz: 479,
+      targetWidth: config.width,
+      targetHeight: config.height,
+      restoreOnAltTab: config.restoreOnAltTab,
+      lastError: null,
+    };
+  },
+
+  async restoreDisplayResNow(): Promise<DisplayResStatus> {
+    if (isTauri()) {
+      return invoke<DisplayResStatus>('restore_display_res_now');
+    }
+    return {
+      supported: false,
+      autoEnabled: false,
+      applied: false,
+      gameRunning: false,
+      gameForeground: false,
+      currentWidth: 2560,
+      currentHeight: 1440,
+      currentHz: 479,
+      targetWidth: 1920,
+      targetHeight: 1440,
+      restoreOnAltTab: true,
+      lastError: null,
+    };
+  },
+
+  async setDisplayResAuto(enabled: boolean, config: AutoResConfig): Promise<DisplayResStatus> {
+    if (isTauri()) {
+      return invoke<DisplayResStatus>('set_display_res_auto', { enabled, config });
+    }
+    return {
+      supported: false,
+      autoEnabled: enabled,
+      applied: false,
+      gameRunning: false,
+      gameForeground: false,
+      currentWidth: 2560,
+      currentHeight: 1440,
+      currentHz: 479,
+      targetWidth: config.width,
+      targetHeight: config.height,
+      restoreOnAltTab: config.restoreOnAltTab,
+      lastError: null,
+    };
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {

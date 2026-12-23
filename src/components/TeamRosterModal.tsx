@@ -225,7 +225,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                 />
               )}
               {selection.rank > 0 && (
-                <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+                <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--accent-fg)]">
                   #{selection.rank}
                 </span>
               )}

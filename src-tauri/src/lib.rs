@@ -1,6 +1,7 @@
 mod als;
 mod db;
 mod display_filter;
+mod display_res;
 mod hardware;
 mod keybinds;
 mod nvidia;
@@ -334,10 +335,42 @@ fn set_display_filter_auto(
     state.set_auto(enabled, profile)
 }
 
+#[tauri::command]
+fn get_display_res_status(
+    state: State<'_, display_res::DisplayResState>,
+) -> display_res::DisplayResStatus {
+    state.get_status()
+}
+
+#[tauri::command]
+fn apply_display_res_now(
+    config: display_res::AutoResConfig,
+    state: State<'_, display_res::DisplayResState>,
+) -> Result<display_res::DisplayResStatus, String> {
+    state.apply_now(config)
+}
+
+#[tauri::command]
+fn restore_display_res_now(
+    state: State<'_, display_res::DisplayResState>,
+) -> Result<display_res::DisplayResStatus, String> {
+    state.restore_now()
+}
+
+#[tauri::command]
+fn set_display_res_auto(
+    enabled: bool,
+    config: display_res::AutoResConfig,
+    state: State<'_, display_res::DisplayResState>,
+) -> Result<display_res::DisplayResStatus, String> {
+    state.set_auto(enabled, config)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(display_filter::DisplayFilterState::default())
+        .manage(display_res::DisplayResState::default())
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
@@ -345,6 +378,10 @@ pub fn run() {
             apply_display_color_filter,
             restore_display_filter,
             set_display_filter_auto,
+            get_display_res_status,
+            apply_display_res_now,
+            restore_display_res_now,
+            set_display_res_auto,
             summary::start_summary,
             summary::stop_summary,
             probe_server_latency,
@@ -396,6 +433,8 @@ pub fn run() {
                 let state = app.state::<display_filter::DisplayFilterState>();
                 // Stop the watcher and restore any active ramp before exit.
                 let _ = state.set_auto(false, Default::default());
+                let res_state = app.state::<display_res::DisplayResState>();
+                let _ = res_state.set_auto(false, Default::default());
             }
         });
 }

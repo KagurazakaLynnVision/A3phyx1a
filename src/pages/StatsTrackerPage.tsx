@@ -1019,7 +1019,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5">
                     {m.screenshotPath && (
-                      <button className="mr-3 inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-1 text-white hover:brightness-110"
+                      <button className="mr-3 inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-1 text-[var(--accent-fg)] hover:brightness-110"
                         onClick={() => bridge.getMatchScreenshot(m.screenshotPath!)
                           .then(url => setViewer({ match: m, url })).catch(err => onToast(String(err), 'warning'))}>
                         <Camera size={13} />结算图

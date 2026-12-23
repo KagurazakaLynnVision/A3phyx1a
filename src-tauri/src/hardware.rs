@@ -86,6 +86,24 @@ pub fn collect_hardware_info() -> HardwareInfo {
             }
         }
 
+        // AdapterRAM in WMI is a 32-bit uint capped at 4 GB; query nvidia-smi for exact VRAM.
+        if is_nvidia {
+            let mut vram_cmd = std::process::Command::new("nvidia-smi");
+            vram_cmd.creation_flags(0x0800_0000);
+            if let Ok(out) = vram_cmd
+                .args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"])
+                .output()
+            {
+                if let Ok(text) = String::from_utf8(out.stdout) {
+                    if let Some(mib) = text.lines().next().and_then(|l| l.trim().parse::<f64>().ok()) {
+                        if mib > 0.0 {
+                            vram_gb = (mib / 1024.0).round().max(1.0) as u32;
+                        }
+                    }
+                }
+            }
+        }
+
         let display_probe = r#"
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
