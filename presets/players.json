@@ -126,7 +126,9 @@
       "status": "Active",
       "yearsActive": "2025 – Present",
       "team": "VK Gaming",
-      "alternateIds": ["BJJS012"],
+      "alternateIds": [
+        "BJJS012"
+      ],
       "approxTotalWinnings": "$3,348",
       "input": "Controller"
     },
@@ -1149,7 +1151,8 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai"
-    }
+    },
+    "avatarUrl": "avatars/xiaokai.webp"
   },
   {
     "id": "imperialhal",
@@ -1266,6 +1269,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/ImperialHal"
+    },
+    "avatarUrl": "avatars/imperialhal.webp",
+    "bio": {
+      "team": "Team Falcons"
     }
   },
   {
@@ -1361,6 +1368,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/YukaF"
+    },
+    "avatarUrl": "avatars/yukaf.webp",
+    "bio": {
+      "team": "ZETA DIVISION"
     }
   },
   {
@@ -1428,7 +1439,8 @@
       "monitor": "ASUS ROG Swift XG27AQM",
       "resolution": "1728×1080 (16:10)",
       "updatedAt": "2026-12-22"
-    }
+    },
+    "avatarUrl": "avatars/faide.webp"
   },
   {
     "id": "zer0",
@@ -1532,6 +1544,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Zer0"
+    },
+    "avatarUrl": "avatars/zer0.webp",
+    "bio": {
+      "team": "Team Liquid"
     }
   },
   {
@@ -1613,6 +1629,12 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Genburten"
+    },
+    "avatarUrl": "avatars/genburten.webp",
+    "bio": {
+      "team": "100 Thieves",
+      "realName": "Noyan",
+      "input": "Controller"
     }
   },
   {
@@ -1680,7 +1702,8 @@
         "sourceUrl": "https://prosettings.net/players/mande/",
         "summary": "800 DPI / 1.5 (eDPI 1200) / ADS 1.0 / 1920×1080 (16:9) / FOV 110。"
       }
-    ]
+    ],
+    "avatarUrl": "avatars/mande.webp"
   },
   {
     "id": "iitztimmy",
@@ -1743,7 +1766,8 @@
         "sourceUrl": "https://prosettings.net/players/iitztimmy/",
         "summary": "1800 DPI / 0.9 (eDPI 1620) / ADS 1.05 / ROG Harpe Ace Extreme / Artisan Raiden FX Mid / PG27AQDM。"
       }
-    ]
+    ],
+    "avatarUrl": "avatars/iitztimmy.webp"
   },
   {
     "id": "albralelie",
@@ -1832,7 +1856,8 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Albralelie"
-    }
+    },
+    "avatarUrl": "avatars/albralelie.webp"
   },
   {
     "id": "verhulst",
@@ -1907,6 +1932,11 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Verhulst"
+    },
+    "avatarUrl": "avatars/verhulst.webp",
+    "bio": {
+      "team": "100 Thieves",
+      "realName": "Evan Verhulst"
     }
   },
   {
@@ -1994,6 +2024,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Sweetdreams"
+    },
+    "avatarUrl": "avatars/sweetdreams.webp",
+    "bio": {
+      "team": "NRG"
     }
   },
   {
@@ -2075,6 +2109,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Selly"
+    },
+    "avatarUrl": "avatars/selly.webp",
+    "bio": {
+      "team": "Crazy Raccoon"
     }
   },
   {
@@ -2155,6 +2193,10 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Ras"
+    },
+    "avatarUrl": "avatars/ras.webp",
+    "bio": {
+      "team": "Crazy Raccoon"
     }
   },
   {
@@ -2215,7 +2257,8 @@
         "sourceUrl": "https://prosettings.net/players/hiswattson/",
         "summary": "800 DPI / 1.54 (eDPI 1232) / 分倍镜 0.9/1.1/1.2/1.3 / 1920×1080 / FOV 104。"
       }
-    ]
+    ],
+    "avatarUrl": "avatars/hiswattson.webp"
   },
   {
     "id": "reps",
@@ -2311,7 +2354,8 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Reps"
-    }
+    },
+    "avatarUrl": "avatars/reps.webp"
   },
   {
     "id": "koyful",
@@ -2484,7 +2528,11 @@
         "summary": "12分01秒双语视频（搬运自 YouTube FAZgdBDUQ44），暂未整理文字版具体数值，可点击出处查看完整设置与实战演示。",
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
-    ]
+    ],
+    "avatarUrl": "avatars/sacred.webp",
+    "bio": {
+      "team": "NRG"
+    }
   },
   {
     "id": "eastyy_dengyuandong",
