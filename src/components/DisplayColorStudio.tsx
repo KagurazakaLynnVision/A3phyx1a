@@ -308,7 +308,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
           className="flex items-center gap-2 text-left disabled:opacity-50"
           onClick={() => run(() => { if (!status?.autoEnabled) persist(selection); return bridge.setDisplayFilterAuto(!status?.autoEnabled, profile); })}>
           <span className={`w-8 shrink-0 rounded-full p-0.5 ${status?.autoEnabled ? 'bg-[var(--accent)]' : 'bg-slate-500'}`}>
-            <span className={`block h-3.5 w-3.5 rounded-full bg-white transition-transform ${status?.autoEnabled ? 'translate-x-3.5' : ''}`} />
+            <span className={`block h-3.5 w-3.5 rounded-full transition-transform ${status?.autoEnabled ? 'translate-x-3.5 bg-[var(--accent-fg)]' : 'bg-white'}`} />
           </span>
           打开 Apex 自动切换滤镜（退出自动还原）
         </button>

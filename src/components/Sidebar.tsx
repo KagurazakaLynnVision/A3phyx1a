@@ -167,7 +167,7 @@ export function Sidebar({
             <div className="break-all text-xs font-semibold leading-tight">
               {applyingVisuals ? '正在切换画面设置…' : `一键切换${shortName}画面设置`}
             </div>
-            <div className="truncate text-[10px] text-white/85">
+            <div className="truncate text-[10px] opacity-80">
               {dateHint ? `${!available.length ? '未收录画面' : missing.length ? '部分缺失' : '画面设置'} · ${dateHint}`
                 : !available.length ? '暂未收录画面配置' : missing.length ? '部分缺失（点击查看）' : '画质 CFG + 启动项 + N 卡'}
             </div>

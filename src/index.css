@@ -316,6 +316,20 @@ body {
   color: var(--accent-fg) !important;
 }
 
+/* Guarantee crisp contrast on every button/badge filled with var(--accent) in Dark Monochrome mode */
+.dark[data-accent="mono"] [style*="background-color: var(--accent)"],
+.dark[data-accent="mono"] [style*="background-color:var(--accent)"],
+.dark[data-accent="mono"] .bg-\[var\(--accent\)\],
+.dark[data-accent="mono"] .aria-pressed\:bg-\[var\(--accent\)\][aria-pressed="true"],
+.dark[data-accent="mono"] .gemini-pill-gradient {
+  color: var(--accent-fg) !important;
+}
+.dark[data-accent="mono"] [style*="background-color: var(--accent)"] .text-white,
+.dark[data-accent="mono"] .bg-\[var\(--accent\)\] .text-white,
+.dark[data-accent="mono"] .gemini-pill-gradient .text-white {
+  color: var(--accent-fg) !important;
+}
+
 .gemini-text-gradient {
   background-image: var(--accent-gradient);
   -webkit-background-clip: text;
