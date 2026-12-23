@@ -12,6 +12,12 @@ export interface ControllerLayoutPreset {
   name: string;
   enName: string;
   tag: string;
+  group?: 'generic' | 'pro';
+  region?: string;
+  screenshotImages?: { file: string; caption: string }[];
+  sourceLabel?: string;
+  sourceUrl?: string;
+  verifiedDate?: string;
   recommendedFor: string;
   summary: string;
   gripTip: string;
@@ -49,6 +55,7 @@ export function formatPadToken(token: string, brand: PadBrand): string {
 
 export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
   {
+    group: 'generic',
     id: 'button_puncher',
     name: '拳手布局',
     enName: 'Button Puncher',
@@ -73,6 +80,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     ],
   },
   {
+    group: 'generic',
     id: 'evolved',
     name: '进化布局',
     enName: 'Evolved',
@@ -97,6 +105,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     ],
   },
   {
+    group: 'generic',
     id: 'bumper_jumper',
     name: '肩键跳跃',
     enName: 'Bumper Jumper',
@@ -122,6 +131,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     ],
   },
   {
+    group: 'generic',
     id: 'ninja',
     name: '忍者布局',
     enName: 'Ninja',
@@ -146,6 +156,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     ],
   },
   {
+    group: 'generic',
     id: 'default_claw',
     name: '默认 + C 手握法',
     enName: 'Default (Claw)',
@@ -170,6 +181,7 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
     ],
   },
   {
+    group: 'generic',
     id: 'paddles_pro',
     name: '背键通用方案',
     enName: 'Default + Back Paddles',
@@ -193,5 +205,119 @@ export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
       { action: '治疗轮盘', key: 'UP' },
       { action: '手雷', key: 'RIGHT' },
     ],
+  },
+  {
+    id: 'pro_dandanshu',
+    group: 'pro',
+    name: '蛋蛋鼠的BJ · BJJS_012',
+    enName: '4-3 / 4-1 Bug 实拍',
+    region: 'CN / APAC-S',
+    tag: '中国 · 实拍截图 · 2026-12-16',
+    verifiedDate: '2026-12-16',
+    sourceLabel: 'B站 BV1JfUuzeEDH (2026-12-16)',
+    sourceUrl: 'https://www.bilibili.com/video/BV1JfUuzeEDH',
+    screenshotImages: [
+      { file: 'dandanshu_202612_a.webp', caption: '控制器主界面（摇杆预设 / 蹲切换 / 震动进阶 / 视角 4 / 瞄準 1）' },
+      { file: 'dandanshu_202612_b.webp', caption: '控制器下部（视角 4 / 瞄準 3 / 回应曲线经典 / 死角较窄）' },
+    ],
+    recommendedFor: '想对照国内职业手柄选手实拍设置与 4-3 / 4-1 Bug 演示的玩家',
+    summary: '原视频标题为《鼠哥12.16日 43+41Bug设置 游戏设置》，画面未点开「按鍵配置」子页，仅公开控制器主界面与死区/灵敏度设置，直接对照截图手动调整即可。',
+    gripTip: '视频未公开具体按键映射与背键配置，请结合自身握法搭配通用布局（如拳手/背键方案）使用。',
+    inGameExtras: [
+      '搖桿配置：預設 (Default)',
+      '互動/裝填：輕按來使用與填裝',
+      '蹲下按鍵：切換 (Toggle)',
+      '瞄準按鍵：按住 (Hold)',
+      '生存欄位按鍵：開',
+      '震動：進階 / 自適應扳機：開',
+      'LT/RT 死角：預設',
+      '視角靈敏度：高 (4)；瞄準：1 或 3（畫面切換演示）',
+      '回應曲線：經典 (Classic)',
+      '看向死角 / 移動死角：較窄 (Small)',
+    ],
+    bindings: [],
+  },
+  {
+    id: 'pro_koyful',
+    group: 'pro',
+    name: 'Koyful',
+    enName: '4-3 Linear No Deadzone',
+    region: 'NA',
+    tag: '北美 · 实拍截图 · 2026-04-14',
+    verifiedDate: '2026-04-14',
+    sourceLabel: 'B站搬运 BV1s7QiBMEUZ (2026-04-14)',
+    sourceUrl: 'https://www.bilibili.com/video/BV1s7QiBMEUZ',
+    screenshotImages: [
+      { file: 'koyful_202604_a.webp', caption: 'Controller 上半页（Stick Default / Crouch Hold / Trigger None / 4-3 Linear）' },
+      { file: 'koyful_202604_b.webp', caption: 'Controller 下半页（Look Deadzone None / Movement Small / Vibration Off）' },
+    ],
+    recommendedFor: '标准 4-3 线性无死区竞技玩家',
+    summary: '北美顶级手柄选手 Koyful 实拍控制器界面：经典 4-3 Linear 无死区、震动关闭、扳机死区无。原视频未点开 Button Layout 子页，以截图参数为准。',
+    gripTip: '若右摇杆有明显漂移，可将 Look Deadzone 从 None 调回 Small。',
+    inGameExtras: [
+      'Stick Layout：Default',
+      'Interact/Reload：Tap to Use and Reload',
+      'Crouch / Aim：Hold',
+      'Survival Slot：On',
+      'Trigger Deadzones：None',
+      'Look / ADS：High (4) / Default (3)',
+      'Response Curve：Linear',
+      'Look Deadzone：None / Movement Deadzone：Small',
+      'Inverted Look：Off / Vibration：Off',
+      '视频简介补充：FOV 116 · Sony INZONE M10S',
+    ],
+    bindings: [],
+  },
+  {
+    id: 'pro_riko_lily',
+    group: 'pro',
+    name: 'Riko · Lily',
+    enName: 'Per-Optic ADS 1.1 / 1.2',
+    region: 'APAC-N',
+    tag: '日本 · 实拍截图 · 2026-08-26',
+    verifiedDate: '2026-08-26',
+    sourceLabel: 'B站搬运 BV1Z38Q6DErP (2026-08-26)',
+    sourceUrl: 'https://www.bilibili.com/video/BV1Z38Q6DErP',
+    screenshotImages: [
+      { file: 'riko_lily_202608.webp', caption: '倍镜独立 ADS 灵敏度实拍（1x–10x 几乎全 1.1 / 3x 为 1.2 / 希尔被动 3.2）' },
+    ],
+    recommendedFor: '想参考日本手柄选手倍镜独立 ADS 微调的玩家',
+    summary: '视频仅公开倍镜独立 ADS 灵敏度页面，未点开 Button Layout。简介标注主灵敏度为线性 3-3 / 1.1、无死区、1920×1440、FOV 116。',
+    gripTip: '可先用自身主灵敏度（如 4-3 或 3-3 Linear），再按截图微调各倍镜倍率。',
+    inGameExtras: [
+      'スコープ倍率エイム感度：オン (On)',
+      '1x / 2x / 4x / 6x / 8x / 10x：1.1',
+      '3x 倍镜：1.2',
+      '希尔被动 (Seer Passive)：3.2',
+      '视频简介标注：线性 3-3 / 1.1 · 无死区 · 1920×1440 · FOV 116',
+    ],
+    bindings: [],
+  },
+  {
+    id: 'pro_bubblegum',
+    group: 'pro',
+    name: 'Bubblegum',
+    enName: '4-3 Linear + ALC Ref',
+    region: 'NA',
+    tag: '北美 · 实拍截图 · 2026-11-20',
+    verifiedDate: '2026-11-20',
+    sourceLabel: 'B站搬运 BV1VpyWzDEDa (2026-11-20)',
+    sourceUrl: 'https://www.bilibili.com/video/BV1VpyWzDEDa',
+    screenshotImages: [
+      { file: 'bubblegum_202611_a.webp', caption: 'Controller 主界面实拍（4-3 Linear / Look Deadzone None / Vibration Off）' },
+      { file: 'bubblegum_202611_b.webp', caption: 'ALC 自定义视角页面实拍（左侧 Yaw 数值被歌单弹窗遮挡，其余如画面所示）' },
+    ],
+    recommendedFor: '对照 S31 赛季 4-3 Linear 与 ALC 页面实拍的玩家',
+    summary: '视频前半段展示 4-3 Linear 无死区主界面与 ALC 页面（未点开 Button Layout 子页）。注意 ALC 画面左侧 Yaw Speed 被播放器浮窗遮挡，请以截图可见数值为准。',
+    gripTip: '若你使用默认 4-3 Linear，无需开启 ALC；ALC 截图仅作对照参考。',
+    inGameExtras: [
+      'Aim Button：Hold / Survival Slot：Off',
+      'Vibration：Off / Trigger Deadzones：None',
+      'Look / ADS：High (4) / Default (3)',
+      'Response Curve：Linear / Look Deadzone：None',
+      'Movement Deadzone：Small / Inverted Look：Off',
+      'ALC 可见项：Deadzone 15% / Outer 2% / Curve 10 / Pitch 120 / Extra Yaw 220 / Extra Pitch 0 / Ramp-up Time 33% / Delay 0%',
+    ],
+    bindings: [],
   },
 ];
