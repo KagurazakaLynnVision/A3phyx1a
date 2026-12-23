@@ -365,7 +365,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
         </div>
       </div>
 
-      {/* Resolution grouped card (16:9 / 16:10 / 4:3) */}
+      {/* Resolution presets by aspect ratio */}
       <div className="gemini-surface rounded-3xl p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -387,8 +387,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {(['16:9', '16:10', '4:3'] as const).map((aspect) => {
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {(['16:9', '16:10', '16:11', '4:3'] as const).map((aspect) => {
             const items = RESOLUTION_PRESETS.filter((r) => r.aspect === aspect);
             return (
               <div
@@ -401,7 +401,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     {aspect}
                   </span>
                   <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    {aspect === '16:9' ? '原生宽屏' : aspect === '16:10' ? '轻度拉伸' : '经典拉伸'}
+                    {aspect === '16:9' ? '原生宽屏' : aspect === '16:10' ? '轻度拉伸' : aspect === '16:11' ? '小众变态分辨率' : '经典拉伸'}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -428,6 +428,38 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     );
                   })}
                 </div>
+                {aspect === '16:11' && (
+                  <aside
+                    className="mt-3 space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    <p>
+                      16:11 介于 16:10 与 4:3（16:12）之间，常搭配 120 FOV，兼顾模型大小、模型移动速度、信息收集与压枪难度。
+                    </p>
+                    <p>
+                      <strong style={{ color: 'var(--text-primary)' }}>2026-11-04 简介更新预警</strong>
+                      <br />
+                      Apex 更新后，原去黑边启动项 <code>+building_cubemaps 1</code> 已失效，请勿再使用。
+                      请改用 <code>+mat_letterbox_aspect_min 1.0</code>，并将显卡驱动的缩放模式设为「全屏」。
+                    </p>
+                    <p>
+                      游戏内「视频」下拉框可能仍显示「4:3 和 5:4」/「1152×864」，实际生效仍为 16:11。传奇界面最底排按钮的点击热区可能略有偏移。
+                    </p>
+                    <p>
+                      B 站 UP 主 <strong>浮子沫</strong> · BV1A5dBBXE28{' '}
+                      <a
+                        href="https://www.bilibili.com/video/BV1A5dBBXE28"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-2"
+                        style={{ color: 'var(--accent-text)' }}
+                        aria-label="查看浮子沫的 16:11 分辨率视频"
+                      >
+                        [1]
+                      </a>
+                    </p>
+                  </aside>
+                )}
               </div>
             );
           })}

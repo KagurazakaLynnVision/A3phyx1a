@@ -22,7 +22,7 @@ export interface ResolutionPreset {
   label: string;
   width: number;
   height: number;
-  aspect: '16:9' | '4:3' | '16:10' | '5:4';
+  aspect: '16:9' | '4:3' | '16:10' | '16:11' | '5:4';
   stretched: boolean;
   badge?: string;
 }
@@ -51,6 +51,11 @@ export const RESOLUTION_PRESETS: ResolutionPreset[] = [
   { id: '2304x1440', label: '2304 × 1440', width: 2304, height: 1440, aspect: '16:10', stretched: true },
   { id: '2560x1600', label: '2560 × 1600', width: 2560, height: 1600, aspect: '16:10', stretched: true, badge: 'JR 同款' },
   { id: '1728x1080', label: '1728 × 1080', width: 1728, height: 1080, aspect: '16:10', stretched: true, badge: '热门拉伸' },
+  // 16:11
+  { id: '1568x1080', label: '1568 × 1080', width: 1568, height: 1080, aspect: '16:11', stretched: true, badge: '1080p 档' },
+  { id: '1920x1320', label: '1920 × 1320', width: 1920, height: 1320, aspect: '16:11', stretched: true, badge: '精确 16:11' },
+  { id: '2096x1440', label: '2096 × 1440', width: 2096, height: 1440, aspect: '16:11', stretched: true, badge: '2K 档' },
+  { id: '2560x1760', label: '2560 × 1760', width: 2560, height: 1760, aspect: '16:11', stretched: true, badge: '精确 16:11' },
   // 4:3
   { id: '1440x1080', label: '1440 × 1080', width: 1440, height: 1080, aspect: '4:3', stretched: true },
   { id: '1920x1440', label: '1920 × 1440', width: 1920, height: 1440, aspect: '4:3', stretched: true, badge: '无名同款' },
