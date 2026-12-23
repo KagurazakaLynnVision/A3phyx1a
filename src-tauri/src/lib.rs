@@ -4,6 +4,7 @@ mod display_filter;
 mod display_res;
 mod hardware;
 mod keybinds;
+mod mic;
 mod nvidia;
 mod ping;
 mod r5;
@@ -407,11 +408,25 @@ fn set_display_res_auto(
     state.set_auto(enabled, config)
 }
 
+#[tauri::command]
+fn get_mic_status(state: State<'_, mic::MicBoostState>) -> mic::MicStatus {
+    state.get_status()
+}
+
+#[tauri::command]
+fn set_mic_boost(
+    enabled: bool,
+    state: State<'_, mic::MicBoostState>,
+) -> Result<mic::MicStatus, String> {
+    state.set_boost(enabled)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(display_filter::DisplayFilterState::default())
         .manage(display_res::DisplayResState::default())
+        .manage(mic::MicBoostState::default())
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
@@ -423,6 +438,8 @@ pub fn run() {
             apply_display_res_now,
             restore_display_res_now,
             set_display_res_auto,
+            get_mic_status,
+            set_mic_boost,
             summary::start_summary,
             summary::stop_summary,
             probe_server_latency,
@@ -483,6 +500,8 @@ pub fn run() {
                 let _ = state.set_auto(false, Default::default());
                 let res_state = app.state::<display_res::DisplayResState>();
                 let _ = res_state.set_auto(false, Default::default());
+                let mic_state = app.state::<mic::MicBoostState>();
+                mic_state.restore_on_exit();
             }
         });
 }

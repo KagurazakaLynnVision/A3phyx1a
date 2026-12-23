@@ -97,6 +97,15 @@ export interface MatchRecord {
   damageDelta?: number;
 }
 
+export interface MicStatus {
+  supported: boolean;
+  boosted: boolean;
+  volumePercent: number | null;
+  muted: boolean | null;
+  originalPercent: number | null;
+  lastError: string | null;
+}
+
 export interface R5InstallInfo {
   cfgPath: string;
   label: string;
@@ -1364,6 +1373,34 @@ export const bridge = {
       return invoke<R5EndpointPing>('probe_r5_custom_host', { host });
     }
     return { label: '自定义社区服', host, latencyMs: 42, ok: true, error: null };
+  },
+
+  async getMicStatus(): Promise<MicStatus> {
+    if (isTauri()) {
+      return invoke<MicStatus>('get_mic_status');
+    }
+    return {
+      supported: false,
+      boosted: false,
+      volumePercent: 68,
+      muted: false,
+      originalPercent: null,
+      lastError: null,
+    };
+  },
+
+  async setMicBoost(enabled: boolean): Promise<MicStatus> {
+    if (isTauri()) {
+      return invoke<MicStatus>('set_mic_boost', { enabled });
+    }
+    return {
+      supported: false,
+      boosted: enabled,
+      volumePercent: enabled ? 100 : 68,
+      muted: false,
+      originalPercent: enabled ? 68 : null,
+      lastError: null,
+    };
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {

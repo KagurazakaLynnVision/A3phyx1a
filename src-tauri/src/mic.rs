@@ -1,0 +1,216 @@
+// Zero-injection Windows default microphone volume controller using official CoreAudio COM.
+// Always remembers the original level/mute state and restores it on disable or app exit.
+use serde::Serialize;
+use std::sync::{Arc, Mutex};
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MicStatus {
+    pub supported: bool,
+    pub boosted: bool,
+    pub volume_percent: Option<u32>,
+    pub muted: Option<bool>,
+    pub original_percent: Option<u32>,
+    pub last_error: Option<String>,
+}
+
+#[derive(Clone, Default)]
+pub struct MicBoostState(Arc<Mutex<Inner>>);
+
+#[derive(Default)]
+struct Inner {
+    boosted: bool,
+    original_volume: Option<f32>,
+    original_mute: Option<bool>,
+    last_error: Option<String>,
+}
+
+#[cfg(windows)]
+const CORE_AUDIO_CS: &str = r#"
+using System;
+using System.Runtime.InteropServices;
+
+public static class BolinMic {
+  [Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), ComImport]
+  private class MMDeviceEnumerator {}
+
+  [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IMMDeviceEnumerator {
+    int NotImpl1();
+    [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice);
+  }
+
+  [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IMMDevice {
+    [PreserveSig] int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, out IAudioEndpointVolume ppInterface);
+  }
+
+  [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IAudioEndpointVolume {
+    int RegisterControlChangeNotify(IntPtr pNotify);
+    int UnregisterControlChangeNotify(IntPtr pNotify);
+    int GetChannelCount(out uint pnChannelCount);
+    int SetMasterVolumeLevel(float fLevelDB, ref Guid pguidEventContext);
+    [PreserveSig] int SetMasterVolumeLevelScalar(float fLevel, ref Guid pguidEventContext);
+    int GetMasterVolumeLevel(out float pfLevelDB);
+    [PreserveSig] int GetMasterVolumeLevelScalar(out float pfLevel);
+    int SetChannelVolumeLevel(uint nChannel, float fLevelDB, ref Guid pguidEventContext);
+    int SetChannelVolumeLevelScalar(uint nChannel, float fLevel, ref Guid pguidEventContext);
+    int GetChannelVolumeLevel(uint nChannel, out float pfLevelDB);
+    int GetChannelVolumeLevelScalar(uint nChannel, out float pfLevel);
+    [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, ref Guid pguidEventContext);
+    [PreserveSig] int GetMute(out bool pbMute);
+  }
+
+  private static IAudioEndpointVolume GetMic() {
+    var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+    IMMDevice dev;
+    Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(1, 0, out dev)); // eCapture=1, eConsole=0
+    Guid iid = new Guid("5CDF2C82-841E-4546-9722-0CF74078229A");
+    IAudioEndpointVolume vol;
+    Marshal.ThrowExceptionForHR(dev.Activate(ref iid, 23, IntPtr.Zero, out vol));
+    return vol;
+  }
+
+  public static string ReadState() {
+    var vol = GetMic();
+    float level = 0; bool mute = false;
+    Marshal.ThrowExceptionForHR(vol.GetMasterVolumeLevelScalar(out level));
+    Marshal.ThrowExceptionForHR(vol.GetMute(out mute));
+    return level.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (mute ? "1" : "0");
+  }
+
+  public static void WriteState(float level, bool mute) {
+    var vol = GetMic();
+    if (level < 0f) level = 0f;
+    if (level > 1f) level = 1f;
+    Guid empty = Guid.Empty;
+    Marshal.ThrowExceptionForHR(vol.SetMasterVolumeLevelScalar(level, ref empty));
+    Marshal.ThrowExceptionForHR(vol.SetMute(mute, ref empty));
+  }
+}
+"#;
+
+#[cfg(windows)]
+fn run_mic_ps(action_script: &str) -> Result<String, String> {
+    use std::os::windows::process::CommandExt;
+    let script = format!(
+        "$ErrorActionPreference='Stop'; Add-Type -TypeDefinition @'\n{}\n'@; {}",
+        CORE_AUDIO_CS, action_script
+    );
+    let out = std::process::Command::new("powershell.exe")
+        .creation_flags(0x0800_0000)
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .output()
+        .map_err(|e| format!("调用系统音频控制失败：{}", e))?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        return Err(format!("麦克风控制失败：{}", err.trim()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+#[cfg(windows)]
+fn read_raw_mic() -> Result<(f32, bool), String> {
+    let text = run_mic_ps("[BolinMic]::ReadState()")?;
+    let (lvl, mute) = text
+        .split_once('|')
+        .ok_or_else(|| format!("无法解析麦克风状态：{}", text))?;
+    let level = lvl
+        .trim()
+        .parse::<f32>()
+        .map_err(|_| format!("无效音量值：{}", lvl))?;
+    Ok((level.clamp(0.0, 1.0), mute.trim() == "1"))
+}
+
+#[cfg(windows)]
+fn write_raw_mic(level: f32, mute: bool) -> Result<(), String> {
+    let safe = level.clamp(0.0, 1.0);
+    let cmd = format!(
+        "[BolinMic]::WriteState([single]{:.4}, ${}); [BolinMic]::ReadState()",
+        safe,
+        if mute { "true" } else { "false" }
+    );
+    run_mic_ps(&cmd).map(|_| ())
+}
+
+#[cfg(not(windows))]
+fn read_raw_mic() -> Result<(f32, bool), String> {
+    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+}
+
+#[cfg(not(windows))]
+fn write_raw_mic(_: f32, _: bool) -> Result<(), String> {
+    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+}
+
+impl MicBoostState {
+    pub fn get_status(&self) -> MicStatus {
+        let inner = self.0.lock().unwrap();
+        let (vol, muted) = if cfg!(windows) {
+            match read_raw_mic() {
+                Ok((l, m)) => (Some((l * 100.0).round() as u32), Some(m)),
+                Err(_) => (None, None),
+            }
+        } else {
+            (None, None)
+        };
+        MicStatus {
+            supported: cfg!(windows),
+            boosted: inner.boosted,
+            volume_percent: vol,
+            muted,
+            original_percent: inner.original_volume.map(|v| (v * 100.0).round() as u32),
+            last_error: inner.last_error.clone(),
+        }
+    }
+
+    pub fn set_boost(&self, enable: bool) -> Result<MicStatus, String> {
+        if !cfg!(windows) {
+            return Err("系统麦克风音量控制仅支持 Windows 桌面版（Web Audio 实时炸麦试听仍可用）。".into());
+        }
+        let mut inner = self.0.lock().unwrap();
+        if enable {
+            if inner.original_volume.is_none() {
+                let (lvl, mute) = read_raw_mic().map_err(|e| {
+                    inner.last_error = Some(e.clone());
+                    e
+                })?;
+                inner.original_volume = Some(lvl);
+                inner.original_mute = Some(mute);
+            }
+            write_raw_mic(1.0, false).map_err(|e| {
+                inner.last_error = Some(e.clone());
+                e
+            })?;
+            inner.boosted = true;
+            inner.last_error = None;
+        } else {
+            if let Some(orig) = inner.original_volume.take() {
+                let orig_mute = inner.original_mute.take().unwrap_or(false);
+                write_raw_mic(orig, orig_mute).map_err(|e| {
+                    inner.last_error = Some(e.clone());
+                    e
+                })?;
+            }
+            inner.boosted = false;
+            inner.last_error = None;
+        }
+        drop(inner);
+        Ok(self.get_status())
+    }
+
+    pub fn restore_on_exit(&self) {
+        let (orig, mute) = {
+            let mut inner = self.0.lock().unwrap();
+            if !inner.boosted {
+                return;
+            }
+            inner.boosted = false;
+            (inner.original_volume.take(), inner.original_mute.take().unwrap_or(false))
+        };
+        if let Some(level) = orig {
+            let _ = write_raw_mic(level, mute);
+        }
+    }
+}
