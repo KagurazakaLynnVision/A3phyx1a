@@ -48,14 +48,16 @@ public static class SummaryWindow {
       $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
       $boxes = @()
       if ($summary -or $manual) {
-        $boxes = @($result.Lines | ForEach-Object {
-          if ($_.Words[0]) {
-            $rect = $_.Words[0].BoundingRect
-            @{text=$_.Text; x=($rect.X / $bmp.Width); y=($rect.Y / $bmp.Height)}
+        # WinRT collections can surface as a single pipeline object in Windows PowerShell.
+        $boxes = @(foreach ($line in $result.Lines) {
+          foreach ($word in $line.Words) {
+            $rect = $word.BoundingRect
+            @{text=[string]$line.Text; x=([double]$rect.X / $bmp.Width); y=([double]$rect.Y / $bmp.Height)}
+            break
           }
         })
       }
-      return @{summary=$summary;boxes=$boxes;lines=@($result.Lines | ForEach-Object { $_.Text })}
+      return @{summary=$summary;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
@@ -73,6 +75,11 @@ public static class SummaryWindow {
       $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,35)
       $ocr = Read-Summary $bmp $stream
       if (!$ocr.summary -or $ocr.boxes.Count -lt 2) { throw 'Synthetic summary not detected' }
+      foreach ($box in $ocr.boxes) {
+        if (!$box.text -or $box.x -le 0 -or $box.x -ge 1 -or $box.y -le 0 -or $box.y -ge 1) {
+          throw 'Invalid normalized OCR coordinates'
+        }
+      }
       Write-Output 'SUMMARY_TEST_OK'
       return
     } finally {
