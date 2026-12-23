@@ -383,6 +383,15 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
 
   // ===== 已失效 / 避坑 =====
   {
+    id: 'dlss5_meme',
+    flag: '+graphic_DLSS5',
+    label: '网传假参数 (+graphic_DLSS5)',
+    category: '已失效/避坑',
+    description: '近期社媒流传的 AI 整活视频产物（非官方参数）；Apex 引擎无原生 DLSS 支持，填入不会生效。',
+    reliability: '已失效/安慰剂',
+    usageLevel: '不推荐',
+  },
+  {
     id: 'threads',
     flag: '-threads',
     label: '强制 CPU 线程数 (-threads)',

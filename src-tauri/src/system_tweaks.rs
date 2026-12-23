@@ -55,6 +55,7 @@ mod windows_settings {
     const SETTINGS: [(&str, &str); 3] = [
         (r"System\GameConfigStore", "GameDVR_Enabled"),
         (r"Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled"),
+        // Official Windows 10/11 per-user Game Mode toggle in HKCU.
         (r"Software\Microsoft\GameBar", "AutoGameModeEnabled"),
     ];
 
@@ -195,6 +196,8 @@ fn classify(process_name: &str) -> Option<DetectedProcessItem> {
         "islc" | "intelligent standby list cleaner" =>
             ("ISLC", "内存清理", "high", "暂停自动清理待机列表，对比 1% 低帧。", startup),
         "overwolf" => ("Overwolf", "叠加层", "medium", "关闭不用的游戏插件和自动录制。", startup),
+        "ow-obs" => ("Overwolf 录制模块 (ow-obs)", "录制", "medium", "实测对局内有持续编码开销；不用回放时可关闭插件录制。", startup),
+        "oopz" => ("OOPZ 语音", "语音", "medium", "实测对局内 CPU 占用高于普通语音；卡顿时可关闭游戏悬浮窗与硬件加速。", startup),
         "razercentral" | "razer central" | "razer synapse" | "synapse" =>
             ("Razer Synapse", "外设", "medium", "保留按键配置，先暂停动态灯效。", startup),
         "icue" => ("iCUE", "外设", "medium", "减少灯效同步，保留散热控制。", startup),
@@ -270,8 +273,10 @@ pub fn open_windows_setting(uri: String) -> Result<(), String> {
         ) {
             return Err("不支持的系统设置入口".into());
         }
+        use std::os::windows::process::CommandExt;
         std::process::Command::new("rundll32")
             .args(["url.dll,FileProtocolHandler", uri.as_str()])
+            .creation_flags(0x0800_0000)
             .spawn()
             .map(|_| ())
             .map_err(|e| format!("打开系统设置失败：{e}"))

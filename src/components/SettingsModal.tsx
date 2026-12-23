@@ -305,6 +305,18 @@ export function SettingsModal({
                   </button>
                 ))}
               </div>
+              <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                <div>
+                  <div className="font-medium" style={{ color: 'var(--text-primary)' }}>透明圆角窗口</div>
+                  <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>关闭后切换为实色直角窗口，可略微降低部分双屏/老显卡的 dwm 合成开销</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={draft.transparentRoundedCorners !== false}
+                  onChange={(e) => setDraft({ ...draft, transparentRoundedCorners: e.target.checked })}
+                  className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                />
+              </label>
             </section>
 
             {/* ALS API settings */}
@@ -615,8 +627,8 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={handleSave}
-                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-                style={{ backgroundColor: 'var(--accent)' }}
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 保存设置
               </button>

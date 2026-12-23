@@ -190,6 +190,7 @@ export interface AppSettings {
   autoRefreshIntervalHours: number;
   autoTrackEnabled: boolean;
   autoTrackIntervalSec: number;
+  transparentRoundedCorners?: boolean;
 }
 
 export interface StreamersSyncResult {
@@ -439,6 +440,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoRefreshIntervalHours: 12,
   autoTrackEnabled: true,
   autoTrackIntervalSec: 45,
+  transparentRoundedCorners: true,
 };
 
 export function loadSettings(): AppSettings {

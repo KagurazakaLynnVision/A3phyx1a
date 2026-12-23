@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.7';
+export const APP_VERSION = '0.1.8';
 export const DEFAULT_GITHUB_REPO = 'KagurazakaLynnVision/A3phyx1a';
 export const DEFAULT_GITHUB_BRANCH = 'main';
 

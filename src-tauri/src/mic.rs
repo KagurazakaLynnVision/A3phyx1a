@@ -111,9 +111,11 @@ fn run_mic_ps(action_script: &str) -> Result<String, String> {
 }
 
 #[cfg(windows)]
-fn read_raw_mic() -> Result<(f32, bool), String> {
-    let text = run_mic_ps("[BolinMic]::ReadState()")?;
+fn parse_mic_pair(text: &str) -> Result<(f32, bool), String> {
     let (lvl, mute) = text
+        .lines()
+        .last()
+        .unwrap_or(text)
         .split_once('|')
         .ok_or_else(|| format!("无法解析麦克风状态：{}", text))?;
     let level = lvl
@@ -124,14 +126,21 @@ fn read_raw_mic() -> Result<(f32, bool), String> {
 }
 
 #[cfg(windows)]
-fn write_raw_mic(level: f32, mute: bool) -> Result<(), String> {
+fn read_raw_mic() -> Result<(f32, bool), String> {
+    let text = run_mic_ps("[BolinMic]::ReadState()")?;
+    parse_mic_pair(&text)
+}
+
+#[cfg(windows)]
+fn write_raw_mic(level: f32, mute: bool) -> Result<(f32, bool), String> {
     let safe = level.clamp(0.0, 1.0);
     let cmd = format!(
         "[BolinMic]::WriteState([single]{:.4}, ${}); [BolinMic]::ReadState()",
         safe,
         if mute { "true" } else { "false" }
     );
-    run_mic_ps(&cmd).map(|_| ())
+    let text = run_mic_ps(&cmd)?;
+    parse_mic_pair(&text)
 }
 
 #[cfg(not(windows))]
@@ -140,29 +149,34 @@ fn read_raw_mic() -> Result<(f32, bool), String> {
 }
 
 #[cfg(not(windows))]
-fn write_raw_mic(_: f32, _: bool) -> Result<(), String> {
+fn write_raw_mic(_: f32, _: bool) -> Result<(f32, bool), String> {
     Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
 }
 
 impl MicBoostState {
-    pub fn get_status(&self) -> MicStatus {
+    fn snapshot(&self, vol_pair: Option<(f32, bool)>) -> MicStatus {
         let inner = self.0.lock().unwrap();
-        let (vol, muted) = if cfg!(windows) {
-            match read_raw_mic() {
-                Ok((l, m)) => (Some((l * 100.0).round() as u32), Some(m)),
-                Err(_) => (None, None),
-            }
-        } else {
-            (None, None)
+        let (volume_percent, muted) = match vol_pair {
+            Some((l, m)) => (Some((l * 100.0).round() as u32), Some(m)),
+            None => (None, None),
         };
         MicStatus {
             supported: cfg!(windows),
             boosted: inner.boosted,
-            volume_percent: vol,
+            volume_percent,
             muted,
             original_percent: inner.original_volume.map(|v| (v * 100.0).round() as u32),
             last_error: inner.last_error.clone(),
         }
+    }
+
+    pub fn get_status(&self) -> MicStatus {
+        let vol_pair = if cfg!(windows) {
+            read_raw_mic().ok()
+        } else {
+            None
+        };
+        self.snapshot(vol_pair)
     }
 
     pub fn set_boost(&self, enable: bool) -> Result<MicStatus, String> {
@@ -170,7 +184,7 @@ impl MicBoostState {
             return Err("系统麦克风音量控制仅支持 Windows 桌面版（Web Audio 实时炸麦试听仍可用）。".into());
         }
         let mut inner = self.0.lock().unwrap();
-        if enable {
+        let after = if enable {
             if inner.original_volume.is_none() {
                 let (lvl, mute) = read_raw_mic().map_err(|e| {
                     inner.last_error = Some(e.clone());
@@ -179,25 +193,29 @@ impl MicBoostState {
                 inner.original_volume = Some(lvl);
                 inner.original_mute = Some(mute);
             }
-            write_raw_mic(1.0, false).map_err(|e| {
+            let res = write_raw_mic(1.0, false).map_err(|e| {
                 inner.last_error = Some(e.clone());
                 e
             })?;
             inner.boosted = true;
             inner.last_error = None;
+            Some(res)
         } else {
-            if let Some(orig) = inner.original_volume.take() {
+            let res = if let Some(orig) = inner.original_volume.take() {
                 let orig_mute = inner.original_mute.take().unwrap_or(false);
-                write_raw_mic(orig, orig_mute).map_err(|e| {
+                Some(write_raw_mic(orig, orig_mute).map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
-                })?;
-            }
+                })?)
+            } else {
+                read_raw_mic().ok()
+            };
             inner.boosted = false;
             inner.last_error = None;
-        }
+            res
+        };
         drop(inner);
-        Ok(self.get_status())
+        Ok(self.snapshot(after))
     }
 
     pub fn restore_on_exit(&self) {

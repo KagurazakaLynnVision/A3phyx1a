@@ -409,16 +409,22 @@ fn set_display_res_auto(
 }
 
 #[tauri::command]
-fn get_mic_status(state: State<'_, mic::MicBoostState>) -> mic::MicStatus {
-    state.get_status()
+async fn get_mic_status(state: State<'_, mic::MicBoostState>) -> Result<mic::MicStatus, String> {
+    let mic = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mic.get_status())
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn set_mic_boost(
+async fn set_mic_boost(
     enabled: bool,
     state: State<'_, mic::MicBoostState>,
 ) -> Result<mic::MicStatus, String> {
-    state.set_boost(enabled)
+    let mic = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mic.set_boost(enabled))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

@@ -104,12 +104,15 @@ export function App() {
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [windowMaximized, setWindowMaximized] = useState(false);
 
+  const useRoundedFrame = isTauri() && settings.transparentRoundedCorners !== false;
+
   useEffect(() => {
-    if (isTauri()) {
+    if (useRoundedFrame) {
       document.documentElement.classList.add('tauri-frameless');
       return () => document.documentElement.classList.remove('tauri-frameless');
     }
-  }, []);
+    document.documentElement.classList.remove('tauri-frameless');
+  }, [useRoundedFrame]);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
@@ -327,7 +330,7 @@ export function App() {
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
     <div
       className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
-        isTauri() && !windowMaximized
+        useRoundedFrame && !windowMaximized
           ? 'rounded-[28px] border border-black/10 dark:border-white/15'
           : ''
       }`}

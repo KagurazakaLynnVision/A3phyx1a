@@ -3,6 +3,7 @@ import {
   Download,
   Megaphone,
   Mic,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   Square,
@@ -58,6 +59,7 @@ export function BolinVoiceCard({
   const [active, setActive] = useState(false);
   const [recording, setRecording] = useState(false);
   const [peakPct, setPeakPct] = useState(0);
+  const [peakDb, setPeakDb] = useState(-60);
   const [micStatus, setMicStatus] = useState<MicStatus | null>(null);
   const [sysBusy, setSysBusy] = useState(false);
   const [inputDevices, setInputDevices] = useState<MediaDeviceInfo[]>([]);
@@ -75,6 +77,9 @@ export function BolinVoiceCard({
   const monitorGainRef = useRef<GainNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const rafRef = useRef<number>(0);
+  const lastPeakPushRef = useRef<number>(0);
+  const recordTimerRef = useRef<number>(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
 
   const refreshDevices = async () => {
     try {
@@ -105,12 +110,45 @@ export function BolinVoiceCard({
     }
   }, [gainDb, drive, bassDb, screamDb, monitorOut, safeLimiter]);
 
+  // Allow hot-switching output device (e.g. VB-Cable) while running.
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!active || !ctx || !outputId || !('setSinkId' in ctx)) return;
+    (ctx as AudioContext & { setSinkId: (id: string) => Promise<void> })
+      .setSinkId(outputId)
+      .catch(() => {
+        onToast?.('当前环境无法热切换输出设备，停止后重开试试', 'info');
+      });
+  }, [active, outputId]);
+
+  // Panic-stop shortcut: press Esc to cut mic processing immediately.
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.repeat) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      void stopEngine();
+      onToast?.('已按 Esc 急停 bolin之声', 'info');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [active]);
+
   const drawLoop = () => {
     const canvas = canvasRef.current;
     const analyser = analyserRef.current;
     if (!canvas || !analyser) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const targetW = Math.max(300, Math.round(rect.width * dpr));
+    const targetH = Math.max(80, Math.round(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
 
     const buf = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteTimeDomainData(buf);
@@ -120,27 +158,49 @@ export function BolinVoiceCard({
       const v = Math.abs(buf[i] - 128) / 128;
       if (v > maxDev) maxDev = v;
     }
-    setPeakPct(Math.min(100, Math.round(maxDev * 100)));
+
+    // Throttle React state updates to ~15fps while keeping canvas at 60fps.
+    const now = performance.now();
+    if (now - lastPeakPushRef.current >= 66) {
+      lastPeakPushRef.current = now;
+      setPeakPct(Math.min(100, Math.round(maxDev * 100)));
+      const db = maxDev > 0.001 ? Math.max(-60, Math.min(0, Math.round(20 * Math.log10(maxDev) * 10) / 10)) : -60;
+      setPeakDb(db);
+    }
 
     const w = canvas.width;
     const h = canvas.height;
     const dark = document.documentElement.classList.contains('dark');
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle baseline
+    // Subtle baseline & clipping guide lines (±86%)
     ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
-    ctx.lineWidth = 1;
+    ctx.lineWidth = Math.max(1, dpr * 0.75);
     ctx.beginPath();
     ctx.moveTo(0, h / 2);
     ctx.lineTo(w, h / 2);
     ctx.stroke();
 
+    ctx.save();
+    ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.strokeStyle = 'rgba(239,68,68,0.28)';
+    const upperClipY = h * (0.5 - 0.86 * 0.5);
+    const lowerClipY = h * (0.5 + 0.86 * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(0, upperClipY);
+    ctx.lineTo(w, upperClipY);
+    ctx.moveTo(0, lowerClipY);
+    ctx.lineTo(w, lowerClipY);
+    ctx.stroke();
+    ctx.restore();
+
     // Waveform
     const clipping = maxDev >= 0.86;
     ctx.strokeStyle = clipping ? '#ef4444' : dark ? '#f5f5f7' : '#1d1d1f';
-    ctx.lineWidth = clipping ? 3 : 2;
+    ctx.lineWidth = (clipping ? 2.6 : 1.9) * dpr;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    const slice = w / buf.length;
+    const slice = w / (buf.length - 1);
     for (let i = 0; i < buf.length; i++) {
       const y = (buf[i] / 255) * h;
       const x = i * slice;
@@ -153,6 +213,18 @@ export function BolinVoiceCard({
   };
 
   const stopEngine = async () => {
+    if (recordTimerRef.current) {
+      window.clearTimeout(recordTimerRef.current);
+      recordTimerRef.current = 0;
+    }
+    if (recorderRef.current && recorderRef.current.state === 'recording') {
+      try {
+        recorderRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+    }
+    recorderRef.current = null;
     if (rafRef.current) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
@@ -174,7 +246,9 @@ export function BolinVoiceCard({
     monitorGainRef.current = null;
     analyserRef.current = null;
     setActive(false);
+    setRecording(false);
     setPeakPct(0);
+    setPeakDb(-60);
   };
 
   const startEngine = async () => {
@@ -292,8 +366,10 @@ export function BolinVoiceCard({
         onToast?.('已下载 3 秒炸麦试音文件（小声播放保重耳膜）', 'success');
       };
       setRecording(true);
+      recorderRef.current = recorder;
       recorder.start();
-      setTimeout(() => {
+      recordTimerRef.current = window.setTimeout(() => {
+        recordTimerRef.current = 0;
         if (recorder.state === 'recording') recorder.stop();
       }, 3000);
     } catch (e) {
@@ -402,7 +478,7 @@ export function BolinVoiceCard({
               实时削波波形示波器
             </span>
             <span className={`font-mono font-semibold ${peakPct >= 86 ? 'text-rose-500' : ''}`}>
-              {peakPct >= 86 ? `CLIPPING! ${peakPct}%` : `PEAK ${peakPct}%`}
+              {peakPct >= 86 ? `CLIPPING! ${peakPct}% · ${peakDb.toFixed(1)} dBFS` : `PEAK ${peakPct}% · ${peakDb <= -60 ? '-∞' : peakDb.toFixed(1)} dBFS`}
             </span>
           </div>
           <canvas ref={canvasRef} width={760} height={110} className="h-[96px] w-full rounded-xl" />
@@ -476,6 +552,9 @@ export function BolinVoiceCard({
             />
             试听护耳限幅
           </label>
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            {active ? '按 Esc 键可一键急停' : '默认关闭本机回放防啸叫'}
+          </span>
         </div>
       </div>
 
@@ -499,30 +578,48 @@ export function BolinVoiceCard({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={sysBusy}
+              disabled={sysBusy || !isWinDesktop}
               onClick={() => void handleToggleSysBoost(true)}
-              className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60"
+              className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               一键拉满 100%
             </button>
             <button
               type="button"
-              disabled={sysBusy}
+              disabled={sysBusy || !isWinDesktop}
               onClick={() => void handleToggleSysBoost(false)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-55"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               恢复原始音量{micStatus?.originalPercent != null ? ` (${micStatus.originalPercent}%)` : ''}
             </button>
           </div>
+          {!isWinDesktop && (
+            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              系统级 CoreAudio 音量拉满仅在 Windows 客户端内可用；浏览器预览仍可完整体验上方 Web Audio 实时炸麦与录音。
+            </p>
+          )}
         </div>
 
         <div className="gemini-surface space-y-3 rounded-[28px] p-5 text-xs">
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            进游戏 / OOPZ 路由（可选虚拟声卡）
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              进游戏 / OOPZ 路由（可选虚拟声卡）
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                void refreshDevices().then(() => onToast?.('已刷新音频设备列表', 'info'));
+              }}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+            >
+              <RefreshCw className="h-3 w-3" />
+              刷新设备
+            </button>
+          </div>
           <div className="grid gap-2">
             <label className="space-y-1">
               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输入麦克风</span>
