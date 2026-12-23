@@ -1,4 +1,6 @@
-import { ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
+import { ExternalLink, Users } from 'lucide-react';
 
 const RECENT_MAJORS = [
   {
@@ -145,7 +147,62 @@ interface MatchesPageProps {
   onOpenPlayerProfile?: (playerName: string) => void;
 }
 
+interface TeamRowProps extends MatchesPageProps {
+  selection: TeamSelection;
+  detail: string;
+  onSelect: (selection: TeamSelection) => void;
+}
+
+function TeamRow({ selection, detail, onSelect, onOpenPlayerProfile }: TeamRowProps) {
+  const { rank, team, roster } = selection;
+  return (
+    <div
+      className="relative rounded-xl px-2.5 py-1.5 text-xs"
+      style={{ backgroundColor: rank === 1 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)' }}
+    >
+      {/* Stretch the team button across the row while keeping profile chips independent. */}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        title={`查看阵容 · ${team}`}
+        onClick={() => onSelect(selection)}
+        className="group flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 text-left after:absolute after:inset-0 after:rounded-xl after:transition-shadow hover:after:ring-1 hover:after:ring-[var(--accent)] focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent)]"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="font-mono text-[11px] font-bold" style={{ color: rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}>
+            #{rank}
+          </span>
+          <span className="font-semibold text-[var(--text-primary)] [overflow-wrap:anywhere]">{team}</span>
+          <Users size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
+          <span className="sr-only">查看阵容</span>
+        </span>
+        <span className="text-[11px] text-[var(--text-secondary)]">{detail}</span>
+      </button>
+      {roster && roster.length > 0 && (
+        <div className="mt-1.5 flex flex-wrap gap-1 pl-5">
+          {roster.map((playerName) => (
+            <button
+              key={playerName}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenPlayerProfile?.(playerName);
+              }}
+              className="relative z-10 cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]"
+              title={`查看 ${playerName} 百科主页`}
+            >
+              {playerName}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
+  const [selection, setSelection] = useState<TeamSelection | null>(null);
+
   return (
     <div className="space-y-6">
       <header>
@@ -187,50 +244,13 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                 </div>
                 <div className="mt-3 space-y-1.5">
                   {ev.standings.map((s) => (
-                    <div
+                    <TeamRow
                       key={s.rank}
-                      className="rounded-xl px-2.5 py-1.5 text-xs"
-                      style={{
-                        backgroundColor: s.rank === 1 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
-                      }}
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span
-                            className="font-mono text-[11px] font-bold"
-                            style={{ color: s.rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}
-                          >
-                            #{s.rank}
-                          </span>
-                          <span className="min-w-0 [overflow-wrap:anywhere] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                            {s.team}
-                          </span>
-                        </div>
-                        <span className="min-w-0 [overflow-wrap:anywhere] text-right text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
-                          {s.detail}
-                        </span>
-                      </div>
-                      {'roster' in s && Array.isArray(s.roster) && s.roster.length > 0 && (
-                        <div className="mt-1.5 flex flex-wrap gap-1 pl-5">
-                          {s.roster.map((playerName) => (
-                            <button
-                              key={playerName}
-                              type="button"
-                              onClick={() => onOpenPlayerProfile?.(playerName)}
-                              className="cursor-pointer rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                              style={{
-                                borderColor: 'var(--border-subtle)',
-                                backgroundColor: 'var(--bg-card)',
-                                color: 'var(--accent-text)',
-                              }}
-                              title={`查看 ${playerName} 百科主页`}
-                            >
-                              {playerName}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                      selection={{ team: s.team, rank: s.rank, roster: s.roster, eventTitle: ev.title, eventUrl: ev.url }}
+                      detail={s.detail}
+                      onSelect={setSelection}
+                      onOpenPlayerProfile={onOpenPlayerProfile}
+                    />
                   ))}
                 </div>
                 <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
@@ -279,26 +299,12 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
               </div>
               <div className="mt-3 space-y-1.5">
                 {reg.teams.map((t) => (
-                  <div
+                  <TeamRow
                     key={t.rank}
-                    className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs"
-                    style={{ backgroundColor: 'var(--bg-card-subtle)' }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-5 font-mono text-[11px] font-bold"
-                        style={{ color: t.rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}
-                      >
-                        #{t.rank}
-                      </span>
-                      <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {t.name}
-                      </span>
-                    </div>
-                    <span className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      {t.pts}
-                    </span>
-                  </div>
+                    selection={{ team: t.name, rank: t.rank, eventTitle: `${reg.event} · ${reg.region}`, eventUrl: reg.url }}
+                    detail={t.pts}
+                    onSelect={setSelection}
+                  />
                 ))}
               </div>
             </div>
@@ -333,6 +339,13 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
           ))}
         </div>
       </div>
+      {selection && (
+        <TeamRosterModal
+          selection={selection}
+          onClose={() => setSelection(null)}
+          onOpenPlayerProfile={onOpenPlayerProfile}
+        />
+      )}
     </div>
   );
 }
