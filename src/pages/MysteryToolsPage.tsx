@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, Crosshair, Gift, Grid3X3, Megaphone, Smartphone, Sparkles } from 'lucide-react';
+import { Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, Smartphone, Sparkles } from 'lucide-react';
 import { HeirloomCounterCard } from '../components/HeirloomCounterCard';
 import { CraftingMetalsCalculator } from '../components/CraftingMetalsCalculator';
 import { SensitivityCalculator, type CalcSourcePlayer } from '../components/SensitivityCalculator';
 import { DeathDouyinCard } from '../components/DeathDouyinCard';
 import { BolinVoiceCard } from '../components/BolinVoiceCard';
+import { DecibelMeterCard } from '../components/DecibelMeterCard';
 import { SchulteGridPage } from './SchulteGridPage';
 import { loadSavedPlayers } from '../lib/tauriBridge';
 
-export type MysteryToolTab = 'heirloom' | 'metals' | 'death' | 'bolin' | 'sensitivity' | 'schulte';
+export type MysteryToolTab = 'heirloom' | 'metals' | 'death' | 'bolin' | 'decibel' | 'sensitivity' | 'schulte';
 
 interface MysteryToolsPageProps {
   section?: MysteryToolTab;
@@ -22,6 +23,7 @@ const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'metals', label: '金属计算器', icon: Calculator },
   { id: 'death', label: '死后刷抖音', icon: Smartphone },
   { id: 'bolin', label: 'bolin之声', icon: Megaphone },
+  { id: 'decibel', label: '分贝检测', icon: Gauge },
   { id: 'sensitivity', label: '灵敏度换算', icon: Crosshair },
   { id: 'schulte', label: '舒尔特方格', icon: Grid3X3 },
 ];
@@ -114,6 +116,7 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
       {active === 'metals' && <CraftingMetalsCalculator account={selectedAccount || undefined} />}
       {active === 'death' && <DeathDouyinCard onToast={onToast} />}
       {active === 'bolin' && <BolinVoiceCard onToast={onToast} />}
+      {active === 'decibel' && <DecibelMeterCard onToast={onToast} />}
       {active === 'sensitivity' && (
         <SensitivityCalculator
           myDpi={myDpi}
