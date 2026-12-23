@@ -1,12 +1,12 @@
 {
-  "version": "0.1.4",
-  "pub_date": "2026-12-22T15:00:00Z",
-  "notes": "v0.1.4-beta：结算图回看、武器详情、传奇选取率与系统优化。",
-  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.4/ApexStudio_0.1.4_x64-setup.exe",
+  "version": "0.1.5",
+  "pub_date": "2026-12-23T09:38:00Z",
+  "notes": "v0.1.5-beta：小水怪实验室更名、Apple 黑白液态玻璃、画质调色盘（M10S + 卓威）、神秘小工具、好友红黑榜与冠军战队时间轴。",
+  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.5-beta",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.4/ApexStudio_0.1.4_x64-setup.exe",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.5-beta",
       "signature": ""
     }
   }
