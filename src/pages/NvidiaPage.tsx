@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cpu, RotateCcw, Sparkles, Download, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { Cpu, RotateCcw, Sparkles, Download, ShieldAlert, CheckCircle2, FolderOpen } from 'lucide-react';
 import { NVIDIA_EXTRA_GUIDES, NVIDIA_NONAME_SETTINGS, generateNipXml } from '../data/nvidiaPresets';
 import { NvidiaStatus, bridge } from '../lib/tauriBridge';
 
@@ -11,10 +11,33 @@ interface NvidiaPageProps {
 export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
   const [status, setStatus] = useState<NvidiaStatus | null>(null);
   const [applying, setApplying] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     bridge.getNvidiaStatus().then(setStatus);
   }, [syncVersion]);
+
+  const handleDownloadInspector = async () => {
+    setDownloading(true);
+    try {
+      const msg = await bridge.downloadNvidiaInspector();
+      setStatus(await bridge.getNvidiaStatus());
+      onToast(msg, 'success');
+    } catch (e) {
+      onToast(`下载组件失败：${String(e)}`, 'warning');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleOpenToolsDir = async () => {
+    try {
+      const dir = await bridge.openNvidiaToolsDir();
+      onToast(`已打开组件目录：${dir}`, 'info');
+    } catch (e) {
+      onToast(`无法打开目录：${String(e)}`, 'warning');
+    }
+  };
 
   const handleApply = async (mode: 'default' | 'noname') => {
     setApplying(true);
@@ -69,8 +92,8 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
             type="button"
             onClick={() => handleApply('noname')}
             disabled={applying}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <Sparkles className="h-3.5 w-3.5" />
             应用无名方案 (14 项)
@@ -106,16 +129,66 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleDownloadNip('noname')}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
-        >
-          <Download className="h-3.5 w-3.5" />
-          导出 .nip 文件
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {status && !status.inspectorAvailable && (
+            <>
+              <button
+                type="button"
+                onClick={handleDownloadInspector}
+                disabled={downloading}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                {downloading ? '下载中…' : '一键下载组件 (0.4 MB)'}
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenToolsDir}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                打开 tools 目录
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => handleDownloadNip('noname')}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+          >
+            <Download className="h-3.5 w-3.5" />
+            导出 .nip 文件
+          </button>
+        </div>
       </div>
+
+      {status && !status.inspectorAvailable && (
+        <div
+          className="liquid-glass-subtle flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+        >
+          <div className="min-w-0 flex-1 leading-relaxed">
+            <strong style={{ color: 'var(--text-primary)' }}>尚未检测到静默导入组件 nvidiaProfileInspector.exe</strong>
+            <span className="ml-1.5">
+              （新版正式包已自动内置）。老版本用户可直接点右侧「一键下载组件」自动拉取 MIT 官方原版，或将文件放入{' '}
+              <code className="font-mono text-[11px]">{status.toolsDir || 'tools/'}</code>；也可以导出 <code className="font-mono text-[11px]">.nip</code> 手动导入。
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownloadInspector}
+            disabled={downloading}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          >
+            <Download className="h-3 w-3" />
+            {downloading ? '下载中…' : '立即自动安装'}
+          </button>
+        </div>
+      )}
 
       {/* 14-item comparison table */}
       <div className="gemini-surface overflow-hidden rounded-3xl">

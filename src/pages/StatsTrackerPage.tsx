@@ -40,13 +40,18 @@ const RankingChart = lazy(() => import('../components/RankingChart'));
 
 interface StatsTrackerPageProps {
   settings: AppSettings;
+  onSaveSettings?: (next: AppSettings) => void;
   accent?: string;
   resolvedTheme: 'light' | 'dark';
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: StatsTrackerPageProps) {
+export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, accent, onToast }: StatsTrackerPageProps) {
   const [query, setQuery] = useState('');
+  const [apiKeyDraft, setApiKeyDraft] = useState(settings.alsApiKey);
+  useEffect(() => {
+    setApiKeyDraft(settings.alsApiKey);
+  }, [settings.alsApiKey]);
   const [platform, setPlatform] = useState<'PC' | 'PS4' | 'X1' | 'SWITCH'>('PC');
   const [player, setPlayer] = useState<PlayerSnapshot | null>(null);
   const [isLive, setIsLive] = useState(false);
@@ -249,6 +254,41 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     return () => window.clearInterval(timer);
   }, [historyPlatform, historyUid]);
 
+  const handleSaveInlineKey = () => {
+    const clean = apiKeyDraft.trim();
+    if (!clean) {
+      onToast('请先粘贴从 portal.apexlegendsapi.com 免费获取的 API Key', 'warning');
+      return;
+    }
+    const next = { ...settings, alsApiKey: clean };
+    onSaveSettings?.(next);
+    onToast('已保存 ALS API Key！现在可以直接查询实时战绩了', 'success');
+    if (query.trim()) {
+      void (async () => {
+        setSearching(true);
+        setSearchError(null);
+        try {
+          const res = await bridge.searchPlayer(query, platform, next);
+          setPlayer(res.error || !res.live ? null : res.player);
+          setIsLive(!res.error && res.live && !!res.player);
+          if (res.error || !res.live || !res.player) {
+            const error = res.error || '未查到实时玩家数据';
+            setSearchError(error);
+            onToast(error, 'warning');
+          } else {
+            const latestList = await bridge.getMatchHistory(res.player.platform, res.player.uid);
+            setHistory(latestList);
+            if (latestList.length === 0 || latestList[latestList.length - 1]?.rpAfter !== res.player.rp) {
+              await recordLiveSnapshot(res.player, latestList);
+            }
+          }
+        } finally {
+          setSearching(false);
+        }
+      })();
+    }
+  };
+
   const handleToggleAutoTracker = async () => {
     setTrackerBusy(true);
     try {
@@ -449,8 +489,46 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
           </div>
         </div>
         {!settings.alsApiKey.trim() && (
-          <div className="mt-2 text-[11px]" style={{ color: 'var(--warning)' }}>
-            提示：尚未在「设置」中填入免费 ALS API Key；未配置时仅检测游戏进程状态，不会写入实时 RP 变更。
+          <div
+            className="mt-3 rounded-2xl border p-3.5 text-xs"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                还差一步：填入免费 ALS API Key 才能查实时战绩
+              </div>
+              <button
+                type="button"
+                onClick={() => bridge.openExternalUrl('https://portal.apexlegendsapi.com/')}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+              >
+                免费获取 API Key（官网 1 分钟申请）
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              ApexLegendsStatus 网页端可直接免 Key 浏览，但第三方软件调用其 API 接口必须带你自己的免费 Key（留空时无法查询实时 RP）。
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                value={apiKeyDraft}
+                onChange={(e) => setApiKeyDraft(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSaveInlineKey()}
+                placeholder="粘贴你的 ALS API Key（仅保存在本机，不上传）"
+                className="min-w-[220px] flex-1 rounded-xl border px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent)]"
+                style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+              />
+              <button
+                type="button"
+                onClick={handleSaveInlineKey}
+                className="cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                保存 Key{query.trim() ? ' 并查询' : ''}
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -558,28 +636,44 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
             {localSteamAccounts.map((acc) => {
               const s64 = toSteam64(acc.steamId3);
               return (
-                <button
+                <div
                   key={acc.steamId3}
-                  type="button"
-                  onClick={async () => {
-                    if (!s64 || !navigator.clipboard?.writeText) {
-                      onToast('无法复制 Steam64 ID，请检查剪贴板权限', 'warning');
-                      return;
-                    }
-                    try {
-                      await navigator.clipboard.writeText(s64);
-                      onToast(`已复制 ${acc.personaName} 的 Steam64 ID (${s64})，可直接在 ALS 官网粘贴查询`, 'info');
-                    } catch {
-                      onToast('复制 Steam64 ID 失败，请检查剪贴板权限', 'warning');
-                    }
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] hover:bg-[var(--bg-hover)]"
+                  className="inline-flex items-center gap-1 rounded-full border py-0.5 pl-2.5 pr-1 font-mono text-[11px]"
                   style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
-                  title="点击复制 Steam64 ID"
                 >
-                  <span>{acc.personaName}</span>
-                  {s64 && <span style={{ color: 'var(--accent-text)' }}>Steam64: {s64}</span>}
-                </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!s64 || !navigator.clipboard?.writeText) {
+                        onToast('无法复制 Steam64 ID，请检查剪贴板权限', 'warning');
+                        return;
+                      }
+                      try {
+                        await navigator.clipboard.writeText(s64);
+                        onToast(`已复制 ${acc.personaName} 的 Steam64 ID (${s64})，注意 API 查询需填写主页显示的 EA 名称/UID`, 'info');
+                      } catch {
+                        onToast('复制 Steam64 ID 失败，请检查剪贴板权限', 'warning');
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 hover:underline"
+                    title="点击复制 Steam64 ID"
+                  >
+                    <span>{acc.personaName}</span>
+                    {s64 && <span style={{ color: 'var(--accent-text)' }}>{s64}</span>}
+                  </button>
+                  {s64 && (
+                    <button
+                      type="button"
+                      onClick={() => bridge.openExternalUrl(`https://apexlegendsstatus.com/profile/uid/PC/${s64}`)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-sans font-medium hover:bg-[var(--bg-hover)]"
+                      style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                      title="在 ALS 官网打开该 Steam 账号主页，查看对应的 EA 名称或 EA UID"
+                    >
+                      打开 ALS 主页
+                      <ExternalLink className="h-2.5 w-2.5" />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -653,24 +747,25 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
       {/* Search Error Banner (never silently fake player stats) */}
       {searchError && (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+          className="liquid-glass-subtle flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
           style={{
-            backgroundColor: 'var(--warning-soft)',
-            borderColor: 'rgba(245, 158, 11, 0.35)',
-            color: 'var(--warning)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-primary)',
           }}
         >
           <span className="leading-relaxed">{searchError}</span>
           {query.trim() && (
             <button
               type="button"
-              onClick={() =>
-                bridge.openExternalUrl(
-                  `https://apexlegendsstatus.com/profile/${platform}/${encodeURIComponent(query.trim())}`,
-                )
-              }
+              onClick={() => {
+                const q = query.trim();
+                const url = /^\d{6,}$/.test(q)
+                  ? `https://apexlegendsstatus.com/profile/uid/${platform}/${encodeURIComponent(q)}`
+                  : `https://apexlegendsstatus.com/profile/${platform}/${encodeURIComponent(q)}`;
+                bridge.openExternalUrl(url);
+              }}
               className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-semibold hover:bg-[var(--bg-hover)]"
-              style={{ borderColor: 'currentColor', color: 'inherit' }}
+              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-card)' }}
             >
               在 ALS 官网直查「{query.trim()}」
               <ExternalLink className="h-3 w-3" />

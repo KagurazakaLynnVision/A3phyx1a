@@ -19,11 +19,12 @@ pub fn start_summary(
     app: tauri::AppHandle,
     state: tauri::State<'_, Monitor>,
     automatic: bool,
+    death_only: Option<bool>,
     events: Channel<serde_json::Value>,
 ) -> Result<(), String> {
     #[cfg(not(windows))]
     {
-        let _ = (app, state, automatic, events);
+        let _ = (app, state, automatic, death_only, events);
         Err("结算识别仅支持 Windows 桌面版".into())
     }
     #[cfg(windows)]
@@ -34,7 +35,7 @@ pub fn start_summary(
         let mut guard = state.0.lock().unwrap();
         if let Some(child) = guard.as_mut() {
             if child.try_wait().map_err(|e| e.to_string())?.is_none() {
-                return Err("识别已启动".into());
+                return Err("OCR_ALREADY_RUNNING".into());
             }
         }
         let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
@@ -43,6 +44,7 @@ pub fn start_summary(
             .env_remove("APEX_SUMMARY_TEST")
             .env("APEX_PARENT", std::process::id().to_string())
             .env("APEX_AUTO", if automatic { "1" } else { "0" })
+            .env("APEX_DEATH_ONLY", if death_only.unwrap_or(false) { "1" } else { "0" })
             .args(["-NoProfile", "-NonInteractive", "-Command", include_str!("summary.ps1")])
             .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null())
             .spawn().map_err(|e| e.to_string())?;

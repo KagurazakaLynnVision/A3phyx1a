@@ -43,7 +43,7 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 
 ## 关联外部工具与安全说明
 
-- **[nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)**（MIT License）—— 本仓库不内置其二进制文件，仅支持用户自行放置后调用静默导入 `.nip` 配置。
+- **[nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)**（MIT License，`v3.0.2.1`）—— Windows 正式发布包构建时自官方 GitHub Releases 拉取并附带至 `tools/` 目录（仓库本身不提交二进制文件），亦支持在软件内「画质 → N 卡 3D 优化」按需一键下载或导出 `.nip` 手动导入。
 - **海外直播跳转声明**：仅提供平台官方外链直达，不代理、不缓存、不转播任何海外直播视频流。
 - **反作弊与签名说明**：ApexStudio 仅调用 Windows 官方用户级 API（注册表备份写入、GDI Gamma、WinRT OCR），不注入游戏进程、不读写内存；但任何第三方辅助工具仍无法保证 100% 零反作弊误判。未购买商业 EV 代码签名证书前，Windows SmartScreen 或杀毒软件可能弹出“未知发布者”或误报提示，请认准官方 GitHub Releases 并核对源码/校验值。
 - 前端与桌面端 npm / Cargo 依赖各自遵循其原始开源协议（详见 `package-lock.json` 与 `src-tauri/Cargo.toml`）。

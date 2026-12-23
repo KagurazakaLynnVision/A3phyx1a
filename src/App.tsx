@@ -23,6 +23,7 @@ const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage'))
 const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
 import type { CalcSourcePlayer } from './components/SensitivityCalculator';
 import type { MysteryToolTab } from './pages/MysteryToolsPage';
+import { initDeathDouyinGlobal } from './lib/deathDouyin';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
@@ -217,6 +218,10 @@ export function App() {
     setSettings(next);
     saveSettings(next);
   };
+
+  useEffect(() => {
+    initDeathDouyinGlobal();
+  }, []);
 
   const handleSelectPlayer = (id: string) => {
     setActivePlayerId(id);
@@ -418,7 +423,13 @@ export function App() {
               />
             )}
             {activeTab === 'stats' && (
-              <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
+              <StatsTrackerPage
+                accent={accent}
+                settings={settings}
+                onSaveSettings={handleSaveSettings}
+                resolvedTheme={resolvedTheme}
+                onToast={pushToast}
+              />
             )}
             {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
           </div>

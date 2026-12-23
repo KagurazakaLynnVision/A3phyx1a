@@ -23,6 +23,27 @@ jobs:
           workspaces: src-tauri
       - name: Install frontend dependencies
         run: npm ci
+      - name: Bundle MIT nvidiaProfileInspector into resources/tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolsDir = "src-tauri/resources/tools"
+          New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
+          $zipPath = Join-Path $env:RUNNER_TEMP "nvidiaProfileInspector.zip"
+          $extractDir = Join-Path $env:RUNNER_TEMP "npi_extract"
+          $url = "https://github.com/Orbmu2k/nvidiaProfileInspector/releases/download/v3.0.2.1/nvidiaProfileInspector.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+          if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          $exe = Get-ChildItem -Path $extractDir -Recurse -Filter "nvidiaProfileInspector.exe" | Select-Object -First 1
+          if (-not $exe) { throw "nvidiaProfileInspector.exe not found in release archive" }
+          Copy-Item -Path $exe.FullName -Destination (Join-Path $toolsDir "nvidiaProfileInspector.exe") -Force
+          Get-ChildItem -Path $extractDir -Recurse -File | Where-Object { $_.Name -eq 'Reference.xml' -or $_.Name -like 'LICENSE*' } | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination (Join-Path $toolsDir $_.Name) -Force
+          }
+          Remove-Item -Recurse -Force $extractDir -ErrorAction SilentlyContinue
+          Remove-Item -Force $zipPath -ErrorAction SilentlyContinue
+          Get-ChildItem -Path $toolsDir | Select-Object Name, Length
       - name: Build Tauri 2 Windows bundle
         run: npm run tauri -- build
       - name: Generate SHA-256 checksums

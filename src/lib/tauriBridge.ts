@@ -104,6 +104,7 @@ export interface NvidiaStatus {
   inspectorAvailable: boolean;
   hasBackup: boolean;
   activeMode: 'unknown' | 'default' | 'noname';
+  toolsDir?: string;
 }
 
 export interface AppSettings {
@@ -914,7 +915,7 @@ export const bridge = {
         });
         return res;
       } catch (err) {
-        return { player: null, live: false, error: `桌面端接口请求失败：${String(err)}` };
+        return { player: null, live: false, error: String(err) };
       }
     }
     const key = settings.alsApiKey.trim();
@@ -922,12 +923,13 @@ export const bridge = {
       return {
         player: null,
         live: false,
-        error: '尚未在右下角「设置」中填入免费 ALS API Key（api.mozambiquehe.re），无法拉取实时战绩。',
+        error: '尚未填入免费 ALS API Key，请在本页上方点击「免费获取 API Key」申请并粘贴保存后再查实时战绩。',
       };
     }
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
+    const isSteam64 = /^7656119\d{10}$/.test(cleanQuery);
     try {
       const isUid = /^\d{6,}$/.test(cleanQuery);
       const param = isUid
@@ -943,6 +945,13 @@ export const bridge = {
       }
       if (!resp.ok) {
         const apiErr = typeof data.Error === 'string' ? `（${data.Error}）` : '';
+        if (isSteam64) {
+          return {
+            player: null,
+            live: false,
+            error: `ALS 接口返回 HTTP ${resp.status}。你输入的是 17 位 Steam64 ID，API 可能不支持直接查询；请点右侧「在 ALS 官网直查」查看对应 EA 名称/UID 后重试。${apiErr}`,
+          };
+        }
         return {
           player: null,
           live: false,
@@ -950,7 +959,13 @@ export const bridge = {
         };
       }
       if (typeof data.Error === 'string' && data.Error) {
-        return { player: null, live: false, error: `ALS 接口报错：${data.Error}` };
+        return {
+          player: null,
+          live: false,
+          error: isSteam64
+            ? `ALS 接口无法直接用 17 位 Steam64 ID 返回数据（${data.Error}）。请点右侧「在 ALS 官网直查」查看对应的 EA 名称/UID。`
+            : `ALS 接口报错：${data.Error}`,
+        };
       }
       const g = (data.global ?? {}) as Record<string, unknown>;
       const rank = (g.rank ?? {}) as Record<string, unknown>;
@@ -1080,6 +1095,7 @@ export const bridge = {
       inspectorAvailable: true,
       hasBackup: active !== 'unknown',
       activeMode: active,
+      toolsDir: '预览模式（仅 Windows 桌面版使用）',
     };
   },
 
@@ -1091,6 +1107,20 @@ export const bridge = {
     return mode === 'noname'
       ? '预览模式：已生成并模拟导入无名同款 Apex 专属 14 项 3D 配置 (.nip)。'
       : '预览模式：已模拟恢复 Apex 专属 14 项 NVIDIA 官方默认设置。';
+  },
+
+  async downloadNvidiaInspector(): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('download_nvidia_inspector');
+    }
+    return '预览模式：Windows 桌面版会从此按钮自动下载官方开源 nvidiaProfileInspector.exe（0.4 MB · MIT）。';
+  },
+
+  async openNvidiaToolsDir(): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('open_nvidia_tools_dir');
+    }
+    return '预览模式：仅 Windows 桌面版支持打开本地 tools 目录。';
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {

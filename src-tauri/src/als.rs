@@ -208,34 +208,18 @@ pub async fn search_player(
 ) -> Result<PlayerSearchResult, String> {
     let key = api_key.trim();
     if key.is_empty() {
-        return Ok(PlayerSearchResult {
-            live: false,
-            player: PlayerSnapshot {
-                uid: query.to_string(),
-                name: query.to_string(),
-                platform: platform.to_string(),
-                level: 619,
-                rank_name: "铂金".into(),
-                rank_div: 2,
-                rp: 10320,
-                rp_delta: 103,
-                state: "lobby".into(),
-                selected_legend: "Ash (艾什)".into(),
-                trackers: vec![
-                    PlayerTracker { name: "击杀数".into(), value: 1248 },
-                    PlayerTracker { name: "伤害量".into(), value: 408935 },
-                    PlayerTracker { name: "胜场数".into(), value: 0 },
-                ],
-                timestamp: chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
-            },
-        });
+        return Err(
+            "尚未填入免费 ALS API Key，请在本页上方点击「免费获取 API Key」申请并粘贴保存后再查实时战绩。".to_string(),
+        );
     }
 
     let trimmed_query = query.trim();
     if trimmed_query.is_empty() {
         return Err("玩家 ID 或 UID 不能为空".to_string());
     }
-    let is_uid = trimmed_query.chars().all(|c| c.is_ascii_digit()) && trimmed_query.len() >= 6;
+    let all_digits = trimmed_query.chars().all(|c| c.is_ascii_digit());
+    let is_steam64 = all_digits && trimmed_query.len() == 17 && trimmed_query.starts_with("7656119");
+    let is_uid = all_digits && trimmed_query.len() >= 6;
     let id_param = if is_uid { "uid" } else { "player" };
 
     let client = reqwest::Client::builder()
@@ -247,17 +231,61 @@ pub async fn search_player(
         .query(&[(id_param, trimmed_query), ("platform", platform.trim()), ("auth", key)])
         .send()
         .await
-        .map_err(|e| format!("战绩接口请求失败：{}", e.without_url()))?;
-    if !resp.status().is_success() {
-        return Err(format!("战绩接口返回 HTTP {}", resp.status()));
+        .map_err(|e| format!("战绩接口请求失败（请检查网络）：{}", e.without_url()))?;
+    let status = resp.status();
+    let body_text = resp.text().await.unwrap_or_default();
+    let parsed_json: Result<serde_json::Value, _> = serde_json::from_str(&body_text);
+
+    if !status.is_success() {
+        let api_err = parsed_json
+            .as_ref()
+            .ok()
+            .and_then(|v| v.get("Error").and_then(|e| e.as_str()))
+            .unwrap_or("");
+        if is_steam64 {
+            return Err(format!(
+                "ALS 接口返回 HTTP {}。你输入的是 17 位 Steam64 ID（{}），API 接口可能不支持直接查询 Steam64；请点右侧「在 ALS 官网直查」打开主页后，用页面显示的 EA 名称或 EA UID 重试。{}",
+                status,
+                trimmed_query,
+                if api_err.is_empty() { String::new() } else { format!("（{}）", api_err) }
+            ));
+        }
+        if status.as_u16() == 403 || status.as_u16() == 401 {
+            return Err(format!(
+                "ALS API Key 无效或已失效（HTTP {}），请重新核对 Key。",
+                status
+            ));
+        }
+        if status.as_u16() == 429 {
+            return Err("ALS 接口请求过于频繁（HTTP 429），请稍等几秒再试。".to_string());
+        }
+        return Err(format!(
+            "战绩接口返回 HTTP {}{}",
+            status,
+            if api_err.is_empty() { String::new() } else { format!("（{}）", api_err) }
+        ));
     }
-    let d: serde_json::Value = resp.json().await.map_err(|e| e.to_string())?;
+
+    let d: serde_json::Value = parsed_json.map_err(|e| format!("ALS 响应 JSON 解析失败：{}", e))?;
     if let Some(err_msg) = d.get("Error").and_then(|v| v.as_str()) {
+        if is_steam64 {
+            return Err(format!(
+                "ALS 接口无法直接用 17 位 Steam64 ID（{}）返回数据：{}。请点右侧「在 ALS 官网直查」查看你的 EA 名称/UID 再查询。",
+                trimmed_query, err_msg
+            ));
+        }
         return Err(format!("ALS 接口返回错误：{}", err_msg));
     }
-    let rank_score = d["global"]["rank"]["rankScore"]
-        .as_i64()
-        .ok_or_else(|| "ALS 响应缺少有效的 rankScore 字段".to_string())?;
+    let rank_score = d["global"]["rank"]["rankScore"].as_i64().ok_or_else(|| {
+        if is_steam64 {
+            format!(
+                "Steam64 ID（{}）未返回排位分数。请点右侧「在 ALS 官网直查」查看对应的 EA 名称或 EA UID 后再搜。",
+                trimmed_query
+            )
+        } else {
+            "ALS 响应缺少有效的排位分数（可能该账号未绑定/未完成排位或接口临时异常）。".to_string()
+        }
+    })?;
 
     let mut trackers = Vec::new();
     if let Some(arr) = d["legends"]["selected"]["data"].as_array() {
@@ -269,14 +297,18 @@ pub async fn search_player(
         }
     }
 
+    let resolved_uid = d["global"]["uid"]
+        .as_i64()
+        .map(|x| x.to_string())
+        .or_else(|| d["global"]["uid"].as_u64().map(|x| x.to_string()))
+        .or_else(|| d["global"]["uid"].as_str().map(str::to_string))
+        .unwrap_or_else(|| trimmed_query.to_string());
+
     Ok(PlayerSearchResult {
         live: true,
         player: PlayerSnapshot {
-            uid: d["global"]["uid"]
-                .as_i64()
-                .map(|x| x.to_string())
-                .unwrap_or_else(|| query.to_string()),
-            name: d["global"]["name"].as_str().unwrap_or(query).to_string(),
+            uid: resolved_uid,
+            name: d["global"]["name"].as_str().unwrap_or(trimmed_query).to_string(),
             platform: platform.to_string(),
             level: d["global"]["level"].as_i64().unwrap_or(0),
             rank_name: d["global"]["rank"]["rankName"]

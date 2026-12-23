@@ -243,7 +243,8 @@ fn get_tracker_status(state: State<'_, tracker::TrackerState>) -> tracker::Track
 #[tauri::command]
 fn get_nvidia_status(app: tauri::AppHandle) -> nvidia::NvidiaStatus {
     let dir = app.path().app_data_dir().ok();
-    nvidia::get_status(dir.as_deref())
+    let res = app.path().resource_dir().ok();
+    nvidia::get_status(dir.as_deref(), res.as_deref())
 }
 
 #[tauri::command]
@@ -253,7 +254,20 @@ fn apply_nvidia_preset(
     nip_xml: String,
 ) -> Result<String, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    nvidia::apply_preset(&dir, &mode, &nip_xml)
+    let res = app.path().resource_dir().ok();
+    nvidia::apply_preset(&dir, res.as_deref(), &mode, &nip_xml)
+}
+
+#[tauri::command]
+async fn download_nvidia_inspector(app: tauri::AppHandle) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    nvidia::download_inspector(&dir).await
+}
+
+#[tauri::command]
+fn open_nvidia_tools_dir(app: tauri::AppHandle) -> Result<String, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    nvidia::open_tools_dir(&dir)
 }
 
 #[tauri::command]
@@ -357,6 +371,8 @@ pub fn run() {
             get_tracker_status,
             get_nvidia_status,
             apply_nvidia_preset,
+            download_nvidia_inspector,
+            open_nvidia_tools_dir,
             check_app_update,
             fetch_remote_json,
             open_external_url,

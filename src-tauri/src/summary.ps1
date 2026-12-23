@@ -47,6 +47,9 @@ public static class SummaryWindow {
       $text = $result.Text -replace '\s',''
       $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
       $pack = (!$summary) -and ($text -match '打开下一个组合包|开启下一个组合包|打開下一個組合包|OPENNEXTPACK|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS')
+      $deadMatch = if (!$pack) { [regex]::Match($text, '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|击杀回放|擊殺回放|SQUADELIMINATED|ELIMINATED|KILLRECAP|观战中|SPECTATING') } else { $null }
+      $dead = [bool]($deadMatch -and $deadMatch.Success)
+      $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
       $boxes = @()
       if ($summary -or $manual) {
         # WinRT collections can surface as a single pipeline object in Windows PowerShell.
@@ -58,7 +61,7 @@ public static class SummaryWindow {
           }
         })
       }
-      return @{summary=$summary;pack=$pack;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
+      return @{summary=$summary;pack=$pack;dead=$dead;deadKeyword=$deadKeyword;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
@@ -91,16 +94,22 @@ public static class SummaryWindow {
     }
   }
   $parent = Get-Process -Id ([int]$env:APEX_PARENT)
-  $hotkey = [SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)
-  if (!$hotkey -and $env:APEX_AUTO -eq '0') { throw 'F9 is already in use' }
-  Send-Result @{ready=$true;hotkey=$hotkey}
+  $deathOnly = ($env:APEX_DEATH_ONLY -eq '1')
+  $hotkey = $false
+  if (!$deathOnly) {
+    $hotkey = [SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)
+    if (!$hotkey -and $env:APEX_AUTO -eq '0') { throw 'F9 is already in use' }
+  }
+  Send-Result @{ready=$true;hotkey=$hotkey;deathOnly=$deathOnly}
   $next = [datetime]::MinValue
   $last = [datetime]::MinValue
   $lastPack = [datetime]::MinValue
   $lastPackSig = ''
+  $lastDead = [datetime]::MinValue
+  $lastDeadSig = ''
   while (!$parent.HasExited) {
     Start-Sleep -Milliseconds 100
-    $manual = [SummaryWindow]::Pressed()
+    $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
     if (!$manual -and ($env:APEX_AUTO -ne '1' -or [datetime]::UtcNow -lt $next)) { continue }
     $next = [datetime]::UtcNow.AddSeconds(2)
     $window = [SummaryWindow]::GetForegroundWindow()
@@ -123,10 +132,26 @@ public static class SummaryWindow {
       $ocr = Read-Summary $bmp $stream
       $summary = $ocr.summary
       $pack = $ocr.pack
+      $dead = $ocr.dead
       if (!$pack) { $lastPackSig = '' }
-      if (!$manual -and !$summary -and !$pack) { continue }
+      if (!$dead) { $lastDeadSig = '' }
+      if (!$manual -and !$summary -and !$pack -and !$dead) { continue }
       $now = [datetime]::UtcNow
-      if ($pack -and !$summary) {
+      if ($dead -and !$summary -and !$pack -and !$manual) {
+        $deadSig = $ocr.deadKeyword + '|' + (($ocr.lines | Select-Object -First 4) -join '|')
+        if ((($now - $lastDead).TotalSeconds -lt 12) -or ($deadSig -eq $lastDeadSig)) { continue }
+        $lastDead = $now
+        $lastDeadSig = $deadSig
+        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$ocr.deadKeyword}
+        continue
+      }
+      if ($deathOnly -and $summary -and !$manual) {
+        if (($now - $last).TotalSeconds -lt 30) { continue }
+        $last = $now
+        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();manual=$false;summary=$true;pack=$false;dead=$true;keyword='对局总结页'}
+        continue
+      }
+      if ($pack -and !$summary -and !$deathOnly) {
         $packSig = ($ocr.lines -join '|')
         $packRepeat = (($now - $lastPack).TotalSeconds -lt 4) -or ($packSig -eq $lastPackSig)
         if (!$manual -and $packRepeat) { continue }
@@ -135,6 +160,7 @@ public static class SummaryWindow {
         Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$false;pack=$true}
         continue
       }
+      if ($deathOnly) { continue }
       $repeat = ($now-$last).TotalSeconds -lt 45
       if ($summary) { $last = $now }
       if (!$manual -and $repeat) { continue }
@@ -152,7 +178,7 @@ public static class SummaryWindow {
           if ($tempStream) { $tempStream.Dispose() }
         }
       }
-      Send-Result @{lines=$ocr.lines;boxes=$ocr.boxes;retry=$retry;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary}
+      Send-Result @{lines=$ocr.lines;boxes=$ocr.boxes;retry=$retry;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary;dead=$dead;keyword=$ocr.deadKeyword}
     } finally {
       $stream.Dispose()
       $graphics.Dispose()
