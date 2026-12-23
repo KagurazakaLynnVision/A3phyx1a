@@ -2701,5 +2701,65 @@
         "summary": "400 DPI / 灵敏度 2 (eDPI 800) / ADS 1 / ULX Prophecy M / 红玉（WOL 战队）"
       }
     ]
+  },
+  {
+    "id": "bubblegum",
+    "name": "Bubblegum",
+    "tag": "手柄 · S31 灵敏度实拍",
+    "sourceLabel": "B站搬运 BV1VpyWzDEDa (2026-11-20)",
+    "sourceUrl": "https://www.bilibili.com/video/BV1VpyWzDEDa",
+    "verifiedDate": "2026-11-20",
+    "bio": {
+      "input": "Controller"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": null,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "输入设备",
+        "label": "主力操作设备",
+        "value": "手柄（Controller）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "手柄灵敏度",
+        "label": "主灵敏度 / 死区（画面实拍）",
+        "value": "4-3 线性（High 4 / ADS Default 3 / Linear），Look Deadzone None，Movement Deadzone Small，Inverted Look Off",
+        "pathHint": "设置 → 控制器 → 动作/瞄准"
+      },
+      {
+        "category": "手柄设置",
+        "label": "基础操作",
+        "value": "Aim Button: Hold，Survival Slot: Off，Vibration: Off，Trigger Deadzones: None",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "手柄灵敏度",
+        "label": "倍镜独立 ADS（Per Optic）",
+        "value": "On（1x–10x 与 Seer Passive 均为 1.0）",
+        "pathHint": "设置 → 控制器 → 倍镜设置"
+      },
+      {
+        "category": "手柄 ALC",
+        "label": "自定义视角控制（页面可见项）",
+        "value": "Deadzone 15% / Outer Threshold 2% / Response Curve 10 / Pitch Speed 120 / Turning Extra Yaw 220 / Extra Pitch 0 / Ramp-up Time 33% / Delay 0%（左侧 Yaw 数值被播放器浮窗遮挡）",
+        "pathHint": "设置 → 控制器 → 高级视角控制（对应实拍见手柄预设页）"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-11-20",
+        "source": "B站搬运 BV1VpyWzDEDa（UP: TxxNorixxT）",
+        "sourceUrl": "https://www.bilibili.com/video/BV1VpyWzDEDa",
+        "summary": "S31 控制器实拍：4-3 Linear / Look Deadzone None / Movement Small / Vibration Off / Trigger Deadzones None / Per Optic 全 1.0；ALC 页面右侧可见项已记录，左侧 Yaw 被浮窗遮挡。"
+      }
+    ]
   }
 ]
