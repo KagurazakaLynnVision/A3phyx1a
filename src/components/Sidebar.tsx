@@ -107,7 +107,7 @@ export function Sidebar({
     : '';
   return (
     <aside
-      className="liquid-glass-sidebar m-3 hidden w-64 shrink-0 flex-col rounded-[28px] px-3.5 py-5 transition-colors lg:flex"
+      className="liquid-glass-sidebar m-2.5 mt-0 hidden w-64 shrink-0 flex-col rounded-[18px] px-3.5 py-5 transition-colors lg:flex"
     >
       {/* Brand header */}
       <div className="mb-4 flex items-center gap-3 px-2.5">

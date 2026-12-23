@@ -210,6 +210,13 @@ body {
   transition: background-color 260ms ease, color 260ms ease;
 }
 
+html.tauri-frameless,
+html.tauri-frameless body,
+html.tauri-frameless #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+
 .font-mono {
   font-variant-numeric: tabular-nums;
 }

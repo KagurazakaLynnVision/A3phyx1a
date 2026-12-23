@@ -2,20 +2,25 @@ import { useEffect, useState } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import { isTauri } from '../lib/tauriBridge';
 
-export function TitleBar() {
+export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: boolean) => void }) {
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
     if (!isTauri()) return;
     let active = true;
     let unlisten: (() => void) | undefined;
+    const sync = (val: boolean) => {
+      if (!active) return;
+      setMaximized(val);
+      onMaximizedChange?.(val);
+    };
     void (async () => {
       try {
         const { getCurrentWindow } = await import('@tauri-apps/api/window');
         const win = getCurrentWindow();
-        if (active) setMaximized(await win.isMaximized());
+        sync(await win.isMaximized());
         unlisten = await win.onResized(async () => {
-          if (active) setMaximized(await win.isMaximized());
+          sync(await win.isMaximized());
         });
       } catch {
         // ignore outside Tauri runtime
@@ -25,7 +30,7 @@ export function TitleBar() {
       active = false;
       unlisten?.();
     };
-  }, []);
+  }, [onMaximizedChange]);
 
   if (!isTauri()) return null;
 
@@ -47,7 +52,7 @@ export function TitleBar() {
     <header
       data-tauri-drag-region
       onDoubleClick={() => runWindowAction('toggleMaximize')}
-      className="flex h-8 shrink-0 select-none items-center justify-between px-4"
+      className="flex h-9 shrink-0 select-none items-center justify-between px-4"
       style={{ color: 'var(--text-muted)' }}
     >
       <div data-tauri-drag-region className="flex items-center gap-2 text-[11px] font-medium tracking-wide opacity-70">

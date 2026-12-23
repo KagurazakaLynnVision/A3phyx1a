@@ -37,6 +37,7 @@ import {
   AppUpdateInfo,
   RemotePresetInfo,
   bridge,
+  isTauri,
   loadCachedHotJson,
   isValidChangelog,
   loadLastDbRefreshAt,
@@ -101,6 +102,14 @@ export function App() {
   }, []);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [windowMaximized, setWindowMaximized] = useState(false);
+
+  useEffect(() => {
+    if (isTauri()) {
+      document.documentElement.classList.add('tauri-frameless');
+      return () => document.documentElement.classList.remove('tauri-frameless');
+    }
+  }, []);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
@@ -316,8 +325,14 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
-    <div className="gemini-ambient flex h-screen w-screen flex-col overflow-hidden">
-      <TitleBar />
+    <div
+      className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
+        isTauri() && !windowMaximized
+          ? 'rounded-[28px] border border-black/10 dark:border-white/15'
+          : ''
+      }`}
+    >
+      <TitleBar onMaximizedChange={setWindowMaximized} />
       <div className="flex min-h-0 flex-1 overflow-hidden">
       <Sidebar
         active={activeTab}
