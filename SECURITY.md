@@ -1,15 +1,20 @@
-# 安全与反作弊说明
+# Security Policy
 
-## 工具会改什么
+ApexStudio 是一款开源、零注入的 Apex Legends 桌面辅助工具。我们非常重视用户电脑安全、隐私保护与反作弊合规。
 
-游戏配置只在文件层面修改。ApexStudio 不注入游戏进程，不读写游戏内存，不篡改 EAC 或 EA Javelin 文件。检测游戏是否运行用于切换低占用模式等功能。N 卡方案单独作用于驱动配置。
+## 安全边界声明
 
-应用画质、键位或 Steam 启动项前须二次确认，原文件按日期备份。写入 `videoconfig.txt` 后默认重新锁定只读。遇到备份清单损坏提示，请保留原文件和备份目录，先核对备份再恢复。
+- **零注入 / 零内存读写**：不读写游戏内存、不挂接 DirectX/Vulkan、不注入 DLL，不修改游戏客户端本体文件。
+- **仅使用系统公开接口**：仅涉及 `videoconfig.txt` / `settings.cfg` 备份写入、Steam 启动项、Windows 用户级注册表开关（先备份后写入）、GDI `SetDeviceGammaRamp` 与 WinRT OCR。
+- **本地数据存储**：你的配置、战绩记录与可选 API Key 仅存储在本地，不会静默上传。
+- **反作弊提示**：任何第三方辅助工具均无法向 EA Javelin Anticheat 提供 100% 零误判保证，请自行评估使用。
 
-## 保护个人密钥
+## 报告安全漏洞
 
-个人 ALS API Key 保存在本机应用设置中，联网查询时用于 API 认证，不上传到项目仓库。请勿提交密钥、完整请求地址或未经脱敏的日志和截图。若已公开泄露，请及时撤销并更换密钥。
+如果你发现了安全漏洞（例如命令注入、路径穿越、XSS、意外提权或隐私泄露），请**不要**直接在公开 Issue 中贴出利用脚本，优先通过以下私密渠道联系：
 
-## 报告漏洞
+- 邮箱：`A3phyx1a@gmail.com`
+- 或在 GitHub 仓库开启 **Private Vulnerability Reporting** 提交：
+  [https://github.com/KagurazakaLynnVision/A3phyx1a/security](https://github.com/KagurazakaLynnVision/A3phyx1a/security)
 
-优先通过 [GitHub Security Advisories](https://github.com/KagurazakaLynnVision/A3phyx1a/security/advisories) 的 “Report a vulnerability” 私下提交受影响版本、复现步骤和影响范围。若没有私密入口，请在 [Issues](https://github.com/KagurazakaLynnVision/A3phyx1a/issues/new/choose) 仅说明需要私下联系维护者。修复前请勿公开利用步骤、敏感文件或账号信息。
+我们会尽快复现、修复并在 Release 说明中致谢（如需匿名请提前告知）。

@@ -1,18 +1,32 @@
-# 参与 ApexStudio
+# Contributing Guide
 
-## 反馈问题或提建议
+欢迎参与 ApexStudio（MIT 开源）改进！无论是修 Bug、补全职业选手参数、优化界面，还是完善文档，都非常欢迎提交 Issue 或 Pull Request。
 
-先搜索[已有 Issues](https://github.com/KagurazakaLynnVision/A3phyx1a/issues)，再选[对应表单](https://github.com/KagurazakaLynnVision/A3phyx1a/issues/new/choose)。报错时请写明应用版本、操作系统版本、使用平台、复现步骤、预期和实际结果。**切勿粘贴个人 ALS API Key！** 请遮住截图和日志里的账号、路径及密钥。安全漏洞请按[安全说明](SECURITY.md)私下报告。
+## 基本原则
 
-## 投稿主播或职业选手配置
+1. **零注入红线**：不接受任何读取游戏内存、注入进程、劫持渲染管线、代理海外直播画面或绕过反作弊的代码。
+2. **诚实可溯源**：选手灵敏度、显示器 OSD、比赛战绩、活动价格等数据必须附带可核查的公开来源链接与日期，不编造数值。
+3. **素材与版权**：请勿直接提交无来源或受限制的商业素材；如涉及权利人或选手异议，将在核实后修正或移除。
+4. **合规表述**：面向中文社区发布时，国家/地区标注统一遵循国际奥委会规范（如 `Chinese Taipei`、`Hong Kong, China`、`Macau, China`）。
+5. **安全隐私**：提交前请确保不包含 API Key、Token、私人路径或个人敏感信息。
 
-用主播投稿表单填写选手名、设备和参数，附公开来源链接与日期。视频请标出时间点。无法核实的值留空，不猜测、不编造。
+## 本地开发
 
-## 提交 PR
+```bash
+npm install
+npm run dev
+```
 
-说明改了什么、为什么改和怎么验证。涉及数据时附来源和日期。若 Gemini、Astra 或其他 AI 参与代码、审查或文档，请注明工具和参与范围，未使用则填“无”。
+提交 PR 前请确认前端检查通过：
 
-- [ ] 运行 `npx tsc --noEmit` 和 `npm run build`。
-- [ ] 用 `python3 -m json.tool 文件路径` 逐个检查修改过的 JSON。
-- [ ] 运行 `git diff --check`，确认没有个人密钥或隐私信息。
-- [ ] 涉及 Rust 时运行 `cargo check --manifest-path src-tauri/Cargo.toml`。核对 CI 结果，Windows 打包流程会编译 Rust，轻量 CI 不单独运行 `cargo check`。
+```bash
+./node_modules/.bin/tsc --noEmit && npm run build
+node scripts/test_summary.mjs
+```
+
+涉及 `src-tauri/` Rust 代码的改动会在 Push / PR 后由 GitHub Actions Windows Runner 自动编译校验。
+
+## 联系方式
+
+- GitHub Issues：[https://github.com/KagurazakaLynnVision/A3phyx1a/issues](https://github.com/KagurazakaLynnVision/A3phyx1a/issues)
+- 邮箱：`A3phyx1a@gmail.com`

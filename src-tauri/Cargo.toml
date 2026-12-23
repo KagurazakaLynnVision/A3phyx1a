@@ -2,6 +2,9 @@
 name = "apex-studio"
 version = "0.1.4"
 description = "Open-source Apex Legends graphics, Steam launch options, NVIDIA profile & live tracker studio"
+license = "MIT"
+repository = "https://github.com/KagurazakaLynnVision/A3phyx1a"
+authors = ["A3phyx1a <A3phyx1a@gmail.com>"]
 edition = "2021"
 
 [lib]

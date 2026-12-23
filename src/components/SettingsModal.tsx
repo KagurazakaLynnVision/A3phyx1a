@@ -556,7 +556,15 @@ export function SettingsModal({
                 本工具开源遵循 MIT 协议，不注入游戏进程、不读写内存；但任何第三方辅助仍无法保证 100% 零反作弊误判，使用前请自行评估。
               </p>
               <p className="mt-1 opacity-80">
-                第三方素材、选手档案与参数出处见仓库 <span className="font-mono">THIRD_PARTY_NOTICES.md</span>。如权利人、选手本人或 UP 主认为内容有误或需下架，<strong>可联系修正或移除</strong>（GitHub Issues）。
+                第三方素材、选手档案与参数出处见仓库 <span className="font-mono">THIRD_PARTY_NOTICES.md</span>。如权利人、选手本人或 UP 主认为内容有误或需下架，<strong>可联系修正或移除</strong>：
+                邮箱{' '}
+                <a href="mailto:A3phyx1a@gmail.com" className="font-mono underline hover:text-[var(--accent-text)]">
+                  A3phyx1a@gmail.com
+                </a>{' '}
+                · GitHub Issues。
+              </p>
+              <p className="mt-1 font-medium text-[var(--warning)]">
+                官方免费声明：本软件官方原版永久免费开源（MIT 协议允许在保留版权声明前提下二次分发），若有人将官方原版冒充付费渠道出售给您，请立即退款！
               </p>
             </section>
 

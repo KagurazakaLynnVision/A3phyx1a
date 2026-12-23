@@ -20,6 +20,7 @@ import {
   Server,
   Grid3X3,
   HelpCircle,
+  MessageSquareWarning,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
@@ -34,6 +35,7 @@ interface SidebarProps {
   onOpenSettings: () => void;
   onOpenChangelog: () => void;
   onOpenGuide?: () => void;
+  onOpenFeedback?: () => void;
   playerPresets: PlayerPresetProfile[];
   activePlayerId: string;
   plan: ReturnType<typeof getPlayerSwitchPlan>;
@@ -76,6 +78,7 @@ export function Sidebar({
   onOpenSettings,
   onOpenChangelog,
   onOpenGuide,
+  onOpenFeedback,
   playerPresets,
   activePlayerId,
   plan,
@@ -251,6 +254,20 @@ export function Sidebar({
             <span className="flex items-center gap-2.5">
               <HelpCircle className="h-4 w-4" />
               新手引导
+            </span>
+          </button>
+        )}
+
+        {onOpenFeedback && (
+          <button
+            type="button"
+            onClick={onOpenFeedback}
+            className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <span className="flex items-center gap-2.5">
+              <MessageSquareWarning className="h-4 w-4" />
+              Bug / 建议反馈
             </span>
           </button>
         )}

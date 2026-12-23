@@ -50,8 +50,11 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 
 ## 权利人 / 选手 / UP 主可联系修正或移除
 
-本仓库为**非商业、免费开源**学习与玩家工具项目。若任何权利人、赛事方、俱乐部、职业选手本人或视频 UP 主发现资料有误、署名不全或不希望被收录，**均可联系修正或移除**：
+本仓库官方原版为**永久免费、非商业开源**学习与玩家工具项目（原创代码遵循 MIT 协议，MIT 协议允许在保留版权声明前提下修改与再分发）。**若有人将官方原版冒充付费渠道出售给您，请立即退款！**
 
+若任何权利人、赛事方、俱乐部、职业选手本人或视频 UP 主发现资料有误、署名不全或不希望被收录，**均可联系修正或移除**：
+
+- 邮箱：`A3phyx1a@gmail.com`
 - GitHub Issues：[https://github.com/KagurazakaLynnVision/A3phyx1a/issues](https://github.com/KagurazakaLynnVision/A3phyx1a/issues)
 - 收到核实请求后将在后续提交中尽快修正或删除对应素材/词条。
 

@@ -6,6 +6,7 @@ import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
 import { SettingsModal } from './components/SettingsModal';
+import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
@@ -80,6 +81,7 @@ export function App() {
     catch { /* ignore storage errors */ }
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>(() =>
@@ -313,6 +315,7 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenGuide={() => setShowGuide(true)}
+        onOpenFeedback={() => setFeedbackOpen(true)}
         playerPresets={playerPresets}
         plan={plan}
         activePlayerId={activePlayerId}
@@ -340,7 +343,7 @@ export function App() {
                 BETA
               </span>
               <span>
-                当前为 <strong>v{APP_VERSION}-beta 测试版</strong>，界面与参数持续打磨中。每次修改游戏文件前均会弹出确认并按日期自动备份。
+                当前为 <strong>v{APP_VERSION}-beta 测试版</strong> · <strong>官方原版永久免费开源（MIT），若有人冒充收费出售请立即退款！</strong> 每次修改游戏文件前均会自动备份。
               </span>
             </div>
             <button
@@ -428,6 +431,14 @@ export function App() {
         onToggleTheme={cycleQuick}
         onOpenSettings={() => setSettingsOpen(true)}
         hasUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
+      />
+
+      <FeedbackModal
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        activeTab={activeTab}
+        resolvedTheme={resolvedTheme}
+        onToast={pushToast}
       />
 
       <SettingsModal

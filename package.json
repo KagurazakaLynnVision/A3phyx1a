@@ -2,7 +2,16 @@
   "name": "apex-studio",
   "version": "0.1.4",
   "private": true,
-  "description": "Open-source Apex Legends graphics, Steam launch options, NVIDIA profile & live tracker studio with Gemini-style light/dark UI.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KagurazakaLynnVision/A3phyx1a.git"
+  },
+  "homepage": "https://github.com/KagurazakaLynnVision/A3phyx1a#readme",
+  "bugs": {
+    "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/issues"
+  },
+  "description": "Open-source Apex Legends graphics, Steam launch options, NVIDIA profile & live tracker studio with Liquid Glass light/dark UI.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +21,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",
-    "echarts": "^5.6.0",
+    "echarts": "^6.1.0",
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
