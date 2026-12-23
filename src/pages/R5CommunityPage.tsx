@@ -108,7 +108,7 @@ export function R5CommunityPage({ onToast }: Props) {
           <li>将片段中的「你的灵敏度」替换为自己的数值。从官服 <code className="break-all">{String.raw`Saved Games\Respawn\Apex\local\settings.cfg`}</code> 复制键位绑定，粘贴到 R5 文件中注释标明的位置。请勿修改官服文件。</li>
           <li>进入服务器和每回合开始时，如需同步设置，可按需重置或确认键鼠设置。</li>
         </ol>
-        <p className="text-[var(--text-muted)]">Rn422 更推荐键鼠玩家使用低光影配置。手柄玩家可参考 UP 主 @_Anyway999 的主页教程。[3]</p>
+        <p className="text-[var(--text-muted)]">Rn422 更推荐键鼠玩家使用低光影配置。[3]</p>
       </section>
 
       <section className={panel}>
