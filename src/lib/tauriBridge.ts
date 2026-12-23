@@ -503,7 +503,25 @@ async function probeHttpRegion([id, name, regionGroup, category, host]: typeof l
   };
 }
 
+export interface DisplayFilterStatus {
+  supported: boolean;
+  applied: boolean;
+  autoEnabled: boolean;
+  gameRunning: boolean;
+  lastError: string | null;
+}
+
+async function displayFilter(command: string, args?: { enabled: boolean }): Promise<DisplayFilterStatus> {
+  if (isTauri()) return invoke<DisplayFilterStatus>(command, args);
+  return { supported: false, applied: false, autoEnabled: false, gameRunning: false, lastError: null };
+}
+
 export const bridge = {
+  getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
+  applyNonameM10sFilter: () => displayFilter('apply_noname_m10s_filter'),
+  restoreDisplayFilter: () => displayFilter('restore_display_filter'),
+  setDisplayFilterAuto: (enabled: boolean) => displayFilter('set_display_filter_auto', { enabled }),
+
   async probeServerLatency(): Promise<ServerLatencyResult[]> {
     if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');
     return Promise.all(latencyTargets.map(probeHttpRegion));

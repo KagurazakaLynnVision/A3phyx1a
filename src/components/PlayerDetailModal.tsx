@@ -1,3 +1,4 @@
+import { M10sSimulatorCard } from "./M10sSimulatorCard";
 import { getTeamLogoPath } from "../data/teamLogos";
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
@@ -812,6 +813,7 @@ export function PlayerDetailModal({
                             </div>
                           );
                         })()}
+                        {(isDyn ? target.profile.id : target.entry.id) === "noname" && <M10sSimulatorCard />}
                       </section>
 
                       {/* 5. Manual Checklist */}

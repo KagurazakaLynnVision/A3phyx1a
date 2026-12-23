@@ -1,5 +1,6 @@
 mod als;
 mod db;
+mod display_filter;
 mod hardware;
 mod keybinds;
 mod nvidia;
@@ -278,12 +279,46 @@ async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<serde_json::Value,
     updater::check_bilibili_live_status(uids).await
 }
 
+#[tauri::command]
+fn get_display_filter_status(
+    state: State<'_, display_filter::DisplayFilterState>,
+) -> display_filter::DisplayFilterStatus {
+    state.get_status()
+}
+
+#[tauri::command]
+fn apply_noname_m10s_filter(
+    state: State<'_, display_filter::DisplayFilterState>,
+) -> Result<display_filter::DisplayFilterStatus, String> {
+    state.apply_noname_m10s()
+}
+
+#[tauri::command]
+fn restore_display_filter(
+    state: State<'_, display_filter::DisplayFilterState>,
+) -> Result<display_filter::DisplayFilterStatus, String> {
+    state.restore()
+}
+
+#[tauri::command]
+fn set_display_filter_auto(
+    state: State<'_, display_filter::DisplayFilterState>,
+    enabled: bool,
+) -> Result<display_filter::DisplayFilterStatus, String> {
+    state.set_auto(enabled)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(display_filter::DisplayFilterState::default())
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
+            get_display_filter_status,
+            apply_noname_m10s_filter,
+            restore_display_filter,
+            set_display_filter_auto,
             summary::start_summary,
             summary::stop_summary,
             probe_server_latency,
@@ -325,6 +360,13 @@ pub fn run() {
             open_external_url,
             check_bilibili_live_status,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running ApexStudio");
+        .build(tauri::generate_context!())
+        .expect("error while building ApexStudio")
+        .run(|app, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                let state = app.state::<display_filter::DisplayFilterState>();
+                // Stop the watcher and restore any active ramp before exit.
+                let _ = state.set_auto(false);
+            }
+        });
 }
