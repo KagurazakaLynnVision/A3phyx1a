@@ -2594,11 +2594,33 @@
   },
   {
     "id": "hinson_xizhuang",
+    "bio": {
+      "realName": "張誠軒",
+      "romanizedName": "Cheung Shing Hin",
+      "nationality": "Hong Kong, China",
+      "born": "2008-12-15",
+      "status": "Active",
+      "yearsActive": "2024 – Present",
+      "alternateIds": [
+        "Hinson",
+        "西装",
+        "軒神",
+        "AceGod"
+      ]
+    },
     "name": "西装 · Hinson",
-    "tag": "主播 · CN",
-    "region": "CN",
-    "sourceLabel": "抖音 @APEX-Hinson 实拍视频 (2026-12-21)",
+    "tag": "职业 · APAC-S",
+    "region": "APAC-S",
+    "sourceLabel": "抖音 @APEX-Hinson 实拍视频 (2026-12-21) / Liquipedia",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Hinson",
     "verifiedDate": "2026-12-21",
+    "links": {
+      "liquipedia": "https://liquipedia.net/apexlegends/Hinson",
+      "bilibili": "https://space.bilibili.com/544368710",
+      "bilibiliUid": "544368710",
+      "twitch": "https://www.twitch.tv/hinson1215_hk",
+      "youtube": "https://www.youtube.com/@APEX西装"
+    },
     "peripherals": {
       "monitor": "Sony INZONE M10S（24.5寸模式 · 具体一代/二代未确认）",
       "updatedAt": "2026-12-21"
