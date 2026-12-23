@@ -29,7 +29,7 @@ import {
   List,
 } from 'lucide-react';
 import { PlayerAvatar } from './PlayerAvatar';
-import { getBuiltinAvatarUrl, M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
+import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
 
@@ -767,35 +767,51 @@ export function PlayerDetailModal({
                         )}
 
                         <QqDisplayTip playerId={isDyn ? target.profile.id : target.entry.id} />
-                        {hasM10sMonitor(periph?.monitor) && (
-                          <div
-                            className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
-                            style={{
-                              backgroundColor: 'var(--accent-soft)',
-                              borderColor: 'rgba(26, 115, 232, 0.25)',
-                              color: 'var(--text-secondary)',
-                            }}
-                          >
-                            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
-                                {M10S_DISPLAY_TIP.title}
-                              </span>
-                              <a
-                                href={M10S_DISPLAY_TIP.downloadUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
-                                style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                              >
-                                {M10S_DISPLAY_TIP.downloadLabel}
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
+                        {hasM10sMonitor(periph?.monitor) && (() => {
+                          const m10sTip = getM10sDisplayTip(isDyn ? target.profile.id : target.entry.id);
+                          return (
+                            <div
+                              className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
+                              style={{
+                                backgroundColor: 'var(--accent-soft)',
+                                borderColor: 'color-mix(in srgb, var(--accent) 28%, transparent)',
+                                color: 'var(--text-secondary)',
+                              }}
+                            >
+                              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
+                                  {m10sTip.title}
+                                </span>
+                                <a
+                                  href={m10sTip.downloadUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                                  style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+                                >
+                                  {m10sTip.downloadLabel}
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              </div>
+                              {m10sTip.items && m10sTip.items.length > 0 && (
+                                <div className="mb-2 flex flex-wrap gap-1.5">
+                                  {m10sTip.items.map((item) => (
+                                    <span
+                                      key={item}
+                                      className="rounded-xl px-2.5 py-1 text-[11px] font-medium"
+                                      style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                                    >
+                                      {item}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                                {m10sTip.note}
+                              </p>
                             </div>
-                            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                              {M10S_DISPLAY_TIP.note}
-                            </p>
-                          </div>
-                        )}
+                          );
+                        })()}
                       </section>
 
                       {/* 5. Manual Checklist */}

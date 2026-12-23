@@ -53,12 +53,44 @@ export interface PlayerProfileLinks {
   twitter?: string;
 }
 
-export const M10S_DISPLAY_TIP = {
+export interface M10sDisplayTipData {
+  title: string;
+  note: string;
+  downloadUrl: string;
+  downloadLabel: string;
+  items?: readonly string[];
+}
+
+export const M10S_DISPLAY_TIP: M10sDisplayTipData = {
   title: 'Sony INZONE M10S 显示器驱动',
   note: '选手未公开具体 OSD 画面参数；M10S 不支持本软件直接写入，请安装索尼官方 INZONE Hub 或在显示器 OSD 菜单中自行调整。',
   downloadUrl: 'https://www.sony.net/inzonehub-support',
   downloadLabel: '下载官方 INZONE Hub 驱动',
 };
+
+export const NONAME_M10S_DISPLAY_TIP: M10sDisplayTipData = {
+  title: '无名 · Sony INZONE M10S 显示器画面参数（B站置顶动态）',
+  note: 'M10S 不支持本软件直接写入，请在索尼官方 INZONE Hub 或显示器 OSD 菜单中对照手动调整。',
+  downloadUrl: 'https://www.sony.net/inzonehub-support',
+  downloadLabel: '下载官方 INZONE Hub 驱动',
+  items: [
+    '预设模式：FPS Pro+',
+    '暗度平衡：6',
+    '低延迟：开',
+    '亮度：57',
+    '亮度稳定器：关闭',
+    '饱和度：30',
+    '伽马矫正：2.0',
+    '色温：用户定义（红 83 / 绿 90 / 蓝 100）',
+    '色调：50',
+    '对比度：62',
+    '锐利度：100',
+  ],
+};
+
+export function getM10sDisplayTip(playerId?: string): M10sDisplayTipData {
+  return playerId === 'noname' ? NONAME_M10S_DISPLAY_TIP : M10S_DISPLAY_TIP;
+}
 
 export const ZOWIE_QQ_DISPLAY_TIP = {
   title: 'Apex-QQ · ZOWIE XL2566K 历史画面参数参考（2024-10 视频期）',
