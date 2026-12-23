@@ -2556,5 +2556,90 @@
         "note": "灵敏度、分辨率与键位等参数待补充"
       }
     ]
+  },
+  {
+    "id": "wenxx",
+    "name": "文轩 · 狼队文轩WenXx",
+    "tag": "职业 · APAC-S",
+    "region": "APAC-S",
+    "sourceLabel": "B站置顶动态 734605979504607253 (2026-03-27) / Liquipedia",
+    "sourceUrl": "https://www.bilibili.com/opus/734605979504607253",
+    "verifiedDate": "2026-03-27",
+    "links": {
+      "bilibiliLabel": "狼队文轩WenXx",
+      "liquipedia": "https://liquipedia.net/apexlegends/WenXx",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.1,
+      "ads": "1",
+      "edpi": 880
+    },
+    "peripherals": {
+      "mouse": "FinalMouse ULX Prophecy",
+      "keyboard": "客制化键盘",
+      "headset": "飓风3 (HyperX Cloud III)",
+      "monitor": "Sony INZONE M10S",
+      "mousepad": "红玉",
+      "resolution": "2560×1920 (4:3)",
+      "updatedAt": "2026-03-27"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "2560×1920 (4:3)",
+      "fov": 120,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "鼠标驱动",
+        "label": "鼠标 DPI",
+        "value": "800 DPI",
+        "pathHint": "鼠标官方驱动"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度",
+        "value": "1.1 (eDPI 880)",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "ADS 灵敏度",
+        "value": "1",
+        "pathHint": "设置 → 鼠标/键盘 → ADS 灵敏度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分辨率",
+        "value": "2560×1920 (4:3)",
+        "pathHint": "设置 → 视频 → 分辨率"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "120",
+        "pathHint": "设置 → 视频 → 视野范围"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-03-27",
+        "source": "B站置顶动态 734605979504607253",
+        "sourceUrl": "https://www.bilibili.com/opus/734605979504607253",
+        "summary": "800 DPI / 灵敏度 1.1 (eDPI 880) / ADS 1 / 2560×1920 (4:3) / FOV 120 / FinalMouse ULX Prophecy / 客制化键盘 / 飓风3 / Sony M10S / 红玉",
+        "note": "置顶动态不常更新，以最新直播为准"
+      },
+      {
+        "date": "2025-10-19",
+        "source": "Liquipedia",
+        "sourceUrl": "https://liquipedia.net/apexlegends/WenXx",
+        "summary": "400 DPI / 灵敏度 2 (eDPI 800) / ADS 1 / ULX Prophecy M / 红玉（WOL 战队）"
+      }
+    ]
   }
 ]
