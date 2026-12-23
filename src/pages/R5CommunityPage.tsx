@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Copy, Download, ExternalLink, FileCode, ListChecks, Terminal, BookOpen } from 'lucide-react';
+import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen } from 'lucide-react';
 import {
   R5_DOWNLOAD_URL, R5_LAUNCH_OPTIONS, R5_LOW_SHADOW_SNIPPET,
-  R5_REFERENCES, R5_SETUP_STEPS, getR5LowShadowSnippet,
+  R5_REFERENCES, getR5LowShadowSnippet,
 } from '../data/r5Community';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -29,7 +29,6 @@ export function R5CommunityPage({ onToast }: Props) {
   const [enabled, setEnabled] = useState(() => R5_LAUNCH_OPTIONS.map(option => option.defaultOn));
   const [fps, setFps] = useState('0');
   const [sensitivity, setSensitivity] = useState('');
-  const [done, setDone] = useState(() => R5_SETUP_STEPS.map(() => false));
   const command = R5_LAUNCH_OPTIONS.filter((_, i) => enabled[i])
     .map(option => 'presets' in option ? `${option.command} ${fps}` : option.command).join(' ');
   const snippet = getR5LowShadowSnippet(sensitivity);
@@ -122,16 +121,43 @@ export function R5CommunityPage({ onToast }: Props) {
       </section>
 
       <section className={panel}>
-        <h2 className={heading}><ListChecks size={18} />下载安装与进服步骤清单 [2]
-          <span className="ml-auto text-sm text-[var(--accent-text)]">{done.filter(Boolean).length} / {done.length}</span>
-        </h2>
-        {R5_SETUP_STEPS.map((step, i) => (
-          <label key={step} className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" className={check + ' mt-1'} checked={done[i]}
-              onChange={() => setDone(prev => prev.map((v, j) => i === j ? !v : v))} />
-            <span className={done[i] ? 'text-[var(--text-muted)] line-through' : ''}>{i + 1}. {step}</span>
-          </label>
-        ))}
+        <h2 className={heading}><HelpCircle size={18} />R5 进服速查与常见报错排坑</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
+            <div className="font-semibold text-[var(--text-primary)]">1. 独立英文目录 + EA App 准备</div>
+            <p>把 R5Reloaded 装在<strong>纯英文路径</strong>的独立文件夹（切勿覆盖官服），后台挂着 EA App 即可启动；切回官服前务必先彻底退出 R5 客户端，避免与 EA Javelin 冲突。</p>
+            <div className="pt-1 flex flex-wrap gap-2">
+              <a {...external} href={R5_DOWNLOAD_URL} className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:brightness-95">
+                <Download size={12} /> 官网下载
+              </a>
+              <a {...external} href={R5_REFERENCES[1].url} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent-text)]">
+                B站安装视频 [2] <ExternalLink size={12} />
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
+            <div className="font-semibold text-[var(--text-primary)]">2. 官服键位无损搬运到 R5</div>
+            <p>打开官服 <code>settings.cfg</code>，只复制里面的 <code>bind_US_standard</code> 按键行粘贴到 R5 目录的 <code>config_default_pc.cfg</code>，不要整份覆盖。</p>
+            <button
+              type="button"
+              onClick={() => copy(String.raw`%USERPROFILE%\Saved Games\Respawn\Apex\local\settings.cfg`)}
+              className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:brightness-95"
+            >
+              <Copy size={12} /> 复制官服 settings.cfg 路径
+            </button>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
+            <div className="font-semibold text-[var(--text-primary)]">3. 4:3 黑边 / 窗口化 / 橡皮泥没生效</div>
+            <p>黑边或窗口模式直接按 <code>Alt + Enter</code> 切全屏，并确认启动项已勾选 <code>+mat_letterbox_aspect_threshold 0</code>；橡皮泥画质未生效或切图还原时，去<strong>设置 → 鼠标/键盘</strong>点<strong>重置键鼠设置</strong>（不是画面设置）。</p>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
+            <div className="font-semibold text-[var(--text-primary)]">4. 下载慢 / 进服连不上 / 闪退</div>
+            <p>启动器拉本体慢或进服超时，可在加速器搜索 <strong>R5Reloaded / Apex 社区服</strong> 节点，或切换直连重试；如闪退先检查安装路径是否含中文、并在启动器内校验文件完整性。</p>
+          </div>
+        </div>
       </section>
 
       <section className={panel}>
