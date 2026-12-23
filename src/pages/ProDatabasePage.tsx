@@ -1,3 +1,5 @@
+import { LiveStreamersBar } from '../components/LiveStreamersBar';
+import { StreamerTrafficPanel } from '../components/StreamerTrafficPanel';
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
@@ -179,6 +181,13 @@ export function ProDatabasePage({
     detailRequest.current++;
     setRefreshingSingle(false);
     updateDetail(target);
+  }
+
+  function openStreamerProfile(playerId: string) {
+    const profile = [...customStreamers, ...BUILTIN_PLAYER_PRESETS].find(p => p.id === playerId);
+    if (!profile) return;
+    setSelectedDetail({ kind: 'dynamic', profile });
+    setVisits(incrementPlayerVisitCount(profile.id));
   }
 
   const handleRefreshSingle = async (target: PlayerDetailTarget) => {
@@ -393,6 +402,14 @@ export function ProDatabasePage({
           </span>
         </div>
       </div>
+
+      <LiveStreamersBar
+        liveMap={liveMap}
+        refreshingBili={checkingLive}
+        onRefreshBili={() => void handleCheckLive(false)}
+        onOpenProfile={openStreamerProfile}
+      />
+      <StreamerTrafficPanel onOpenProfile={openStreamerProfile} />
 
       {/* Dual-mode Sensitivity Calculator (cm/360° & °/cm) */}
       <SensitivityCalculator
