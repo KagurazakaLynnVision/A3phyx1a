@@ -67,6 +67,68 @@ public static class SummaryWindow {
       if ($random) { $random.Dispose() }
     }
   }
+  function Read-Currency($bmp) {
+    $crop = $soft = $random = $cs = $g = $null
+    try {
+      $cx = [int]($bmp.Width * 0.60)
+      $cy = [int]($bmp.Height * 0.015)
+      $cw = [Math]::Max(120, [int]($bmp.Width * 0.39))
+      $ch = [Math]::Max(40, [int]($bmp.Height * 0.115))
+      if ($cx + $cw -gt $bmp.Width) { $cw = $bmp.Width - $cx }
+      if ($cy + $ch -gt $bmp.Height) { $ch = $bmp.Height - $cy }
+      $crop = [Drawing.Bitmap]::new($cw, $ch)
+      $g = [Drawing.Graphics]::FromImage($crop)
+      $g.DrawImage($bmp, [Drawing.Rectangle]::new(0,0,$cw,$ch), [Drawing.Rectangle]::new($cx,$cy,$cw,$ch), [Drawing.GraphicsUnit]::Pixel)
+      $cs = [IO.MemoryStream]::new()
+      $crop.Save($cs, [Drawing.Imaging.ImageFormat]::Png)
+      $cs.Position = 0
+      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($cs)
+      $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+      $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+      $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+      $tokens = @()
+      foreach ($line in $result.Lines) {
+        foreach ($word in $line.Words) {
+          $txt = ([string]$word.Text).Trim()
+          if ($txt -match '^[\d,，\.]+$') {
+            $tokens += [PSCustomObject]@{ x = [double]$word.BoundingRect.X; endX = ([double]$word.BoundingRect.X + [double]$word.BoundingRect.Width); t = $txt }
+          }
+        }
+      }
+      # Merge comma-split numbers like "2," + "465" -> "2465" using horizontal gap
+      $merged = @()
+      foreach ($tk in ($tokens | Sort-Object x)) {
+        if ($merged.Count -gt 0) {
+          $last = $merged[$merged.Count - 1]
+          $gap = $tk.x - $last.endX
+          if ($gap -lt ($bmp.Width * 0.014)) {
+            $last.t = $last.t + $tk.t
+            $last.endX = [Math]::Max($last.endX, $tk.endX)
+            continue
+          }
+        }
+        $merged += [PSCustomObject]@{ x = $tk.x; endX = $tk.endX; t = $tk.t }
+      }
+      $vals = @()
+      foreach ($m in $merged) {
+        $clean = $m.t -replace '[,，\.\s]',''
+        if ($clean -match '^\d{1,8}$') { $vals += [int64]$clean }
+      }
+      if ($vals.Count -lt 3 -or $vals.Count -gt 5) { return $null }
+      # Ignore unrealistic OCR artifacts for crafting metals / coins if all zeros
+      if ($vals[0] -eq 0 -and $vals[1] -eq 0 -and $vals[2] -eq 0) { return $null }
+      $exotics = if ($vals.Count -ge 4) { $vals[3] } else { $null }
+      return @{ metals = $vals[0]; tokens = $vals[1]; coins = $vals[2]; exotics = $exotics }
+    } catch {
+      return $null
+    } finally {
+      if ($soft) { $soft.Dispose() }
+      if ($random) { $random.Dispose() }
+      if ($cs) { $cs.Dispose() }
+      if ($g) { $g.Dispose() }
+      if ($crop) { $crop.Dispose() }
+    }
+  }
   if ($env:APEX_SUMMARY_TEST -eq '1') {
     if (![SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)) { throw 'F9 unavailable' }
     if (![SummaryWindow]::UnregisterHotKey([IntPtr]::Zero,1)) { throw 'F9 release failed' }
@@ -107,6 +169,8 @@ public static class SummaryWindow {
   $lastPackSig = ''
   $lastDead = [datetime]::MinValue
   $lastDeadSig = ''
+  $lastCurrencyCheck = [datetime]::MinValue
+  $lastCurrencySig = ''
   while (!$parent.HasExited) {
     Start-Sleep -Milliseconds 100
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
@@ -133,10 +197,24 @@ public static class SummaryWindow {
       $summary = $ocr.summary
       $pack = $ocr.pack
       $dead = $ocr.dead
+      $now = [datetime]::UtcNow
+      $lobbyText = ($ocr.lines -join '') -replace '\s',''
+      $isLobby = (!$summary -and !$dead) -and ($lobbyText -match '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS')
+      if (($isLobby -or $pack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $pack)) {
+        $lastCurrencyCheck = $now
+        $cur = Read-Currency $bmp
+        if ($cur) {
+          $curSig = "$($cur.metals)|$($cur.tokens)|$($cur.coins)|$($cur.exotics)"
+          if ($curSig -ne $lastCurrencySig -or $pack) {
+            $lastCurrencySig = $curSig
+            $src = if ($pack) { 'pack' } else { 'lobby' }
+            Send-Result @{ currency = $true; metals = $cur.metals; tokens = $cur.tokens; coins = $cur.coins; exotics = $cur.exotics; source = $src; manual = $manual }
+          }
+        }
+      }
       if (!$pack) { $lastPackSig = '' }
       if (!$dead) { $lastDeadSig = '' }
       if (!$manual -and !$summary -and !$pack -and !$dead) { continue }
-      $now = [datetime]::UtcNow
       if ($dead -and !$summary -and !$pack -and !$manual) {
         $deadSig = $ocr.deadKeyword + '|' + (($ocr.lines | Select-Object -First 4) -join '|')
         if ((($now - $lastDead).TotalSeconds -lt 12) -or ($deadSig -eq $lastDeadSig)) { continue }

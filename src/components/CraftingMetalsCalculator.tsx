@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Calculator, ChevronDown, Coins, Sparkles, Wallet } from 'lucide-react';
+import { type WalletStore, loadWalletStore } from '../lib/currencySync';
 
 type EventModeId = 'milestone_36' | 'collection_24' | 'collection_24_half' | 'custom_volt';
 
@@ -384,9 +385,29 @@ function loadState(account?: string): SavedCalcState {
 export function CraftingMetalsCalculator({ account }: { account?: string }) {
   const [expanded, setExpanded] = useState(true);
   const [state, setState] = useState<SavedCalcState>(() => loadState(account));
+  const [wallet, setWallet] = useState<WalletStore>(() => loadWalletStore(account));
 
   useEffect(() => {
     setState(loadState(account));
+    setWallet(loadWalletStore(account));
+  }, [account]);
+
+  useEffect(() => {
+    const onCurrency = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ account?: string }>).detail;
+      if (detail?.account && account && detail.account !== account) return;
+      const nextWallet = loadWalletStore(account);
+      setWallet(nextWallet);
+      if (nextWallet.latest) {
+        setState((prev) => ({
+          ...prev,
+          currentMetals: nextWallet.latest!.metals,
+          currentCoins: nextWallet.latest!.coins,
+        }));
+      }
+    };
+    window.addEventListener('apex-currency-updated', onCurrency);
+    return () => window.removeEventListener('apex-currency-updated', onCurrency);
   }, [account]);
 
   useEffect(() => {
@@ -456,6 +477,68 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
 
       {expanded && (
         <div className="mt-4 space-y-4">
+          {/* Auto-synced lobby / pack currency wallet */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                <Wallet className="h-3.5 w-3.5 text-[var(--accent)]" />
+                大厅 / 开箱自动记录钱包
+              </div>
+              <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                {wallet.latest
+                  ? `最近识别：${wallet.latest.timestamp}（${wallet.latest.source === 'pack' ? '开箱后' : '进大厅'}）`
+                  : '开启「战绩页 · 结算识别」或「死后刷抖音」OCR 后，进大厅/开箱自动填入'}
+              </span>
+            </div>
+            {wallet.latest && (
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
+                  <div className="text-[10px] text-[var(--text-muted)]">制造金属</div>
+                  <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                    {wallet.latest.metals.toLocaleString()}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
+                  <div className="text-[10px] text-[var(--text-muted)]">传奇代币</div>
+                  <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                    {wallet.latest.tokens.toLocaleString()}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
+                  <div className="text-[10px] text-[var(--text-muted)]">Apex 金币</div>
+                  <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                    {wallet.latest.coins.toLocaleString()}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
+                  <div className="text-[10px] text-[var(--text-muted)]">异界碎片</div>
+                  <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                    {wallet.latest.exotics !== null ? wallet.latest.exotics.toLocaleString() : '—'}
+                  </div>
+                </div>
+              </div>
+            )}
+            {wallet.history.length > 0 && (
+              <details className="mt-2 text-[11px] text-[var(--text-secondary)]">
+                <summary className="cursor-pointer select-none text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                  查看货币变动记录（{wallet.history.length} 条）
+                </summary>
+                <div className="mt-1.5 max-h-32 space-y-1 overflow-y-auto font-mono">
+                  {wallet.history.map((h) => (
+                    <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--bg-card)] px-2.5 py-1">
+                      <span className="text-[10px] text-[var(--text-muted)]">
+                        {h.timestamp.slice(5)} · {h.source === 'pack' ? '开箱' : '大厅'}
+                      </span>
+                      <span>
+                        金属 {h.metals.toLocaleString()}{h.metalsDelta !== 0 ? ` (${h.metalsDelta > 0 ? '+' : ''}${h.metalsDelta})` : ''} · 金币 {h.coins.toLocaleString()}{h.coinsDelta !== 0 ? ` (${h.coinsDelta > 0 ? '+' : ''}${h.coinsDelta})` : ''} · 代币 {h.tokens.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+
           {/* Event mode selector */}
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {EVENT_PRESETS.map((p) => {

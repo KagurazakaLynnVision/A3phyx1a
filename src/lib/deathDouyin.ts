@@ -1,5 +1,6 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri } from './tauriBridge';
+import { applyCurrencySnapshot } from './currencySync';
 
 export type DeathTargetPresetId =
   | 'douyin_rec'
@@ -259,7 +260,7 @@ export async function startDeathWatcher(): Promise<void> {
     emit();
     return;
   }
-  type OcrEvent = { ready?: boolean; ended?: boolean; error?: string; dead?: boolean; summary?: boolean; keyword?: string };
+  type OcrEvent = { ready?: boolean; ended?: boolean; error?: string; dead?: boolean; summary?: boolean; keyword?: string; currency?: boolean; metals?: number; tokens?: number; coins?: number; exotics?: number | null; source?: 'lobby' | 'pack' };
   const events = new Channel<OcrEvent>();
   events.onmessage = (e) => {
     if (e.ended) {
@@ -270,8 +271,16 @@ export async function startDeathWatcher(): Promise<void> {
       runtimeState = { ...runtimeState, statusText: e.error };
       emit();
     } else if (e.ready) {
-      runtimeState = { ...runtimeState, watching: true, sharedWithSummary: false, statusText: '正在监听 Apex 阵亡 / 观战 / 结算画面（零注入 OCR）' };
+      runtimeState = { ...runtimeState, watching: true, sharedWithSummary: false, statusText: '正在监听 Apex 阵亡 / 观战 / 结算 / 货币（零注入 OCR）' };
       emit();
+    } else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
+      applyCurrencySnapshot({
+        metals: e.metals,
+        tokens: e.tokens,
+        coins: e.coins,
+        exotics: e.exotics ?? null,
+        source: e.source ?? 'lobby',
+      });
     } else if (e.dead || e.summary) {
       window.dispatchEvent(
         new CustomEvent('apex-player-dead', {

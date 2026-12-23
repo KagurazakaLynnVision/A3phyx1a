@@ -3,8 +3,9 @@ import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
 import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
 import { appendPackToHeirloomStorage, isPackScreenLines } from '../lib/packParser';
+import { applyCurrencySnapshot } from '../lib/currencySync';
 
-type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; dead?:boolean; keyword?:string; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
+type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; dead?:boolean; currency?:boolean; metals?:number; tokens?:number; coins?:number; exotics?:number|null; source?:'lobby'|'pack'; keyword?:string; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
 const stop = () => invoke('stop_summary');
 const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
@@ -163,7 +164,16 @@ export function SummaryMonitor({account, history, attach}: {
         setActive(false);
         setStatus(old => '识别已结束 · ' + old);
       } else if (e.error) setStatus(e.error);
-      else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍（同时监听对局结算 + 大厅开箱 + 阵亡跳转）' : '自动识别中（结算 + 开箱 + 阵亡）· F9 已被占用');
+      else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍（同时监听对局结算 + 大厅开箱 + 货币 + 阵亡）' : '自动识别中（结算 + 开箱 + 货币 + 阵亡）· F9 已被占用');
+      else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
+        applyCurrencySnapshot({
+          metals: e.metals,
+          tokens: e.tokens,
+          coins: e.coins,
+          exotics: e.exotics ?? null,
+          source: e.source ?? 'lobby',
+        }, account || undefined);
+      }
       else if (e.dead && !e.path) {
         window.dispatchEvent(new CustomEvent('apex-player-dead', {
           detail: { summary: !!e.summary, keyword: e.keyword || '淘汰画面', time: Date.now() },
