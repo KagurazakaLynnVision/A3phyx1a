@@ -110,5 +110,11 @@ jobs:
           git commit -m "chore(release): update presets/latest.json for $tag [skip ci]"
           if ($LASTEXITCODE -eq 0) {
             git push origin main
-            if ($LASTEXITCODE -ne 0) { Write-Host "::warning::Could not push presets/latest.json to main automatically" }
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::warning::Could not push presets/latest.json to main automatically"
+            } else {
+              # Purge jsDelivr @main cache so domestic users immediately see the new version.
+              try { Invoke-RestMethod -Uri "https://purge.jsdelivr.net/gh/$repo@main/presets/latest.json" -TimeoutSec 15 | Out-Null } catch {}
+              try { Invoke-RestMethod -Uri "https://purge.jsdelivr.net/gh/$repo@main/presets/changelog.json" -TimeoutSec 15 | Out-Null } catch {}
+            }
           }
