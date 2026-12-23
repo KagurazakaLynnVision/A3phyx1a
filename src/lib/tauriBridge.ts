@@ -236,7 +236,10 @@ function httpUrl(value: unknown) {
 export function isValidNewsData(d: unknown) {
   return hasFields(d, ['updatedAt']) && (d.note === undefined || typeof d.note === 'string')
     && Array.isArray(d.items) && d.items.length > 0
-    && d.items.every(i => hasFields(i, ['id', 'title', 'source', 'tag', 'date', 'summary', 'url']) && httpUrl(i.url))
+    && d.items.every(i => hasFields(i, ['id', 'title', 'source', 'tag', 'date', 'summary', 'url']) && httpUrl(i.url)
+      && ['authorName', 'authorHandle', 'authorAvatar', 'platform', 'originalText', 'image']
+        .every(key => i[key] === undefined || typeof i[key] === 'string')
+      && (i.verified === undefined || typeof i.verified === 'boolean'))
     && Array.isArray(d.sources)
     && d.sources.every(s => hasFields(s, ['name', 'role', 'url']) && httpUrl(s.url));
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BadgeCheck,
   Users,
   X,
   Newspaper,
@@ -28,7 +29,7 @@ function articleLabel(url: string) {
   const landing = !path || /\/(news|index(?:\.html?)?|@[^/]+)$/i.test(path)
     || (/(^|\.)(x|twitter)\.com$/.test(hostname) && /^\/[^/]+$/.test(path))
     || /^\/(r|channel|user)\/[^/]+$/.test(path);
-  return landing ? '来源主页' : '原文';
+  return landing ? '查看来源' : '原文';
 }
 
 const weaponSlugs: Record<string, string> = {
@@ -173,10 +174,114 @@ interface NewsItem {
   id: string;
   title: string;
   source: string;
+  authorName?: string;
+  authorHandle?: string;
+  authorAvatar?: string;
+  platform?: string;
+  verified?: boolean;
+  originalText?: string;
+  image?: string;
   tag: string;
   date: string;
   summary: string;
   url: string;
+}
+
+function safeAvatar(p?: string) {
+  return p && /^avatars\/[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg)$/.test(p)
+    ? `${import.meta.env.BASE_URL}${p}` : undefined;
+}
+
+function safeNewsImage(p?: string) {
+  return p && /^news\/[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg)$/.test(p)
+    ? `${import.meta.env.BASE_URL}${p}` : undefined;
+}
+
+function PlatformMark({ platform }: { platform?: string }) {
+  if (platform === 'x') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="currentColor" role="img" aria-label="X">
+        <path d="M18.9 2H22l-7.3 8.35L23.3 22h-6.74l-5.28-7.14L5.03 22H1.9l7.93-9.06L1.58 2h6.9l4.77 6.32L18.9 2Zm-1.25 18h1.86L7.47 3.88h-2L17.65 20Z" />
+      </svg>
+    );
+  }
+  if (platform !== 'youtube' && platform !== 'ea') return null;
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${platform === 'youtube' ? 'bg-red-600 text-white' : 'bg-[var(--bg-card-subtle)]'}`}>
+      {platform === 'youtube' ? 'YT' : 'EA'}
+    </span>
+  );
+}
+
+function NewsCard({ item }: { item: NewsItem }) {
+  const [expanded, setExpanded] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const author = item.authorName || item.source;
+  const avatar = safeAvatar(item.authorAvatar);
+  const image = safeNewsImage(item.image);
+
+  return (
+    <article className="gemini-surface rounded-3xl p-5 text-[var(--text-primary)]">
+      <header className="flex items-center gap-3">
+        {avatar ? (
+          <img src={avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent-text)]">
+            {item.platform === 'ea' ? 'EA' : author.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 break-words">
+          <strong className="inline-flex min-w-0 items-center gap-1 text-sm">
+            <span className="min-w-0">{author}</span>
+            {item.verified && <BadgeCheck aria-label="已认证" role="img" className="h-5 w-5 shrink-0 fill-sky-500 text-white" />}
+          </strong>
+          <span className="text-xs text-[var(--text-muted)]">
+            {item.authorHandle && `${item.authorHandle} · `}<time dateTime={item.date}>{item.date}</time>
+          </span>
+        </div>
+        <PlatformMark platform={item.platform} />
+      </header>
+      <h2 className="mt-4 text-base font-bold">{item.title}</h2>
+      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
+      {item.originalText && (
+        <div className="mt-3">
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
+            className="text-xs font-medium text-[var(--accent-text)] hover:underline">
+            {expanded ? '收起英文原文' : '展开英文原文'}
+          </button>
+          {expanded && (
+            <p lang="en" className="mt-2 whitespace-pre-line rounded-2xl bg-[var(--bg-card-subtle)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {item.originalText}
+            </p>
+          )}
+        </div>
+      )}
+      {image && (
+        <>
+          <button type="button" aria-label="放大查看配图" aria-haspopup="dialog"
+            onClick={() => dialog.current?.showModal()} className="mt-4 block w-full rounded-2xl">
+            <img src={image} alt={item.title} className="max-h-[420px] w-full cursor-zoom-in rounded-2xl border border-[var(--border-subtle)] object-cover" />
+          </button>
+          <dialog ref={dialog} aria-label={item.title}
+            className="fixed inset-0 m-auto max-h-[90vh] max-w-[94vw] bg-transparent p-0 backdrop:bg-black/90"
+            onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+            <button type="button" aria-label="关闭预览" onClick={() => dialog.current?.close()}
+              className="fixed right-4 top-4 rounded-full bg-black/70 p-2 text-white hover:bg-black">
+              <X className="h-5 w-5" />
+            </button>
+            <img src={image} alt={item.title} className="max-h-[90vh] max-w-[94vw] rounded-xl object-contain" />
+          </dialog>
+        </>
+      )}
+      <footer className="mt-4 flex items-center justify-between">
+        <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)]">{item.tag}</span>
+        <a href={item.url} target="_blank" rel="noopener noreferrer" title={item.source}
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]">
+          {articleLabel(item.url)} <ExternalLink className="h-3 w-3" />
+        </a>
+      </footer>
+    </article>
+  );
 }
 
 interface NewsData {
@@ -633,43 +738,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           </div>
 
           <div className="space-y-3">
-            {visibleNews.map((item) => (
-              <div key={item.id} className="gemini-surface rounded-3xl p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
-                        style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                      >
-                        {item.tag}
-                      </span>
-                      <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                        {item.date}
-                      </span>
-                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                        来源：{item.source}
-                      </span>
-                    </div>
-                    <h2 className="mt-2 text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {item.title}
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                      {item.summary}
-                    </p>
-                  </div>
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
-                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
-                  >
-                    {articleLabel(item.url)} <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-              </div>
-            ))}
+            {visibleNews.map(item => <NewsCard key={item.id} item={item} />)}
           </div>
 
           {/* Curated external news / leaker sources */}
