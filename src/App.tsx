@@ -16,6 +16,7 @@ const KeybindsPage = lazy(() => import('./pages/KeybindsPage').then((m) => ({ de
 const ProDatabasePage = lazy(() => import('./pages/ProDatabasePage').then((m) => ({ default: m.ProDatabasePage })));
 const MatchesPage = lazy(() => import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage })));
 const NewsMetaPage = lazy(() => import('./pages/NewsMetaPage').then((m) => ({ default: m.NewsMetaPage })));
+const R5CommunityPage = lazy(() => import('./pages/R5CommunityPage').then((m) => ({ default: m.R5CommunityPage })));
 const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
 const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
 const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
@@ -394,6 +395,7 @@ export function App() {
                 )}
                 {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
                 {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
+                {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
                 {activeTab === 'stats' && (
                   <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
                 )}
