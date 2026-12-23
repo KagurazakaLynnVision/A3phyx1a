@@ -146,7 +146,7 @@ impl TrackerState {
                                 }
                                 let delta = cur_rp - old_rp;
                                 let rec = db::NewMatchRecord {
-                                    timestamp: chrono::Local::now().format("%m-%d %H:%M").to_string(),
+                                    timestamp: chrono::Local::now().format("%Y-%m-%d %H:%M").to_string(),
                                     map_name: "排位对局".to_string(),
                                     legend: res.player.selected_legend.clone(),
                                     rp_before: old_rp,

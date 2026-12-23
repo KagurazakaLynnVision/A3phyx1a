@@ -119,7 +119,7 @@ fn get_match_history(
     let conn = db::open_db(&dir)?;
     let platform = platform.as_deref().unwrap_or_default();
     let uid = uid.as_deref().unwrap_or_default();
-    let mut rows = db::get_matches(&conn, platform, uid, limit.unwrap_or(200))?;
+    let mut rows = db::get_matches(&conn, platform, uid, limit.unwrap_or(2000))?;
     for row in &mut rows {
         row.screenshot_path = row.screenshot_path.take().filter(|name| screenshot::resolve(&dir, name).is_ok());
     }
@@ -141,7 +141,7 @@ fn record_match(
         screenshot::resolve(&dir, name)?;
     }
     db::insert_match(&conn, platform, uid, &record)?;
-    db::get_matches(&conn, platform, uid, 200)
+    db::get_matches(&conn, platform, uid, 2000)
 }
 
 #[tauri::command]

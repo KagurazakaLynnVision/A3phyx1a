@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
 import * as echarts from 'echarts';
 import {
   Camera,
@@ -48,6 +49,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [savedPlayers, setSavedPlayers] = useState<SavedPlayer[]>(() => loadSavedPlayers());
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [history, setHistory] = useState<MatchRecord[]>([]);
   const [gameStatus, setGameStatus] = useState<{ running: boolean; exeName: string | null }>({ running: false, exeName: null });
   const [localSteamAccounts, setLocalSteamAccounts] = useState<SteamAccount[]>([]);
@@ -130,7 +132,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
 
   const formatNowTs = () => {
     const now = new Date();
-    return `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(
+    return `${String(now.getFullYear()).padStart(4, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(
       now.getHours(),
     ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   };
@@ -189,6 +191,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
 
   useEffect(() => {
     let active = true;
+    setSelectedDate(null);
     setHistory([]);
     if (historyUid) bridge.getMatchHistory(historyPlatform, historyUid).then(rows => {
       if (active) setHistory(rows);
@@ -305,7 +308,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         },
         xAxis: {
           type: 'category',
-          data: history.map((m) => m.timestamp.slice(6)),
+          data: history.map((m) => m.timestamp.replace(/^\d{4}-/, '')),
           axisLabel: { color: textColor, fontSize: 11 },
           axisLine: { lineStyle: { color: splitLineColor } },
         },
@@ -401,6 +404,9 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     }
   };
 
+  const rows = selectedDate
+    ? [...history].reverse().filter(m => parseMatchDateKey(m.timestamp) === selectedDate)
+    : history.slice(-10).reverse();
   const totalDelta = history.reduce((acc, m) => acc + m.rpDelta, 0);
 
   return (
@@ -818,6 +824,13 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         </TiltCard>
       )}
 
+      <MatchActivityHeatmap
+        history={history}
+        resolvedTheme={resolvedTheme}
+        selectedDate={selectedDate}
+        onSelectDate={setSelectedDate}
+      />
+
       {/* ECharts RP Trend */}
       <div className="gemini-surface rounded-3xl p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -895,7 +908,21 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
       {/* Match log table */}
       <div className="gemini-surface overflow-hidden rounded-3xl">
         <div className="border-b px-5 py-3 text-xs font-semibold" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
-          最近对局记录
+          <div className="flex flex-wrap items-center gap-3">
+            战绩大调查 · 最近对局记录
+            {selectedDate ? (
+              <>
+                <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1 text-[var(--accent-text)]">
+                  已筛选 {selectedDate}（共 {rows.length} 场）
+                </span>
+                <button type="button" className="text-[var(--accent-text)] hover:underline" onClick={() => setSelectedDate(null)}>
+                  清除日期筛选
+                </button>
+              </>
+            ) : history.length > 10 && (
+              <span className="font-normal text-[var(--text-muted)]">共 {history.length} 场，显示最近 10 场</span>
+            )}
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -911,7 +938,10 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
               </tr>
             </thead>
             <tbody>
-              {[...history].reverse().slice(0, 10).map((m) => (
+              {selectedDate && !rows.length && (
+                <tr><td colSpan={7} className="p-5 text-center text-[var(--text-muted)]">{selectedDate} 暂无对局记录</td></tr>
+              )}
+              {rows.map((m) => (
                 <tr key={m.id} className="border-t" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
                   <td className="px-5 py-2.5 font-mono">{m.timestamp}</td>
                   <td className="px-4 py-2.5">{m.mapName}</td>
