@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
+  Copy,
   ExternalLink,
   Eye,
   EyeOff,
@@ -33,13 +34,13 @@ type TestState =
 const STEPS = [
   {
     num: '1',
-    title: '打开官方申请页',
-    desc: '访问 portal.apexlegendsapi.com（用 Discord 或邮箱免费登录，无需绑卡）。',
+    title: 'Discord 登录申请页',
+    desc: '在 Chrome/Edge 打开 portal.apexlegendsapi.com，用 Discord 登录（官方仅支持 Discord 防滥用，无需绑卡）。',
   },
   {
     num: '2',
-    title: '复制免费 API Key',
-    desc: '在控制台找到 Create / Your API Key，复制那一整串字母与数字。',
+    title: '进入 My API Access 生成',
+    desc: '填写简短用途（如 personal tracker）生成唯一 Key；若网页「复制」按钮没反应，直接双击选中整串按 Ctrl+C。',
   },
   {
     num: '3',
@@ -50,22 +51,43 @@ const STEPS = [
 
 const FAQ_ITEMS = [
   {
+    q: '网页上点复制没反应 / 本软件里复制不了？',
+    a: '网页端请用 Chrome/Edge 打开，显示明文后直接拖选按 Ctrl+C；本软件默认密码掩码屏蔽 Ctrl+C，请点右侧「眼睛」图标显示明文或点「复制」按钮。',
+  },
+  {
     q: '报错 401 / 403 / 无效 Key 怎么办？',
-    a: '检查是否漏复制了首尾字符、混入了引号或空格；或在 portal.apexlegendsapi.com 重新生成一条新 Key。',
+    a: '检查是否漏复制了首尾字符、混入了引号或空格；或在 portal.apexlegendsapi.com 的 My API Access 重新生成。',
   },
   {
     q: '报错 429 请求过于频繁？',
-    a: '免费 Key 有每分钟调用次数上限，等约 1 分钟再点查询，或把自动追分间隔调到 60 秒以上。',
+    a: '免费 Key 有频率上限（每人/项目限 1 个），等约 1 分钟再点查询，或把自动追分间隔调到 60 秒以上。',
   },
   {
-    q: '有 Key 还是搜不到人？',
-    a: '别填 17 位 Steam64 ID（7656119 开头）。请改填游戏里的 EA 昵称，或用上方账号旁的「打开 ALS 主页」查看内部 UID。',
-  },
-  {
-    q: '一直超时 / 连不上接口？',
-    a: 'ALS 服务器在海外，部分网络直连较慢；可检查网络环境，或在右下角「设置」中填入 Cloudflare Worker 缓存代理地址。',
+    q: '有 Key 还是搜不到人 / 超时？',
+    a: '别填 17 位 Steam64 ID，请改填 EA 昵称或点账号旁「打开 ALS 主页」查内部 UID。海外直连慢时可填 Worker 代理。',
   },
 ];
+
+async function copyTextSafe(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
 
 export function AlsApiKeyGuide({
   settings,
@@ -86,6 +108,18 @@ export function AlsApiKeyGuide({
   const cleanDraft = draft.trim().replace(/^['"]|['"]$/g, '').trim();
   const looksLikeSteam64 = /^7656119\d{10}$/.test(cleanDraft);
   const looksTooShort = cleanDraft.length > 0 && cleanDraft.length < 12;
+
+  const handleCopy = async () => {
+    if (!cleanDraft) {
+      onToast('输入框为空，没有可复制的 Key', 'info');
+      return;
+    }
+    const ok = await copyTextSafe(cleanDraft);
+    onToast(
+      ok ? '已复制 ALS API Key 到剪贴板' : '复制受限，请先点「眼睛」显示明文后手动 Ctrl+C',
+      ok ? 'success' : 'warning',
+    );
+  };
 
   const handlePaste = async () => {
     try {
@@ -235,6 +269,21 @@ export function AlsApiKeyGuide({
             {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => void handleCopy()}
+          disabled={!cleanDraft}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-card)',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <Copy className="h-3.5 w-3.5" />
+          复制
+        </button>
 
         <button
           type="button"

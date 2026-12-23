@@ -15,6 +15,7 @@ import {
   Eye,
   EyeOff,
   ClipboardPaste,
+  Copy,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
@@ -341,7 +342,7 @@ export function SettingsModal({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                  个人 ALS API Key（仅存本机；用 Discord 或邮箱免费申请，勿填 Steam64 ID）
+                  个人 ALS API Key（仅存本机；用 Discord 登录 My API Access 免费生成，勿填 Steam64 ID）
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
@@ -368,6 +369,35 @@ export function SettingsModal({
                       {showAlsKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    disabled={!draft.alsApiKey.trim()}
+                    onClick={() => {
+                      const val = draft.alsApiKey.trim();
+                      navigator.clipboard.writeText(val)
+                        .then(() => onToast('已复制 API Key', 'success'))
+                        .catch(() => {
+                          try {
+                            const ta = document.createElement('textarea');
+                            ta.value = val;
+                            ta.style.position = 'fixed';
+                            ta.style.opacity = '0';
+                            document.body.appendChild(ta);
+                            ta.select();
+                            const ok = document.execCommand('copy');
+                            ta.remove();
+                            onToast(ok ? '已复制 API Key' : '请先点「眼睛」显示明文后 Ctrl+C', ok ? 'success' : 'warning');
+                          } catch {
+                            onToast('请先点「眼睛」显示明文后 Ctrl+C', 'warning');
+                          }
+                        });
+                    }}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-2 text-xs hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    复制
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
