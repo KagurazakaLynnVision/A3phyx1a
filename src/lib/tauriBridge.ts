@@ -1406,31 +1406,9 @@ export const bridge = {
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {
-    const trimmed = manifestUrl.trim();
-    if (!trimmed) {
-      return {
-        currentVersion: APP_VERSION,
-        latestVersion: APP_VERSION,
-        hasUpdate: false,
-        pubDate: '',
-        notes: '',
-        downloadUrl: '',
-        sourceUrl: '',
-        status: 'unconfigured',
-        error: '未配置更新清单端口地址',
-      };
-    }
-
-    if (isTauri()) {
-      return invoke<AppUpdateInfo>('check_app_update', {
-        manifestUrl: trimmed,
-        currentVersion: APP_VERSION,
-      });
-    }
-
-    try {
-      const resp = await fetch(trimmed, { cache: 'no-store' });
-      if (!resp.ok) {
+    const fetchOne = async (url: string): Promise<AppUpdateInfo> => {
+      const trimmed = url.trim();
+      if (!trimmed) {
         return {
           currentVersion: APP_VERSION,
           latestVersion: APP_VERSION,
@@ -1438,17 +1416,77 @@ export const bridge = {
           pubDate: '',
           notes: '',
           downloadUrl: '',
-          sourceUrl: trimmed,
-          status: resp.status === 404 ? 'not_found' : 'http_error',
-          error:
-            resp.status === 404
-              ? '端口返回 404（若尚未发布 GitHub 仓库，属正常预留状态）'
-              : `更新源返回 HTTP ${resp.status}`,
+          sourceUrl: '',
+          status: 'unconfigured',
+          error: '未配置更新清单端口地址',
         };
       }
-      const data = await resp.json();
-      const rawVer = String(data.version ?? data.tag_name ?? '').trim().replace(/^v/i, '');
-      if (!rawVer) {
+
+      if (isTauri()) {
+        return invoke<AppUpdateInfo>('check_app_update', {
+          manifestUrl: trimmed,
+          currentVersion: APP_VERSION,
+        });
+      }
+
+      try {
+        const resp = await fetch(trimmed, { cache: 'no-store' });
+        if (!resp.ok) {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sourceUrl: trimmed,
+            status: resp.status === 404 ? 'not_found' : 'http_error',
+            error:
+              resp.status === 404
+                ? '端口返回 404（若尚未发布 GitHub 仓库，属正常预留状态）'
+                : `更新源返回 HTTP ${resp.status}`,
+          };
+        }
+        const data = await resp.json();
+        const rawVer = String(data.version ?? data.tag_name ?? '').trim().replace(/^v/i, '');
+        if (!rawVer) {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sourceUrl: trimmed,
+            status: 'invalid_manifest',
+            error: '更新清单缺少 version / tag_name 字段',
+          };
+        }
+        const assets: Array<{ browser_download_url?: string }> = Array.isArray(data.assets) ? data.assets : [];
+        const winAsset = assets.find((a) => /\.(exe|msi)$/i.test(a.browser_download_url ?? ''));
+        const downloadUrl =
+          data.platforms?.['windows-x86_64']?.url ??
+          winAsset?.browser_download_url ??
+          data.download_url ??
+          data.html_url ??
+          '';
+        const sha256 = String(
+          data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? '',
+        ).trim().toLowerCase();
+        const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
+        return {
+          currentVersion: APP_VERSION,
+          latestVersion: rawVer,
+          hasUpdate,
+          pubDate: String(data.pub_date ?? data.published_at ?? ''),
+          notes: String(data.notes ?? data.body ?? ''),
+          downloadUrl: String(downloadUrl),
+          sha256,
+          sourceUrl: trimmed,
+          status: hasUpdate ? 'update_available' : 'up_to_date',
+          error: null,
+        };
+      } catch {
         return {
           currentVersion: APP_VERSION,
           latestVersion: APP_VERSION,
@@ -1456,49 +1494,27 @@ export const bridge = {
           pubDate: '',
           notes: '',
           downloadUrl: '',
+          sha256: '',
           sourceUrl: trimmed,
-          status: 'invalid_manifest',
-          error: '更新清单缺少 version / tag_name 字段',
+          status: 'unreachable',
+          error: '无法连接更新源（离线或占位端口尚未绑定真实仓库）',
         };
       }
-      const assets: Array<{ browser_download_url?: string }> = Array.isArray(data.assets) ? data.assets : [];
-      const winAsset = assets.find((a) => /\.(exe|msi)$/i.test(a.browser_download_url ?? ''));
-      const downloadUrl =
-        data.platforms?.['windows-x86_64']?.url ??
-        winAsset?.browser_download_url ??
-        data.download_url ??
-        data.html_url ??
-        '';
-      const sha256 = String(
-        data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? '',
-      ).trim().toLowerCase();
-      const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
-      return {
-        currentVersion: APP_VERSION,
-        latestVersion: rawVer,
-        hasUpdate,
-        pubDate: String(data.pub_date ?? data.published_at ?? ''),
-        notes: String(data.notes ?? data.body ?? ''),
-        downloadUrl: String(downloadUrl),
-        sha256,
-        sourceUrl: trimmed,
-        status: hasUpdate ? 'update_available' : 'up_to_date',
-        error: null,
-      };
-    } catch {
-      return {
-        currentVersion: APP_VERSION,
-        latestVersion: APP_VERSION,
-        hasUpdate: false,
-        pubDate: '',
-        notes: '',
-        downloadUrl: '',
-        sha256: '',
-        sourceUrl: trimmed,
-        status: 'unreachable',
-        error: '无法连接更新源（离线或占位端口尚未绑定真实仓库）',
-      };
+    };
+
+    const primary = await fetchOne(manifestUrl);
+    // Guard against stale jsDelivr @main cache by double-checking GitHub raw when primary shows no update.
+    if (manifestUrl.includes('cdn.jsdelivr.net') && !primary.hasUpdate) {
+      const fallbackUrl = buildChannelEndpoints('github', '').appManifestUrl;
+      const fallback = await fetchOne(fallbackUrl);
+      if (fallback.hasUpdate || (fallback.status === 'up_to_date' && compareSemver(fallback.latestVersion, primary.latestVersion) > 0)) {
+        return fallback;
+      }
+      if (primary.status !== 'up_to_date' && fallback.status === 'up_to_date') {
+        return fallback;
+      }
     }
+    return primary;
   },
 
   async installAppUpdate(

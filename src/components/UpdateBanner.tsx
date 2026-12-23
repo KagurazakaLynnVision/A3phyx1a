@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 
@@ -13,13 +13,16 @@ export function isDirectInstallerUrl(url: string) {
 
 interface UpdateBannerProps {
   update: AppUpdateInfo;
+  autoStart?: boolean;
+  onAutoStartConsumed?: () => void;
   onDismiss: () => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
-export function UpdateBanner({ update, onDismiss, onToast }: UpdateBannerProps) {
+export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, onDismiss, onToast }: UpdateBannerProps) {
   const [progress, setProgress] = useState<UpdateProgressEvent | null>(null);
   const [busy, setBusy] = useState(false);
+  const autoStartedRef = useRef(false);
   const direct = isDirectInstallerUrl(update.downloadUrl);
 
   const handleInstall = async () => {
@@ -43,6 +46,13 @@ export function UpdateBanner({ update, onDismiss, onToast }: UpdateBannerProps) 
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!autoStart || autoStartedRef.current || !direct || busy) return;
+    autoStartedRef.current = true;
+    onAutoStartConsumed?.();
+    void handleInstall();
+  }, [autoStart, direct, busy]);
 
   const phaseText =
     progress?.phase === 'connecting'

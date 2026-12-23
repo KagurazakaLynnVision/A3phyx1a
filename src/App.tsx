@@ -103,6 +103,8 @@ export function App() {
   }, []);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
+  const [autoStartUpdate, setAutoStartUpdate] = useState(false);
   const [windowMaximized, setWindowMaximized] = useState(false);
 
   const useRoundedFrame = isTauri() && settings.transparentRoundedCorners !== false;
@@ -238,6 +240,29 @@ export function App() {
     saveSettings(next);
   };
 
+  const handleCheckAndDownloadUpdate = useCallback(async () => {
+    setCheckingAppUpdate(true);
+    try {
+      const info = await bridge.checkAppUpdate(settings.appUpdateUrl);
+      setAppUpdate(info);
+      if (info.hasUpdate) {
+        setUpdateBannerDismissed(false);
+        if (/^https:\/\/.+\.(exe|msi)(\?.*)?$/i.test(info.downloadUrl.trim())) {
+          setAutoStartUpdate(true);
+          pushToast(`发现新版本 v${info.latestVersion}，正在自动下载并校验 SHA-256…`, 'info');
+        } else {
+          pushToast(`发现新版本 v${info.latestVersion}，请点击顶部「前往下载」`, 'info');
+        }
+      } else if (info.status === 'up_to_date') {
+        pushToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
+      } else {
+        pushToast(info.error ?? '暂时无法连接到更新源，请稍后重试', 'warning');
+      }
+    } finally {
+      setCheckingAppUpdate(false);
+    }
+  }, [settings.appUpdateUrl, pushToast]);
+
   useEffect(() => {
     initDeathDouyinGlobal();
   }, []);
@@ -348,6 +373,9 @@ export function App() {
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenGuide={() => setShowGuide(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
+        onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
+        checkingAppUpdate={checkingAppUpdate}
+        latestAvailableVersion={appUpdate?.hasUpdate ? appUpdate.latestVersion : null}
         playerPresets={playerPresets}
         plan={plan}
         activePlayerId={activePlayerId}
@@ -419,6 +447,8 @@ export function App() {
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
             <UpdateBanner
               update={appUpdate}
+              autoStart={autoStartUpdate}
+              onAutoStartConsumed={() => setAutoStartUpdate(false)}
               onDismiss={() => setUpdateBannerDismissed(true)}
               onToast={pushToast}
             />

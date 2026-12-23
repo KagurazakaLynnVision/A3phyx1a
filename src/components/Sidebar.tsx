@@ -21,6 +21,7 @@ import {
   Grid3X3,
   HelpCircle,
   MessageSquareWarning,
+  RefreshCw,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
@@ -36,6 +37,9 @@ interface SidebarProps {
   onOpenChangelog: () => void;
   onOpenGuide?: () => void;
   onOpenFeedback?: () => void;
+  onCheckAndDownloadUpdate?: () => void;
+  checkingAppUpdate?: boolean;
+  latestAvailableVersion?: string | null;
   playerPresets: PlayerPresetProfile[];
   activePlayerId: string;
   plan: ReturnType<typeof getPlayerSwitchPlan>;
@@ -79,6 +83,9 @@ export function Sidebar({
   onOpenChangelog,
   onOpenGuide,
   onOpenFeedback,
+  onCheckAndDownloadUpdate,
+  checkingAppUpdate = false,
+  latestAvailableVersion = null,
   playerPresets,
   activePlayerId,
   plan,
@@ -269,6 +276,37 @@ export function Sidebar({
               <MessageSquareWarning className="h-4 w-4" />
               Bug / 建议反馈
             </span>
+          </button>
+        )}
+
+        {onCheckAndDownloadUpdate && (
+          <button
+            type="button"
+            disabled={checkingAppUpdate}
+            onClick={onCheckAndDownloadUpdate}
+            className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-65"
+            style={{
+              color: latestAvailableVersion ? 'var(--accent-text)' : 'var(--text-secondary)',
+              backgroundColor: latestAvailableVersion ? 'var(--accent-soft)' : 'transparent',
+            }}
+            title="检测最新正式版并自动下载校验安装包"
+          >
+            <span className="flex items-center gap-2.5">
+              <RefreshCw className={`h-4 w-4 ${checkingAppUpdate ? 'animate-spin' : ''}`} />
+              {checkingAppUpdate
+                ? '正在检测更新…'
+                : latestAvailableVersion
+                  ? `下载更新 v${latestAvailableVersion}`
+                  : '检测并自动更新'}
+            </span>
+            {latestAvailableVersion && !checkingAppUpdate && (
+              <span
+                className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-semibold"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                NEW
+              </span>
+            )}
           </button>
         )}
 
