@@ -134,14 +134,14 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
     <div className="space-y-5">
       <div
         role="note"
-        className="flex items-start gap-3 rounded-2xl border px-4 py-4"
-        style={{ backgroundColor: 'var(--warning-soft)', borderColor: 'var(--warning)', color: 'var(--warning)' }}
+        className="gemini-surface flex items-start gap-3 rounded-2xl border px-4 py-3.5"
+        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
       >
-        <Info className="h-5 w-5 shrink-0" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
         <div>
-          <h2 className="text-sm font-semibold">需在游戏内手动修改（本软件暂不支持自动写入手柄布局）</h2>
-          <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-            手柄按键布局与灵敏度 / ALC 不会由 ApexStudio 自动修改您的配置文件。请参考下方布局，前往游戏内「设置 → 手柄 → 按键配置」（或 Steam 控制器输入 / 手柄厂商驱动）手动调整。
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">需在游戏内手动修改（本软件暂不支持自动写入手柄布局）</h2>
+          <p className="mt-1 text-xs leading-relaxed">
+            手柄按键布局与灵敏度 / ALC 不会由小水怪实验室自动修改您的配置文件。请参考下方布局，前往游戏内「设置 → 手柄 → 按键配置」（或 Steam 控制器输入 / 手柄厂商驱动）手动调整。
           </p>
         </div>
       </div>

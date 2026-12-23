@@ -331,15 +331,17 @@ export function App() {
       <main className="app-scroll min-w-0 flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pl-4 lg:pr-10 lg:py-8 lg:pb-28">
         <div className="mx-auto max-w-5xl space-y-6">
           <div
-            className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2 text-[11.5px]"
+            className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]"
             style={{
-              backgroundColor: 'color-mix(in srgb, var(--bg-card) 88%, var(--warning-soft))',
-              borderColor: 'rgba(245, 158, 11, 0.25)',
-              color: 'var(--warning)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-secondary)',
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-current/15 px-2 py-0.5 font-mono text-[10px] font-semibold">
+              <span
+                className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
+              >
                 BETA
               </span>
               <span>

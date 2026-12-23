@@ -351,18 +351,18 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
 
       {/* In-game manual items notice */}
       <div
-        className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl border px-5 py-3.5 text-xs"
-        style={{ borderColor: 'var(--warning)', backgroundColor: 'var(--warning-soft)' }}
+        className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
-            style={{ backgroundColor: 'var(--bg-card)', color: 'var(--warning)' }}
+            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-medium"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
           >
             需游戏内手动确认
           </span>
-          <span style={{ color: 'var(--text-primary)' }}>
-            <strong>NVIDIA Reflex 低延迟</strong>（设置 → 视频）、<strong>色盲模式</strong>（设置 → 游戏玩法）与<strong>灵敏度</strong>无法通过 <code className="font-mono">videoconfig.txt</code> 修改，请进游戏内调整。
+          <span style={{ color: 'var(--text-secondary)' }}>
+            <strong style={{ color: 'var(--text-primary)' }}>NVIDIA Reflex 低延迟</strong>（设置 → 视频）、<strong style={{ color: 'var(--text-primary)' }}>色盲模式</strong>（设置 → 游戏玩法）与<strong style={{ color: 'var(--text-primary)' }}>灵敏度</strong>无法通过 <code className="font-mono">videoconfig.txt</code> 修改，请进游戏内调整。
           </span>
         </div>
       </div>
