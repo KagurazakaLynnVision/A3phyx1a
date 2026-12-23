@@ -570,8 +570,8 @@
         "date": "2023-02-14",
         "source": "小皮键位/画面/DPI 录播归档 (BV1Zv4y1s7SJ)",
         "sourceUrl": "https://www.bilibili.com/video/BV1Zv4y1s7SJ",
-        "summary": "11分20秒录播（UP：皮皮的直播日常），覆盖当时键位、画面与 DPI 灵敏度说明，具体数值请点击原视频核对。",
-        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+        "summary": "灵敏度 2.3（与 Liquipedia 400 DPI / 2.3 一致） / 1920×1080 16:9 / FOV 106 / 亮度 50% / Reflex 开启+强化 / 串流预算 2GB / 双线性 / 环境光遮蔽禁用 / 阴影低。主音量 10% / 音效 100% / 对话音乐 0%。鼠标中键互动 / E 标点 / G 大招 / 2 收枪 / 3 副武器 / 4 雷 / LALT 生存 / MOUSE4 治疗 / MOUSE5 近战 / X 表情 / N 检视。",
+        "note": "2023-08-27 Liquipedia 记录的 FOV 为 110。"
       },
       {
         "date": "2023-02-13",
@@ -586,7 +586,7 @@
       "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
-      "hasCustomKeybinds": false,
+      "hasCustomKeybinds": true,
       "hasNvidiaPreset": false
     },
     "manualInGame": [
@@ -600,13 +600,204 @@
         "category": "游戏内设置",
         "label": "鼠标灵敏度",
         "value": "2.3 (eDPI 920)",
-        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度"
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标灵敏度",
+        "note": "与 Liquipedia 400 DPI / 2.3 一致 (2023-02 视频)"
       },
       {
         "category": "游戏内设置",
         "label": "视野 (FOV)",
         "value": "110",
-        "pathHint": "设置 → 视频 → 视野范围"
+        "pathHint": "设置 → 视频 → 视野范围",
+        "note": "2023-08-27 Liquipedia"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标加速",
+        "value": "关闭",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标加速",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标反转",
+        "value": "关闭",
+        "pathHint": "设置 → 鼠标/键盘 → 鼠标反转",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "锁定光标到游戏窗口",
+        "value": "开启",
+        "pathHint": "设置 → 鼠标/键盘 → 锁定光标到游戏窗口",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "显示模式",
+        "value": "全屏",
+        "pathHint": "设置 → 视频 → 显示模式",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "宽高比",
+        "value": "16:9 (原始)",
+        "pathHint": "设置 → 视频 → 宽高比",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "分辨率",
+        "value": "1920×1080 (原始)",
+        "pathHint": "设置 → 视频 → 分辨率",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野 (FOV)",
+        "value": "106",
+        "pathHint": "设置 → 视频 → 视野 (FOV)",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "亮度",
+        "value": "50%",
+        "pathHint": "设置 → 视频 → 亮度",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "视野技能缩放",
+        "value": "启用",
+        "pathHint": "设置 → 视频 → 视野技能缩放",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "奔跑视角抖动",
+        "value": "最低",
+        "pathHint": "设置 → 视频 → 奔跑视角抖动",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "垂直同步",
+        "value": "禁用",
+        "pathHint": "设置 → 视频 → 垂直同步",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "NVIDIA Reflex",
+        "value": "开启+强化",
+        "pathHint": "设置 → 视频 → NVIDIA Reflex",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "自适应帧率目标",
+        "value": "0",
+        "pathHint": "设置 → 视频 → 自适应帧率目标",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "抗锯齿",
+        "value": "无",
+        "pathHint": "设置 → 视频 → 抗锯齿",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "纹理串流预算",
+        "value": "很低 (2GB VRAM)",
+        "pathHint": "设置 → 视频 → 纹理串流预算",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "纹理过滤",
+        "value": "双线性",
+        "pathHint": "设置 → 视频 → 纹理过滤",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "环境光遮蔽质量",
+        "value": "禁用",
+        "pathHint": "设置 → 视频 → 环境光遮蔽质量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "阳光阴影范围",
+        "value": "低",
+        "pathHint": "设置 → 视频 → 阳光阴影范围",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "阳光阴影细节",
+        "value": "低",
+        "pathHint": "设置 → 视频 → 阳光阴影细节",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "主音量",
+        "value": "10%",
+        "pathHint": "设置 → 音频 → 主音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "语音输入模式",
+        "value": "按键通话",
+        "pathHint": "设置 → 音频 → 语音输入模式",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "接收语音音量",
+        "value": "59%",
+        "pathHint": "设置 → 音频 → 接收语音音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "音效音量",
+        "value": "100%",
+        "pathHint": "设置 → 音频 → 音效音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "对话音量",
+        "value": "0%",
+        "pathHint": "设置 → 音频 → 对话音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "音乐音量",
+        "value": "0%",
+        "pathHint": "设置 → 音频 → 音乐音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "大厅音乐音量",
+        "value": "0%",
+        "pathHint": "设置 → 音频 → 大厅音乐音量",
+        "note": "(2023-02 视频)"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "背景声音",
+        "value": "开启",
+        "pathHint": "设置 → 音频 → 背景声音",
+        "note": "(2023-02 视频)"
       }
     ]
   },

@@ -281,8 +281,9 @@ export function getPlayerSwitchPlan(player?: PlayerPresetProfile) {
   const noname = player?.id === 'noname' && !player.isCustom;
   const video = VIDEO_PRESETS.find(p => p.id === auto?.videoPresetId && (p.id !== 'noname' || noname));
   const nvidia = noname && auto?.hasNvidiaPreset === true;
+  const keybindId = player?.id === 'pite174' && !player.isCustom ? 'pite174_2302' : player?.id;
   const preset = auto?.hasCustomKeybinds === true
-    ? loadAllKeybindPresets().find(p => p.id === player?.id && (p.id !== 'noname' || noname))
+    ? loadAllKeybindPresets().find(p => p.id === keybindId && (p.id !== 'noname' || noname))
     : undefined;
   const entries = Array.isArray(preset?.keybinds) ? buildKeybindPatchEntries(preset.keybinds) : [];
 
