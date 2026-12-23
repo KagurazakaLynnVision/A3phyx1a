@@ -15,6 +15,7 @@ public static class SummaryWindow {
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref Rect point);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h,int id,uint flags,uint key);
+  [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr h,int id);
   [DllImport("user32.dll")] static extern bool PeekMessage(out Message m,IntPtr h,uint a,uint b,uint remove);
   public static bool Pressed() { Message m; return PeekMessage(out m, IntPtr.Zero, 786, 786, 1); }
 }
@@ -33,6 +34,44 @@ public static class SummaryWindow {
   function Wait-WinRT($op,$type) {
     $task = $asTask.MakeGenericMethod($type).Invoke($null,@($op))
     $task.GetAwaiter().GetResult()
+  }
+  function Read-Summary($bmp,$stream) {
+    $soft = $random = $null
+    try {
+    $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
+    $stream.Position = 0
+    $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
+    $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+    $text = $result.Text -replace '\s',''
+    $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      return @{summary=$summary;lines=@($result.Lines | ForEach-Object { $_.Text })}
+    } finally {
+      if ($soft) { $soft.Dispose() }
+      if ($random) { $random.Dispose() }
+    }
+  }
+  if ($env:APEX_SUMMARY_TEST -eq '1') {
+    if (![SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)) { throw 'F9 unavailable' }
+    if (![SummaryWindow]::UnregisterHotKey([IntPtr]::Zero,1)) { throw 'F9 release failed' }
+    $bmp = [Drawing.Bitmap]::new(1200,450)
+    $graphics = [Drawing.Graphics]::FromImage($bmp)
+    $font = [Drawing.Font]::new('Arial',34)
+    $stream = [IO.MemoryStream]::new()
+    try {
+      $graphics.Clear([Drawing.Color]::White)
+      $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,35)
+      $ocr = Read-Summary $bmp $stream
+      if (!$ocr.summary) { throw 'Synthetic summary not detected' }
+      Write-Output 'SUMMARY_TEST_OK'
+      return
+    } finally {
+      $font.Dispose()
+      $graphics.Dispose()
+      $bmp.Dispose()
+      $stream.Dispose()
+    }
   }
   $parent = Get-Process -Id ([int]$env:APEX_PARENT)
   $hotkey = [SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)
@@ -58,29 +97,20 @@ public static class SummaryWindow {
     $bmp = [Drawing.Bitmap]::new($r.right,$r.bottom)
     $graphics = [Drawing.Graphics]::FromImage($bmp)
     $stream = [IO.MemoryStream]::new()
-    $random = $soft = $null
     try {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
       $graphics.CopyFromScreen($r.left,$r.top,0,0,$bmp.Size)
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
-      $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
-      $stream.Position = 0
-      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
-      $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
-      $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-      $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
-      $text = $result.Text -replace '\s',''
-      $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      $ocr = Read-Summary $bmp $stream
+      $summary = $ocr.summary
       if (!$manual -and !$summary) { continue }
       $now = [datetime]::UtcNow
       $repeat = ($now-$last).TotalSeconds -lt 45
       $last = $now
       if (!$manual -and $repeat) { continue }
-      $lines = @($result.Lines | ForEach-Object { $_.Text })
+      $lines = $ocr.lines
       Send-Result @{lines=$lines;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary}
     } finally {
-      if ($soft) { $soft.Dispose() }
-      if ($random) { $random.Dispose() }
       $stream.Dispose()
       $graphics.Dispose()
       $bmp.Dispose()

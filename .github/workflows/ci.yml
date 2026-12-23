@@ -30,3 +30,24 @@ jobs:
           done
       - run: python3 -m py_compile scripts/*.py
       - run: node --check worker/als-proxy.js
+      - run: node --experimental-strip-types --test scripts/test_summary.mjs scripts/test_directory.mjs
+
+  windows-check:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Check Windows desktop backend
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+      - name: Test Windows native OCR and F9 registration on synthetic data
+        shell: powershell
+        env:
+          APEX_SUMMARY_TEST: '1'
+        run: |
+          $script = Get-Content -Raw -Encoding UTF8 src-tauri/src/summary.ps1
+          $result = & ([scriptblock]::Create($script))
+          if ($result -notmatch 'SUMMARY_TEST_OK') { throw 'Windows summary test failed' }

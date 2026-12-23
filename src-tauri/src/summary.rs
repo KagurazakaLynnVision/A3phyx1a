@@ -40,6 +40,7 @@ pub fn start_summary(
         let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
         let mut child = Command::new("powershell.exe")
             .creation_flags(0x0800_0000)
+            .env_remove("APEX_SUMMARY_TEST")
             .env("APEX_PARENT", std::process::id().to_string())
             .env("APEX_AUTO", if automatic { "1" } else { "0" })
             .args(["-NoProfile", "-NonInteractive", "-Command", include_str!("summary.ps1")])
