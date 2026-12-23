@@ -9,7 +9,7 @@ export function BrandIcon({ className = 'h-9 w-9' }: BrandIconProps) {
       viewBox="0 0 256 256"
       fill="none"
       className={className}
-      aria-label="ApexStudio icon"
+      aria-label="小水怪实验室 icon"
     >
       <rect x="6" y="6" width="244" height="244" rx="56" fill="#0B0B0D" />
       <rect x="7" y="7" width="242" height="242" rx="55" stroke="rgba(255,255,255,0.16)" strokeWidth="2" />

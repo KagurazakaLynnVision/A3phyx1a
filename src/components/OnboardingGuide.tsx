@@ -45,7 +45,7 @@ export function OnboardingGuide({ onNavigate, onDismiss }: OnboardingGuideProps)
             快速上手
           </span>
           <span className="text-xs font-semibold text-[var(--text-primary)]">
-            3 步用好 ApexStudio（点任意卡片直达）
+            3 步用好小水怪实验室（点任意卡片直达）
           </span>
         </div>
         <button

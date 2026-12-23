@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "ApexStudio",
+  "productName": "小水怪实验室",
   "version": "0.1.4",
   "identifier": "com.apexstudio.app",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "ApexStudio · 开源画质与战绩助手",
+        "title": "小水怪实验室 · Apex 画质与战绩助手",
         "width": 1240,
         "height": 820,
         "minWidth": 960,

@@ -45,12 +45,12 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
-  { id: 'vkg', label: 'VKG 翡翠绿 · 默认', color: '#04ec90' },
+  { id: 'mono', label: 'Apple 石墨黑白 · 默认', color: '#1d1d1f' },
+  { id: 'blue', label: 'Apple 系统蓝', color: '#0071e3' },
+  { id: 'vkg', label: 'VKG 翡翠绿', color: '#04ec90' },
   { id: 'crimson', label: 'Apex 绯红', color: '#fa2d48' },
-  { id: 'mono', label: '极简黑白灰', color: '#71717a' },
   { id: 'amber', label: '暖琥珀金', color: '#d97706' },
   { id: 'emerald', label: '翡翠松绿', color: '#10b981' },
-  { id: 'blue', label: '经典天蓝', color: '#1a73e8' },
 ];
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [

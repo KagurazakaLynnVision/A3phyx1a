@@ -115,7 +115,7 @@ export function Sidebar({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-[15px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              ApexStudio
+              小水怪实验室
             </span>
             <span
               className="rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold"

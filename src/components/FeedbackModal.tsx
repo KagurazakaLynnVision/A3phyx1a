@@ -36,7 +36,7 @@ export function FeedbackModal({ open, onClose, activeTab, resolvedTheme, onToast
   };
 
   const envSnippet = [
-    `ApexStudio 版本：v${APP_VERSION}-beta`,
+    `小水怪实验室 版本：v${APP_VERSION}-beta`,
     `运行环境：${isTauri() ? 'Windows 桌面端' : '网页预览'}`,
     `当前页面：${activeTab}`,
     `主题模式：${resolvedTheme === 'dark' ? '深色' : '浅色'}`,
@@ -105,7 +105,7 @@ export function FeedbackModal({ open, onClose, activeTab, resolvedTheme, onToast
                 <Copy className="h-3.5 w-3.5" />
               </button>
               <a
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[ApexStudio v${APP_VERSION}] 反馈与建议`)}`}
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[小水怪实验室 v${APP_VERSION}] 反馈与建议`)}`}
                 className="liquid-glass-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-medium"
                 title="打开邮件客户端"
               >

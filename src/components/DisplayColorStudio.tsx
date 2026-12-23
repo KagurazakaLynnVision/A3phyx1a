@@ -320,9 +320,9 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
       </div>
       {(error || status?.lastError) && <p role="alert" className="mt-2 text-[var(--danger)]">{error || status?.lastError}</p>}
       <div className="mt-3 space-y-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-        <p>零注入：Windows 原生 GDI SetDeviceGammaRamp 调整整个桌面色彩，仅检测进程名，不读写游戏内存。无法保证 EA Javelin 零风险。自动模式下退出 Apex 或正常关闭 ApexStudio 时尝试还原。</p>
+        <p>零注入：Windows 原生 GDI SetDeviceGammaRamp 调整整个桌面色彩，仅检测进程名，不读写游戏内存。无法保证 EA Javelin 零风险。自动模式下退出 Apex 或正常关闭小水怪实验室时尝试还原。</p>
         <p>GDI 伽马表可调整 Gamma、RGB 色温和亮度 / 对比度曲线，近似模拟黑平衡。饱和度和锐利度仅供预览，可配合 N 卡数字振动和显示器 OSD 调整。GDI 无法完整复刻数字振动、硬件锐化或 DyAc+ 动态清晰度。</p>
-        <p>自动模式在 ApexStudio 运行期间生效。游戏运行时调色会同步到整个桌面，已应用时请先还原再对比原图。</p>
+        <p>自动模式在小水怪实验室运行期间生效。游戏运行时调色会同步到整个桌面，已应用时请先还原再对比原图。</p>
       </div>
     </div>
   );

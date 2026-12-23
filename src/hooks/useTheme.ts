@@ -4,7 +4,7 @@ export type ThemeMode = 'auto' | 'system' | 'light' | 'dark';
 
 export type AccentTheme = 'vkg' | 'crimson' | 'mono' | 'amber' | 'emerald' | 'blue';
 
-const ACCENT_KEY = 'apex-studio-accent-theme-v2';
+const ACCENT_KEY = 'apex-studio-accent-theme-v3';
 const STORAGE_KEY = 'apex-studio-theme-mode';
 
 function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
@@ -24,7 +24,7 @@ export function useTheme() {
 
   const [accent, setAccent] = useState<AccentTheme>(() => {
     const saved = localStorage.getItem(ACCENT_KEY) as AccentTheme | null;
-    return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue'].includes(saved) ? saved : 'vkg';
+    return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue'].includes(saved) ? saved : 'mono';
   });
 
   useEffect(() => {
