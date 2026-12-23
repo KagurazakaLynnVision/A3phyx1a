@@ -298,7 +298,7 @@ export function Sidebar({
           >
             v{APP_VERSION}-beta
           </button>{' '}
-          · MIT 开源 · 零内存注入
+          · MIT 开源 · AI 辅助开发
         </div>
       </div>
     </aside>

@@ -563,6 +563,9 @@ export function SettingsModal({
                 </a>{' '}
                 · GitHub Issues。
               </p>
+              <p className="mt-1 opacity-80">
+                AI 协作声明：本项目开发、界面优化与文档整理过程中使用了 AI 辅助工具（<strong>Gemini</strong> 与 <strong>Astra / gpt-6.3-astra</strong>）；全部源码与变更记录已在 GitHub 公开，可随时核查与反馈。
+              </p>
               <p className="mt-1 font-medium text-[var(--warning)]">
                 官方免费声明：本软件官方原版永久免费开源（MIT 协议允许在保留版权声明前提下二次分发），若有人将官方原版冒充付费渠道出售给您，请立即退款！
               </p>
