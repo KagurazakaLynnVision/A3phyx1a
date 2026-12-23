@@ -1,0 +1,27 @@
+.schulte { --green: #00653d; color: var(--text-primary); }
+.dark .schulte { --green: #34f5a7; }
+.schulte :is(p, dt) { color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
+.schulte dd { font-size: 20px; font-weight: 650; }
+.schulte button:enabled { cursor: pointer; }
+.schulte [role="group"] button { padding: 7px 13px; border-radius: 999px; }
+.schulte [aria-pressed="true"] { color: var(--green); }
+.schulte-board { width: min(100%, clamp(310px, 100vh - 365px, 560px)); container-type: inline-size; }
+.schulte-cell {
+  border-radius: clamp(8px, 3cqw, 18px);
+  font-size: clamp(16px, 6cqw, 34px);
+  background: linear-gradient(145deg, #ffffff12, transparent) var(--surface);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px var(--rim), 0 2px 5px #0715280d;
+  touch-action: manipulation;
+  transition: opacity 180ms;
+}
+.schulte-cell:enabled:hover { border-color: #00b86b; }
+.schulte-cell[data-dim="true"] { opacity: .36; transition-delay: 120ms; }
+.schulte-switch { width: 28px; padding: 2px; border-radius: 18px; background: var(--border-strong); }
+.schulte-switch::after {
+  content: ''; display: block; width: 14px; height: 14px;
+  background: white; box-shadow: 0 1px 3px #0003; border-radius: 50%; transition: transform 150ms;
+}
+[aria-checked="true"] .schulte-switch { background: #00b86b; }
+[aria-checked="true"] .schulte-switch::after { transform: translateX(10px); }
+.game-mode .schulte-cell { box-shadow: none; background-image: none; transition: none; }

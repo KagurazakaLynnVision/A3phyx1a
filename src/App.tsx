@@ -18,6 +18,7 @@ const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabaseP
 const MatchesPage = loadView(async () => (await import('./pages/MatchesPage')).MatchesPage);
 const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage')).NewsMetaPage);
 const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
+const SchulteGridPage = loadView(async () => (await import('./pages/SchulteGridPage')).SchulteGridPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
 
@@ -369,6 +370,7 @@ export function App() {
             {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
             {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
             {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
+            {activeTab === 'warmup' && <SchulteGridPage />}
             {activeTab === 'stats' && (
               <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
             )}

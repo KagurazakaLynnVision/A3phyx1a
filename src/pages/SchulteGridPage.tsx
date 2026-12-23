@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react';
+import { Crosshair, History, RotateCcw, Trophy } from 'lucide-react';
+import './SchulteGridPage.css';
+
+const storageKey = 'apex-studio-schulte-v1';
+const sizes = [3, 4, 5, 6];
+const options = { center: '中心准星点', fade: '已点淡化', color: '色彩干扰' };
+type Score = { size: number; reverse: boolean; ms: number; misses: number };
+type Records = { best: Record<string, number>; recent: Score[] };
+const empty: Records = { best: {}, recent: [] };
+
+function readRecords(): Records {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (data?.best && Array.isArray(data.recent)) {
+      return {
+        best: Object.fromEntries(Object.entries<number>(data.best).filter(([, ms]) => Number.isFinite(ms) && ms >= 0)),
+        recent: data.recent.filter((s: Score) => s && sizes.includes(s.size) && typeof s.reverse === 'boolean'
+          && Number.isFinite(s.ms) && Number.isInteger(s.misses)).slice(0, 10),
+      };
+    }
+  } catch { /* Storage may be unavailable. */ }
+  return empty;
+}
+
+function shuffle(size: number) {
+  const cells = Array.from({ length: size ** 2 }, (_, i) => i + 1);
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+  return cells;
+}
+
+const time = (ms: number) => (ms / 1000).toFixed(2).padStart(5, '0') + 's';
+const tier = (ms: number) => ms <= 15000 ? '猎杀级' : ms <= 22000 ? '大师级' : ms <= 30000 ? '钻石级' : '热身中';
+
+function Timer({ start, final }: { start: number | null; final?: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (start === null || final !== undefined) return;
+    let frame: number;
+    function tick() {
+      setElapsed(performance.now() - start!);
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [start, final]);
+  return <>{time(final ?? (start === null ? 0 : elapsed))}</>;
+}
+
+function newRound(size: number) {
+  return { cells: shuffle(size), hits: 0, misses: 0, start: null as number | null,
+    result: null as { ms: number; pb: boolean } | null };
+}
+
+export function SchulteGridPage() {
+  const [size, setSize] = useState(5);
+  const [reverse, setReverse] = useState(false);
+  const [settings, setSettings] = useState({ center: true, fade: true, color: false });
+  const [round, setRound] = useState(() => newRound(5));
+  const [records, setRecords] = useState(readRecords);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { cells, hits, misses, start, result } = round;
+  const total = size ** 2;
+  const target = reverse ? total - hits : hits + 1;
+  const mode = size + (reverse ? '-desc' : '-asc');
+  const best = records.best[mode];
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'r' || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
+      setRound(newRound(size));
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [size]);
+
+  function save(next: Records) {
+    setRecords(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setSaveFailed(false);
+    } catch { setSaveFailed(true); }
+  }
+
+  function pick(value: number, button: HTMLButtonElement) {
+    if (result) return;
+    const now = performance.now();
+    const correct = value === target;
+    const shake = !correct && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    button.getAnimations().forEach(animation => animation.cancel());
+    button.animate([
+      { boxShadow: 'inset 0 0 0 3px ' + (correct ? '#00ce79' : '#ff4655') },
+      { transform: shake ? 'translateX(-3px)' : 'none' },
+      { transform: shake ? 'translateX(3px)' : 'none' },
+      { transform: 'none', boxShadow: 'inset 0 0 0 0 transparent' },
+    ], 250);
+    if (!correct) {
+      setRound({ ...round, misses: misses + 1 });
+      return;
+    }
+    const next = { ...round, start: start ?? now, hits: hits + 1 };
+    if (next.hits === total) {
+      const ms = now - next.start;
+      const pb = best === undefined || ms < best;
+      next.result = { ms, pb };
+      save({
+        best: pb ? { ...records.best, [mode]: ms } : records.best,
+        recent: [{ size, reverse, ms, misses }, ...records.recent].slice(0, 10),
+      });
+    }
+    setRound(next);
+  }
+
+  return (
+    <section className="schulte mx-auto max-w-5xl space-y-4 text-sm tabular-nums">
+      <header className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <Crosshair className="text-[var(--green)]" size={28} />
+          <div><h1 className="text-xl font-bold">舒尔特方格</h1><p>赛前视域与手眼热身</p></div>
+        </div>
+        <button className="liquid-glass-btn flex items-center gap-2 rounded-full px-4 py-2" onClick={() => setRound(newRound(size))}>
+          <RotateCcw size={15} />重新洗牌<kbd className="hidden rounded border border-[var(--border-strong)] px-1 text-xs sm:block">R</kbd>
+        </button>
+      </header>
+      <div className="flex flex-wrap gap-3 text-xs font-semibold">
+        <div role="group" aria-label="方格大小" className="liquid-glass-segment flex rounded-full p-1">
+          {sizes.map(n => <button key={n} aria-pressed={size === n} className={size === n ? 'liquid-glass-lens' : ''}
+            onClick={() => { if (size !== n) { setSize(n); setRound(newRound(n)); } }}>{n}×{n}</button>)}
+        </div>
+        <div role="group" aria-label="方向" className="liquid-glass-segment flex rounded-full p-1">
+          {[false, true].map(desc => <button key={String(desc)} aria-pressed={reverse === desc}
+            className={reverse === desc ? 'liquid-glass-lens' : ''}
+            onClick={() => { if (reverse !== desc) { setReverse(desc); setRound(newRound(size)); } }}>
+            {desc ? `倒序 ${total} → 1` : `正序 1 → ${total}`}
+          </button>)}
+        </div>
+      </div>
+      <div className="grid items-start gap-4 md:grid-cols-[1fr_260px]">
+        <div className="gemini-surface rounded-3xl p-4">
+          <div className="mb-4 flex items-center justify-between text-xs">
+            <span>{result ? '热身完成' : start === null ? `点击 ${target} 开始计时` : `下一个目标 · ${target}`}</span>
+            <div className="mx-4 h-1 flex-1 overflow-hidden rounded-full bg-[var(--recess)]">
+              <div className="h-full bg-[#00c677]" style={{ width: hits / total * 100 + '%' }} />
+            </div>{hits} / {total}
+          </div>
+          <div className="schulte-board relative mx-auto grid aspect-square select-none gap-1.5 sm:gap-2"
+            style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+            {cells.map(value => (
+              <button key={value} disabled={!!result}
+                className="schulte-cell font-semibold"
+                data-dim={settings.fade && (reverse ? value > target : value < target)}
+                style={{ backgroundColor: settings.color ? `hsl(${value * 137.5} 82% 60% / 19%)` : undefined }}
+                onClick={event => pick(value, event.currentTarget)}>{value}</button>
+            ))}
+            {settings.center && !result && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/80 ring-2 ring-white/60" />}
+            {result && <div role="status" className="gemini-surface absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl !bg-[var(--bg-card)]">
+              <div className="flex items-center gap-2 font-bold text-[var(--green)]">
+                <Trophy size={19} />{size === 5 ? tier(result.ms) : '热身完成'}{result.pb && ' · 新纪录'}
+              </div>
+              <strong className="text-4xl">{time(result.ms)}</strong>
+              <p>误点 {misses} 次 · 准确率 {(100 * total / (total + misses)).toFixed(1)}%</p>
+              <button className="liquid-glass-btn-primary rounded-full px-6 py-2 font-bold" onClick={() => setRound(newRound(size))}>再来一局</button>
+            </div>}
+          </div>
+          <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs">
+            {(Object.keys(options) as Array<keyof typeof options>).map(key => (
+              <button key={key} role="switch" aria-checked={settings[key]} className="flex items-center gap-1.5"
+                onClick={() => setSettings({ ...settings, [key]: !settings[key] })}>
+                <span className="schulte-switch" />{options[key]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <aside className="space-y-4">
+          <dl className="gemini-surface grid grid-cols-2 gap-y-4 rounded-3xl p-5">
+            <div><dt>当前目标</dt><dd className="text-[var(--green)]">{result ? '完成' : target}</dd></div>
+            <div><dt>实时用时</dt><dd><Timer start={start} final={result?.ms} /></dd></div>
+            <div><dt>误点次数</dt><dd>{misses}</dd></div>
+            <div><dt>当前模式 PB</dt><dd>{best === undefined ? '—' : time(best)}</dd></div>
+          </dl>
+          <div className="gemini-surface rounded-3xl p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-semibold"><History size={16} />最近成绩</h2>
+              <button disabled={!records.recent.length} className="text-xs disabled:opacity-50"
+                onClick={() => { if (window.confirm('清空最近成绩和所有模式的个人纪录？')) save(empty); }}>清空记录</button>
+            </div>
+            {saveFailed && <p role="alert">无法保存到本地，成绩仅在本页有效。</p>}
+            <ol className="mt-3 max-h-44 overflow-auto text-xs">
+              {records.recent.map((s, i) => <li key={i} className="flex justify-between border-t border-[var(--border-subtle)] py-2">
+                <span>{s.size}×{s.size} {s.reverse ? '倒序' : '正序'}</span><span>误点 {s.misses}</span><b>{time(s.ms)}</b>
+              </li>)}
+            </ol>
+            {!records.recent.length && <p>完成首局后，成绩会显示在这里。</p>}
+          </div>
+          <div className="gemini-surface rounded-3xl p-5">
+            <h2 className="mb-2 font-semibold">FPS 视域热身</h2>
+            <p>盯住中心红点，用余光寻找下一个数字。开排位前打 2–3 局，先求点准，再提速。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}

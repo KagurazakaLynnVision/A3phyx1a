@@ -18,13 +18,14 @@ import {
   Trophy,
   Newspaper,
   Server,
+  Grid3X3,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5' | 'warmup';
 
 interface SidebarProps {
   active: NavTab;
@@ -59,6 +60,7 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
       { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
       { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
       { id: 'r5', label: 'R5 社区服', desc: '下载引导与低光影配置', icon: Server },
+      { id: 'warmup', label: '舒尔特方格', desc: '赛前视域与手眼热身', icon: Grid3X3 },
       { id: 'prodb', label: '选手数据库', desc: 'ALGS 名单、百科与直播间', icon: Database },
       { id: 'matches', label: '赛场积分表', desc: 'ALGS 官方赛果', icon: Trophy },
       { id: 'news', label: '武器榜与资讯', desc: '武器、传奇与海外更新', icon: Newspaper },
