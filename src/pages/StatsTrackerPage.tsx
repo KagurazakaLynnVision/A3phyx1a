@@ -1,6 +1,7 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
 import { HeirloomCounterCard } from "../components/HeirloomCounterCard";
-import { useEffect, useRef, useState } from 'react';
+import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
 import { lazy, Suspense } from 'react';
 import {
@@ -72,6 +73,29 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
     ?? (trackerStatus.uid && trackerStatus.uid === trackerTargetUid ? trackerStatus : savedPlayers[0]);
   const historyPlatform = historyPlayer?.platform;
   const historyUid = historyPlayer?.uid;
+  const accountKey = historyUid ? `${historyPlatform}:${historyUid}` : '';
+  const [squadStore, setSquadStore] = useState<SquadStore>(() => loadSquadStore(accountKey));
+
+  useEffect(() => {
+    setSquadStore(loadSquadStore(accountKey));
+  }, [accountKey]);
+
+  const updateSquadStore = useCallback((next: SquadStore) => {
+    setSquadStore(next);
+    saveSquadStore(next, accountKey);
+  }, [accountKey]);
+
+  const toggleMatchTeammate = (matchId: number, friendName: string) => {
+    const key = String(matchId);
+    const current = squadStore.matchTags[key] ?? [];
+    const nextList = current.includes(friendName)
+      ? current.filter(n => n !== friendName)
+      : [...current, friendName].slice(-2);
+    const nextTags = { ...squadStore.matchTags };
+    if (nextList.length > 0) nextTags[key] = nextList;
+    else delete nextTags[key];
+    updateSquadStore({ ...squadStore, matchTags: nextTags });
+  };
   const [autoCapture, setAutoCapture] = useState(() => localStorage.getItem('apex-auto-capture') === 'true');
   const [viewer, setViewer] = useState<{ match: MatchRecord; url: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -799,6 +823,12 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         )}
       </div>
 
+      <TeammateImpactCard
+        history={history}
+        store={squadStore}
+        onChangeStore={updateSquadStore}
+      />
+
       {viewer && (
         <dialog ref={dialog} role="dialog" aria-modal="true" aria-label="对局结算图"
           onClose={() => setViewer(null)}
@@ -848,12 +878,13 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                 <th className="px-4 py-2.5 font-medium">变动</th>
                 <th className="px-4 py-2.5 font-medium">结算 RP</th>
                 <th className="px-5 py-2.5 font-medium">击杀 / 伤害增量</th>
+                <th className="px-4 py-2.5 font-medium">同排好友</th>
                 <th className="px-4 py-2.5 font-medium">截图</th>
               </tr>
             </thead>
             <tbody>
               {selectedDate && !rows.length && (
-                <tr><td colSpan={7} className="p-5 text-center text-[var(--text-muted)]">{selectedDate} 暂无对局记录</td></tr>
+                <tr><td colSpan={8} className="p-5 text-center text-[var(--text-muted)]">{selectedDate} 暂无对局记录</td></tr>
               )}
               {rows.map((m) => (
                 <tr key={m.id} className="border-t" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
@@ -868,6 +899,31 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                   </td>
                   <td className="px-5 py-2.5 font-mono">
                     {m.killsDelta ?? '--'} / {m.damageDelta ?? '--'}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {squadStore.friends.length === 0 ? (
+                      <span className="text-[11px] text-[var(--text-muted)]">先在上方加好友</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {squadStore.friends.map(name => {
+                          const tagged = (squadStore.matchTags[String(m.id)] ?? []).includes(name);
+                          return (
+                            <button
+                              key={name}
+                              type="button"
+                              onClick={() => toggleMatchTeammate(m.id, name)}
+                              className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] transition-colors ${
+                                tagged
+                                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-text)]'
+                                  : 'bg-black/5 text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:bg-white/10'
+                              }`}
+                            >
+                              {tagged ? `✓ ${name}` : name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5">
                     {m.screenshotPath && (
