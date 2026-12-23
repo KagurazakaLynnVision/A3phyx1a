@@ -67,7 +67,7 @@ export const M10S_DISPLAY_TIP = {
 };
 
 export const ZOWIE_QQ_DISPLAY_TIP = {
-  title: 'Apex-QQ · ZOWIE XL2566K 画面参数参考',
+  title: 'Apex-QQ · ZOWIE XL2566K 历史画面参数参考（2024-10 视频期）',
   note: '仅参考 · 不支持一键导入，需在卓威显示器 OSD 或 XL Setting to Share 中手动对照设置',
   items: [
     '显示器型号：ZOWIE XL2566K（360Hz）',
