@@ -12,6 +12,9 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
+  Eye,
+  EyeOff,
+  ClipboardPaste,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
@@ -79,6 +82,7 @@ export function SettingsModal({
   onImportPlayerPreset,
 }: SettingsModalProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
+  const [showAlsKey, setShowAlsKey] = useState(false);
   const [checkingApp, setCheckingApp] = useState(false);
   const [syncingData, setSyncingData] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
@@ -321,25 +325,72 @@ export function SettingsModal({
 
             {/* ALS API settings */}
             <section className="mb-6 space-y-3">
-              <h3 className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                Apex Legends Status API（可选填）
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                  Apex Legends Status API（查战绩与自动追分必填）
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => bridge.openExternalUrl('https://portal.apexlegendsapi.com/')}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--accent-text)' }}
+                >
+                  免费获取 Key（portal.apexlegendsapi.com）
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              </div>
               <div>
                 <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                  个人 ALS API Key（用于高频查战绩与后台自动追分）
+                  个人 ALS API Key（仅存本机；用 Discord 或邮箱免费申请，勿填 Steam64 ID）
                 </label>
-                <input
-                  type="password"
-                  value={draft.alsApiKey}
-                  onChange={(e) => setDraft({ ...draft, alsApiKey: e.target.value })}
-                  placeholder="在 api.mozambiquehe.re 免费申请（留空则使用演示数据）"
-                  className="w-full rounded-xl border px-3 py-2 text-xs outline-none transition-colors focus:border-[var(--accent)]"
-                  style={{
-                    backgroundColor: 'var(--bg-input)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type={showAlsKey ? 'text' : 'password'}
+                      value={draft.alsApiKey}
+                      onChange={(e) => setDraft({ ...draft, alsApiKey: e.target.value })}
+                      placeholder="粘贴 portal.apexlegendsapi.com 复制的免费 Key（留空无法查实时战绩）"
+                      className="w-full rounded-xl border py-2 pl-3 pr-9 font-mono text-xs outline-none transition-colors focus:border-[var(--accent)]"
+                      style={{
+                        backgroundColor: 'var(--bg-input)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAlsKey((v) => !v)}
+                      title={showAlsKey ? '隐藏 Key' : '显示 Key'}
+                      aria-label={showAlsKey ? '隐藏 Key' : '显示 Key'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 hover:bg-[var(--bg-hover)]"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {showAlsKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.readText()
+                        .then((txt) => {
+                          const cleaned = txt.trim().replace(/^['"]|['"]$/g, '').trim();
+                          if (cleaned) {
+                            setDraft((prev) => ({ ...prev, alsApiKey: cleaned }));
+                            onToast('已粘贴 Key（点「保存设置」生效）', 'info');
+                          }
+                        })
+                        .catch(() => onToast('无法读取剪贴板，请手动 Ctrl+V 粘贴', 'info'));
+                    }}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-2 text-xs hover:bg-[var(--bg-hover)]"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                  >
+                    <ClipboardPaste className="h-3.5 w-3.5" />
+                    粘贴
+                  </button>
+                </div>
+                <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  想一键测试 Key 是否连通或查看 401/429 常见报错自查，可前往「战绩与追分」页面顶部直接测试。
+                </p>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>

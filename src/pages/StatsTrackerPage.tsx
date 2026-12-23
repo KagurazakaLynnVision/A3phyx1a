@@ -1,4 +1,5 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
+import { AlsApiKeyGuide } from "../components/AlsApiKeyGuide";
 import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
@@ -48,6 +49,7 @@ interface StatsTrackerPageProps {
 
 export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, accent, onToast }: StatsTrackerPageProps) {
   const [query, setQuery] = useState('');
+  const [showKeyGuide, setShowKeyGuide] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState(settings.alsApiKey);
   useEffect(() => {
     setApiKeyDraft(settings.alsApiKey);
@@ -255,15 +257,17 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
     return () => window.clearInterval(timer);
   }, [historyPlatform, historyUid]);
 
-  const handleSaveInlineKey = () => {
-    const clean = apiKeyDraft.trim();
+  const handleSaveInlineKey = (cleanKey?: string) => {
+    const clean = (cleanKey ?? apiKeyDraft).trim();
     if (!clean) {
       onToast('请先粘贴从 portal.apexlegendsapi.com 免费获取的 API Key', 'warning');
       return;
     }
     const next = { ...settings, alsApiKey: clean };
     onSaveSettings?.(next);
-    onToast('已保存 ALS API Key！现在可以直接查询实时战绩了', 'success');
+    if (!cleanKey) {
+      onToast('已保存 ALS API Key！现在可以直接查询实时战绩了', 'success');
+    }
     if (query.trim()) {
       void (async () => {
         setSearching(true);
@@ -481,55 +485,52 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
               type="button"
               onClick={handleToggleAutoTracker}
               disabled={trackerBusy}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-              style={{ backgroundColor: trackerStatus.active ? 'var(--danger)' : 'var(--accent)' }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{
+                backgroundColor: trackerStatus.active ? 'var(--danger)' : 'var(--accent)',
+                color: trackerStatus.active ? '#fff' : 'var(--accent-fg)',
+              }}
             >
               {trackerStatus.active ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               {trackerStatus.active ? '停止追分' : '开启自动追分'}
             </button>
           </div>
         </div>
-        {!settings.alsApiKey.trim() && (
-          <div
-            className="mt-3 rounded-2xl border p-3.5 text-xs"
-            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                还差一步：填入免费 ALS API Key 才能查实时战绩
+        {!settings.alsApiKey.trim() || showKeyGuide ? (
+          <div className="mt-3 space-y-2">
+            <AlsApiKeyGuide
+              settings={settings}
+              onSaveKey={(clean) => handleSaveInlineKey(clean)}
+              onToast={onToast}
+              saveLabel={query.trim() ? '保存验证并查询' : '保存并测试连通'}
+            />
+            {settings.alsApiKey.trim() && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowKeyGuide(false)}
+                  className="cursor-pointer text-[11px] hover:underline"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  收起 Key 设置
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => bridge.openExternalUrl('https://portal.apexlegendsapi.com/')}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-              >
-                免费获取 API Key（官网 1 分钟申请）
-                <ExternalLink className="h-3 w-3" />
-              </button>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              ApexLegendsStatus 网页端可直接免 Key 浏览，但第三方软件调用其 API 接口必须带你自己的免费 Key（留空时无法查询实时 RP）。
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <input
-                type="password"
-                value={apiKeyDraft}
-                onChange={(e) => setApiKeyDraft(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSaveInlineKey()}
-                placeholder="粘贴你的 ALS API Key（仅保存在本机，不上传）"
-                className="min-w-[220px] flex-1 rounded-xl border px-3 py-1.5 font-mono text-xs outline-none focus:border-[var(--accent)]"
-                style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-              />
-              <button
-                type="button"
-                onClick={handleSaveInlineKey}
-                className="cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                保存 Key{query.trim() ? ' 并查询' : ''}
-              </button>
-            </div>
+            )}
+          </div>
+        ) : (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <span className="inline-flex items-center gap-1.5">
+              <KeyRound className="h-3 w-3" style={{ color: 'var(--success)' }} />
+              已配置 ALS API Key（仅保存在本机）
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowKeyGuide(true)}
+              className="cursor-pointer font-medium hover:underline"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              测试连通 / 更换 Key
+            </button>
           </div>
         )}
       </div>
@@ -564,8 +565,8 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
             type="button"
             onClick={() => handleSearch()}
             disabled={searching}
-            className="cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {searching ? '查询中…' : '搜索玩家'}
           </button>

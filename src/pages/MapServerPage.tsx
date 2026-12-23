@@ -46,7 +46,12 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
       setServers(res.servers);
       setIsLive(res.live);
       if (manual) {
-        onToast(res.live ? '已从 ALS 接口刷新实时数据' : '未配置 ALS Key/代理，当前展示演示数据', res.live ? 'success' : 'info');
+        onToast(
+          res.live
+            ? '已从 ALS 接口刷新实时数据'
+            : '未配置 ALS Key（请去 portal.apexlegendsapi.com 免费获取并填入「战绩与追分」或「设置」）',
+          res.live ? 'success' : 'info',
+        );
       }
     } finally {
       if (request === requestId.current) setLoading(false);
