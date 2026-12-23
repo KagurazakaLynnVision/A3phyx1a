@@ -93,9 +93,19 @@ export function R5CommunityPage({ onToast }: Props) {
             查看完整配置原文 [4] <ExternalLink className="inline" size={14} />
           </a>
         </p>
+        <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
+          <div className="font-semibold text-[var(--text-primary)]">原理与必看说明（为什么必须填灵敏度 & 怎么开启橡皮泥画质）</div>
+          <p>
+            • <strong>为什么必须填自己的灵敏度：</strong>R5 启用「橡皮泥 / 简洁低光影画质」的原理，是把画质命令写进默认键鼠配置 <code>config_default_pc.cfg</code>，再通过游戏内重置键鼠重新加载。由于重置键鼠会同步覆盖你的灵敏度与按键，所以必须先在这里填入<strong>你自己的鼠标灵敏度</strong>（并把官服键位粘贴进该文件），否则一按重置手感就全乱了。
+          </p>
+          <p>
+            • <strong>进社区服如何启用橡皮泥画质：</strong>进入 R5 社区服后，打开游戏内<strong>「设置 → 鼠标/键盘」</strong>并点击<strong>「重置键鼠设置（恢复默认）」</strong>即可立即生效低光影橡皮泥画质。
+            <strong className="text-[var(--warning)]"> 注意：是重置「键鼠设置」，不是重置「画面/视频设置」！</strong>
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="mr-auto flex flex-wrap items-center gap-2">鼠标灵敏度
-            <input className={field + ' w-40'} inputMode="decimal" placeholder="选填" value={sensitivity}
+            <input className={field + ' w-40'} inputMode="decimal" placeholder="填入你的游戏内灵敏度" value={sensitivity}
               aria-invalid={invalid} onChange={e => setSensitivity(e.target.value)} />
           </label>
           <button className={action} disabled={invalid} onClick={() => copy(snippet)}><Copy size={15} />复制片段</button>
@@ -104,9 +114,9 @@ export function R5CommunityPage({ onToast }: Props) {
         {invalid && <p role="alert" className="text-[var(--warning)]">请输入整数或小数，留空可保留占位符。</p>}
         <pre className={preview}><code>{snippet}</code></pre>
         <ol className="list-decimal space-y-2 pl-5 break-words">
-          <li>在 R5 启动器的右键菜单或设置中选择 Open Directory → 找到 config_default_pc.cfg。只编辑 R5 目录下的文件。</li>
-          <li>将片段中的「你的灵敏度」替换为自己的数值。从官服 <code className="break-all">{String.raw`Saved Games\Respawn\Apex\local\settings.cfg`}</code> 复制键位绑定，粘贴到 R5 文件中注释标明的位置。请勿修改官服文件。</li>
-          <li>进入服务器和每回合开始时，如需同步设置，可按需重置或确认键鼠设置。</li>
+          <li>在 R5 启动器的右键菜单或设置中选择 Open Directory → 找到 <code>config_default_pc.cfg</code>。只编辑 R5 目录下的文件。</li>
+          <li>在上方填入自己的鼠标灵敏度（替换片段中的「你的灵敏度」），并从官服 <code className="break-all">{String.raw`Saved Games\Respawn\Apex\local\settings.cfg`}</code> 复制键位绑定，粘贴到 R5 文件中注释标明的位置。请勿修改官服文件。</li>
+          <li>进入 R5 社区服（及每回合/换图后若画质恢复默认）时，打开游戏设置 → <strong>鼠标/键盘</strong> → 点击<strong>重置键鼠设置</strong>（注意不是画面设置）即可重新加载 <code>config_default_pc.cfg</code> 并启用橡皮泥画质。</li>
         </ol>
         <p className="text-[var(--text-muted)]">Rn422 更推荐键鼠玩家使用低光影配置。[3]</p>
       </section>
