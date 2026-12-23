@@ -1,6 +1,7 @@
 import { bridge, isTauri, type DetectedProcessItem, type SystemTweaksStatus } from '../lib/tauriBridge';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Search, ShieldCheck, Zap } from 'lucide-react';
+import { PcOptimizeGuideSection } from '../components/PcOptimizeGuideSection';
 import { shortcuts, referenceVideo, categories, systemTweaks, verdictLabels, type Verdict } from '../data/systemTweaks';
 
 const colors: Record<Verdict, string> = {
@@ -223,6 +224,7 @@ export function SystemTweaksPage({ onToast }: Props) {
             ))}
           </ol>
         </section>
+        <PcOptimizeGuideSection onToast={onToast} />
         <p className="flex items-start gap-2 rounded-2xl bg-[var(--warning-soft)] p-4 text-sm leading-6">
           <ShieldCheck size={18} className="mt-0.5 shrink-0" />
           仅对 2 项低风险用户级 Windows 设置提供自动备份与一键切换（游戏模式 / 关闭后台录制），其余涉及驱动、BIOS、电压与管理员权限的项均须按步骤手动操作。
