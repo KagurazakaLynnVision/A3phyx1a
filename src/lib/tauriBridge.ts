@@ -449,6 +449,7 @@ export interface ServerLatencyResult {
   id: string;
   name: string;
   regionGroup: string;
+  category?: 'ea' | 'region';
   host: string;
   minMs: number | null;
   avgMs: number | null;
@@ -459,17 +460,21 @@ export interface ServerLatencyResult {
 }
 
 // Keep in sync with src-tauri/src/ping.rs.
-const latencyRegions = [
-  ['tokyo', '东京 (Tokyo)', 'APAC-N', 'dynamodb.ap-northeast-1.amazonaws.com'],
-  ['hongkong', 'Hong Kong, China (中国香港)', 'APAC-S', 'dynamodb.ap-east-1.amazonaws.com'],
-  ['singapore', '新加坡 (Singapore)', 'APAC-S', 'dynamodb.ap-southeast-1.amazonaws.com'],
-  ['seoul', '首尔 (Seoul)', 'APAC-N', 'dynamodb.ap-northeast-2.amazonaws.com'],
-  ['sydney', '悉尼 (Sydney)', 'APAC-S', 'dynamodb.ap-southeast-2.amazonaws.com'],
-  ['oregon', '俄勒冈 (Oregon)', 'NA', 'dynamodb.us-west-2.amazonaws.com'],
-  ['virginia', '弗吉尼亚 (Virginia)', 'NA', 'dynamodb.us-east-1.amazonaws.com'],
-  ['frankfurt', '法兰克福 (Frankfurt)', 'EMEA', 'dynamodb.eu-central-1.amazonaws.com'],
-  ['london', '伦敦 (London)', 'EMEA', 'dynamodb.eu-west-2.amazonaws.com'],
-  ['saopaulo', '圣保罗 (São Paulo)', 'SA', 'dynamodb.sa-east-1.amazonaws.com'],
+const latencyTargets = [
+  ['ea-stryder', 'Apex 大厅匹配网关', 'EA-Lobby', 'ea', 'r5-crossplay.r5prod.stryder.respawn.com'],
+  ['ea-accounts', 'EA 账号登录网关', 'EA-Auth', 'ea', 'accounts.ea.com'],
+  ['ea-signin', 'EA 身份认证服务', 'EA-Auth', 'ea', 'signin.ea.com'],
+  ['ea-gateway', 'EA 核心接口网关', 'EA-API', 'ea', 'gateway.ea.com'],
+  ['tokyo', '东京 (Tokyo)', 'APAC-N', 'region', 'gamelift.ap-northeast-1.amazonaws.com'],
+  ['hongkong', 'Hong Kong, China (中国香港)', 'APAC-S', 'region', 'dynamodb.ap-east-1.amazonaws.com'],
+  ['singapore', '新加坡 (Singapore)', 'APAC-S', 'region', 'gamelift.ap-southeast-1.amazonaws.com'],
+  ['seoul', '首尔 (Seoul)', 'APAC-N', 'region', 'gamelift.ap-northeast-2.amazonaws.com'],
+  ['sydney', '悉尼 (Sydney)', 'APAC-S', 'region', 'gamelift.ap-southeast-2.amazonaws.com'],
+  ['oregon', '俄勒冈 (Oregon)', 'NA', 'region', 'gamelift.us-west-2.amazonaws.com'],
+  ['virginia', '弗吉尼亚 (Virginia)', 'NA', 'region', 'gamelift.us-east-1.amazonaws.com'],
+  ['frankfurt', '法兰克福 (Frankfurt)', 'EMEA', 'region', 'gamelift.eu-central-1.amazonaws.com'],
+  ['london', '伦敦 (London)', 'EMEA', 'region', 'gamelift.eu-west-2.amazonaws.com'],
+  ['saopaulo', '圣保罗 (São Paulo)', 'SA', 'region', 'gamelift.sa-east-1.amazonaws.com'],
 ] as const;
 
 async function httpSample(host: string): Promise<number | null> {
@@ -488,16 +493,17 @@ async function httpSample(host: string): Promise<number | null> {
   }
 }
 
-async function probeHttpRegion([id, name, regionGroup, host]: typeof latencyRegions[number]): Promise<ServerLatencyResult> {
+async function probeHttpRegion([id, name, regionGroup, category, host]: typeof latencyTargets[number]): Promise<ServerLatencyResult> {
   await httpSample(host); // Warm up DNS and TLS outside the measured samples.
   const samples = [await httpSample(host), await httpSample(host)].filter((ms): ms is number => ms !== null);
   const avgMs = samples.length ? Math.round(samples.reduce((a, b) => a + b) / samples.length) : null;
+  const [good, fair] = category === 'ea' ? [150, 300] : [65, 130];
   return {
-    id, name, regionGroup, host, avgMs,
+    id, name, regionGroup, category, host, avgMs,
     minMs: samples.length ? Math.round(Math.min(...samples)) : null,
     jitterMs: samples.length ? Math.round(Math.max(...samples) - Math.min(...samples)) : null,
     lossPct: (2 - samples.length) * 50,
-    status: avgMs === null ? 'timeout' : avgMs <= 65 ? 'good' : avgMs <= 130 ? 'fair' : 'poor',
+    status: avgMs === null ? 'timeout' : avgMs <= good ? 'good' : avgMs <= fair ? 'fair' : 'poor',
     probeMethod: 'http',
   };
 }
@@ -505,7 +511,7 @@ async function probeHttpRegion([id, name, regionGroup, host]: typeof latencyRegi
 export const bridge = {
   async probeServerLatency(): Promise<ServerLatencyResult[]> {
     if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');
-    return Promise.all(latencyRegions.map(probeHttpRegion));
+    return Promise.all(latencyTargets.map(probeHttpRegion));
   },
 
   async scanRunningBloatware(): Promise<DetectedProcessItem[]> {

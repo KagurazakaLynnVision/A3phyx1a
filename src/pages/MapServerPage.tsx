@@ -273,9 +273,42 @@ function LatencyPanel() {
     return () => window.clearInterval(timer);
   }, [monitor, probe]);
 
-  const rows = [...run.rows].sort((a, b) => (a.avgMs ?? Infinity) - (b.avgMs ?? Infinity));
-  const bestId = rows[0]?.avgMs != null ? rows[0].id : null;
-  if (byRegion) rows.sort((a, b) => a.regionGroup.localeCompare(b.regionGroup));
+  const eaRows = run.rows.filter(r => r.category === 'ea');
+  const regionRows = run.rows.filter(r => r.category !== 'ea')
+    .sort((a, b) => (a.avgMs ?? Infinity) - (b.avgMs ?? Infinity));
+  const bestId = regionRows.find(row => row.avgMs != null)?.id;
+  if (byRegion) regionRows.sort((a, b) => a.regionGroup.localeCompare(b.regionGroup));
+
+  function renderCard(row: ServerLatencyResult, isBest: boolean) {
+    const before = run.previous.find(item => item.id === row.id)?.avgMs;
+    const delta = before != null && row.avgMs != null ? row.avgMs - before : 0;
+    return (
+      <div key={row.id} title={row.host}
+        className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3">
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <strong>{row.name}</strong>
+          <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5 text-[10px]">{row.regionGroup}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+          <span className={`text-xl font-semibold ${latencyColors[row.status]}`}>
+            {row.avgMs === null ? '超时' : `${row.avgMs} ms`}
+          </span>
+          {Math.abs(delta) >= 5 && (
+            <span title="与上次测速相比" className={`rounded-full px-2 py-0.5 text-[11px] ${delta < 0
+              ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
+              {delta > 0 ? '+' : ''}{delta} ms
+            </span>
+          )}
+          {isBest && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-500">当前最优</span>}
+        </div>
+        <div className="flex flex-wrap justify-between gap-1 text-[11px] text-[var(--text-muted)]">
+          <span>抖动 {row.jitterMs === null ? '—' : `±${row.jitterMs} ms`}</span>
+          <span>丢包率 {row.lossPct}%</span>
+        </div>
+      </div>
+    );
+  }
+
   const native = run.rows.length ? run.rows[0].probeMethod === 'tcp' : isTauri();
 
   return (
@@ -303,7 +336,20 @@ function LatencyPanel() {
             className="accent-[var(--accent)]" />
           每 5 秒持续监测
         </label>
-        <div className="ml-auto flex rounded-full bg-[var(--bg-card-subtle)] p-1">
+      </div>
+      {failed && <p role="alert" className="text-rose-500">本次测速失败，请重试。</p>}
+      <div className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold">EA / Respawn 官方大厅与登录网关</h3>
+          <p className="mt-1 text-[var(--text-muted)]">检测是否容易出现「进不去大厅 / 无限转圈」（海外认证节点正常参考 150–300 ms）</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {eaRows.map(row => renderCard(row, false))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="text-sm font-semibold">全球对局区服延迟（AWS GameLift / 机房探测）</h3>
+        <div className="flex rounded-full bg-[var(--bg-card-subtle)] p-1">
           {['按延迟排序', '按赛区排序'].map((label, index) => (
             <button key={label} type="button" aria-pressed={byRegion === (index === 1)}
               onClick={() => setByRegion(index === 1)}
@@ -313,43 +359,16 @@ function LatencyPanel() {
           ))}
         </div>
       </div>
-      {failed && <p role="alert" className="text-rose-500">本次测速失败，请重试。</p>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {rows.map(row => {
-          const before = run.previous.find(item => item.id === row.id)?.avgMs;
-          const delta = before != null && row.avgMs != null ? row.avgMs - before : 0;
-          return (
-            <div key={row.id} title={row.host}
-              className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <strong>{row.name}</strong>
-                <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5 text-[10px]">{row.regionGroup}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
-                <span className={`text-xl font-semibold ${latencyColors[row.status]}`}>
-                  {row.avgMs === null ? '超时' : `${row.avgMs} ms`}
-                </span>
-                {Math.abs(delta) >= 5 && (
-                  <span title="与上次测速相比" className={`rounded-full px-2 py-0.5 text-[11px] ${delta < 0
-                    ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
-                    {delta > 0 ? '+' : ''}{delta} ms
-                  </span>
-                )}
-                {row.id === bestId && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-500">当前最优</span>}
-              </div>
-              <div className="flex flex-wrap justify-between gap-1 text-[11px] text-[var(--text-muted)]">
-                <span>抖动 {row.jitterMs === null ? '—' : `±${row.jitterMs} ms`}</span>
-                <span>丢包率 {row.lossPct}%</span>
-              </div>
-            </div>
-          );
-        })}
+        {regionRows.map(row => renderCard(row, row.id === bestId))}
       </div>
       <footer className="space-y-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-        <h3 className="font-semibold text-[var(--text-primary)]">加速器联动说明</h3>
+        <h3 className="font-semibold text-[var(--text-primary)]">加速器联动与测速原理说明</h3>
+        <p>Tauri 桌面版使用原生 TCP 连接耗时估算 <strong>TCP SYN-ACK RTT</strong>，与商业加速器的 TCP 直测原理相同，不计入 HTTP 请求和 TLS 握手耗时。</p>
+        <p>浏览器预览通过 HTTP <code>fetch</code> 测速，包含浏览器处理开销，新建连接时还包含 TLS 握手，读数通常高于游戏内延迟。</p>
         <p>开启<strong>路由模式 / 虚拟网卡 (TUN) / 全局代理</strong>后，若加速器接管测速流量，持续监测会跟踪路由切换后的延迟变化。与上次测速相差至少 5 ms 时显示差值。</p>
         <p>若加速器为<strong>仅加速 <code>r5apex.exe</code> 的进程模式</strong>，不会接管本软件测速流量。如需对比加速效果，请切换路由模式，或以游戏内大厅延迟为准。</p>
-        <p>测速目标为各地区的 AWS 云端节点，结果仅供估算游戏延迟。丢包率按计时探测失败比例计算。</p>
+        <p>AWS GameLift 未提供香港控制面域名，香港改测同区域（ap-east-1）的 DynamoDB 端点，无法保证与对局服务器位于同一可用区。区服结果仅供估算游戏延迟。丢包率按计时探测失败比例计算。</p>
       </footer>
     </section>
   );
