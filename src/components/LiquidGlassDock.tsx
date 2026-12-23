@@ -21,7 +21,7 @@ export function LiquidGlassDock({
   hasUpdate,
 }: LiquidGlassDockProps) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-68">
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-74">
       <nav
         aria-label="液态玻璃快捷导航"
         className="liquid-glass-pill pointer-events-auto flex w-full max-w-full sm:w-auto items-center gap-0 rounded-full px-2 sm:gap-1 py-1.5"
@@ -55,7 +55,7 @@ export function LiquidGlassDock({
                   <Icon
                     className="relative z-10 h-[18px] w-[18px] transition-transform duration-150 group-hover:scale-110"
                     strokeWidth={isActive ? 2.2 : 1.85}
-                    style={{ color: isActive ? 'var(--accent)' : undefined }}
+                    style={{ color: isActive ? 'var(--accent-text)' : undefined }}
                   />
                   {isActive && (
                     <span

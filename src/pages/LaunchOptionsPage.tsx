@@ -346,7 +346,9 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             aria-describedby="fps-danger-range"
             style={{
               // The 18px thumb center travels from 9px to width − 9px.
-              backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
+              ['--warning-zone' as string]: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
+              backgroundImage: 'var(--warning-zone), linear-gradient(var(--accent), var(--accent))',
+              backgroundSize: `100% 100%, ${state.fpsMax / 3}% 100%`,
             }}
             min={0}
             max={300}
@@ -572,6 +574,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               min={110}
               max={120}
               step={1}
+              style={{ backgroundSize: `${(state.fov - 110) * 10}% 100%` }}
               value={state.fov}
               disabled={!state.enableFov}
               onChange={(e) => setState((prev) => ({ ...prev, fov: Number(e.target.value) }))}

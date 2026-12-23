@@ -22,7 +22,7 @@ export function ToastContainer({ toasts }: { toasts: ToastItem[] }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium gemini-surface"
+              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium liquid-glass"
             >
               <Icon className="h-4 w-4 shrink-0" style={{ color }} />
               <span style={{ color: 'var(--text-primary)' }}>{t.message}</span>

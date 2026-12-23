@@ -32,7 +32,7 @@ function profileOf({ id, params }: Selection) {
 }
 
 const defaultImage = `${import.meta.env.BASE_URL}news/s31-winter-express.webp`;
-const button = 'rounded-lg border border-[var(--border-subtle)] px-3 py-2 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed';
+const button = 'rounded-xl px-3 py-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed';
 
 export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boolean; initialPresetId?: PresetId }) {
   const filterId = 'studio-' + useId().replace(/:/g, '');
@@ -105,7 +105,8 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
       <span className="flex justify-between gap-2">{title}
         <output className="font-mono text-[var(--accent-text)]">{key === 'gamma' ? params[key].toFixed(2) : params[key]}</output>
       </span>
-      <input type="range" className="w-full accent-[var(--accent)]" min={min} max={max}
+      <input type="range" className="gemini-slider my-1.5 w-full"
+        style={{ backgroundSize: `${100 * (params[key] - min) / (max - min)}% 100%` }} min={min} max={max}
         step={key === 'gamma' ? 0.05 : 1} value={params[key]} disabled={busy}
         onChange={event => change({ id, params: { ...params, [key]: event.target.valueAsNumber } })} />
     </label>;
@@ -116,11 +117,11 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
     : status.applied ? '运行中' : status.autoEnabled ? '待机监听 Apex' : '未开启';
 
   return (
-    <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-xs">
+    <div className="gemini-surface mt-4 rounded-3xl p-4 text-xs">
       <div className={compact ? 'grid grid-cols-2 gap-2 mb-3' : 'grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4'}>
         {ids.map(key => <button type="button" key={key} aria-pressed={id === key} disabled={busy}
           onClick={() => change({ id: key, params: presets[key].params })}
-          className="rounded-xl border border-[var(--border-subtle)] p-3 text-left transition-colors hover:border-[var(--accent)] aria-pressed:border-[var(--accent)] aria-pressed:bg-emerald-500/10">
+          className="liquid-glass-btn rounded-2xl p-3 text-left">
           <strong className="block">{presets[key].name}</strong>
           <span className="text-[11px] text-[var(--text-muted)]">{presets[key].badge}</span>
         </button>)}
@@ -179,7 +180,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         <summary className="cursor-pointer text-sm font-semibold">自由调色盘</summary>
         <div className="my-3 flex items-center justify-between">
           <strong>GDI 实效参数</strong>
-          <button type="button" className={button} disabled={busy} onClick={() => change({ id, params: preset.params })}>重置为预设</button>
+          <button type="button" className={`liquid-glass-btn ${button}`} disabled={busy} onClick={() => change({ id, params: preset.params })}>重置为预设</button>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">{controls.slice(0, 7).map(slider)}</div>
         <h5 className="my-3 font-semibold">预览模拟参考 · 硬件 / 驱动专属</h5>
@@ -195,13 +196,13 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
           </span>
           打开 Apex 自动切换滤镜（退出自动还原）
         </button>
-        <span role="status" className={`rounded-full px-2 py-1 ${status?.applied ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-500/10'}`}>{label}{status?.applied && ' · ' + (presets[status.activePresetId as PresetId]?.name ?? status.activePresetId)}</span>
+        <span role="status" className={`rounded-full px-2 py-1 ${status?.applied ? 'bg-emerald-500/15 text-[var(--accent-text)]' : 'bg-slate-500/10'}`}>{label}{status?.applied && ' · ' + (presets[status.activePresetId as PresetId]?.name ?? status.activePresetId)}</span>
       </div>
       <div className="flex gap-2">
-        <button type="button" className={button} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>立即体验滤镜</button>
-        <button type="button" className={button} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩</button>
+        <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>立即体验滤镜</button>
+        <button type="button" className={`liquid-glass-btn ${button}`} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩</button>
       </div>
-      {(error || status?.lastError) && <p role="alert" className="mt-2 text-red-400">{error || status?.lastError}</p>}
+      {(error || status?.lastError) && <p role="alert" className="mt-2 text-[var(--danger)]">{error || status?.lastError}</p>}
       <div className="mt-3 space-y-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
         <p>零注入：Windows 原生 GDI SetDeviceGammaRamp 调整整个桌面色彩，仅检测进程名，不读写游戏内存。无法保证 EA Javelin 零风险。自动模式下退出 Apex 或正常关闭 ApexStudio 时尝试还原。</p>
         <p>GDI 伽马表可调整 Gamma、RGB 色温和亮度 / 对比度曲线，近似模拟黑平衡。饱和度和锐利度仅供预览，可配合 N 卡数字振动和显示器 OSD 调整。GDI 无法完整复刻数字振动、硬件锐化或 DyAc+ 动态清晰度。</p>

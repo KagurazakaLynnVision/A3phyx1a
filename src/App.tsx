@@ -299,12 +299,12 @@ export function App() {
         hasPresetUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
 
-      <main className="app-scroll min-w-0 flex-1 overflow-y-auto px-5 py-7 pb-28 lg:px-10 lg:py-8 lg:pb-28">
+      <main className="app-scroll min-w-0 flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pl-4 lg:pr-10 lg:py-8 lg:pb-28">
         <div className="mx-auto max-w-5xl space-y-6">
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-[11.5px]"
+            className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2 text-[11.5px]"
             style={{
-              backgroundColor: 'var(--warning-soft)',
+              backgroundColor: 'color-mix(in srgb, var(--bg-card) 88%, var(--warning-soft))',
               borderColor: 'rgba(245, 158, 11, 0.25)',
               color: 'var(--warning)',
             }}
@@ -320,7 +320,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setManualGameMode((v) => !v)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+              className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
               style={{
                 borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
                 backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',

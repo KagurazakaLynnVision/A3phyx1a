@@ -99,10 +99,7 @@ export function Sidebar({
     : '';
   return (
     <aside
-      className="liquid-glass-sidebar hidden h-full w-64 shrink-0 flex-col border-r px-3.5 py-5 transition-colors lg:flex"
-      style={{
-        borderColor: 'var(--border-subtle)',
-      }}
+      className="liquid-glass-sidebar m-3 hidden w-64 shrink-0 flex-col rounded-[28px] px-3.5 py-5 transition-colors lg:flex"
     >
       {/* Brand header */}
       <div className="mb-4 flex items-center gap-3 px-2.5">
@@ -213,7 +210,7 @@ export function Sidebar({
                   <Icon className="relative z-10 h-[18px] w-[18px] shrink-0" />
                   <div className="relative z-10 min-w-0">
                     <div className="truncate text-[13.5px] font-medium leading-tight">{item.label}</div>
-                    <div className="truncate text-[11px] opacity-75">{item.desc}</div>
+                    <div className="truncate text-[11px] text-[var(--text-secondary)]">{item.desc}</div>
                   </div>
                 </button>
               );
