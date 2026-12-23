@@ -282,7 +282,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
       const textColor = isDark ? '#c4c7c5' : '#444746';
       const splitLineColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
       const lineColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
-        || (isDark ? '#fa2d48' : '#d9213a');
+        || (isDark ? '#04ec90' : '#00b86b');
 
       chartInstance.current?.setOption({
         backgroundColor: 'transparent',

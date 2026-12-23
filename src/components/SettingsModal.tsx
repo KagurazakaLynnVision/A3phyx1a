@@ -45,7 +45,8 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
-  { id: 'crimson', label: 'Apex 绯红 · 默认', color: '#fa2d48' },
+  { id: 'vkg', label: 'VKG 翡翠绿 · 默认', color: '#04ec90' },
+  { id: 'crimson', label: 'Apex 绯红', color: '#fa2d48' },
   { id: 'mono', label: '极简黑白灰', color: '#71717a' },
   { id: 'amber', label: '暖琥珀金', color: '#d97706' },
   { id: 'emerald', label: '翡翠松绿', color: '#10b981' },
