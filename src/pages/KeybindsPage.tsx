@@ -62,7 +62,7 @@ function KeybindReference({
   ) : preset.sourceLabel;
   const open = () => {
     setFitWidth(true);
-    dialog.current?.showModal();
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
   };
 
   return (

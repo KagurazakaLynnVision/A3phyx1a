@@ -75,7 +75,7 @@ function InfographicPreview() {
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()}
+      <button type="button" onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
         className="flex shrink-0 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-2 pr-3 text-xs text-[var(--accent-text)] hover:border-[var(--accent)]">
         <img src={infographic} alt="" className="h-14 w-12 rounded-lg object-cover object-top" />
         查看原图长图（支持放大滚动）<Expand size={16} />

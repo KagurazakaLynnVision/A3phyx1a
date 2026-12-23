@@ -171,9 +171,10 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
   }, [timeline.rows, timelineSort]);
 
   useEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    return () => element.close();
+    const element = dialog.current;
+    if (!element) return;
+    if (!element.open) element.showModal();
+    return () => { if (element.open) element.close(); };
   }, []);
 
   function dismiss() {

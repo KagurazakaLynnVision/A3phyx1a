@@ -264,7 +264,7 @@ export function SystemTweaksPage({ onToast }: Props) {
             <button
               type="button"
               disabled={busy || !status?.supported}
-              onClick={() => dialog.current?.showModal()}
+              onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
               className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Zap className="h-4 w-4" />

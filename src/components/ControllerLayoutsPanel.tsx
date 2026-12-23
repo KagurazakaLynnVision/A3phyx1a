@@ -51,7 +51,7 @@ function ScreenshotGallery({ preset }: { preset: ControllerLayoutPreset }) {
               onClick={() => {
                 setIndex(i);
                 setOriginal(false);
-                dialog.current?.showModal();
+                if (dialog.current && !dialog.current.open) dialog.current.showModal();
               }}
             >
               <img className="block w-full" src={controllerImageSrc(file)} alt={caption} />

@@ -135,10 +135,11 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
       };
       setData((prev) => {
         const nextCount = Math.min(500, prev.count + 1);
+        const actualDelta = nextCount - prev.count;
         return {
           ...prev,
           count: nextCount,
-          breakdown: { ...prev.breakdown, [source]: prev.breakdown[source] + 1 },
+          breakdown: { ...prev.breakdown, [source]: prev.breakdown[source] + actualDelta },
           logs: [entry, ...prev.logs].slice(0, 120),
         };
       });
@@ -154,6 +155,9 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
 
   const remaining = Math.max(0, 500 - data.count);
   const pct = Math.min(100, Math.round((data.count / 500) * 1000) / 10);
+  const breakdownSum =
+    data.breakdown.level + data.breakdown.battlePass + data.breakdown.event + data.breakdown.purchased;
+  const untrackedCount = Math.max(0, data.count - breakdownSum);
   const goldCount = data.logs.filter(l => l.rarity === 'legendary').length;
   const epicCount = data.logs.filter(l => l.rarity === 'epic').length;
   const redCount = data.logs.filter(l => l.rarity === 'heirloom').length;
@@ -188,12 +192,16 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
       items: items.length > 0 ? items : [RARITY_META[manualRarity].label],
       auto: false,
     };
-    setData((prev) => ({
-      ...prev,
-      count: Math.min(500, prev.count + 1),
-      breakdown: { ...prev.breakdown, [source]: prev.breakdown[source] + 1 },
-      logs: [entry, ...prev.logs].slice(0, 120),
-    }));
+    setData((prev) => {
+      const nextCount = Math.min(500, prev.count + 1);
+      const actualDelta = nextCount - prev.count;
+      return {
+        ...prev,
+        count: nextCount,
+        breakdown: { ...prev.breakdown, [source]: prev.breakdown[source] + actualDelta },
+        logs: [entry, ...prev.logs].slice(0, 120),
+      };
+    });
     setManualNote('');
   }
 
@@ -207,7 +215,19 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
   function setDirectCount(raw: number) {
     setConfirmReset(false);
     const clamped = Math.max(0, Math.min(500, Math.round(raw) || 0));
-    setData((prev) => ({ ...prev, count: clamped }));
+    setData((prev) => {
+      // Keep sum(breakdown) <= count so totals never contradict source sub-counts
+      let b = { ...prev.breakdown };
+      let excess = b.level + b.battlePass + b.event + b.purchased - clamped;
+      const order: PackSource[] = ['level', 'battlePass', 'event', 'purchased'];
+      for (const k of order) {
+        if (excess <= 0) break;
+        const trim = Math.min(b[k], excess);
+        b[k] -= trim;
+        excess -= trim;
+      }
+      return { ...prev, count: clamped, breakdown: b };
+    });
   }
 
   function handleResetHit() {
@@ -267,6 +287,7 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
               <span>
                 来源：等级 {data.breakdown.level} · 通行证 {data.breakdown.battlePass} · 活动{' '}
                 {data.breakdown.event} · 商店 {data.breakdown.purchased}
+                {untrackedCount > 0 ? ` · 未分类 ${untrackedCount}` : ''}
               </span>
               <span className="font-mono font-semibold text-[var(--accent-text)]">{pct}%</span>
             </div>

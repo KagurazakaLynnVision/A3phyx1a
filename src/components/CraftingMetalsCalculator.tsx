@@ -99,7 +99,7 @@ export interface CoinBundlePlan {
 
 /** Exact DP solver for cheapest combination of official Steam CN coin packs covering `neededCoins`. */
 export function solveCheapestCoinPlan(neededCoins: number, eaPlayDiscount: boolean): CoinBundlePlan {
-  const target = Math.max(0, Math.ceil(neededCoins));
+  const target = Math.max(0, Math.min(1_000_000, Math.ceil(Number.isFinite(neededCoins) ? neededCoins : 0)));
   if (target === 0) {
     return { totalRmb: 0, totalCoins: 0, surplusCoins: 0, items: [] };
   }
@@ -500,7 +500,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 step={100}
                 value={state.currentMetals}
                 onChange={(e) =>
-                  setState((prev) => ({ ...prev, currentMetals: Math.max(0, Number(e.target.value) || 0) }))
+                  setState((prev) => ({ ...prev, currentMetals: Math.max(0, Math.min(9_999_999, Number(e.target.value) || 0)) }))
                 }
                 className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
                 placeholder="例如 9600"
@@ -514,7 +514,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 step={100}
                 value={state.currentCoins}
                 onChange={(e) =>
-                  setState((prev) => ({ ...prev, currentCoins: Math.max(0, Number(e.target.value) || 0) }))
+                  setState((prev) => ({ ...prev, currentCoins: Math.max(0, Math.min(9_999_999, Number(e.target.value) || 0)) }))
                 }
                 className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
                 placeholder="例如 1000"

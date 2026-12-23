@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { OnboardingGuide } from './components/OnboardingGuide';
 import { SettingsModal } from './components/SettingsModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
@@ -55,6 +57,15 @@ export function App() {
     setActiveTab(tab === 'nvidia' ? 'video' : tab);
   }
   const [activeTab, setActiveTab] = useState<NavTab>('video');
+  const [showGuide, setShowGuide] = useState(() => {
+    try { return localStorage.getItem('apex-studio-onboarding-v1') !== 'hidden'; }
+    catch { return true; }
+  });
+  const dismissGuide = () => {
+    setShowGuide(false);
+    try { localStorage.setItem('apex-studio-onboarding-v1', 'hidden'); }
+    catch { /* ignore storage errors */ }
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
@@ -288,6 +299,7 @@ export function App() {
         onSelect={navigate}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
+        onOpenGuide={() => setShowGuide(true)}
         playerPresets={playerPresets}
         plan={plan}
         activePlayerId={activePlayerId}
@@ -336,9 +348,13 @@ export function App() {
               {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
             </button>
           </div>
+          {showGuide && (
+            <OnboardingGuide onNavigate={navigate} onDismiss={dismissGuide} />
+          )}
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
           )}
+          <ErrorBoundary resetKey={activeTab} onGoHome={() => navigate('video')}>
           <div key={activeTab} className="page-view">
             {activeTab === 'video' && <GraphicsHubPage section={section} onChange={setSection} syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
@@ -376,6 +392,7 @@ export function App() {
             )}
             {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
           </div>
+          </ErrorBoundary>
         </div>
       </main>
 

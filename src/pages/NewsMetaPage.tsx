@@ -375,9 +375,10 @@ const TIER_STYLES: Record<string, { bg: string; color: string; border: string }>
 function WeaponDialog({ name, meta, dismiss }: { name: string; meta: WeaponMetaData; dismiss: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
   }, []);
 
   const slug = weaponSlug(name);

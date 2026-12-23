@@ -19,6 +19,7 @@ import {
   Newspaper,
   Server,
   Grid3X3,
+  HelpCircle,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
@@ -32,6 +33,7 @@ interface SidebarProps {
   onSelect: (tab: NavTab) => void;
   onOpenSettings: () => void;
   onOpenChangelog: () => void;
+  onOpenGuide?: () => void;
   playerPresets: PlayerPresetProfile[];
   activePlayerId: string;
   plan: ReturnType<typeof getPlayerSwitchPlan>;
@@ -73,6 +75,7 @@ export function Sidebar({
   onSelect,
   onOpenSettings,
   onOpenChangelog,
+  onOpenGuide,
   playerPresets,
   activePlayerId,
   plan,
@@ -237,6 +240,20 @@ export function Sidebar({
             {themeMode === 'auto' ? '自动' : themeMode === 'system' ? '跟随系统' : '手动'}
           </span>
         </button>
+
+        {onOpenGuide && (
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <span className="flex items-center gap-2.5">
+              <HelpCircle className="h-4 w-4" />
+              新手引导
+            </span>
+          </button>
+        )}
 
         <button
           type="button"

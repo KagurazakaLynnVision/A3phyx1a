@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crown, Flame, Plus, Skull, Trash2, UserPlus, Users } from 'lucide-react';
 import type { MatchRecord } from '../lib/tauriBridge';
 
@@ -105,17 +105,19 @@ export function TeammateImpactCard({ history, store, onChangeStore }: TeammateIm
   const [quickRp, setQuickRp] = useState('');
   const [quickNote, setQuickNote] = useState('');
   const [showQuickForm, setShowQuickForm] = useState(false);
+  const autoTaggedIdsRef = useRef<Set<string>>(new Set());
 
-  // Auto-tag newly added real matches when activeSquad is selected
+  // Auto-tag each newly added real match at most once so manual removals are respected
   useEffect(() => {
     if (store.activeSquad.length === 0 || history.length === 0) return;
     const latest = history[history.length - 1];
     if (!latest || latest.mapName === '初始基准点') return;
     const key = String(latest.id);
-    if (store.matchTags[key]) return;
+    if (store.matchTags[key] || autoTaggedIdsRef.current.has(key)) return;
     // Only auto-tag matches recorded within the last 3 minutes so old history is not retroactively overwritten
     const ts = new Date(latest.timestamp.replace(' ', 'T')).getTime();
     if (!Number.isFinite(ts) || Date.now() - ts > 3 * 60 * 1000) return;
+    autoTaggedIdsRef.current.add(key);
     onChangeStore({
       ...store,
       matchTags: { ...store.matchTags, [key]: [...store.activeSquad] },

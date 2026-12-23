@@ -63,6 +63,11 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   const [error, setError] = useState('');
   const [imageError, setImageError] = useState(false);
   const revision = useRef(0);
+  const autoSyncTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => {
+    if (autoSyncTimer.current) window.clearTimeout(autoSyncTimer.current);
+  }, []);
 
   useEffect(() => () => {
     if (image !== defaultImage) URL.revokeObjectURL(image);
@@ -110,7 +115,10 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
     persist(next);
     const curveChanged = id !== next.id || controls.slice(0, 7).some(([key]) => params[key] !== next.params[key]);
     if (status?.autoEnabled && curveChanged) {
-      void bridge.setDisplayFilterAuto(true, profileOf(next)).catch(e => setError(String(e)));
+      if (autoSyncTimer.current) window.clearTimeout(autoSyncTimer.current);
+      autoSyncTimer.current = window.setTimeout(() => {
+        void bridge.setDisplayFilterAuto(true, profileOf(next)).catch(e => setError(String(e)));
+      }, 140);
     }
   }
 

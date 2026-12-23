@@ -101,7 +101,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
   const [viewer, setViewer] = useState<{ match: MatchRecord; url: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (viewer) dialog.current?.showModal();
+    if (viewer && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [viewer]);
 
   async function attach(match: MatchRecord, file: File) {
@@ -370,9 +370,6 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         </div>
       </div>
 
-      <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
-      <HeirloomCounterCard account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
-      <CraftingMetalsCalculator account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
       {/* Auto Tracker Controls */}
       <div className="gemini-surface rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -949,6 +946,16 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Companion Tools (ordered after account binding & match history for clear cause-and-effect) */}
+      <div className="space-y-4">
+        <div className="px-1 text-xs font-semibold text-[var(--text-secondary)]">
+          进阶辅助工具（结算识别 · 传家宝保底 · 活动金属计算）
+        </div>
+        <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
+        <HeirloomCounterCard account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
+        <CraftingMetalsCalculator account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
       </div>
     </div>
   );
