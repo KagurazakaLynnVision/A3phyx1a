@@ -45,11 +45,15 @@ pub fn collect_hardware_info() -> HardwareInfo {
 
     #[cfg(windows)]
     {
-        if let Ok(out) = std::process::Command::new("powershell")
+        use std::os::windows::process::CommandExt;
+        let mut gpu_cmd = std::process::Command::new("powershell");
+        gpu_cmd.creation_flags(0x0800_0000);
+        if let Ok(out) = gpu_cmd
             .args([
                 "-NoProfile",
+                "-NonInteractive",
                 "-Command",
-                "Get-CimInstance Win32_VideoController | Select-Object -First 1 Name,AdapterRAM,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,MaxRefreshRate | ConvertTo-Json -Compress",
+                "$list = @(Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,MaxRefreshRate); $pick = $list | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX' -and $_.Name -notmatch 'Virtual|Mobile Monitor' } | Select-Object -First 1; if (-not $pick) { $pick = $list | Where-Object { $_.Name -notmatch 'Virtual|Mobile Monitor|Microsoft Basic' -and $_.CurrentHorizontalResolution -gt 0 } | Select-Object -First 1 }; if (-not $pick) { $pick = $list | Where-Object { $_.Name -notmatch 'Virtual|Mobile Monitor' } | Select-Object -First 1 }; if (-not $pick) { $pick = $list | Select-Object -First 1 }; $pick | ConvertTo-Json -Compress",
             ])
             .output()
         {
@@ -60,7 +64,9 @@ pub fn collect_hardware_info() -> HardwareInfo {
                         is_nvidia = name.to_lowercase().contains("nvidia");
                     }
                     if let Some(ram) = v.get("AdapterRAM").and_then(|x| x.as_u64()) {
-                        vram_gb = ((ram as f64) / (1024.0 * 1024.0 * 1024.0)).round() as u32;
+                        if ram > 0 {
+                            vram_gb = ((ram as f64) / (1024.0 * 1024.0 * 1024.0)).round() as u32;
+                        }
                     }
                     if let Some(w) = v.get("CurrentHorizontalResolution").and_then(|x| x.as_u64()) {
                         monitor_width = w as u32;
@@ -115,8 +121,10 @@ public static class PrimaryDisplay {
 '@
 ConvertTo-Json -InputObject ([PrimaryDisplay]::Read()) -Compress
 "#;
-        if let Ok(out) = std::process::Command::new("powershell")
-            .args(["-NoProfile", "-Command", display_probe])
+        let mut disp_cmd = std::process::Command::new("powershell");
+        disp_cmd.creation_flags(0x0800_0000);
+        if let Ok(out) = disp_cmd
+            .args(["-NoProfile", "-NonInteractive", "-Command", display_probe])
             .output()
         {
             if let Ok([cur_w, cur_h, cur_hz, max_hz]) =
