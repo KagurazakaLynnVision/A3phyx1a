@@ -6,6 +6,7 @@ import {
   Volume2,
   FolderOpen,
   Keyboard,
+  Maximize2,
   Mouse,
   ShieldCheck,
   ExternalLink,
@@ -41,7 +42,15 @@ function isSafeKeybindImage(path?: string): path is string {
   return typeof path === 'string' && /^keybinds\/[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg)$/.test(path);
 }
 
-function KeybindReference({ preset, path }: { preset: KeybindPresetProfile; path: string }) {
+function KeybindReference({
+  preset,
+  path,
+  inlinePreview = true,
+}: {
+  preset: KeybindPresetProfile;
+  path: string;
+  inlinePreview?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [fitWidth, setFitWidth] = useState(true);
   const src = `${import.meta.env.BASE_URL}${path}`;
@@ -57,27 +66,40 @@ function KeybindReference({ preset, path }: { preset: KeybindPresetProfile; path
   };
 
   return (
-    <section className="gemini-surface rounded-3xl p-5 text-xs">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>游戏内原图对照长图</h2>
-          <p className="my-1" style={{ color: 'var(--text-secondary)' }}>{caption}</p>
-          <div style={{ color: 'var(--accent-text)' }}>{source}</div>
-        </div>
-        <button type="button" onClick={open} className="rounded-full px-4 py-2 font-medium"
-          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-          放大查看完整长图
+    <>
+      {inlinePreview ? (
+        <section className="gemini-surface rounded-3xl p-5 text-xs">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>游戏内原图对照长图</h2>
+              <p className="my-1" style={{ color: 'var(--text-secondary)' }}>{caption}</p>
+              <div style={{ color: 'var(--accent-text)' }}>{source}</div>
+            </div>
+            <button type="button" onClick={open} className="rounded-full px-4 py-2 font-medium"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+              放大查看完整长图
+            </button>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto rounded-2xl border" style={{ borderColor: 'var(--border-subtle)' }}>
+            <button type="button" className="block w-full cursor-zoom-in" onClick={open} aria-label="放大键位原图">
+              <img src={src} alt={caption} className="w-full h-auto block" />
+            </button>
+          </div>
+        </section>
+      ) : (
+        <button
+          type="button"
+          onClick={open}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium"
+          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+        >
+          <Maximize2 className="h-3 w-3" /> 查看原图对照长图
         </button>
-      </div>
-      <div className="max-h-[420px] overflow-y-auto rounded-2xl border" style={{ borderColor: 'var(--border-subtle)' }}>
-        <button type="button" className="block w-full cursor-zoom-in" onClick={open} aria-label="放大键位原图">
-          <img src={src} alt={caption} className="w-full h-auto block" />
-        </button>
-      </div>
+      )}
       <dialog
         ref={dialog}
         aria-label="游戏内键位完整长图"
-        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-black/90 open:flex open:flex-col"
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-xs text-white backdrop:bg-black/90 open:flex open:flex-col"
       >
         <div className="flex flex-wrap items-center justify-end gap-3 bg-black/80 px-5 py-3">
           <div className="mr-auto">{source}</div>
@@ -97,7 +119,7 @@ function KeybindReference({ preset, path }: { preset: KeybindPresetProfile; path
           <img src={src} alt={caption} className={fitWidth ? 'block h-auto w-full' : 'mx-auto block h-auto w-auto max-w-none'} />
         </div>
       </dialog>
-    </section>
+    </>
   );
 }
 
@@ -404,18 +426,48 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             )}
             {activePreset.note ? ` · ${activePreset.note}` : ''}
           </span>
-          {activePreset.sourceUrl && (
-            <a
-              href={activePreset.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium hover:underline"
-              style={{ color: 'var(--accent-text)' }}
-            >
-              {activePreset.isReferenceOnly ? '查看原视频' : '查看原视频 / 资料'} <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            {isSafeKeybindImage(activePreset.referenceImage) && !(activePreset.isReferenceOnly && activePreset.keybinds.length === 0) && (
+              <KeybindReference key={activePreset.id} preset={activePreset} path={activePreset.referenceImage} inlinePreview={false} />
+            )}
+            {activePreset.sourceUrl && (
+              <a
+                href={activePreset.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium hover:underline"
+                style={{ color: 'var(--accent-text)' }}
+              >
+                {activePreset.isReferenceOnly ? '查看原视频' : '查看原视频 / 资料'} <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
         </div>
+
+        {activePreset.audioReference && activePreset.audioReference.length > 0 && (
+          <div className="mt-3 border-t pt-3" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                音频参考（纯展示，不覆盖音量）
+              </span>
+              <span
+                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+              >
+                需游戏内手动设置
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {activePreset.audioReference.map((a) => (
+                <div key={a.label} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px]" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                  <div style={{ color: 'var(--text-muted)' }}>{a.label}</div>
+                  <div className="font-mono font-bold" style={{ color: 'var(--text-primary)' }}>{a.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* File location & backup history */}
@@ -521,8 +573,8 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         </div>
       </div>
 
-      {isSafeKeybindImage(activePreset.referenceImage) && (
-        <KeybindReference key={activePreset.id} preset={activePreset} path={activePreset.referenceImage} />
+      {isSafeKeybindImage(activePreset.referenceImage) && activePreset.isReferenceOnly && activePreset.keybinds.length === 0 && (
+        <KeybindReference key={activePreset.id} preset={activePreset} path={activePreset.referenceImage} inlinePreview={true} />
       )}
 
       {/* In-game exact order tables */}
@@ -572,32 +624,6 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
           );
         })}
       </div>
-
-      {/* Audio reference card (only if preset includes audio reference) */}
-      {activePreset.audioReference && activePreset.audioReference.length > 0 && (
-        <div className="gemini-surface rounded-3xl p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-              <Volume2 className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              视频开头音频设置参考（纯展示，不覆盖你的音量）
-            </span>
-            <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-              style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
-            >
-              需游戏内手动设置
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-            {activePreset.audioReference.map((a) => (
-              <div key={a.label} className="rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{a.label}</div>
-                <div className="mt-0.5 font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{a.value}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
         </>
       )}
