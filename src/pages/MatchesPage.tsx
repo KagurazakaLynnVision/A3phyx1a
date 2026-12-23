@@ -104,8 +104,11 @@ const RECENT_PRO_LEAGUE = [
     date: '2026-08-21 – 09-13',
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Pro_League/Americas',
     teams: [
-      { rank: 1, name: 'Team Vision', pts: '常规赛冠军' },
-      { rank: 2, name: 'Crazy Thieves', pts: '亚军' },
+      { rank: 1, name: 'Team Vision', pts: '122 分 · 常规赛冠军' },
+      { rank: 2, name: 'Crazy Thieves', pts: '121 分 · 亚军' },
+      { rank: 3, name: 'NRG', pts: '113 分 · 第 3 名' },
+      { rank: 4, name: 'Team Falcons', pts: '107 分 · 第 4 名' },
+      { rank: 5, name: 'Team Liquid', pts: '103 分 · 第 5 名' },
     ],
   },
 ];
