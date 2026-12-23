@@ -1,4 +1,4 @@
-import { AlgsDirectory, officialCount } from '../components/AlgsDirectory';
+import { loadView } from '../components/ui/loadView';
 import { LiveStreamersBar } from '../components/LiveStreamersBar';
 import { StreamerTrafficPanel } from '../components/StreamerTrafficPanel';
 import { normalizeRegion } from '../data/regionCompliance';
@@ -51,6 +51,10 @@ import {
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
 
+declare const __ALGS_COUNT__: number;
+const officialCount = __ALGS_COUNT__;
+const AlgsDirectory = loadView(async () => (await import('../components/AlgsDirectory')).AlgsDirectory);
+
 interface ProDatabasePageProps {
   activePlayerId: string;
   customStreamers: PlayerPresetProfile[];
@@ -76,6 +80,8 @@ function formatRelativeRefresh(ts: number): string {
   return `${Math.floor(diffHour / 24)} 天前`;
 }
 
+const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
+
 type SourceTab = 'dynamic' | 'wiki' | 'algs';
 type SortMode = 'visits' | 'updated' | 'edpi';
 
@@ -95,6 +101,8 @@ export function ProDatabasePage({
 }: ProDatabasePageProps) {
   const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
+  const dynamicQuery = sourceTab === 'dynamic' ? query : '';
+  const wikiQuery = sourceTab === 'wiki' ? query : '';
   const [regionFilter, setRegionFilter] = useState<'all' | AlgsRegion>('all');
   const [teamFilter, setTeamFilter] = useState<string>('all');
   const [onlyFullHw, setOnlyFullHw] = useState(false);
@@ -236,7 +244,7 @@ export function ProDatabasePage({
       if (!p.id.startsWith('lp_')) byId.set(p.id, p);
     }
     const list = Array.from(byId.values());
-    const q = query.trim().toLowerCase();
+    const q = dynamicQuery.trim().toLowerCase();
     const filtered = list.filter((p) => {
       if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
       if (liveScope === 'global' && (p.region === 'CN' || p.region === 'APAC-S')) return false;
@@ -271,7 +279,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, query, sortMode, visits, liveScope, onlyLiveNow, liveMap]);
+  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -301,13 +309,16 @@ export function ProDatabasePage({
 
   // Source 2: Liquipedia Wiki players filtered by region / team / query & sorted
   const filteredWiki = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    if (sourceTab !== 'wiki') return [];
+    const q = wikiQuery.trim().toLowerCase();
     const list = liquipediaDb.players.filter((p) => {
       if (regionFilter !== 'all' && p.region !== regionFilter) return false;
       if (teamFilter === '__free__' && p.team) return false;
       if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
       if (onlyFullHw && !p.hasFullHardware) return false;
       if (!q) return true;
+      const cached = wikiText.get(p);
+      if (cached !== undefined) return cached.includes(q);
       const country = normalizeRegion(p.country);
       const hay = [
         p.name, p.wikiTitle, p.bio?.realName, p.bio?.romanizedName, p.bio?.alternateIds?.join(' '),
@@ -327,6 +338,7 @@ export function ProDatabasePage({
       ]
         .join(' ')
         .toLowerCase();
+      wikiText.set(p, hay);
       return hay.includes(q);
     });
 
@@ -346,7 +358,7 @@ export function ProDatabasePage({
       return (b.hasFullHardware ? 1 : 0) - (a.hasFullHardware ? 1 : 0);
     });
     return sorted;
-  }, [liquipediaDb, query, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
+  }, [liquipediaDb, sourceTab, wikiQuery, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
 
   const visibleWiki = filteredWiki.slice(0, visibleCount);
 
@@ -412,7 +424,7 @@ export function ProDatabasePage({
         onRefreshBili={() => void handleCheckLive(false)}
         onOpenProfile={openStreamerProfile}
       />
-      <StreamerTrafficPanel onOpenProfile={openStreamerProfile} />
+      <StreamerTrafficPanel />
 
       {/* Dual-mode Sensitivity Calculator (cm/360° & °/cm) */}
       <SensitivityCalculator
@@ -673,7 +685,7 @@ export function ProDatabasePage({
                   recordVisit(p.id);
                   setSelectedDetail({ kind: 'dynamic', profile: p });
                 }}
-                className="gemini-surface gemini-surface-interactive cursor-pointer rounded-3xl border p-5"
+                className="streamer-card gemini-surface gemini-surface-interactive cursor-pointer rounded-3xl border p-5"
                 style={{
                   borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
                   boxShadow: isSelected ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
@@ -1085,7 +1097,7 @@ export function ProDatabasePage({
                     recordVisit(visitKey);
                     setSelectedDetail({ kind: 'wiki', entry: p });
                   }}
-                  className="gemini-surface gemini-surface-interactive flex cursor-pointer flex-col justify-between rounded-3xl p-4"
+                  className="wiki-card gemini-surface gemini-surface-interactive flex cursor-pointer flex-col justify-between rounded-3xl p-4"
                   style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)' }}
                 >
                   <div>

@@ -1,4 +1,4 @@
-import { useRef, useState, ReactNode, MouseEvent } from 'react';
+import { useEffect, useRef, type ReactNode, type MouseEvent } from 'react';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -8,47 +8,40 @@ interface TiltCardProps {
 
 export function TiltCard({ children, className = '', intensity = 5 }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [style, setStyle] = useState({ transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)' });
-  const [glowPos, setGlowPos] = useState({ x: 50, y: 50, active: false });
+  const light = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+  const pointer = useRef({x:0, y:0});
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - py) * intensity;
-    const ry = (px - 0.5) * intensity;
-    setStyle({
-      transform: `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`,
+  function handleMove(e: MouseEvent<HTMLDivElement>) {
+    if (document.documentElement.classList.contains('game-mode') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    pointer.current.x = e.clientX;
+    pointer.current.y = e.clientY;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = ref.current;
+      if (!el || !light.current) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = pointer.current.x - rect.left;
+      const y = pointer.current.y - rect.top;
+      el.style.transform = `perspective(900px) rotateX(${(0.5-y/rect.height)*intensity}deg) rotateY(${(x/rect.width-0.5)*intensity}deg)`;
+      light.current.style.transform = `translate3d(${x}px,${y}px,0)`;
     });
-    setGlowPos({ x: px * 100, y: py * 100, active: true });
-  };
+  }
 
-  const handleLeave = () => {
-    setStyle({ transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)' });
-    setGlowPos((prev) => ({ ...prev, active: false }));
-  };
+  function handleLeave() {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    ref.current?.style.removeProperty('transform');
+  }
 
   return (
-    <div
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{
-        ...style,
-        transition: glowPos.active ? 'transform 100ms ease-out' : 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
-      className={`relative overflow-hidden rounded-3xl gemini-surface ${className}`}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: glowPos.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${glowPos.x}% ${glowPos.y}%, rgba(66, 133, 244, 0.12), transparent 60%)`,
-        }}
-      />
+    <div ref={ref} onMouseMove={handleMove} onMouseLeave={handleLeave}
+      className={`tilt-card relative overflow-hidden rounded-3xl gemini-surface ${className}`}>
+      <div ref={light} aria-hidden className="tilt-light pointer-events-none absolute" />
       <div className="relative z-10">{children}</div>
     </div>
   );

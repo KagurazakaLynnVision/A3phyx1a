@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 
 interface SlidingNumberProps {
   value: string | number;
@@ -20,18 +19,9 @@ export function SlidingNumber({ value, className = '' }: SlidingNumberProps) {
         }
         return (
           <span key={`pos-${idx}`} className="relative inline-block h-[1.15em] w-[0.64em] overflow-hidden align-middle">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={`${idx}-${ch}`}
-                initial={{ y: '65%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                exit={{ y: '-65%', opacity: 0 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                {ch}
-              </motion.span>
-            </AnimatePresence>
+            <span key={ch} className="sliding-digit absolute inset-0 flex items-center justify-center">
+              {ch}
+            </span>
           </span>
         );
       })}

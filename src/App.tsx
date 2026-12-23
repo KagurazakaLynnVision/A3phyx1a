@@ -1,5 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { loadView } from './components/ui/loadView';
+import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { SettingsModal } from './components/SettingsModal';
@@ -12,15 +13,15 @@ import { ToastContainer, ToastItem } from './components/ui/Toast';
 import { VideoConfigPage } from './pages/VideoConfigPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 
-const KeybindsPage = lazy(() => import('./pages/KeybindsPage').then((m) => ({ default: m.KeybindsPage })));
-const ProDatabasePage = lazy(() => import('./pages/ProDatabasePage').then((m) => ({ default: m.ProDatabasePage })));
-const MatchesPage = lazy(() => import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage })));
-const NewsMetaPage = lazy(() => import('./pages/NewsMetaPage').then((m) => ({ default: m.NewsMetaPage })));
-const R5CommunityPage = lazy(() => import('./pages/R5CommunityPage').then((m) => ({ default: m.R5CommunityPage })));
-const MapServerPage = lazy(() => import('./pages/MapServerPage').then((m) => ({ default: m.MapServerPage })));
-const StatsTrackerPage = lazy(() => import('./pages/StatsTrackerPage').then((m) => ({ default: m.StatsTrackerPage })));
-const NvidiaPage = lazy(() => import('./pages/NvidiaPage').then((m) => ({ default: m.NvidiaPage })));
-const SystemTweaksPage = lazy(() => import('./pages/SystemTweaksPage').then((m) => ({ default: m.SystemTweaksPage })));
+const KeybindsPage = loadView(async () => (await import('./pages/KeybindsPage')).KeybindsPage);
+const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabasePage')).ProDatabasePage);
+const MatchesPage = loadView(async () => (await import('./pages/MatchesPage')).MatchesPage);
+const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage')).NewsMetaPage);
+const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
+const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
+const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
+const NvidiaPage = loadView(async () => (await import('./pages/NvidiaPage')).NvidiaPage);
+const SystemTweaksPage = loadView(async () => (await import('./pages/SystemTweaksPage')).SystemTweaksPage);
 import { useTheme } from './hooks/useTheme';
 import {
   AppSettings,
@@ -292,6 +293,7 @@ export function App() {
   };
 
   return (
+    <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
     <div className="gemini-ambient flex h-screen w-screen overflow-hidden">
       <Sidebar
         active={activeTab}
@@ -312,7 +314,7 @@ export function App() {
         hasPresetUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
 
-      <main className="flex-1 overflow-y-auto px-5 py-7 pb-28 lg:px-10 lg:py-8 lg:pb-28">
+      <main className="app-scroll min-w-0 flex-1 overflow-y-auto px-5 py-7 pb-28 lg:px-10 lg:py-8 lg:pb-28">
         <div className="mx-auto max-w-5xl space-y-6">
           <div
             className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-[11.5px]"
@@ -351,59 +353,43 @@ export function App() {
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds' || activeTab === 'nvidia') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
           )}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Suspense
-                fallback={
-                  <div className="gemini-surface flex h-48 items-center justify-center rounded-3xl text-xs" style={{ color: 'var(--text-muted)' }}>
-                    正在加载模块…
-                  </div>
-                }
-              >
-                {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-                {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-                {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
-                {activeTab === 'prodb' && (
-                  <ProDatabasePage
-                    activePlayerId={activePlayer.id}
-                    customStreamers={playerPresets}
-                    settings={settings}
-                    dbRefreshVersion={dbRefreshVersion}
-                    lastDbRefreshAt={lastDbRefreshAt}
-                    onRefreshAllDb={() => handleRefreshAllDb(false)}
-                    refreshingAllDb={refreshingAllDb}
-                    onPlayerDbMutated={() => setDbRefreshVersion((v) => v + 1)}
-                    onSelectAsReference={handleSelectReferenceProfile}
-                    onToast={pushToast}
-                    initialPlayerJump={pendingPlayerJump}
-                    onConsumeInitialPlayer={() => setPendingPlayerJump(null)}
-                  />
-                )}
-                {activeTab === 'matches' && (
-                  <MatchesPage
-                    onOpenPlayerProfile={(name) => {
-                      setPendingPlayerJump(name);
-                      setActiveTab('prodb');
-                    }}
-                  />
-                )}
-                {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
-                {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
-                {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
-                {activeTab === 'stats' && (
-                  <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
-                )}
-                {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-                {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
-              </Suspense>
-            </motion.div>
-          </AnimatePresence>
+          <div key={activeTab} className="page-view">
+            {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+            {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+            {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
+            {activeTab === 'prodb' && (
+              <ProDatabasePage
+                activePlayerId={activePlayer.id}
+                customStreamers={playerPresets}
+                settings={settings}
+                dbRefreshVersion={dbRefreshVersion}
+                lastDbRefreshAt={lastDbRefreshAt}
+                onRefreshAllDb={() => handleRefreshAllDb(false)}
+                refreshingAllDb={refreshingAllDb}
+                onPlayerDbMutated={() => setDbRefreshVersion((v) => v + 1)}
+                onSelectAsReference={handleSelectReferenceProfile}
+                onToast={pushToast}
+                initialPlayerJump={pendingPlayerJump}
+                onConsumeInitialPlayer={() => setPendingPlayerJump(null)}
+              />
+            )}
+            {activeTab === 'matches' && (
+              <MatchesPage
+                onOpenPlayerProfile={(name) => {
+                  setPendingPlayerJump(name);
+                  setActiveTab('prodb');
+                }}
+              />
+            )}
+            {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
+            {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
+            {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
+            {activeTab === 'stats' && (
+              <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
+            )}
+            {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+            {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
+          </div>
         </div>
       </main>
 
@@ -474,5 +460,6 @@ export function App() {
 
       <ToastContainer toasts={toasts} />
     </div>
+    </MotionConfig>
   );
 }

@@ -1,8 +1,14 @@
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+
+// The tab badge must not load the entire ALGS history on first render.
+const directory = JSON.parse(readFileSync(new URL('./presets/algs_directory.json', import.meta.url), 'utf8'));
+const officialCount = directory.players.filter((row: unknown[]) => row[0]).length;
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  define: { __ALGS_COUNT__: JSON.stringify(officialCount) },
   plugins: [react(), tailwindcss()],
   clearScreen: false,
   server: {

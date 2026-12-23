@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { startTransition, useMemo, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import data from '../../presets/algs_directory.json?raw';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -8,6 +8,20 @@ type Player = [id: string, names: string[], country: string, photo: string, entr
 type Event = { year: number; title: string; url: string };
 const { players, events } = JSON.parse(data) as {players: Player[]; events: Event[]};
 export const officialCount = players.filter(p => p[0]).length;
+// One lower-case index per data set. Search only the selected ID group.
+const categories = events.map(e=>e.url.includes('/leaderboards') ? 'cc' : e.url.includes('championship-points') ? 'points' : 'event');
+function buildIndex(unknown: boolean) {
+  return players.filter(p => !p[0] === unknown).map(player => ({
+    player, first: player[4][0], personal: [player[0],...player[1],player[2]].join('\n').toLowerCase(),
+    clubs: player[4].map(r => r[2].join('\n').toLowerCase()),
+  }));
+}
+const indexes = new Map<boolean, ReturnType<typeof buildIndex>>();
+function getIndex(unknown:boolean) {
+  let list = indexes.get(unknown);
+  if (!list) { list = buildIndex(unknown); indexes.set(unknown, list); }
+  return list;
+}
 const regions: Record<string,string> = {
   'APAC-S':'亚太南', 'APAC-N':'亚太北', AMER:'美洲', EMEA:'欧洲、中东及非洲', NA:'北美', SA:'南美', CN:'中国', ALL:'未标注赛区'
 };
@@ -16,6 +30,7 @@ const limit = 30;
 type Props = {query:string; setQuery:(s:string)=>void; onWiki:(s:string)=>void};
 
 export function AlgsDirectory({query,setQuery,onWiki}: Props) {
+  const search = useRef<HTMLInputElement>(null);
   const [year, setYear] = useState('');
   const [region, setRegion] = useState('');
   const [group, setGroup] = useState('');
@@ -24,26 +39,34 @@ export function AlgsDirectory({query,setQuery,onWiki}: Props) {
   const [selected, setSelected] = useState<Player>();
   const rows = useMemo(() => {
     const text=query.trim().toLowerCase();
-    return players.flatMap(player => {
-      const [id,names,country] = player;
-      if (!!id === unknown) return [];
-      const personal = !text || [id,...names,country].some(s=>s.toLowerCase().includes(text));
-      const entries = player[4].filter(([i,r,teams]) => {
-        const e=events[i];
-        const category=e.url.includes('/leaderboards') ? 'cc' : e.url.includes('championship-points') ? 'points' : 'event';
-        return (!year || String(e.year)===year) && (!region || r===region) && (!group || category===group)
-          && (personal || teams.some(t=>t.toLowerCase().includes(text)));
-      });
-      return entries.length ? [{player,entries}] : [];
-    });
+    const list=getIndex(unknown);
+    if (!text && !year && !region && !group) return list;
+    const result: {player:Player; first:Entry}[]=[];
+    for (const row of list) {
+      const personal=!text || row.personal.includes(text);
+      const entries=row.player[4];
+      for (let j=0;j<entries.length;j++) {
+        const entry=entries[j];
+        if (year && events[entry[0]].year!==Number(year)) continue;
+        if (region && entry[1]!==region) continue;
+        if (group && categories[entry[0]]!==group) continue;
+        if (!personal && !row.clubs[j].includes(text)) continue;
+        result.push({player:row.player,first:entry});
+        break;
+      }
+    }
+    return result;
   },[query,year,region,group,unknown]);
   const last=Math.max(0,Math.ceil(rows.length/limit)-1);
   const current=Math.min(page,last);
   function reset() { setPage(0); setSelected(undefined); }
   return <section className="gemini-surface space-y-4 rounded-3xl p-5 text-xs">
     <div className="flex flex-wrap items-center gap-2">
-      <input type="search" className={input+' min-w-48 flex-1'} placeholder="选手名、曾用名、官方 ID 或战队" value={query}
-        onChange={e=>{reset();setQuery(e.target.value);}}/>
+      <input type="search" className={input+' min-w-48 flex-1'} placeholder="选手名、曾用名、官方 ID 或战队" ref={search} defaultValue={query}
+        onChange={e=>{
+          const value=e.currentTarget.value;
+          startTransition(()=>{reset();setQuery(value);});
+        }}/>
       <select aria-label="名单类别" value={String(unknown)} className={input} onChange={e=>{reset();setUnknown(e.target.value==='true');setYear('');setGroup('');}}>
         <option value="false">官方 ID · {officialCount.toLocaleString()}</option>
         <option value="true">待核对名称 · {(players.length-officialCount).toLocaleString()}</option>
@@ -69,10 +92,10 @@ export function AlgsDirectory({query,setQuery,onWiki}: Props) {
       <span>{current+1} / {last+1}</span>
       <button className="disabled:opacity-40" disabled={current>=last} onClick={()=>{setPage(current+1);setSelected(undefined);}}>下一页</button>
     </div>
-    {!rows.length && <p>未找到匹配记录。<button className="text-[var(--accent-text)]" onClick={()=>{reset();setQuery('');setRegion('');setGroup('');setYear('');}}>清除筛选</button></p>}
-    {rows.slice(current*limit,(current+1)*limit).map(({player,entries})=>{
+    {!rows.length && <p>未找到匹配记录。<button className="text-[var(--accent-text)]" onClick={()=>{reset();if(search.current) search.current.value='';setQuery('');setRegion('');setGroup('');setYear('');}}>清除筛选</button></p>}
+    {rows.slice(current*limit,(current+1)*limit).map(({player,first})=>{
       const [id,names,country,photo,all]=player;
-      const [index,r,teams]=entries[0];
+      const [index,r,teams]=first;
       const open=selected===player;
       return <article key={id||'?'+names[0]} className="border-t border-[var(--border-subtle)] pt-3">
         <button className="flex w-full items-center gap-3 text-left" aria-expanded={open} onClick={()=>setSelected(open?undefined:player)}>

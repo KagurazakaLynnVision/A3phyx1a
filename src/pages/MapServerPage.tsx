@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Server, MapPin, Clock, Radio } from 'lucide-react';
 import { AppSettings, MapRotationEntry, ServerStatusEntry, ServerLatencyResult, bridge, isTauri } from '../lib/tauriBridge';
 import { SlidingNumber, formatCountdown } from '../components/ui/SlidingNumber';
@@ -24,6 +24,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
   const [error, setError] = useState('');
   const retries = useRef(new Map<string, number>());
   const nextRetry = useRef(0);
+  const lastTick = useRef(Date.now());
   const requestId = useRef(0);
 
   const loadData = async (manual = false) => {
@@ -40,6 +41,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
       for (const map of res.maps) {
         if (map.remainingSeconds > 0) retries.current.delete(map.mode);
       }
+      lastTick.current = Date.now();
       setMaps(res.maps);
       setServers(res.servers);
       setIsLive(res.live);
@@ -71,17 +73,23 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
     void loadData();
   }, [maps, loading, isLive]);
 
-  // Smooth local 1s countdown without hammering API
+  // Browsers throttle hidden tabs. Catch up once on return instead of animating missed ticks.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setMaps((prev) =>
-        prev.map((m) => ({
-          ...m,
-          remainingSeconds: Math.max(0, m.remainingSeconds - 1),
-        }))
-      );
-    }, 1000);
-    return () => window.clearInterval(timer);
+    function tick() {
+      if (document.hidden) return;
+      const elapsed = Math.floor((Date.now() - lastTick.current) / 1000);
+      if (elapsed <= 0) return;
+      lastTick.current += elapsed * 1000;
+      setMaps(prev => prev.some(m => m.remainingSeconds > 0) ? prev.map(m => ({
+        ...m, remainingSeconds: Math.max(0, m.remainingSeconds - elapsed),
+      })) : prev);
+    }
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   return (
@@ -216,7 +224,7 @@ function resolveAlsStatus(row: ServerLatencyResult, servers: ServerStatusEntry[]
   return { status, label: alsLabels[status], detail };
 }
 
-function LatencyPanel({ servers }: { servers: ServerStatusEntry[] }) {
+const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerStatusEntry[] }) {
   const [showAllAls, setShowAllAls] = useState(false);
   const alsGroups = new Map<string, ServerStatusEntry[]>();
   for (const srv of servers) {
@@ -420,4 +428,4 @@ function LatencyPanel({ servers }: { servers: ServerStatusEntry[] }) {
       </footer>
     </section>
   );
-}
+});

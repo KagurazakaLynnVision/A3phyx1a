@@ -182,8 +182,7 @@ body {
 
 .gemini-surface {
   background-color: var(--bg-card);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  /* Scrolling cards use the theme tint. Blur stays on floating controls. */
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -247,7 +246,7 @@ body {
 
 .gemini-ambient {
   background-image: var(--gemini-glow);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 
 .gemini-pill-gradient {
@@ -328,4 +327,47 @@ input[type="range"].gemini-slider::-webkit-slider-thumb:hover {
 
 .game-mode .liquid-glass-pill::before {
   display: none !important;
+}
+
+
+.app-scroll { scrollbar-gutter: stable; }
+@keyframes page-enter { from { opacity: .94 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .page-view { animation: page-enter 110ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+.game-mode .animate-pulse, .game-mode .animate-ping { animation: none; }
+.wiki-card { content-visibility: auto; contain-intrinsic-block-size: auto 244px; }
+
+.tilt-light {
+  top: -216px;
+  left: -216px;
+  width: 432px;
+  height: 432px;
+  opacity: 0;
+  background: radial-gradient(circle closest-side, rgba(66,133,244,.12), transparent);
+  transition: opacity 150ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .tilt-card:hover { transition: transform 90ms ease-out; }
+  html:not(.game-mode) .tilt-card:hover .tilt-light { opacity: 1; }
+}
+.game-mode .tilt-card { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card, .gemini-surface-interactive:hover { transform: none !important; }
+}
+@keyframes show-loading { from { opacity: 0; } to { opacity: 1; } }
+.view-loading { animation: show-loading 80ms 130ms backwards; }
+
+.streamer-card { content-visibility: auto; contain-intrinsic-block-size: auto 310px; }
+@keyframes slide-digit { from { transform: translateY(40%); opacity: .6; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .sliding-digit { animation: slide-digit 140ms ease-out; }
 }

@@ -1,6 +1,7 @@
 import { ApacScrims } from "../components/ApacScrims";
 import { useState } from 'react';
-import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
+import { loadView } from '../components/ui/loadView';
+import type { TeamSelection } from '../components/TeamRosterModal';
 import { ExternalLink, Users } from 'lucide-react';
 
 const RECENT_MAJORS = [
@@ -146,6 +147,8 @@ const OFFICIAL_LINKS = [
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/EMEA',
   },
 ];
+
+const TeamRosterModal = loadView(async () => (await import('../components/TeamRosterModal')).TeamRosterModal);
 
 interface MatchesPageProps {
   onOpenPlayerProfile?: (playerName: string) => void;

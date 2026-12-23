@@ -1,81 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import * as echarts from 'echarts';
+import { lazy, memo, Suspense, useState } from 'react';
 import { ChevronDown, ExternalLink, TrendingUp } from 'lucide-react';
 import { TRAFFIC_CURVE_DATES, TRAFFIC_CURVE_SERIES } from '../data/streamerTraffic';
 import { bridge } from '../lib/tauriBridge';
 
+const TrafficChart = lazy(() => import('./TrafficChart'));
 const ranges = [[7, '近 7 天'], [14, '近 14 天'], [TRAFFIC_CURVE_DATES.length, '12 月']] as const;
 
-function formatPeak(value: number) {
-  if (value >= 10000) return `${Number((value / 10000).toFixed(1))}w`;
-  return value >= 1000 ? `${value / 1000}k` : String(value);
-}
-
-function TrafficChart({ days, hidden }: { days: number; hidden: string[] }) {
-  const container = useRef<HTMLDivElement>(null);
-  const chart = useRef<echarts.ECharts | null>(null);
-
-  useEffect(() => {
-    const element = container.current!;
-    const instance = echarts.init(element);
-    chart.current = instance;
-
-    function applyTheme() {
-      const styles = getComputedStyle(document.documentElement);
-      const color = (key: string) => styles.getPropertyValue(key).trim();
-      const muted = color('--text-muted');
-      const border = color('--border-subtle');
-      instance.setOption<echarts.EChartsOption>({
-        grid: { left: 40, right: 20, top: 16, bottom: 28 },
-        tooltip: {
-          trigger: 'axis', order: 'valueDesc', confine: true,
-          backgroundColor: color('--bg-card'), borderColor: border,
-          textStyle: { color: color('--text-primary'), fontSize: 12 },
-        },
-        xAxis: {
-          type: 'category', boundaryGap: false,
-          axisLabel: { color: muted, fontSize: 11, hideOverlap: true },
-          axisLine: { lineStyle: { color: border } },
-          axisTick: { show: false },
-        },
-        yAxis: {
-          type: 'value', min: 0,
-          axisLabel: { color: muted, fontSize: 11, formatter: formatPeak },
-          splitLine: { lineStyle: { color: border, type: 'dashed' } },
-        },
-      });
-    }
-
-    applyTheme();
-    const theme = new MutationObserver(applyTheme);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    const resize = new ResizeObserver(() => instance.resize());
-    resize.observe(element);
-    return () => {
-      resize.disconnect();
-      theme.disconnect();
-      instance.dispose();
-      chart.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    chart.current?.setOption<echarts.EChartsOption>({
-      xAxis: { data: TRAFFIC_CURVE_DATES.slice(-days) },
-      series: TRAFFIC_CURVE_SERIES.filter(({ id }) => !hidden.includes(id))
-        .map(({ id, name, color, values }) => ({
-          id, name, color, data: values.slice(-days),
-          type: 'line' as const, smooth: 0.25, symbol: 'circle', symbolSize: 5,
-          showSymbol: false, lineStyle: { width: 2 },
-        })),
-    }, { replaceMerge: ['series'] });
-  }, [days, hidden]);
-
-  return <div ref={container} className="h-[260px] w-full" />;
-}
-
-export function StreamerTrafficPanel({ onOpenProfile }: { onOpenProfile?: (playerId: string) => void }) {
-  void onOpenProfile;
+export const StreamerTrafficPanel = memo(function StreamerTrafficPanel() {
   const [expanded, setExpanded] = useState(true);
   const [days, setDays] = useState(14);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -122,7 +53,9 @@ export function StreamerTrafficPanel({ onOpenProfile }: { onOpenProfile?: (playe
               </button>
             ))}
           </div>
-          <TrafficChart days={days} hidden={hidden} />
+          <Suspense fallback={<div className="h-[260px]" aria-busy="true" />}>
+            <TrafficChart days={days} hidden={hidden} />
+          </Suspense>
           <footer className="mt-1 flex items-center gap-3 overflow-x-auto whitespace-nowrap text-[11px] text-[var(--text-muted)]">
             <button type="button" className="inline-flex items-center gap-1 hover:text-[var(--accent-text)]"
               onClick={() => void bridge.openExternalUrl('https://tieba.baidu.com/p/10674999322')}>
@@ -134,4 +67,4 @@ export function StreamerTrafficPanel({ onOpenProfile }: { onOpenProfile?: (playe
       )}
     </section>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { saveCachedLiquipediaDb } from '../data/liquipediaCache';
 import { invoke } from '@tauri-apps/api/core';
 import nonamePresetJson from '../../presets/noname.json';
 import {
@@ -6,13 +7,7 @@ import {
   buildChannelEndpoints,
   compareSemver,
 } from '../config/endpoints';
-import {
-  LiquipediaDatabase,
-  LiquipediaPlayerEntry,
-  parseLiquipediaWikitext,
-  saveCachedLiquipediaDb,
-  updateSingleCachedLiquipediaPlayer,
-} from '../data/liquipediaPlayers';
+import type { LiquipediaDatabase, LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
 import { PlayerPresetProfile, saveCachedBuiltinPresets } from '../data/playerPresets';
 import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
 import { KeybindPatchEntry } from '../data/keybindPresets';
@@ -1229,6 +1224,7 @@ export const bridge = {
       if (!wikitext) {
         return { entry, changedFields: [], ok: false, error: '未解析到选手维基正文' };
       }
+      const { parseLiquipediaWikitext, updateSingleCachedLiquipediaPlayer } = await import('../data/liquipediaPlayers');
       const { entry: parsed, changedFields } = parseLiquipediaWikitext(wikitext, entry);
       updateSingleCachedLiquipediaPlayer(parsed);
       return { entry: parsed, changedFields, ok: true };

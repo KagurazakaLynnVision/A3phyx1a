@@ -1,3 +1,4 @@
+import { LS_LIQUIPEDIA_CACHE, saveCachedLiquipediaDb } from './liquipediaCache';
 import catalogText from '../../presets/wiki_catalog.json?raw';
 import rawDb from '../../presets/liquipedia_players.json';
 import { ManualSettingItem, PlayerBioInfo, PlayerPresetProfile } from './playerPresets';
@@ -96,27 +97,23 @@ export const LIQUIPEDIA_DB = withCatalog(rawDb as LiquipediaDatabase);
 
 
 const LS_VISIT_COUNTS = 'apex-studio-player-visits';
-const LS_LIQUIPEDIA_CACHE = 'apex-studio-liquipedia-cache';
 
+let cachedMerge: { raw: string; db: LiquipediaDatabase } | undefined;
 export function loadLiquipediaDb(): LiquipediaDatabase {
   try {
     const raw = localStorage.getItem(LS_LIQUIPEDIA_CACHE);
     if (!raw) return LIQUIPEDIA_DB;
+    if (cachedMerge?.raw === raw) return cachedMerge.db;
     const parsed = JSON.parse(raw) as Partial<LiquipediaDatabase>;
     if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
-      return withCatalog({ ...LIQUIPEDIA_DB, ...parsed, players: parsed.players });
+      const db = withCatalog({ ...LIQUIPEDIA_DB, ...parsed, players: parsed.players });
+      cachedMerge = { raw, db };
+      return db;
     }
   } catch {
     // Fallback to bundled database
   }
   return LIQUIPEDIA_DB;
-}
-
-export function saveCachedLiquipediaDb(db: LiquipediaDatabase): void {
-  // Keep static biography and photo data out of the small WebView storage quota.
-  const players = db.players.filter(p => !p.id.startsWith('wiki_') || p.dpi || p.sensitivity || p.hardwareUpdated)
-    .map(({bio, photoUrl, former, ...settings}) => settings);
-  localStorage.setItem(LS_LIQUIPEDIA_CACHE, JSON.stringify({...db,players}));
 }
 
 export function updateSingleCachedLiquipediaPlayer(updated: LiquipediaPlayerEntry): LiquipediaDatabase {
