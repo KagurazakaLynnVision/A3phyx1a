@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "XiaoShuiGaiLab",
+  "productName": "XiaoShuiGuaiLab",
   "version": "0.1.5",
   "identifier": "com.apexstudio.app",
   "build": {
