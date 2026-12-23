@@ -2,10 +2,20 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
 import { bridge, type DisplayFilterStatus } from '../lib/tauriBridge';
 
-import { DISPLAY_COLOR_PRESETS as presets, channelTable, type DisplayColorParams, type PresetId } from '../data/displayColorPresets';
+import {
+  DISPLAY_COLOR_PRESETS as presets,
+  channelTable,
+  resolvePresetId,
+  type DisplayColorParams,
+  type PresetBrand,
+  type PresetId,
+} from '../data/displayColorPresets';
 
 const storageKey = 'apex-studio-display-color-v1';
 const ids = Object.keys(presets) as PresetId[];
+const m10sIds = ids.filter(k => presets[k].brand === 'm10s');
+const zowieIds = ids.filter(k => presets[k].brand === 'zowie');
+type BrandFilter = 'all' | 'm10s' | 'zowie';
 const controls: [keyof DisplayColorParams, string, number, number][] = [
   ['gamma', '伽马 Gamma', 1.6, 2.6], ['blackBoost', '黑平衡 / 暗度平衡', 0, 20],
   ['brightness', '亮度', 20, 100], ['contrast', '对比度', 20, 100],
@@ -19,9 +29,12 @@ type Selection = { id: PresetId; params: DisplayColorParams };
 function load(initial?: PresetId): Selection {
   if (initial) return { id: initial, params: presets[initial].params };
   try {
-    const saved: Selection = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    if (saved && ids.includes(saved.id) && controls.every(([key, , min, max]) =>
-      Number.isFinite(saved.params[key]) && saved.params[key] >= min && saved.params[key] <= max)) return saved;
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null') as { id?: string; params?: DisplayColorParams } | null;
+    const resolved = saved?.id ? resolvePresetId(saved.id) : null;
+    if (saved?.params && resolved && controls.every(([key, , min, max]) =>
+      Number.isFinite(saved.params![key]) && saved.params![key] >= min && saved.params![key] <= max)) {
+      return { id: resolved, params: saved.params };
+    }
   } catch { /* Storage may be unavailable. */ }
   return { id: 'default', params: presets.default.params };
 }
@@ -37,6 +50,7 @@ const button = 'rounded-xl px-3 py-2 font-medium disabled:opacity-50 disabled:cu
 export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boolean; initialPresetId?: PresetId }) {
   const filterId = 'studio-' + useId().replace(/:/g, '');
   const [selection, setSelection] = useState(() => load(initialPresetId));
+  const [brandFilter, setBrandFilter] = useState<BrandFilter>('all');
   const { id, params } = selection;
   const preset = presets[id];
   const sharp = params.sharpness * 0.0022;
@@ -116,17 +130,111 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   const label = !status ? '正在检测…' : !status.supported ? '仅 Windows 桌面端可用'
     : status.applied ? '运行中' : status.autoEnabled ? '待机监听 Apex' : '未开启';
 
+  const compactBrand: PresetBrand = initialPresetId ? presets[initialPresetId].brand : 'm10s';
+  const compactIds: PresetId[] = [
+    ...(compactBrand === 'zowie' ? zowieIds : m10sIds),
+    'default',
+  ];
+
+  function renderPresetCard(key: PresetId) {
+    const item = presets[key];
+    const active = id === key;
+    return (
+      <button
+        type="button"
+        key={key}
+        aria-pressed={active}
+        disabled={busy}
+        onClick={() => change({ id: key, params: item.params })}
+        className="liquid-glass-btn rounded-2xl p-3 text-left"
+      >
+        <div className="flex items-center justify-between gap-1.5">
+          <strong className="truncate">{item.name}</strong>
+          <span
+            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+              item.kind === 'pro'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                : 'bg-slate-500/10 text-[var(--text-muted)]'
+            }`}
+          >
+            {item.badge}
+          </span>
+        </div>
+        <span className="mt-1 block truncate text-[11px] text-[var(--text-muted)]">{item.tags}</span>
+      </button>
+    );
+  }
+
   return (
     <div className="gemini-surface mt-4 rounded-3xl p-4 text-xs">
-      <div className={compact ? 'grid grid-cols-2 gap-2 mb-3' : 'grid grid-cols-2 lg:grid-cols-4 gap-2 mb-4'}>
-        {ids.map(key => <button type="button" key={key} aria-pressed={id === key} disabled={busy}
-          onClick={() => change({ id: key, params: presets[key].params })}
-          className="liquid-glass-btn rounded-2xl p-3 text-left">
-          <strong className="block">{presets[key].name}</strong>
-          <span className="text-[11px] text-[var(--text-muted)]">{presets[key].badge}</span>
-        </button>)}
-      </div>
-      <p className="mb-3 leading-relaxed text-[var(--text-muted)]">{preset.tags} · {preset.source}<br />{preset.note}</p>
+      {compact ? (
+        <div className="mb-3 grid grid-cols-2 gap-2">
+          {compactIds.map(renderPresetCard)}
+        </div>
+      ) : (
+        <div className="mb-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="liquid-glass-segment inline-flex items-center gap-1 rounded-2xl p-1">
+              {([
+                ['all', '全部档位'],
+                ['m10s', 'Sony M10S 档位'],
+                ['zowie', 'ZOWIE 卓威档位'],
+              ] as const).map(([key, text]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setBrandFilter(key)}
+                  className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                    brandFilter === key
+                      ? 'liquid-glass-lens text-[var(--accent-text)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-pressed={id === 'default'}
+              disabled={busy}
+              onClick={() => change({ id: 'default', params: presets.default.params })}
+              className="liquid-glass-btn rounded-xl px-3 py-1.5 text-xs font-medium"
+            >
+              标准原色 (sRGB)
+            </button>
+          </div>
+
+          {(brandFilter === 'all' || brandFilter === 'm10s') && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
+                  Sony INZONE M10S 预设档位
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">FPS Pro+ / FPS Pro (TN 模拟) / Game 1</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {m10sIds.map(renderPresetCard)}
+              </div>
+            </div>
+          )}
+
+          {(brandFilter === 'all' || brandFilter === 'zowie') && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
+                  ZOWIE 卓威 XL 系列预设档位
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">Gamer 2 / FPS 1 / FPS 2 / Standard</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                {zowieIds.map(renderPresetCard)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      <p className="mb-3 leading-relaxed text-[var(--text-muted)]">{preset.tags} · {preset.source}{preset.note && <><br />{preset.note}</>}</p>
       <div className={compact ? '' : 'grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]'}>
       <div>
       <svg className="sr-only" aria-hidden="true">
