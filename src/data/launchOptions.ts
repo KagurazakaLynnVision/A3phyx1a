@@ -519,6 +519,7 @@ export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [
 export type CrosshairMode = 'noname' | 'black' | 'neon_green' | 'magenta' | 'custom';
 
 export interface LaunchBuilderState {
+  customExtra?: string;
   enabledIds: Record<string, boolean>;
   values: Record<string, string>;
   enableFpsMax: boolean;
@@ -558,41 +559,119 @@ export function createNonameLaunchState(): LaunchBuilderState {
   };
 }
 
-export function buildLaunchOptionsString(state: LaunchBuilderState): string {
-  const tokens: string[] = [];
+export interface LaunchOptionToken {
+  flag: string;
+  note: string;
+}
+
+const flagNotes = new Map<string, string>([
+  ['-novid', '跳过开场动画'],
+  ['-dev', '跳过开场/调试'],
+  ['-no_render_on_input_thread', '降低输入延迟'],
+  ['+mat_letterbox_aspect_min', '拉伸去黑边'],
+  ['+mat_letterbox_aspect_goal', '强制铺满去黑边'],
+  ['+cl_showpos', '显速度与坐标'],
+  ['+cl_showfps', '左上角显帧率'],
+  ['-high', '高进程优先级'],
+  ['-fullscreen', '独占全屏'],
+  ['-noborder', '无边框窗口'],
+  ['-windowed', '窗口模式'],
+  ['+exec', '加载自动配置'],
+  ['-language', '强制游戏语言'],
+  ['-freq', '指定刷新率'],
+  ['-refresh', '指定刷新率'],
+  ['-w', '画面宽度'],
+  ['-h', '画面高度'],
+  ['+cl_fovScale', '视野缩放'],
+  ['+gfx_nvnUseLowLatency', '低延迟模式'],
+  ['-anticheat_settings=SettingsDX12.json', '强制 DX12'],
+  ['-eac_launcher_settings', '旧版 DX12'],
+  ['-forcenovsync', '禁用垂直同步'],
+  ['+r_lod_switch_scale', '模型细节切换'],
+  ['-noforcemaccel', '关闭鼠标加速'],
+  ['-useforcedmparms', '系统鼠标参数'],
+  ['-noforcemspd', '系统鼠标速度'],
+]);
+
+for (const item of LAUNCH_OPTIONS_CATALOG) {
+  const name = item.flag.split(' ')[0];
+  if (!flagNotes.has(name)) {
+    flagNotes.set(name, item.label.split(' (')[0].trim().slice(0, 10));
+  }
+}
+
+function launchNote(flag: string): string {
+  const [name, value] = flag.split(/\s+/, 2);
+  if (name === '+fps_max') {
+    const n = Number(value?.replace(/"/g, ''));
+    if (n === 0 || value === 'unlimited') return '不限帧率';
+    if (!Number.isFinite(n)) return '帧率上限';
+    return n >= 279 ? `锁帧 ${n}·慎用` : `锁帧 ${n}`;
+  }
+  if (name === '+reticle_color') {
+    return flag === BLACK_CROSSHAIR_LAUNCH ? '纯黑准星' : '自定义准星色';
+  }
+  return flagNotes.get(name) ?? '自定义参数';
+}
+
+export function buildLaunchOptionTokens(state: LaunchBuilderState): LaunchOptionToken[] {
+  const tokens: LaunchOptionToken[] = [];
+  function add(flag: string, note = launchNote(flag)) {
+    tokens.push({ flag, note });
+  }
   if (state.enableFpsMax) {
-    tokens.push(`+fps_max ${Math.max(0, Math.round(state.fpsMax))}`);
+    add(`+fps_max ${Math.max(0, Math.round(state.fpsMax))}`);
   }
   for (const item of LAUNCH_OPTIONS_CATALOG) {
     if (!state.enabledIds[item.id]) continue;
     if (item.hasValue) {
       const val = (state.values[item.id] ?? item.defaultValue ?? '').trim();
-      if (val) tokens.push(`${item.flag} ${val}`);
+      if (val) add(`${item.flag} ${val}`);
     } else {
-      tokens.push(item.flag);
+      add(item.flag);
     }
   }
   if (state.enableFov) {
-    tokens.push(`+cl_fovScale "${fovToScale(state.fov)}"`);
+    add(`+cl_fovScale "${fovToScale(state.fov)}"`, `视野 ${state.fov}°`);
   }
   if (state.includeResolutionFlags) {
     const res = RESOLUTION_PRESETS.find((r) => r.id === state.resolutionId);
     if (res) {
-      tokens.push(`-w ${res.width} -h ${res.height}`);
+      add(`-w ${res.width}`);
+      add(`-h ${res.height}`);
     }
   }
   if (state.enableCrosshair) {
     if (state.crosshairMode === 'black') {
-      tokens.push(BLACK_CROSSHAIR_LAUNCH);
+      add(BLACK_CROSSHAIR_LAUNCH);
     } else if (state.crosshairMode === 'noname') {
-      tokens.push('+reticle_color "28 234 255"');
+      add('+reticle_color "28 234 255"');
     } else if (state.crosshairMode === 'neon_green') {
-      tokens.push('+reticle_color "0 255 0"');
+      add('+reticle_color "0 255 0"');
     } else if (state.crosshairMode === 'magenta') {
-      tokens.push('+reticle_color "255 0 255"');
+      add('+reticle_color "255 0 255"');
     } else {
-      tokens.push(`+reticle_color "${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}"`);
+      add(`+reticle_color "${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}"`);
     }
   }
-  return tokens.join(' ');
+  // Only start a new flag outside quotes. Signed numeric arguments stay with their flag.
+  const extra = state.customExtra?.trim() ?? '';
+  let start = 0;
+  let quoted = false;
+  for (let i = 0; i < extra.length; i++) {
+    if (extra[i] === '\\' && extra[i + 1] === '"') {
+      i++;
+    } else if (extra[i] === '"') {
+      quoted = !quoted;
+    } else if (!quoted && /\s/.test(extra[i]) && /^[+-][a-z_-]/i.test(extra.slice(i + 1))) {
+      add(extra.slice(start, i).trimEnd());
+      start = i + 1;
+    }
+  }
+  if (extra) add(extra.slice(start));
+  return tokens;
+}
+
+export function buildLaunchOptionsString(state: LaunchBuilderState): string {
+  return buildLaunchOptionTokens(state).map((t) => t.flag).join(" ");
 }

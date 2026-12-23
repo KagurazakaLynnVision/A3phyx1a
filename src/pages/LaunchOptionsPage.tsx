@@ -9,7 +9,7 @@ import {
   LaunchCategory,
   LaunchReliability,
   RESOLUTION_PRESETS,
-  buildLaunchOptionsString,
+  buildLaunchOptionTokens,
   createNonameLaunchState,
   fovToScale,
 } from '../data/launchOptions';
@@ -56,7 +56,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
     }
   }, [syncVersion]);
 
-  const commandString = useMemo(() => buildLaunchOptionsString(state), [state]);
+  const commandTokens = useMemo(() => buildLaunchOptionTokens(state), [state]);
+  const commandString = useMemo(() => commandTokens.map((t) => t.flag).join(" "), [commandTokens]);
   const selectedRes = useMemo(
     () => RESOLUTION_PRESETS.find((r) => r.id === state.resolutionId),
     [state.resolutionId]
@@ -243,14 +244,32 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           )}
         </div>
         <div
-          className="flex h-[76px] items-start overflow-y-auto rounded-2xl border px-3.5 py-2.5 font-mono text-xs leading-relaxed break-all select-all"
+          className="min-h-[76px] rounded-2xl border px-3.5 py-2.5 text-xs"
           style={{
             backgroundColor: 'var(--bg-card-subtle)',
             borderColor: 'var(--border-subtle)',
             color: 'var(--accent-text)',
           }}
         >
-          {commandString || '（未启用任何启动项）'}
+          {commandTokens.length === 0 ? (
+            '（未启用任何启动项）'
+          ) : (
+            <div className="flex flex-wrap items-start gap-x-3.5 gap-y-3">
+              {commandTokens.map((token, index) => (
+                <div key={index} className="inline-flex max-w-full flex-col">
+                  <code
+                    className="break-all border-b-2 pb-1 font-mono text-[13px] font-medium"
+                    style={{ borderColor: "color-mix(in srgb, var(--accent) 55%, transparent)", color: "var(--accent-text)" }}
+                  >
+                    {token.flag}
+                  </code>
+                  <span className="mt-1 text-center text-[10.5px] leading-tight" style={{ color: "var(--text-muted)" }}>
+                    {token.note}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
