@@ -6,6 +6,7 @@ import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
 import { UpdateBanner } from './components/UpdateBanner';
+import { TitleBar } from './components/TitleBar';
 import { SettingsModal } from './components/SettingsModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
@@ -315,7 +316,9 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
-    <div className="gemini-ambient flex h-screen w-screen overflow-hidden">
+    <div className="gemini-ambient flex h-screen w-screen flex-col overflow-hidden">
+      <TitleBar />
+      <div className="flex min-h-0 flex-1 overflow-hidden">
       <Sidebar
         active={activeTab}
         onSelect={navigate}
@@ -454,6 +457,7 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         hasUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
+      </div>
 
       <FeedbackModal
         open={feedbackOpen}
