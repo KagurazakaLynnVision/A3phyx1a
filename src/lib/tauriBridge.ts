@@ -503,7 +503,10 @@ async function probeHttpRegion([id, name, regionGroup, category, host]: typeof l
   };
 }
 
+export type DisplayColorProfile = Omit<import('../data/displayColorPresets').DisplayColorParams, 'sharpness' | 'saturation'> & { presetId: string };
+
 export interface DisplayFilterStatus {
+  activePresetId: string;
   supported: boolean;
   applied: boolean;
   autoEnabled: boolean;
@@ -511,16 +514,16 @@ export interface DisplayFilterStatus {
   lastError: string | null;
 }
 
-async function displayFilter(command: string, args?: { enabled: boolean }): Promise<DisplayFilterStatus> {
+async function displayFilter(command: string, args?: { enabled?: boolean; profile: DisplayColorProfile }): Promise<DisplayFilterStatus> {
   if (isTauri()) return invoke<DisplayFilterStatus>(command, args);
-  return { supported: false, applied: false, autoEnabled: false, gameRunning: false, lastError: null };
+  return { activePresetId: '', supported: false, applied: false, autoEnabled: false, gameRunning: false, lastError: null };
 }
 
 export const bridge = {
   getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
-  applyNonameM10sFilter: () => displayFilter('apply_noname_m10s_filter'),
+  applyDisplayColorFilter: (profile: DisplayColorProfile) => displayFilter('apply_display_color_filter', { profile }),
   restoreDisplayFilter: () => displayFilter('restore_display_filter'),
-  setDisplayFilterAuto: (enabled: boolean) => displayFilter('set_display_filter_auto', { enabled }),
+  setDisplayFilterAuto: (enabled: boolean, profile: DisplayColorProfile) => displayFilter('set_display_filter_auto', { enabled, profile }),
 
   async probeServerLatency(): Promise<ServerLatencyResult[]> {
     if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');

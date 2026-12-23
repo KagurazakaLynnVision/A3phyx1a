@@ -10,7 +10,7 @@ import rawChangelog from '../presets/changelog.json';
 import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { ToastContainer, ToastItem } from './components/ui/Toast';
-import { VideoConfigPage } from './pages/VideoConfigPage';
+import { GraphicsHubPage, type GraphicsSection } from './pages/GraphicsHubPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 
 const KeybindsPage = loadView(async () => (await import('./pages/KeybindsPage')).KeybindsPage);
@@ -20,7 +20,7 @@ const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage'))
 const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
-const NvidiaPage = loadView(async () => (await import('./pages/NvidiaPage')).NvidiaPage);
+
 const SystemTweaksPage = loadView(async () => (await import('./pages/SystemTweaksPage')).SystemTweaksPage);
 import { useTheme } from './hooks/useTheme';
 import {
@@ -48,6 +48,11 @@ import {
 
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
+  const [section, setSection] = useState<GraphicsSection>('cfg');
+  function navigate(tab: NavTab | 'nvidia') {
+    if (tab === 'nvidia') setSection('nvidia');
+    setActiveTab(tab === 'nvidia' ? 'video' : tab);
+  }
   const [activeTab, setActiveTab] = useState<NavTab>('video');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -279,7 +284,7 @@ export function App() {
     <div className="gemini-ambient flex h-screen w-screen overflow-hidden">
       <Sidebar
         active={activeTab}
-        onSelect={setActiveTab}
+        onSelect={navigate}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
         playerPresets={playerPresets}
@@ -330,11 +335,11 @@ export function App() {
               {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
             </button>
           </div>
-          {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds' || activeTab === 'nvidia') && (
+          {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
           )}
           <div key={activeTab} className="page-view">
-            {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
+            {activeTab === 'video' && <GraphicsHubPage section={section} onChange={setSection} syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'keybinds' && <KeybindsPage onToast={pushToast} />}
             {activeTab === 'prodb' && (
@@ -367,7 +372,6 @@ export function App() {
             {activeTab === 'stats' && (
               <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
             )}
-            {activeTab === 'nvidia' && <NvidiaPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'system' && <SystemTweaksPage onToast={pushToast} />}
           </div>
         </div>
@@ -375,7 +379,7 @@ export function App() {
 
       <LiquidGlassDock
         active={activeTab}
-        onSelect={setActiveTab}
+        onSelect={navigate}
         resolvedTheme={resolvedTheme}
         onToggleTheme={cycleQuick}
         onOpenSettings={() => setSettingsOpen(true)}

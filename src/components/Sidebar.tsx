@@ -24,7 +24,7 @@ import { getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets'
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'nvidia' | 'system' | 'r5';
+export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5';
 
 interface SidebarProps {
   active: NavTab;
@@ -47,10 +47,9 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
   {
     title: '优化与设置',
     items: [
-      { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
+      { id: 'video', label: '画质', desc: 'CFG · 调色 · N 卡', icon: SlidersHorizontal },
       { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
       { id: 'keybinds', label: '键位预设', desc: '键鼠、手柄与自动备份', icon: Keyboard },
-      { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
       { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
     ],
   },

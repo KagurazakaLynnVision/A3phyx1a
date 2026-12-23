@@ -287,10 +287,11 @@ fn get_display_filter_status(
 }
 
 #[tauri::command]
-fn apply_noname_m10s_filter(
+fn apply_display_color_filter(
+    profile: display_filter::DisplayColorProfile,
     state: State<'_, display_filter::DisplayFilterState>,
 ) -> Result<display_filter::DisplayFilterStatus, String> {
-    state.apply_noname_m10s()
+    state.apply(profile)
 }
 
 #[tauri::command]
@@ -302,10 +303,11 @@ fn restore_display_filter(
 
 #[tauri::command]
 fn set_display_filter_auto(
+    profile: display_filter::DisplayColorProfile,
     state: State<'_, display_filter::DisplayFilterState>,
     enabled: bool,
 ) -> Result<display_filter::DisplayFilterStatus, String> {
-    state.set_auto(enabled)
+    state.set_auto(enabled, profile)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -316,7 +318,7 @@ pub fn run() {
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
             get_display_filter_status,
-            apply_noname_m10s_filter,
+            apply_display_color_filter,
             restore_display_filter,
             set_display_filter_auto,
             summary::start_summary,
@@ -366,7 +368,7 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 let state = app.state::<display_filter::DisplayFilterState>();
                 // Stop the watcher and restore any active ramp before exit.
-                let _ = state.set_auto(false);
+                let _ = state.set_auto(false, Default::default());
             }
         });
 }

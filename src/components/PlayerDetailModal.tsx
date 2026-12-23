@@ -1,4 +1,4 @@
-import { M10sSimulatorCard } from "./M10sSimulatorCard";
+import { DisplayColorStudio } from "./DisplayColorStudio";
 import { getTeamLogoPath } from "../data/teamLogos";
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
@@ -813,7 +813,8 @@ export function PlayerDetailModal({
                             </div>
                           );
                         })()}
-                        {(isDyn ? target.profile.id : target.entry.id) === "noname" && <M10sSimulatorCard />}
+                        {(isDyn ? target.profile.id : target.entry.id) === "noname" && <DisplayColorStudio key="noname" compact initialPresetId="noname_m10s" />}
+                        {(isDyn ? target.profile.id : target.entry.id) === "apex_qq" && <DisplayColorStudio key="qq" compact initialPresetId="qq_zowie" />}
                       </section>
 
                       {/* 5. Manual Checklist */}

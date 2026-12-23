@@ -1,12 +1,50 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc, Mutex,
 };
 
+#[derive(Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisplayColorProfile {
+    preset_id: String,
+    gamma: f64,
+    black_boost: f64,
+    brightness: f64,
+    contrast: f64,
+    red_gain: f64,
+    green_gain: f64,
+    blue_gain: f64,
+}
+
+#[cfg(any(windows, test))]
+impl DisplayColorProfile {
+    fn ramp(&self) -> [[u16; 256]; 3] {
+        fn bounded(value: f64, min: f64, max: f64, fallback: f64) -> f64 {
+            if value.is_finite() { value.clamp(min, max) } else { fallback }
+        }
+        let exponent = bounded(self.gamma, 1.5, 2.8, 2.2) / 2.2;
+        let boost = bounded(self.black_boost, 0.0, 20.0, 0.0) * 0.007;
+        let brightness = 1.0 + (bounded(self.brightness, 20.0, 100.0, 50.0) - 50.0) * 0.004;
+        let contrast = 1.0 + (bounded(self.contrast, 20.0, 100.0, 50.0) - 50.0) * 0.005;
+        [self.red_gain, self.green_gain, self.blue_gain].map(|percent| {
+            let gain = bounded(percent / 100.0, 0.45, 1.0, 1.0);
+            let mut channel = [0u16; 256];
+            for i in 1..256 {
+                let x = i as f64 / 255.0;
+                let lifted = x.powf(exponent) + boost * (1.0 - x).powi(3) * x.sqrt();
+                let y = ((lifted - 0.5) * contrast + 0.5) * brightness * gain;
+                channel[i] = channel[i - 1].max((y.clamp(0.0, 1.0) * 65535.0).round() as u16);
+            }
+            channel
+        })
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DisplayFilterStatus {
+    pub active_preset_id: String,
     pub supported: bool,
     pub applied: bool,
     pub auto_enabled: bool,
@@ -19,6 +57,9 @@ pub struct DisplayFilterState(Arc<Mutex<Inner>>);
 
 #[derive(Default)]
 struct Inner {
+    profile_pending: bool,
+    active_preset_id: String,
+    profile: DisplayColorProfile,
     applied: bool,
     auto_enabled: bool,
     game_running: bool,
@@ -42,19 +83,6 @@ mod windows {
     extern "system" {
         fn GetDeviceGammaRamp(hdc: *mut c_void, ramp: *mut [[u16; 256]; 3]) -> i32;
         fn SetDeviceGammaRamp(hdc: *mut c_void, ramp: *const [[u16; 256]; 3]) -> i32;
-    }
-
-    pub(super) fn build_noname_m10s_ramp() -> [[u16; 256]; 3] {
-        [0.83, 0.90, 1.00].map(|gain| {
-            let mut channel = [0u16; 256];
-            for i in 1..256 {
-                let x = i as f64 / 255.0;
-                let lifted = x.powf(2.0 / 2.2) + 0.07 * (1.0 - x).powi(3) * x.sqrt();
-                let y = ((lifted - 0.5) * 1.06 + 0.5) * 1.03 * gain;
-                channel[i] = channel[i - 1].max((y.clamp(0.0, 1.0) * 65535.0).round() as u16);
-            }
-            channel
-        })
     }
 
     fn with_screen_dc(operation: impl FnOnce(*mut c_void) -> i32) -> Result<(), String> {
@@ -87,6 +115,7 @@ mod windows {
 impl Inner {
     fn status(&self) -> DisplayFilterStatus {
         DisplayFilterStatus {
+            active_preset_id: self.active_preset_id.clone(),
             supported: cfg!(windows),
             applied: self.applied,
             auto_enabled: self.auto_enabled,
@@ -97,17 +126,16 @@ impl Inner {
 
     #[cfg(windows)]
     fn write_ramp(&mut self, apply: bool) -> Result<(), String> {
-        use self::windows::{apply_ramp_windows, build_noname_m10s_ramp, read_ramp_windows};
+        use self::windows::{apply_ramp_windows, read_ramp_windows};
         if apply {
             if self.original_ramp.is_none() {
                 self.original_ramp = Some(read_ramp_windows()?);
             }
-            apply_ramp_windows(&build_noname_m10s_ramp())
+            apply_ramp_windows(&self.profile.ramp())
         } else {
-            let ramp = self.original_ramp.unwrap_or_else(|| {
-                [std::array::from_fn(|i| i as u16 * 257); 3]
-            });
-            apply_ramp_windows(&ramp)?;
+            if let Some(ramp) = &self.original_ramp {
+                apply_ramp_windows(ramp)?;
+            }
             self.original_ramp = None;
             Ok(())
         }
@@ -122,6 +150,8 @@ impl Inner {
         let result = self.write_ramp(apply);
         self.last_error = result.as_ref().err().cloned();
         result?;
+        self.profile_pending = false;
+        self.active_preset_id = if apply { self.profile.preset_id.clone() } else { String::new() };
         self.applied = apply;
         Ok(self.status())
     }
@@ -132,23 +162,34 @@ impl DisplayFilterState {
         self.0.lock().unwrap().status()
     }
 
-    pub fn apply_noname_m10s(&self) -> Result<DisplayFilterStatus, String> {
-        self.0.lock().unwrap().switch(true)
+    pub fn apply(&self, profile: DisplayColorProfile) -> Result<DisplayFilterStatus, String> {
+        let mut inner = self.0.lock().unwrap();
+        inner.profile = profile;
+        inner.switch(true)
     }
 
     pub fn restore(&self) -> Result<DisplayFilterStatus, String> {
         self.0.lock().unwrap().switch(false)
     }
 
-    pub fn set_auto(&self, enabled: bool) -> Result<DisplayFilterStatus, String> {
+    pub fn set_auto(&self, enabled: bool, profile: DisplayColorProfile) -> Result<DisplayFilterStatus, String> {
         let mut inner = self.0.lock().unwrap();
+        if enabled {
+            inner.profile = profile;
+            if inner.auto_enabled {
+                // Coalesce slider edits until the next watcher tick.
+                inner.profile_pending = inner.game_running;
+                return Ok(inner.status());
+            }
+        }
         if let Some(cancel) = inner.auto_cancel.take() {
             cancel.store(true, Ordering::Release);
         }
+        inner.profile_pending = false;
         inner.auto_enabled = false;
         inner.game_running = false;
         if !enabled {
-            if inner.applied {
+            if inner.original_ramp.is_some() {
                 return inner.switch(false);
             }
             return Ok(inner.status());
@@ -173,9 +214,11 @@ impl DisplayFilterState {
                     }
                     current.game_running = running;
                     // Retry failed transitions, but preserve manual overrides between transitions.
-                    if previous != Some(running)
-                        && (current.applied == running || current.switch(running).is_ok())
+                    let needs_update = previous != Some(running) || current.profile_pending;
+                    let already_restored = !running && current.original_ramp.is_none();
+                    if needs_update && (already_restored || current.switch(running).is_ok())
                     {
+                        current.profile_pending = false;
                         previous = Some(running);
                     }
                 }
@@ -183,5 +226,34 @@ impl DisplayFilterState {
             }
         });
         Ok(inner.status())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DisplayColorProfile;
+
+    #[test]
+    fn neutral_is_identity_and_extremes_remain_readable() {
+        let mut profile = DisplayColorProfile {
+            gamma: 2.2,
+            brightness: 50.0,
+            contrast: 50.0,
+            red_gain: 100.0,
+            green_gain: 100.0,
+            blue_gain: 100.0,
+            ..Default::default()
+        };
+        assert_eq!(profile.ramp(), [std::array::from_fn(|i| i as u16 * 257); 3]);
+        profile.gamma = 99.0;
+        profile.red_gain = -1.0;
+        profile.green_gain = f64::NAN;
+        profile.brightness = -99.0;
+        profile.contrast = 999.0;
+        for channel in profile.ramp() {
+            assert_eq!(channel[0], 0);
+            assert!(channel[255] > 25000);
+            assert!(channel.windows(2).all(|pair| pair[0] <= pair[1]));
+        }
     }
 }
