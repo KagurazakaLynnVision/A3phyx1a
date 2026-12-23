@@ -162,53 +162,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
         ))}
       </div>
 
-      <LatencyPanel />
-
-      {/* Server status grid */}
-      <div className="gemini-surface rounded-3xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            <Server className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-            Apex Legends Server Status
-          </h2>
-          <div className="flex items-center gap-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-emerald-500" /> 正常</span>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-amber-500" /> 较慢</span>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-rose-500" /> 异常</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {servers.map((srv) => {
-            const dotClass =
-              srv.status === 'UP' ? 'bg-emerald-500' : srv.status === 'SLOW' ? 'bg-amber-500' : 'bg-rose-500';
-            const statusText = srv.status === 'UP' ? '正常' : srv.status === 'SLOW' ? '波动' : '故障';
-            return (
-              <div
-                key={`${srv.group}-${srv.region}`}
-                className="flex flex-col justify-between rounded-2xl border p-3.5"
-                style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {srv.region}
-                  </span>
-                  <span className="relative flex h-2.5 w-2.5 shrink-0">
-                    {srv.status === 'UP' && (
-                      <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-40 ${dotClass}`} />
-                    )}
-                    <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotClass}`} />
-                  </span>
-                </div>
-                <div className="mt-2.5 flex items-center justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  <span>{srv.group} · {statusText}</span>
-                  <span className="font-mono">{srv.responseTimeMs > 0 ? `${srv.responseTimeMs}ms` : '--'}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      <LatencyPanel servers={servers} />
     </div>
   );
 }
@@ -220,7 +174,56 @@ const latencyColors = {
   timeout: 'text-[var(--text-muted)]',
 };
 
-function LatencyPanel() {
+const alsLabels = { UP: '正常', SLOW: '波动', DOWN: '故障' } as const;
+const alsDots = { UP: 'bg-emerald-500', SLOW: 'bg-amber-500', DOWN: 'bg-rose-500' };
+
+function worstAlsStatus(entries: ServerStatusEntry[]): ServerStatusEntry['status'] {
+  if (entries.some(srv => srv.status === 'DOWN')) return 'DOWN';
+  return entries.some(srv => srv.status === 'SLOW') ? 'SLOW' : 'UP';
+}
+
+function resolveAlsStatus(row: ServerLatencyResult, servers: ServerStatusEntry[]) {
+  const matches = servers.filter(({ group, region }) => {
+    switch (row.id) {
+      case 'ea-stryder':
+        return /跨平台|crossplay/i.test(group);
+      case 'ea-accounts':
+      case 'ea-signin':
+      case 'ea-gateway':
+        return /EA|Origin|登录/i.test(group);
+      case 'tokyo':
+      case 'seoul':
+      case 'hongkong':
+      case 'singapore':
+      case 'sydney':
+        return /asia/i.test(region);
+      case 'oregon':
+        return /us-west/i.test(region);
+      case 'virginia':
+        return /us-east|us-central/i.test(region);
+      case 'frankfurt':
+      case 'london':
+        return /eu-west|eu-east/i.test(region);
+      case 'saopaulo':
+        return /southamerica|south america/i.test(region);
+      default:
+        return false;
+    }
+  });
+  if (!matches.length) return null;
+  const status = worstAlsStatus(matches);
+  const detail = matches.map(srv => `${srv.group} · ${srv.region}: ${srv.status}`).join('\n');
+  return { status, label: alsLabels[status], detail };
+}
+
+function LatencyPanel({ servers }: { servers: ServerStatusEntry[] }) {
+  const [showAllAls, setShowAllAls] = useState(false);
+  const alsGroups = new Map<string, ServerStatusEntry[]>();
+  for (const srv of servers) {
+    const entries = alsGroups.get(srv.group);
+    if (entries) entries.push(srv);
+    else alsGroups.set(srv.group, [srv]);
+  }
   const [monitor, setMonitor] = useState(false);
   const [byRegion, setByRegion] = useState(false);
   const [probing, setProbing] = useState(false);
@@ -280,6 +283,7 @@ function LatencyPanel() {
   if (byRegion) regionRows.sort((a, b) => a.regionGroup.localeCompare(b.regionGroup));
 
   function renderCard(row: ServerLatencyResult, isBest: boolean) {
+    const als = resolveAlsStatus(row, servers);
     const before = run.previous.find(item => item.id === row.id)?.avgMs;
     const delta = before != null && row.avgMs != null ? row.avgMs - before : 0;
     return (
@@ -287,7 +291,15 @@ function LatencyPanel() {
         className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <strong>{row.name}</strong>
-          <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5 text-[10px]">{row.regionGroup}</span>
+          <div className="flex items-center gap-1.5 text-[10px]">
+            <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5">{row.regionGroup}</span>
+            {als && (
+              <span title={als.detail} className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span className={`h-1.5 w-1.5 rounded-full ${alsDots[als.status]}`} />
+                {als.label}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
           <span className={`text-xl font-semibold ${latencyColors[row.status]}`}>
@@ -337,6 +349,42 @@ function LatencyPanel() {
           每 5 秒持续监测
         </label>
       </div>
+      {servers.length > 0 && (
+        <div className="space-y-2 rounded-2xl bg-[var(--bg-card-subtle)] p-3 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="flex items-center gap-1.5 font-medium">
+              <Server className="h-3.5 w-3.5 text-[var(--accent)]" />
+              ALS 全球服务状态
+            </h3>
+            {Array.from(alsGroups, ([group, entries]) => {
+              const status = worstAlsStatus(entries);
+              return (
+                <span key={group} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-400/10 px-2 py-1">
+                  <span className={`h-1.5 w-1.5 rounded-full ${alsDots[status]}`} />
+                  {group} {alsLabels[status]}
+                </span>
+              );
+            })}
+            <button type="button" aria-expanded={showAllAls} onClick={() => setShowAllAls(open => !open)}
+              className="ml-auto text-[var(--text-muted)] hover:text-[var(--accent)]">
+              {showAllAls ? '收起' : `展开详情 (${servers.length})`}
+            </button>
+          </div>
+          {showAllAls && (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {servers.map(srv => (
+                <div key={`${srv.group}-${srv.region}`} className="rounded-xl border border-[var(--border-subtle)] p-2">
+                  <div className="flex flex-wrap justify-between gap-1">
+                    <strong>{srv.region}</strong>
+                    <span className="font-mono">{srv.responseTimeMs > 0 ? `${srv.responseTimeMs}ms` : '--'}</span>
+                  </div>
+                  <span className="text-[var(--text-muted)]">{srv.group} · {srv.status}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {failed && <p role="alert" className="text-rose-500">本次测速失败，请重试。</p>}
       <div className="space-y-3">
         <div>
