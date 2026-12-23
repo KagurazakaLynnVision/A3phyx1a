@@ -13,6 +13,7 @@ import {
   Radio,
   RefreshCw,
 } from 'lucide-react';
+import { WeaponRankBarChart } from '../components/WeaponRankBarChart';
 import { weaponDetails } from '../data/weaponDetails';
 import { LegendPickRates } from './LegendPickRates';
 import ttkData from '../../presets/weapon_ttk.json';
@@ -458,6 +459,12 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
               );
             })}
           </div>
+
+          <WeaponRankBarChart
+            catFilter={catFilter}
+            renderWeaponIcon={name => <WeaponSilhouette name={name} compact />}
+            onSelectWeapon={setSelected}
+          />
 
           {/* Tier rows */}
           <div className="space-y-3">
