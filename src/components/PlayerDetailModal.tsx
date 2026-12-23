@@ -1,3 +1,5 @@
+import { normalizeRegion } from '../data/regionCompliance';
+import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -188,10 +190,13 @@ export function PlayerDetailModal({
                 ? target.profile.sourceLabel
                 : `Liquipedia (${target.entry.hardwareUpdated || target.entry.lastUpdated || '未知日期'})`;
               const regionText = isDyn
-                ? target.profile.region || 'CN / 国际'
+                ? normalizeRegion(target.profile.region || 'CN / 国际').displayLabel
                 : REGION_LABELS[target.entry.region] || target.entry.region;
-              const teamText = !isDyn ? target.entry.team || '' : '';
-              const countryText = !isDyn ? target.entry.country || '' : '';
+              const bio = isDyn ? target.profile.bio : target.entry.bio;
+              const region = isDyn ? target.profile.region : target.entry.region;
+              const teamText = bio?.team || (!isDyn ? target.entry.team : '');
+              const countryText = bio?.nationality || (!isDyn ? target.entry.country : '');
+              const winningsUrl = isDyn ? target.profile.links?.liquipedia || sourceUrl : sourceUrl;
 
               const dpiNum = isDyn
                 ? Number(target.profile.sensitivityMeta?.dpi ?? 0)
@@ -405,7 +410,7 @@ export function PlayerDetailModal({
 
                         <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                           <strong style={{ color: 'var(--text-primary)' }}>{name}</strong>
-                          {countryText ? `（${countryText}）` : ''} 是一名《Apex 英雄》
+                          {countryText ? `（${normalizeRegion(countryText).displayLabel}）` : ''} 是一名《Apex 英雄》
                           {isDyn ? '主播 / 职业选手' : '职业选手'}，赛区归属{' '}
                           <strong style={{ color: 'var(--text-primary)' }}>{regionText}</strong>
                           {teamText ? (
@@ -958,25 +963,35 @@ export function PlayerDetailModal({
                         </div>
 
                         <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                          <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-                            选手信息
-                          </div>
-                          {teamText && (
-                            <div className="flex justify-between gap-2 px-3 py-2">
-                              <span style={{ color: 'var(--text-muted)' }}>战队</span>
-                              <span className="text-right font-semibold" style={{ color: 'var(--text-primary)' }}>{teamText}</span>
-                            </div>
-                          )}
-                          <div className="flex justify-between gap-2 px-3 py-2">
-                            <span style={{ color: 'var(--text-muted)' }}>赛区</span>
-                            <span className="text-right font-medium" style={{ color: 'var(--text-primary)' }}>{regionText}</span>
-                          </div>
-                          {countryText && (
-                            <div className="flex justify-between gap-2 px-3 py-2">
-                              <span style={{ color: 'var(--text-muted)' }}>国籍</span>
-                              <span className="text-right font-medium" style={{ color: 'var(--text-primary)' }}>{countryText}</span>
-                            </div>
-                          )}
+                          <h4 className="bg-[var(--accent-soft)] px-3 py-2 text-center font-bold text-[var(--accent-text)]">
+                            Player Information（选手档案）
+                          </h4>
+                          <dl>
+                            {([
+                              ['本名', bio?.realName],
+                              ['英文拼写', bio?.romanizedName],
+                              ['国家/地区', <RegionBadge raw={countryText || region} />],
+                              ['出生日期', bio?.born],
+                              ['状态', bio?.status],
+                              ['活跃年份', bio?.yearsActive],
+                              ['所属战队', teamText],
+                              ['常用 ID', bio?.alternateIds?.join('、')],
+                              ['约计总奖金', bio?.approxTotalWinnings || (winningsUrl && (
+                                <a className="text-[var(--accent-text)] hover:underline" href={winningsUrl} target="_blank" rel="noopener noreferrer">
+                                  {/https?:\/\/liquipedia\.net\//i.test(winningsUrl) ? '见 Liquipedia' : '查看来源'}
+                                </a>
+                              ))],
+                              ['输入设备', bio?.input || (periph?.controller ? '手柄 (Controller)' : canCalc ? '键鼠 (MnK)' : '')],
+                              ['赛区', regionText],
+                            ] as const).map(([label, value]) => (
+                              <div key={label} className="flex items-center justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
+                                <dt className="shrink-0 text-[var(--text-secondary)]">{label}</dt>
+                                <dd className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
+                                  {value || <span className="font-normal text-[var(--text-muted)]">待补充</span>}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
                           <div className="flex justify-between gap-2 px-3 py-2">
                             <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
                               <Calendar className="h-3 w-3" /> 更新
@@ -993,17 +1008,23 @@ export function PlayerDetailModal({
                           {honors && (
                             <section className="min-w-0 break-words">
                               <h4 className="bg-[var(--bg-card)] px-3 py-1.5 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)]">
-                                荣誉速览
+                                <a href="#wiki-honors" className="flex justify-between text-[var(--accent-text)] hover:underline"
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    scrollToSection('wiki-honors');
+                                  }}>
+                                  大赛荣誉摘要 <span>查看详情 ↓</span>
+                                </a>
                               </h4>
-                              <dl className="space-y-1.5 px-3 py-2">
-                                {[
-                                  ['世界/大赛冠军', championCount > 0 ? `×${championCount}` : '暂未夺冠'],
-                                  ['MVP', mvpCount > 0 ? `×${mvpCount}` : ''],
+                              <dl>
+                                {([
+                                  ['冠军次数', honors.championCount],
+                                  ['MVP 次数', honors.mvpCount],
                                   ...bestResults,
-                                ].map(([label, value]) => value && (
-                                  <div key={label} className="flex min-w-0 justify-between gap-2">
+                                ] as const).map(([label, value]) => (
+                                  <div key={label} className="flex min-w-0 justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
                                     <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
-                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value}</dd>
+                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value ?? '待补充'}</dd>
                                   </div>
                                 ))}
                               </dl>

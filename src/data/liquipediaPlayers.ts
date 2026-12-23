@@ -1,5 +1,5 @@
 import rawDb from '../../presets/liquipedia_players.json';
-import { ManualSettingItem, PlayerPresetProfile } from './playerPresets';
+import { ManualSettingItem, PlayerBioInfo, PlayerPresetProfile } from './playerPresets';
 
 export type AlgsRegion = 'NA' | 'EMEA' | 'APAC-N' | 'APAC-S' | 'SA' | '其他';
 
@@ -15,6 +15,7 @@ export const REGION_LABELS: Record<AlgsRegion, string> = {
 };
 
 export interface LiquipediaPlayerEntry {
+  bio?: PlayerBioInfo;
   id: string;
   name: string;
   wikiTitle: string;
@@ -355,6 +356,7 @@ export function liquipediaToPlayerProfile(entry: LiquipediaPlayerEntry): PlayerP
 
   return {
     id: `lp_${entry.id}`,
+    bio: entry.bio,
     name: entry.team ? `${entry.name} (${entry.team})` : entry.name,
     tag: `${REGION_LABELS[entry.region] || entry.region} · 百科`,
     region: entry.region,

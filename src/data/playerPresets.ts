@@ -116,7 +116,21 @@ export interface PlayerHonors {
   note?: string;
 }
 
+export interface PlayerBioInfo {
+  realName?: string;
+  romanizedName?: string;
+  nationality?: string;
+  born?: string;
+  status?: string;
+  yearsActive?: string;
+  team?: string;
+  alternateIds?: string[];
+  approxTotalWinnings?: string;
+  input?: string;
+}
+
 export interface PlayerPresetProfile {
+  bio?: PlayerBioInfo;
   avatarUrl?: string;
   honors?: PlayerHonors;
   id: string;

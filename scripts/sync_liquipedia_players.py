@@ -34,8 +34,9 @@ COUNTRY_TO_REGION = {
     "South Korea": "APAC-N",
     # APAC-S
     "China": "APAC-S",
-    "Taiwan": "APAC-S",
-    "Hong Kong": "APAC-S",
+    "Chinese Taipei": "APAC-S",
+    "Macau, China": "APAC-S",
+    "Hong Kong, China": "APAC-S",
     "Australia": "APAC-S",
     "New Zealand": "APAC-S",
     "Thailand": "APAC-S",
@@ -98,6 +99,19 @@ COUNTRY_TO_REGION = {
     "Morocco": "EMEA",
     "Egypt": "EMEA",
 }
+
+
+def normalize_country(raw: str) -> str:
+    country = raw.strip()
+    key = re.sub(r"\s*,\s*", ", ", " ".join(country.casefold().split()))
+    if key in {"taiwan", "taiwan, province of china", "roc", "chinese taipei", "tpe",
+               "tw", "台湾", "台灣", "中国台北", "chinese taipei (中国台北)"}:
+        return "Chinese Taipei"
+    if key in {"hong kong", "hong kong, china", "hkg", "hk", "香港", "中国香港", "hong kong, china (中国香港)"}:
+        return "Hong Kong, China"
+    if key in {"macau", "macao", "macau, china", "macao, china", "mac", "mo", "澳门", "中国澳门", "macau, china (中国澳门)"}:
+        return "Macau, China"
+    return "" if key in {"xx", "non-representing", "未标注"} else country
 
 
 def map_country_to_region(country: str) -> str:
@@ -189,7 +203,7 @@ def parse_mouse_table(html_text: str) -> list[dict]:
 
         # Extract player country from flag link
         m_country = re.search(r'<span class="flag"><a[^>]*title="([^"]+)"', cells[0])
-        country = html.unescape(m_country.group(1)).strip() if m_country else ""
+        country = normalize_country(html.unescape(m_country.group(1))) if m_country else ""
         region = map_country_to_region(country)
 
         # Extract player wiki href for exact title matching (skip Category: flag link)
@@ -317,7 +331,7 @@ def enrich_hardware(players: list[dict]) -> int:
             continue
 
         m_c = re.search(r"\|\s*country\s*=\s*([^\n|]+)", content, re.I)
-        w_country = m_c.group(1).strip() if m_c else ""
+        w_country = normalize_country(m_c.group(1)) if m_c else ""
         m_t = re.search(r"\|\s*team\s*=\s*([^\n|]+)", content, re.I)
         w_team = re.sub(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", m_t.group(1).strip()) if m_t else ""
 

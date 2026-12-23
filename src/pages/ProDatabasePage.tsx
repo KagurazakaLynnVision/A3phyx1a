@@ -1,3 +1,5 @@
+import { normalizeRegion } from '../data/regionCompliance';
+import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -234,6 +236,10 @@ export function ProDatabasePage({
       if (!q) return true;
       const hay = [
         p.name,
+        p.bio?.alternateIds?.join(' '),
+        p.bio?.realName,
+        p.bio?.romanizedName,
+        normalizeRegion(p.bio?.nationality || p.region).displayLabel,
         p.tag,
         p.region,
         p.sourceLabel,
@@ -291,9 +297,13 @@ export function ProDatabasePage({
       if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
       if (onlyFullHw && !p.hasFullHardware) return false;
       if (!q) return true;
+      const country = normalizeRegion(p.country);
       const hay = [
         p.name,
         p.team,
+        country.displayLabel,
+        country.labelCn,
+        country.code,
         p.country,
         p.region,
         p.peripherals.mouse,
@@ -1110,7 +1120,7 @@ export function ProDatabasePage({
                             <Eye className="h-3 w-3" />
                             访问 {vc} 次
                           </span>
-                          {p.country && <span>{p.country}</span>}
+                          <RegionBadge raw={p.country} compact />
                         </div>
                       </div>
 
