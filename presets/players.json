@@ -2518,5 +2518,43 @@
         "note": "具体设置以本人最新直播为准"
       }
     ]
+  },
+  {
+    "id": "hinson_xizhuang",
+    "name": "西装 · Hinson",
+    "tag": "主播 · CN",
+    "region": "CN",
+    "sourceLabel": "抖音 @APEX-Hinson 实拍视频 (2026-12-21)",
+    "verifiedDate": "2026-12-21",
+    "peripherals": {
+      "monitor": "Sony INZONE M10S（24.5寸模式 · 具体一代/二代未确认）",
+      "updatedAt": "2026-12-21"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 0,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "显示器画面模式",
+        "value": "Sony INZONE M10S 24.5 寸模式（一代/二代未确认）",
+        "pathHint": "显示器 OSD 菜单 / INZONE Hub",
+        "note": "其余灵敏度、分辨率与键位暂未收录，欢迎补充"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-21",
+        "source": "抖音 @APEX-Hinson 实拍画面",
+        "summary": "使用 Sony INZONE M10S 显示器并开启 24.5 寸模式（具体一代/二代暂未确认）。",
+        "note": "灵敏度、分辨率与键位等参数待补充"
+      }
+    ]
   }
 ]
