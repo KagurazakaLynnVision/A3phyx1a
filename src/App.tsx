@@ -20,6 +20,7 @@ const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabaseP
 const MatchesPage = loadView(async () => (await import('./pages/MatchesPage')).MatchesPage);
 const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage')).NewsMetaPage);
 const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
+import type { CalcSourcePlayer } from './components/SensitivityCalculator';
 import type { MysteryToolTab } from './pages/MysteryToolsPage';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
@@ -54,6 +55,7 @@ export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
   const [section, setSection] = useState<GraphicsSection>('cfg');
   const [toolSection, setToolSection] = useState<MysteryToolTab>('heirloom');
+  const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
   function navigate(tab: NavTab | 'nvidia') {
     if (tab === 'nvidia') {
       setSection('nvidia');
@@ -384,6 +386,11 @@ export function App() {
                 onToast={pushToast}
                 initialPlayerJump={pendingPlayerJump}
                 onConsumeInitialPlayer={() => setPendingPlayerJump(null)}
+                onOpenSensitivityCalc={(src) => {
+                  setCalcSource(src);
+                  setToolSection('sensitivity');
+                  setActiveTab('tools');
+                }}
               />
             )}
             {activeTab === 'matches' && (
@@ -398,7 +405,12 @@ export function App() {
             {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
             {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
             {activeTab === 'tools' && (
-              <MysteryToolsPage section={toolSection} onChangeSection={setToolSection} />
+              <MysteryToolsPage
+                section={toolSection}
+                onChangeSection={setToolSection}
+                calcSource={calcSource}
+                onToast={pushToast}
+              />
             )}
             {activeTab === 'stats' && (
               <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />

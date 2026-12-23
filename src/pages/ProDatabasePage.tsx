@@ -47,7 +47,6 @@ import {
 import { AppSettings, BiliLiveInfo, bridge } from '../lib/tauriBridge';
 import {
   CalcSourcePlayer,
-  SensitivityCalculator,
   calcCm360,
 } from '../components/SensitivityCalculator';
 import { PlayerAvatar } from '../components/PlayerAvatar';
@@ -71,6 +70,7 @@ interface ProDatabasePageProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   initialPlayerJump?: string | null;
   onConsumeInitialPlayer?: () => void;
+  onOpenSensitivityCalc?: (source: CalcSourcePlayer) => void;
 }
 
 function formatRelativeRefresh(ts: number): string {
@@ -123,6 +123,7 @@ export function ProDatabasePage({
   onToast,
   initialPlayerJump,
   onConsumeInitialPlayer,
+  onOpenSensitivityCalc,
 }: ProDatabasePageProps) {
   const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
@@ -134,12 +135,11 @@ export function ProDatabasePage({
   const [sortMode, setSortMode] = useState<SortMode>('visits');
   const [visibleCount, setVisibleCount] = useState(30);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
-  const [myDpi, setMyDpi] = useState<number>(() => {
+  const [myDpi] = useState<number>(() => {
     const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
     return saved >= 50 && saved <= 32000 ? saved : 800;
   });
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
-  const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
 
@@ -285,11 +285,6 @@ export function ProDatabasePage({
     } finally {
       if (request === detailRequest.current) setRefreshingSingle(false);
     }
-  };
-
-  const handleMyDpiChange = (dpi: number) => {
-    setMyDpi(dpi);
-    localStorage.setItem('apex-studio-my-dpi', String(dpi));
   };
 
   const recordVisit = (key: string) => {
@@ -486,14 +481,6 @@ export function ProDatabasePage({
         onOpenProfile={openStreamerProfile}
       />
       <StreamerTrafficPanel />
-
-      {/* Dual-mode Sensitivity Calculator (cm/360° & °/cm) */}
-      <SensitivityCalculator
-        myDpi={myDpi}
-        onChangeMyDpi={handleMyDpiChange}
-        sourcePlayer={calcSource}
-        onToast={onToast}
-      />
 
       {/* Player sources */}
       <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
@@ -1286,13 +1273,13 @@ export function ProDatabasePage({
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setCalcSource({ name: p.name, dpi: pDpi, sens: pSens });
                                 recordVisit(visitKey);
-                                onToast(`已将 ${p.name} 载入上方灵敏度计算器`, 'info');
+                                onOpenSensitivityCalc?.({ name: p.name, dpi: pDpi, sens: pSens });
+                                onToast(`已将 ${p.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
                               }}
                               className="cursor-pointer rounded-lg px-2 py-0.5 font-mono text-[10.5px] transition-opacity hover:opacity-85"
                               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                              title="点击载入上方灵敏度计算器"
+                              title="点击前往「神秘小工具 → 灵敏度换算」"
                             >
                               按 {myDpi} DPI 换算：填 {converted.toFixed(3)} · {cm.toFixed(1)} cm/360°
                             </button>
@@ -1431,8 +1418,8 @@ export function ProDatabasePage({
           }
         }}
         onLoadCalculator={(src) => {
-          setCalcSource(src);
-          onToast(`已将 ${src.name} 载入上方灵敏度计算器`, 'info');
+          onOpenSensitivityCalc?.(src);
+          onToast(`已将 ${src.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
         }}
         onRefreshSingle={handleRefreshSingle}
         refreshing={refreshingSingle}

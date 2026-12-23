@@ -1,24 +1,28 @@
-import { useMemo, useState } from 'react';
-import { Calculator, Gift, Grid3X3, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Calculator, Crosshair, Gift, Grid3X3, Sparkles } from 'lucide-react';
 import { HeirloomCounterCard } from '../components/HeirloomCounterCard';
 import { CraftingMetalsCalculator } from '../components/CraftingMetalsCalculator';
+import { SensitivityCalculator, type CalcSourcePlayer } from '../components/SensitivityCalculator';
 import { SchulteGridPage } from './SchulteGridPage';
 import { loadSavedPlayers } from '../lib/tauriBridge';
 
-export type MysteryToolTab = 'heirloom' | 'metals' | 'schulte';
+export type MysteryToolTab = 'heirloom' | 'metals' | 'sensitivity' | 'schulte';
 
 interface MysteryToolsPageProps {
   section?: MysteryToolTab;
   onChangeSection?: (tab: MysteryToolTab) => void;
+  calcSource?: CalcSourcePlayer | null;
+  onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
 const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'heirloom', label: '传家宝保底', icon: Gift },
   { id: 'metals', label: '金属计算器', icon: Calculator },
+  { id: 'sensitivity', label: '灵敏度换算', icon: Crosshair },
   { id: 'schulte', label: '舒尔特方格', icon: Grid3X3 },
 ];
 
-export function MysteryToolsPage({ section, onChangeSection }: MysteryToolsPageProps) {
+export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast }: MysteryToolsPageProps) {
   const [localTab, setLocalTab] = useState<MysteryToolTab>('heirloom');
   const active = section ?? localTab;
   const setActive = (next: MysteryToolTab) => {
@@ -32,6 +36,23 @@ export function MysteryToolsPage({ section, onChangeSection }: MysteryToolsPageP
     return first ? `${first.platform}:${first.uid}` : '';
   });
 
+  const [myDpi, setMyDpi] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
+      return saved >= 50 && saved <= 32000 ? saved : 800;
+    } catch {
+      return 800;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('apex-studio-my-dpi', String(myDpi));
+    } catch {
+      // ignore storage errors
+    }
+  }, [myDpi]);
+
   return (
     <section className="space-y-5 text-[var(--text-primary)]">
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -41,11 +62,11 @@ export function MysteryToolsPage({ section, onChangeSection }: MysteryToolsPageP
             神秘小工具
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            开箱保底、活动金属计算和赛前舒尔特热身都收在这儿，主页面保持清爽。
+            开箱保底、活动金属计算、灵敏度换算和赛前舒尔特热身都收在这儿，主页面保持清爽。
           </p>
         </div>
 
-        {active !== 'schulte' && savedPlayers.length > 0 && (
+        {(active === 'heirloom' || active === 'metals') && savedPlayers.length > 0 && (
           <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <span>记账账号</span>
             <select
@@ -87,6 +108,14 @@ export function MysteryToolsPage({ section, onChangeSection }: MysteryToolsPageP
 
       {active === 'heirloom' && <HeirloomCounterCard account={selectedAccount || undefined} />}
       {active === 'metals' && <CraftingMetalsCalculator account={selectedAccount || undefined} />}
+      {active === 'sensitivity' && (
+        <SensitivityCalculator
+          myDpi={myDpi}
+          onChangeMyDpi={setMyDpi}
+          sourcePlayer={calcSource}
+          onToast={onToast}
+        />
+      )}
       {active === 'schulte' && <SchulteGridPage />}
     </section>
   );
