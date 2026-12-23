@@ -3,6 +3,7 @@ mod db;
 mod hardware;
 mod keybinds;
 mod nvidia;
+mod ping;
 mod screenshot;
 mod steam;
 mod system_tweaks;
@@ -11,6 +12,11 @@ mod updater;
 mod videoconfig;
 
 use tauri::{Manager, State};
+
+#[tauri::command]
+async fn probe_server_latency() -> Vec<ping::ServerLatencyResult> {
+    ping::probe_apex_servers().await
+}
 
 #[tauri::command]
 fn get_hardware_info() -> hardware::HardwareInfo {
@@ -276,6 +282,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
+            probe_server_latency,
             get_hardware_info,
             system_tweaks::get_system_tweaks_status,
             system_tweaks::scan_running_bloatware,

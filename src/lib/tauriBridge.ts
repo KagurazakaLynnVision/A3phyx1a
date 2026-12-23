@@ -442,7 +442,69 @@ const previewOriginal: SystemTweaksStatus = {
 };
 let previewTweaks = previewOriginal;
 
+export interface ServerLatencyResult {
+  id: string;
+  name: string;
+  regionGroup: string;
+  host: string;
+  minMs: number | null;
+  avgMs: number | null;
+  jitterMs: number | null;
+  lossPct: number;
+  status: 'good' | 'fair' | 'poor' | 'timeout';
+  probeMethod: 'tcp' | 'http';
+}
+
+// Keep in sync with src-tauri/src/ping.rs.
+const latencyRegions = [
+  ['tokyo', '东京 (Tokyo)', 'APAC-N', 'dynamodb.ap-northeast-1.amazonaws.com'],
+  ['hongkong', '香港 (Hong Kong)', 'APAC-S', 'dynamodb.ap-east-1.amazonaws.com'],
+  ['singapore', '新加坡 (Singapore)', 'APAC-S', 'dynamodb.ap-southeast-1.amazonaws.com'],
+  ['seoul', '首尔 (Seoul)', 'APAC-N', 'dynamodb.ap-northeast-2.amazonaws.com'],
+  ['sydney', '悉尼 (Sydney)', 'APAC-S', 'dynamodb.ap-southeast-2.amazonaws.com'],
+  ['oregon', '俄勒冈 (Oregon)', 'NA', 'dynamodb.us-west-2.amazonaws.com'],
+  ['virginia', '弗吉尼亚 (Virginia)', 'NA', 'dynamodb.us-east-1.amazonaws.com'],
+  ['frankfurt', '法兰克福 (Frankfurt)', 'EMEA', 'dynamodb.eu-central-1.amazonaws.com'],
+  ['london', '伦敦 (London)', 'EMEA', 'dynamodb.eu-west-2.amazonaws.com'],
+  ['saopaulo', '圣保罗 (São Paulo)', 'SA', 'dynamodb.sa-east-1.amazonaws.com'],
+] as const;
+
+async function httpSample(host: string): Promise<number | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 3000);
+  try {
+    const start = performance.now();
+    await fetch(`https://${host}/`, {
+      mode: 'no-cors', cache: 'no-store', signal: controller.signal,
+    });
+    return performance.now() - start;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function probeHttpRegion([id, name, regionGroup, host]: typeof latencyRegions[number]): Promise<ServerLatencyResult> {
+  await httpSample(host); // Warm up DNS and TLS outside the measured samples.
+  const samples = [await httpSample(host), await httpSample(host)].filter((ms): ms is number => ms !== null);
+  const avgMs = samples.length ? Math.round(samples.reduce((a, b) => a + b) / samples.length) : null;
+  return {
+    id, name, regionGroup, host, avgMs,
+    minMs: samples.length ? Math.round(Math.min(...samples)) : null,
+    jitterMs: samples.length ? Math.round(Math.max(...samples) - Math.min(...samples)) : null,
+    lossPct: (2 - samples.length) * 50,
+    status: avgMs === null ? 'timeout' : avgMs <= 65 ? 'good' : avgMs <= 130 ? 'fair' : 'poor',
+    probeMethod: 'http',
+  };
+}
+
 export const bridge = {
+  async probeServerLatency(): Promise<ServerLatencyResult[]> {
+    if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');
+    return Promise.all(latencyRegions.map(probeHttpRegion));
+  },
+
   async scanRunningBloatware(): Promise<DetectedProcessItem[]> {
     return isTauri() ? invoke<DetectedProcessItem[]>('scan_running_bloatware') : [];
   },
