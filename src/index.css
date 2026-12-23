@@ -434,3 +434,23 @@ input[type="range"].gemini-slider::-moz-range-thumb {
 @media (prefers-reduced-motion: no-preference) {
   html:not(.game-mode) .sliding-digit { animation: slide-digit 140ms ease-out; }
 }
+
+/* Champion Hero Card metallic foil sheen & portrait framing */
+.champion-hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(125deg, rgba(254, 240, 138, 0.22) 0%, transparent 28%, transparent 72%, rgba(245, 158, 11, 0.16) 100%),
+    linear-gradient(180deg, rgba(255, 244, 196, 0.24) 0%, transparent 18%);
+  opacity: 0.78;
+  transition: opacity 260ms ease;
+}
+.champion-hero-card:hover::after {
+  opacity: 1;
+}
+.game-mode .champion-hero-card::after {
+  display: none !important;
+}

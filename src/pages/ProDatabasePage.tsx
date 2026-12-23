@@ -102,7 +102,11 @@ function getChampionMeta(p: PlayerPresetProfile) {
     count > 1
       ? `${count}× ALGS 冠军${mvpCount > 0 ? ' · MVP' : ''}`
       : `ALGS 冠军${mvpCount > 0 ? ' · MVP' : ''}`;
-  return { count, mvpCount, headline, badgeText };
+  const pills = (winTitles.length > 0 ? winTitles : [{ event: headline, result: '冠军' }])
+    .slice(0, 3)
+    .map((t) => (t.event.length > 34 ? `${t.event.slice(0, 34)}…` : t.event));
+  const watermark = count > 1 ? `${count}× CHAMPION` : 'WORLD CHAMPION';
+  return { count, mvpCount, headline, badgeText, pills, watermark };
 }
 
 export function ProDatabasePage({
@@ -139,6 +143,7 @@ export function ProDatabasePage({
   const [refreshingSingle, setRefreshingSingle] = useState(false);
   const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
+  const [onlyChampions, setOnlyChampions] = useState(false);
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
   const [checkingLive, setCheckingLive] = useState(false);
 
@@ -272,6 +277,7 @@ export function ProDatabasePage({
         const uid = p.links?.bilibiliUid;
         if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
       }
+      if (onlyChampions && !getChampionMeta(p)) return false;
       if (!q) return true;
       const hay = [
         p.name,
@@ -299,7 +305,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, liveMap]);
+  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -675,6 +681,19 @@ export function ProDatabasePage({
               >
                 仅看直播中
               </button>
+              <button
+                type="button"
+                onClick={() => setOnlyChampions((v) => !v)}
+                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                style={{
+                  borderColor: onlyChampions ? 'rgba(245, 158, 11, 0.7)' : 'var(--border-subtle)',
+                  backgroundColor: onlyChampions ? 'rgba(251, 191, 36, 0.16)' : 'var(--bg-card)',
+                  color: onlyChampions ? '#d97706' : 'var(--text-secondary)',
+                }}
+              >
+                <Trophy className="mr-1 inline h-3 w-3" />
+                仅看世界冠军
+              </button>
             </div>
             <button
               type="button"
@@ -712,8 +731,8 @@ export function ProDatabasePage({
                   recordVisit(p.id);
                   setSelectedDetail({ kind: 'dynamic', profile: p });
                 }}
-                className={`streamer-card gemini-surface gemini-surface-interactive relative cursor-pointer overflow-hidden rounded-3xl border p-5 ${
-                  isHeroChamp ? 'text-white' : ''
+                className={`group streamer-card gemini-surface gemini-surface-interactive relative cursor-pointer overflow-hidden rounded-3xl border p-5 ${
+                  isHeroChamp ? 'champion-hero-card text-white' : ''
                 }`}
                 style={{
                   borderColor: isSelected
@@ -749,33 +768,47 @@ export function ProDatabasePage({
                         src={photoSrc}
                         alt=""
                         loading="lazy"
-                        className="h-full w-full object-cover object-[78%_20%] transition-transform duration-500"
+                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                       />
                       <div
                         className="absolute inset-0"
                         style={{
                           background:
-                            'linear-gradient(100deg, rgba(11,15,20,0.94) 0%, rgba(11,15,20,0.88) 44%, rgba(15,23,32,0.58) 72%, rgba(15,23,32,0.34) 100%)',
+                            'linear-gradient(96deg, rgba(10,14,19,0.95) 0%, rgba(10,14,19,0.86) 46%, rgba(12,18,26,0.44) 74%, rgba(12,18,26,0.16) 100%)',
                         }}
                       />
                       <div
                         className="absolute inset-0"
                         style={{
                           background:
-                            'radial-gradient(520px circle at 92% 10%, rgba(251,191,36,0.22), transparent 55%)',
+                            'radial-gradient(560px circle at 90% 12%, rgba(251,191,36,0.24), transparent 56%)',
                         }}
                       />
+                      {champ && (
+                        <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
+                          <div className="font-mono text-[10px] font-bold tracking-[0.26em] text-amber-200/80 drop-shadow">
+                            {champ.watermark}
+                          </div>
+                          {p.bio?.team && (
+                            <div className="mt-0.5 font-mono text-[11px] font-semibold text-white/85 drop-shadow">
+                              {p.bio.team}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
 
-                <div className="relative z-10">
+                <div className={`relative z-10 ${isHeroChamp ? 'lg:pr-[24%]' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
+                      <div className={isHeroChamp ? 'rounded-2xl p-0.5 ring-2 ring-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.45)]' : ''}>
+                        <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
+                      </div>
                       <h2
-                        className="text-base font-semibold"
+                        className={isHeroChamp ? 'text-lg font-bold tracking-tight' : 'text-base font-semibold'}
                         style={{ color: isHeroChamp ? '#ffffff' : 'var(--text-primary)' }}
                       >
                         {p.name}
@@ -877,9 +910,16 @@ export function ProDatabasePage({
                       </span>
                     </div>
                     {champ && (
-                      <p className="mt-1.5 text-xs font-medium text-amber-200/95">
-                        🏆 {champ.headline}
-                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {champ.pills.map((title) => (
+                          <span
+                            key={title}
+                            className="inline-flex items-center gap-1 rounded-full border border-amber-300/35 bg-amber-400/12 px-2.5 py-0.5 text-[11px] font-medium text-amber-100 backdrop-blur-sm"
+                          >
+                            🏆 {title}
+                          </span>
+                        ))}
+                      </div>
                     )}
                     <p
                       className="mt-1 text-xs"
