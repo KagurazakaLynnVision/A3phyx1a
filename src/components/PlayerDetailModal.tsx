@@ -411,14 +411,14 @@ export function PlayerDetailModal({
                         <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                           <strong style={{ color: 'var(--text-primary)' }}>{name}</strong>
                           {countryText ? `（${normalizeRegion(countryText).displayLabel}）` : ''} 是一名《Apex 英雄》
-                          {isDyn ? '主播 / 职业选手' : '职业选手'}，赛区归属{' '}
+                          {isDyn ? '主播 / 职业选手' : target.entry.former ? '电竞从业者' : '选手'}，资料库赛区分类{' '}
                           <strong style={{ color: 'var(--text-primary)' }}>{regionText}</strong>
                           {teamText ? (
                             <>
-                              ，现效力 / 登记于战队 <strong style={{ color: 'var(--text-primary)' }}>{teamText}</strong>
+                              ，档案所列战队为 <strong style={{ color: 'var(--text-primary)' }}>{teamText}</strong>
                             </>
                           ) : null}
-                          。本页参数整理自公开来源并按百科格式整理归档（最后更新：<span className="font-mono">{updatedAt}</span>）
+                          。本页资料来自公开记录（设置更新时间：<span className="font-mono">{updatedAt}</span>）
                           {refs[0] && (
                             <button
                               type="button"
@@ -961,8 +961,8 @@ export function PlayerDetailModal({
                         </div>
                         <div className="flex justify-center py-4">
                           {(() => {
-                            const rawPhoto = isDyn ? target.profile.photoUrl : undefined;
-                            const safePhoto = rawPhoto && /^player_photos\/[a-zA-Z0-9_-]+\.webp$/.test(rawPhoto)
+                            const rawPhoto = isDyn ? target.profile.photoUrl : target.entry.photoUrl;
+                            const safePhoto = rawPhoto?.startsWith("https://liquipedia.net/commons/images/") ? rawPhoto : rawPhoto && /^player_photos\/[a-zA-Z0-9_-]+\.webp$/.test(rawPhoto)
                               ? `${import.meta.env.BASE_URL}${rawPhoto}`
                               : undefined;
                             if (safePhoto) {
@@ -970,6 +970,8 @@ export function PlayerDetailModal({
                                 <figure className="w-full px-3">
                                   <img
                                     src={safePhoto}
+                                    referrerPolicy="no-referrer"
+                                    onError={e => { e.currentTarget.closest('figure')?.setAttribute('hidden',''); }}
                                     alt={`${name} 比赛定妆照`}
                                     className="max-h-64 w-full rounded-2xl object-cover object-top"
                                   />
@@ -1161,12 +1163,13 @@ export function PlayerDetailModal({
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
+                          disabled={!isDyn && !canCalc && !target.entry.hasFullHardware}
                           onClick={() => onSetAsReference(target)}
                           className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
                           style={{ backgroundColor: 'var(--accent)' }}
                         >
                           {isSelected && <Check className="h-3.5 w-3.5" />}
-                          {isSelected ? '当前已是参考' : '设为当前参考'}
+                          {!isDyn && !canCalc && !target.entry.hasFullHardware ? '暂无可参考设置' : isSelected ? '当前已是参考' : '设为当前参考'}
                         </button>
                         <button
                           type="button"

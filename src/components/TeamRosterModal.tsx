@@ -45,16 +45,18 @@ function resolveRoster({ team, roster = [] }: TeamSelection) {
   }));
   const entries = new Map(loadLiquipediaDb().players.map((entry) => {
     if (teamKey(entry.team) === target) include(entry.name);
-    return [normalize(entry.name), entry] as const;
+    return [entry.name, entry] as const;
   }));
 
   return Array.from(names, ([key, jumpName]) => {
     const preset = presets.get(key);
-    const entry = entries.get(key);
+    const variants = [...entries.values()].filter(p => normalize(p.name) === key);
+    const entry = entries.get(jumpName) ?? variants.find(p => teamKey(p.team) === target) ??
+      (variants.length === 1 ? variants[0] : undefined);
     return {
       jumpName,
       photoUrl: preset?.photoUrl,
-      avatarUrl: preset?.avatarUrl,
+      avatarUrl: preset?.avatarUrl || entry?.photoUrl,
       country: entry?.country || preset?.bio?.nationality || entry?.bio?.nationality,
       region: entry?.region || preset?.region,
       input: preset?.bio?.input || entry?.bio?.input,

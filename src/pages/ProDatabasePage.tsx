@@ -1,3 +1,4 @@
+import { AlgsDirectory, officialCount } from '../components/AlgsDirectory';
 import { LiveStreamersBar } from '../components/LiveStreamersBar';
 import { StreamerTrafficPanel } from '../components/StreamerTrafficPanel';
 import { normalizeRegion } from '../data/regionCompliance';
@@ -75,7 +76,7 @@ function formatRelativeRefresh(ts: number): string {
   return `${Math.floor(diffHour / 24)} 天前`;
 }
 
-type SourceTab = 'dynamic' | 'wiki';
+type SourceTab = 'dynamic' | 'wiki' | 'algs';
 type SortMode = 'visits' | 'updated' | 'edpi';
 
 export function ProDatabasePage({
@@ -151,8 +152,8 @@ export function ProDatabasePage({
     const needle = name.toLowerCase();
     const dynList = [...customStreamers, ...BUILTIN_PLAYER_PRESETS];
     const dynMatch =
-      dynList.find((p) => p.id.toLowerCase() === needle || p.name.toLowerCase() === needle) ||
-      dynList.find((p) => p.name.toLowerCase().includes(needle));
+      dynList.find((p) => p.id.toLowerCase() === needle || p.name.toLowerCase() === needle ||
+        p.name.split(' · ')[0].toLowerCase() === needle);
     if (dynMatch) {
       setSourceTab('dynamic');
       setSelectedDetail({ kind: 'dynamic', profile: dynMatch });
@@ -160,9 +161,10 @@ export function ProDatabasePage({
       onConsumeInitialPlayer?.();
       return;
     }
-    const wikiMatch =
-      liquipediaDb.players.find((p) => p.name.toLowerCase() === needle || p.wikiTitle.toLowerCase() === needle) ||
-      liquipediaDb.players.find((p) => p.name.toLowerCase().includes(needle));
+    const candidates = liquipediaDb.players.filter(p =>
+      p.name.toLowerCase() === needle || p.wikiTitle.toLowerCase() === needle);
+    const wikiMatch = candidates.find(p => p.wikiTitle === name) ??
+      candidates.find(p => p.name === name) ?? (candidates.length === 1 ? candidates[0] : undefined);
     if (wikiMatch) {
       setSourceTab('wiki');
       setSelectedDetail({ kind: 'wiki', entry: wikiMatch });
@@ -170,9 +172,9 @@ export function ProDatabasePage({
       onConsumeInitialPlayer?.();
       return;
     }
-    setSourceTab('wiki');
+    setSourceTab(candidates.length ? 'wiki' : 'algs');
     setQuery(name);
-    onToast(`百科暂未精确匹配「${name}」，已为你填入搜索框`, 'info');
+    onToast(`「${name}」未能唯一匹配，请核对搜索结果`, 'info');
     onConsumeInitialPlayer?.();
   }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast]);
 
@@ -308,7 +310,8 @@ export function ProDatabasePage({
       if (!q) return true;
       const country = normalizeRegion(p.country);
       const hay = [
-        p.name,
+        p.name, p.wikiTitle, p.bio?.realName, p.bio?.romanizedName, p.bio?.alternateIds?.join(' '),
+        p.bio?.teamHistory?.map(h=>h.team).join(' '), p.bio?.input, p.bio?.status,
         p.team,
         country.displayLabel,
         country.labelCn,
@@ -343,7 +346,7 @@ export function ProDatabasePage({
       return (b.hasFullHardware ? 1 : 0) - (a.hasFullHardware ? 1 : 0);
     });
     return sorted;
-  }, [query, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
+  }, [liquipediaDb, query, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
 
   const visibleWiki = filteredWiki.slice(0, visibleCount);
 
@@ -375,11 +378,11 @@ export function ProDatabasePage({
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
             >
               <Database className="h-3 w-3" />
-              动态/直播间 {dynamicStreamers.length} 位 · 百科 {liquipediaDb.total} 位
+              ALGS {officialCount.toLocaleString()} 个 ID · 百科 {liquipediaDb.total} 位
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            按数据来源划分为「动态 / 直播间」与「液体百科」两类；百科支持按 <strong>赛区</strong>、<strong>战队</strong> 与 <strong>被访问次数</strong> 筛选排序（抓取日期：
+            ALGS 名单按官方 ID 汇总，百科含转任教练等人员。各来源有重叠，人数不相加。百科档案快照 2026-12-23（设置库更新于
             <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>）。
           </p>
         </div>
@@ -392,7 +395,7 @@ export function ProDatabasePage({
             style={{ backgroundColor: 'var(--accent)' }}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingAllDb ? 'animate-spin' : ''}`} />
-            {refreshingAllDb ? '正在刷新选手库…' : '刷新全部选手'}
+            {refreshingAllDb ? '正在刷新选手库…' : '刷新选手设置'}
           </button>
           <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
             上次刷新：{formatRelativeRefresh(lastDbRefreshAt)} ·{' '}
@@ -419,12 +422,13 @@ export function ProDatabasePage({
         onToast={onToast}
       />
 
-      {/* Top-level TWO source tabs */}
+      {/* Player sources */}
       <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
         <div className="flex flex-wrap gap-1.5">
           {(
             [
               { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
+              { id: 'algs', label: 'ALGS 官方名单', count: officialCount, icon: Database },
               { id: 'wiki', label: '液体百科 (Liquipedia)', count: liquipediaDb.total, icon: BookOpen },
             ] as const
           ).map((tab) => {
@@ -457,7 +461,7 @@ export function ProDatabasePage({
           })}
         </div>
 
-        {/* Sort selector */}
+        {sourceTab !== 'algs' && <>
         <div className="flex items-center gap-1.5 pr-2 text-xs" style={{ color: 'var(--text-muted)' }}>
           <ArrowUpDown className="h-3.5 w-3.5" />
           <select
@@ -476,9 +480,12 @@ export function ProDatabasePage({
             {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
           </select>
         </div>
+        </>}
       </div>
 
-      {/* Search & Wiki Region/Team filters */}
+      {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setQuery} onWiki={name => {
+        setQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki'); setVisibleCount(30);
+      }}/> : (
       <div className="gemini-surface space-y-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1">
@@ -521,7 +528,7 @@ export function ProDatabasePage({
                 }}
               >
                 <option value="all">全部战队 ({filteredWiki.length})</option>
-                <option value="__free__">自由人 / 无战队 ({teamOptions.freeAgents})</option>
+                <option value="__free__">战队未标注 ({teamOptions.freeAgents})</option>
                 {teamOptions.teams.map(([team, count]) => (
                   <option key={team} value={team}>
                     {team} ({count}人)
@@ -542,7 +549,7 @@ export function ProDatabasePage({
                   color: onlyFullHw ? 'var(--success)' : 'var(--text-secondary)',
                 }}
               >
-                仅看含全套外设
+                仅看含外设详情
               </button>
             </>
           )}
@@ -593,6 +600,7 @@ export function ProDatabasePage({
         )}
       </div>
 
+      )}
       {/* ===== TAB 1: 动态 / 直播间 ===== */}
       {sourceTab === 'dynamic' && (
         <div className="space-y-4">
@@ -1084,7 +1092,7 @@ export function ProDatabasePage({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={getBuiltinAvatarUrl(p.id)} size="sm" />
+                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.photoUrl || getBuiltinAvatarUrl(p.id)} size="sm" />
                           <span className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {p.name}
                           </span>
@@ -1102,17 +1110,19 @@ export function ProDatabasePage({
                               {p.team}
                             </span>
                           )}
+                          {p.former && <span className="text-[10px] text-[var(--text-muted)]">工作人员分类</span>}
                           {p.hasFullHardware && (
                             <span
                               className="rounded-full px-2 py-0.5 text-[10px] font-medium"
                               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
                             >
-                              全套外设
+                              外设详情
                             </span>
                           )}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                          {(() => {
+                          {p.bio?.status && <span>{p.bio.status} · {p.bio.teamHistory?.length ?? 0} 段履历</span>}
+                          {p.lastUpdated && (() => {
                             const fresh = getFreshnessInfo(p.lastUpdated);
                             return (
                               <span
@@ -1273,12 +1283,13 @@ export function ProDatabasePage({
                       点击查看全部详情
                     </button>
                     <button
+                      disabled={!p.hasFullHardware && !(Number(p.dpi) && Number(p.sensitivity))}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleUseWikiEntry(p);
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
+                      className="disabled:hidden inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-soft)',
                         color: isSelected ? '#fff' : 'var(--accent-text)',

@@ -29,3 +29,8 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 
 - **[nvidiaProfileInspector](https://github.com/Orbmu2k/nvidiaProfileInspector)**（MIT License）—— 本仓库不内置其二进制文件，仅支持用户自行放置后调用静默导入 `.nip` 配置。
 - 前端与桌面端 npm / Cargo 依赖各自遵循其原始开源协议（详见 `package-lock.json` 与 `src-tauri/Cargo.toml`）。
+
+### 选手目录快照（2026-12-23）
+
+- [ALGS 官方赛季](https://algs.ea.com/en/season-overview)、[挑战者巡回赛与预选赛榜单](https://algs.ea.com/en/leaderboards?tab=players)及[冠军积分](https://algs.ea.com/en/championship-points?tab=players)提供 Year 4–6 的公开参赛记录。赛事阵容仅纳入队长和选手。缺少官方 ID 的名称单列，同名不证明身份相同。照片链接来自官方公开资料。
+- [Liquipedia Players](https://liquipedia.net/apexlegends/Category:Players) 和 [Staffs](https://liquipedia.net/apexlegends/Category:Staffs) 提供选手及转岗人员信息。档案、硬件和队史经筛选、字段转换和地区名称规范化，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 署名并共享。各词条可从详情页回溯。照片使用来源站点缩略图链接，版权归原权利人。

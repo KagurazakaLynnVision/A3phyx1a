@@ -1,3 +1,4 @@
+import catalogText from '../../presets/wiki_catalog.json?raw';
 import rawDb from '../../presets/liquipedia_players.json';
 import { ManualSettingItem, PlayerBioInfo, PlayerPresetProfile } from './playerPresets';
 
@@ -16,6 +17,8 @@ export const REGION_LABELS: Record<AlgsRegion, string> = {
 
 export interface LiquipediaPlayerEntry {
   bio?: PlayerBioInfo;
+  photoUrl?: string;
+  former?: boolean;
   id: string;
   name: string;
   wikiTitle: string;
@@ -53,7 +56,44 @@ export interface LiquipediaDatabase {
   players: LiquipediaPlayerEntry[];
 }
 
-export const LIQUIPEDIA_DB: LiquipediaDatabase = rawDb as LiquipediaDatabase;
+type CatalogRow = Pick<LiquipediaPlayerEntry, 'id'|'name'|'wikiTitle'|'region'|'bio'|'photoUrl'|'former'>
+  & Partial<Pick<LiquipediaPlayerEntry,'team'|'country'|'hardwareUpdated'|'peripherals'|'dpi'|'sensitivity'|'ads'|'edpi'|'pollingRate'|'lastUpdated'>>;
+const catalog = JSON.parse(catalogText) as CatalogRow[];
+const keyOf = (title: string) => title.replace(/_/g, ' ').trim();
+
+// Merge settings by page title, retaining the old reference IDs and visit counters.
+function withCatalog(settings: LiquipediaDatabase): LiquipediaDatabase {
+  const byTitle = new Map<string,LiquipediaPlayerEntry>();
+  for (const p of [...rawDb.players as LiquipediaPlayerEntry[], ...settings.players]) {
+    if (p.wikiTitle && p.peripherals) byTitle.set(keyOf(p.wikiTitle), p);
+  }
+  for (const row of catalog) {
+    const key = keyOf(row.wikiTitle);
+    const old = byTitle.get(key);
+    const peripherals = {mouse:'',mousepad:'',keyboard:'',monitor:'',headset:'',controller:'',resolution:'',
+      ...row.peripherals };
+    for (const [k,v] of Object.entries(old?.peripherals ?? {})) {
+      if (v && (!peripherals[k as keyof typeof peripherals] || (old?.hardwareUpdated || '') >= (row.hardwareUpdated || '')))
+        peripherals[k as keyof typeof peripherals] = v;
+    }
+    byTitle.set(key, {
+      edpi:'',dpi:'',sensitivity:'',ads:'',pollingRate:'',rawInput:'',
+      sourceUrl:'https://liquipedia.net/apexlegends/'+encodeURIComponent(row.wikiTitle.replace(/ /g,'_')),
+      ...old, ...row,
+      ...(old?.dpi && old.sensitivity ? { dpi:old.dpi, sensitivity:old.sensitivity, edpi:old.edpi,
+        ads:old.ads, pollingRate:old.pollingRate } : {}),
+      id: old?.id ?? row.id, country:row.country || old?.country || '',
+      team: row.bio?.teamHistory?.length ? row.team || '' : old?.team || '',
+      peripherals, hasFullHardware: !!(peripherals.keyboard || peripherals.controller || peripherals.monitor || peripherals.headset),
+      hardwareUpdated:[row.hardwareUpdated || '',old?.hardwareUpdated || ''].sort().pop()!,
+      lastUpdated:old?.lastUpdated || row.lastUpdated || row.hardwareUpdated || '',
+    });
+  }
+  const players = [...byTitle.values()];
+  return {...settings, players, total:players.length, enrichedHardwareCount:players.filter(p => p.hasFullHardware).length};
+}
+export const LIQUIPEDIA_DB = withCatalog(rawDb as LiquipediaDatabase);
+
 
 const LS_VISIT_COUNTS = 'apex-studio-player-visits';
 const LS_LIQUIPEDIA_CACHE = 'apex-studio-liquipedia-cache';
@@ -64,12 +104,7 @@ export function loadLiquipediaDb(): LiquipediaDatabase {
     if (!raw) return LIQUIPEDIA_DB;
     const parsed = JSON.parse(raw) as Partial<LiquipediaDatabase>;
     if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
-      return {
-        ...LIQUIPEDIA_DB,
-        ...parsed,
-        total: parsed.total ?? parsed.players.length,
-        players: parsed.players,
-      };
+      return withCatalog({ ...LIQUIPEDIA_DB, ...parsed, players: parsed.players });
     }
   } catch {
     // Fallback to bundled database
@@ -78,7 +113,10 @@ export function loadLiquipediaDb(): LiquipediaDatabase {
 }
 
 export function saveCachedLiquipediaDb(db: LiquipediaDatabase): void {
-  localStorage.setItem(LS_LIQUIPEDIA_CACHE, JSON.stringify(db));
+  // Keep static biography and photo data out of the small WebView storage quota.
+  const players = db.players.filter(p => !p.id.startsWith('wiki_') || p.dpi || p.sensitivity || p.hardwareUpdated)
+    .map(({bio, photoUrl, former, ...settings}) => settings);
+  localStorage.setItem(LS_LIQUIPEDIA_CACHE, JSON.stringify({...db,players}));
 }
 
 export function updateSingleCachedLiquipediaPlayer(updated: LiquipediaPlayerEntry): LiquipediaDatabase {
