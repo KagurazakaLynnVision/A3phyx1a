@@ -43,7 +43,7 @@ export function InGameManualChecklist({
   return (
     <div
       className="gemini-surface overflow-hidden rounded-3xl border"
-      style={{ borderColor: 'var(--warning)' }}
+      style={{ borderColor: 'var(--border-subtle)' }}
     >
       <button
         type="button"

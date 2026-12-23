@@ -684,7 +684,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                   className="flex items-start gap-2 rounded-xl border px-3 py-2 text-[11px] leading-relaxed"
                   style={{
                     backgroundColor: 'var(--warning-soft)',
-                    borderColor: 'var(--warning)',
+                    borderColor: 'var(--border-subtle)',
                     color: 'var(--warning)',
                   }}
                 >
@@ -926,7 +926,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             <ul className="space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
               <li>• <strong>有线连接优先</strong>：高回报手柄（1000Hz+ / DualSense）建议走有线并保持官方驱动更新，减少无线抖动。</li>
               <li>• <strong>Per-Optic 微调技巧</strong>：先设默认 4-3 线性，再进 ALC 仅调整分倍镜（1x 常设 2.6–3.0）后关回 ALC，可兼顾原版手感与开镜速度。</li>
-              <li>• <strong>合规底线</strong>：严禁使用任何宏/自动压枪/连点脚本；ApexStudio 绝不注入或改写手柄信号。</li>
+              <li>• <strong>合规底线</strong>：严禁使用任何宏/自动压枪/连点脚本；小水怪实验室绝不注入或改写手柄信号。</li>
             </ul>
           </div>
         </div>
