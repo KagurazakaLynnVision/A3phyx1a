@@ -2418,9 +2418,9 @@
     ]
   },
   {
-    "id": "riko_lily",
-    "name": "Riko · Lily",
-    "tag": "手柄 · APAC-N",
+    "id": "lily",
+    "name": "Lily",
+    "tag": "职业手柄 · APAC-N",
     "region": "APAC-N",
     "sourceLabel": "B站 BV1Z38Q6DErP (2026-08-26)",
     "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
@@ -2460,7 +2460,7 @@
     "history": [
       {
         "date": "2026-08-26",
-        "source": "顶级日本手柄 riko大爹 Lily 灵敏度设置 (BV1Z38Q6DErP)",
+        "source": "日本职业手柄 Lily 灵敏度设置 (BV1Z38Q6DErP)",
         "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
         "summary": "简介明确标注：灵敏度 线性 3-3 / 1.1 无死区，分辨率 1920×1440，FOV 116。",
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
