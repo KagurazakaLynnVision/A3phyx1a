@@ -20,7 +20,8 @@ const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabaseP
 const MatchesPage = loadView(async () => (await import('./pages/MatchesPage')).MatchesPage);
 const NewsMetaPage = loadView(async () => (await import('./pages/NewsMetaPage')).NewsMetaPage);
 const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityPage')).R5CommunityPage);
-const SchulteGridPage = loadView(async () => (await import('./pages/SchulteGridPage')).SchulteGridPage);
+import type { MysteryToolTab } from './pages/MysteryToolsPage';
+const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
 
@@ -52,9 +53,19 @@ import {
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
   const [section, setSection] = useState<GraphicsSection>('cfg');
+  const [toolSection, setToolSection] = useState<MysteryToolTab>('heirloom');
   function navigate(tab: NavTab | 'nvidia') {
-    if (tab === 'nvidia') setSection('nvidia');
-    setActiveTab(tab === 'nvidia' ? 'video' : tab);
+    if (tab === 'nvidia') {
+      setSection('nvidia');
+      setActiveTab('video');
+      return;
+    }
+    if (tab === 'warmup') {
+      setToolSection('schulte');
+      setActiveTab('tools');
+      return;
+    }
+    setActiveTab(tab);
   }
   const [activeTab, setActiveTab] = useState<NavTab>('video');
   const [showGuide, setShowGuide] = useState(() => {
@@ -386,7 +397,9 @@ export function App() {
             {activeTab === 'news' && <NewsMetaPage settings={settings} onToast={pushToast} />}
             {activeTab === 'maps' && <MapServerPage settings={settings} onToast={pushToast} />}
             {activeTab === 'r5' && <R5CommunityPage onToast={pushToast} />}
-            {activeTab === 'warmup' && <SchulteGridPage />}
+            {activeTab === 'tools' && (
+              <MysteryToolsPage section={toolSection} onChangeSection={setToolSection} />
+            )}
             {activeTab === 'stats' && (
               <StatsTrackerPage accent={accent} settings={settings} resolvedTheme={resolvedTheme} onToast={pushToast} />
             )}

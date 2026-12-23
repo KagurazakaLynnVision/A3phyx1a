@@ -1,6 +1,4 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
-import { HeirloomCounterCard } from "../components/HeirloomCounterCard";
-import { CraftingMetalsCalculator } from "../components/CraftingMetalsCalculator";
 import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
@@ -948,15 +946,8 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         </div>
       </div>
 
-      {/* Companion Tools (ordered after account binding & match history for clear cause-and-effect) */}
-      <div className="space-y-4">
-        <div className="px-1 text-xs font-semibold text-[var(--text-secondary)]">
-          进阶辅助工具（结算识别 · 传家宝保底 · 活动金属计算）
-        </div>
-        <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
-        <HeirloomCounterCard account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
-        <CraftingMetalsCalculator account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
-      </div>
+      {/* Settlement OCR Companion Tool */}
+      <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
     </div>
   );
 }

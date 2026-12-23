@@ -491,9 +491,9 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
           <p className="text-[11.5px] leading-relaxed text-[var(--text-muted)]">{preset.desc}</p>
 
           {/* Core inputs */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <label className="grid gap-1 text-xs">
-              <span className="text-[var(--text-secondary)]">现有制造金属</span>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <label className="grid min-w-0 gap-1 text-xs">
+              <span className="truncate text-[var(--text-secondary)]">现有制造金属</span>
               <input
                 type="number"
                 min={0}
@@ -502,12 +502,12 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 onChange={(e) =>
                   setState((prev) => ({ ...prev, currentMetals: Math.max(0, Math.min(9_999_999, Number(e.target.value) || 0)) }))
                 }
-                className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
+                className="liquid-glass-input h-10 w-full min-w-0 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
                 placeholder="例如 9600"
               />
             </label>
-            <label className="grid gap-1 text-xs">
-              <span className="text-[var(--text-secondary)]">现有 Apex 金币</span>
+            <label className="grid min-w-0 gap-1 text-xs">
+              <span className="truncate text-[var(--text-secondary)]">现有 Apex 金币</span>
               <input
                 type="number"
                 min={0}
@@ -516,12 +516,12 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 onChange={(e) =>
                   setState((prev) => ({ ...prev, currentCoins: Math.max(0, Math.min(9_999_999, Number(e.target.value) || 0)) }))
                 }
-                className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
+                className="liquid-glass-input h-10 w-full min-w-0 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
                 placeholder="例如 1000"
               />
             </label>
-            <label className="grid gap-1 text-xs">
-              <span className="text-[var(--text-secondary)]">已有活动物品/箱数</span>
+            <label className="grid min-w-0 gap-1 text-xs">
+              <span className="truncate text-[var(--text-secondary)]">已有活动物品/箱数</span>
               <input
                 type="number"
                 min={0}
@@ -530,11 +530,11 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 onChange={(e) =>
                   setState((prev) => ({ ...prev, alreadyOwned: Math.max(0, Number(e.target.value) || 0) }))
                 }
-                className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
+                className="liquid-glass-input h-10 w-full min-w-0 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
               />
             </label>
-            <label className="grid gap-1 text-xs">
-              <span className="text-[var(--text-secondary)]">免费活动箱数</span>
+            <label className="grid min-w-0 gap-1 text-xs">
+              <span className="truncate text-[var(--text-secondary)]">免费活动箱数</span>
               <input
                 type="number"
                 min={0}
@@ -543,7 +543,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 onChange={(e) =>
                   setState((prev) => ({ ...prev, freePacks: Math.max(0, Number(e.target.value) || 0) }))
                 }
-                className="liquid-glass-input h-10 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
+                className="liquid-glass-input h-10 w-full min-w-0 rounded-xl px-3 font-mono text-sm font-semibold outline-none"
               />
             </label>
             <div className="flex items-end">

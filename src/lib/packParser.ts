@@ -48,3 +48,53 @@ export function parsePackOpening(lines: string[]): ParsedPackResult {
 
   return { isPackScreen, rarity, items };
 }
+
+export function formatPackTime(ms = Date.now()) {
+  const d = new Date(ms);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+export function appendPackToHeirloomStorage(
+  account: string | undefined,
+  detail: { lines: string[]; path?: string; manual?: boolean; time?: number }
+) {
+  const key = `apex-studio-heirloom-v1:${account || 'default'}`;
+  const parsed = parsePackOpening(detail.lines ?? []);
+  const timestamp = formatPackTime(detail.time ?? Date.now());
+  try {
+    const raw = localStorage.getItem(key);
+    const prev = raw ? JSON.parse(raw) : {};
+    const prevCount = Math.max(0, Math.min(500, Number(prev?.count) || 0));
+    const nextCount = Math.min(500, prevCount + 1);
+    const delta = nextCount - prevCount;
+    const b = prev?.breakdown ?? {};
+    const entry = {
+      id: `auto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp,
+      source: 'level',
+      rarity: parsed.rarity,
+      items: parsed.items.length > 0 ? parsed.items : ['已检测到开箱结果'],
+      auto: true,
+      screenshotPath: detail.path,
+    };
+    const logs = Array.isArray(prev?.logs) ? [entry, ...prev.logs].slice(0, 120) : [entry];
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        count: nextCount,
+        breakdown: {
+          level: Math.max(0, Number(b.level) || 0) + delta,
+          battlePass: Math.max(0, Number(b.battlePass) || 0),
+          event: Math.max(0, Number(b.event) || 0),
+          purchased: Math.max(0, Number(b.purchased) || 0),
+        },
+        hits: Array.isArray(prev?.hits) ? prev.hits : [],
+        logs,
+      })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+  return { parsed, timestamp };
+}

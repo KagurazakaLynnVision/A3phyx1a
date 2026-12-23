@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Camera, ChevronDown, Gift, Plus, Radio, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
-import { parsePackOpening, type PackRarity } from '../lib/packParser';
+import { type PackRarity } from '../lib/packParser';
 import { bridge } from '../lib/tauriBridge';
 
 type PackSource = 'level' | 'battlePass' | 'event' | 'purchased';
@@ -117,41 +117,24 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
     }
   }, [account, data]);
 
-  // Listen for zero-injection WinRT OCR pack detection events from SummaryMonitor
+  // Reload cleanly whenever SummaryMonitor auto-records a pack opening
   useEffect(() => {
     const handler = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ lines: string[]; path?: string; manual?: boolean; time?: number }>).detail;
-      if (!detail) return;
-      const parsed = parsePackOpening(detail.lines ?? []);
-      const ts = formatTime(detail.time ?? Date.now());
-      const entry: PackLogEntry = {
-        id: `auto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestamp: ts,
-        source,
-        rarity: parsed.rarity,
-        items: parsed.items.length > 0 ? parsed.items : ['已检测到开箱结果'],
-        auto: true,
-        screenshotPath: detail.path,
-      };
-      setData((prev) => {
-        const nextCount = Math.min(500, prev.count + 1);
-        const actualDelta = nextCount - prev.count;
-        return {
-          ...prev,
-          count: nextCount,
-          breakdown: { ...prev.breakdown, [source]: prev.breakdown[source] + actualDelta },
-          logs: [entry, ...prev.logs].slice(0, 120),
-        };
-      });
-      setLastAutoNotice(
-        parsed.rarity === 'heirloom'
-          ? `🎉 ${ts} 自动检测到出红（传家宝碎片）！可点右侧「已出红 / 重置保底」清零。`
-          : `已自动记入 1 箱（${RARITY_META[parsed.rarity].label} · ${ts}）`
-      );
+      const detail = (ev as CustomEvent<{ rarity?: PackRarity; time?: number }>).detail;
+      setData(loadState(account));
+      if (detail) {
+        const ts = formatTime(detail.time ?? Date.now());
+        const r = detail.rarity ?? 'common';
+        setLastAutoNotice(
+          r === 'heirloom'
+            ? `🎉 ${ts} 自动检测到出红（传家宝碎片）！可点右侧「已出红 / 重置保底」清零。`
+            : `已自动记入 1 箱（${RARITY_META[r].label} · ${ts}）`
+        );
+      }
     };
     window.addEventListener('apex-pack-opened', handler);
     return () => window.removeEventListener('apex-pack-opened', handler);
-  }, [source]);
+  }, [account]);
 
   const remaining = Math.max(0, 500 - data.count);
   const pct = Math.min(100, Math.round((data.count / 500) * 1000) / 10);
@@ -481,7 +464,7 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
           )}
 
           <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-            自动原理（无需 OBS、零注入）：开启页面上方「自动识别」后，Windows 原生截屏 + WinRT OCR 会在大厅自动检测「打开下一个组合包 / 全部装备 / 传家宝碎片」等开箱结果页（带状态防重，不会连加），自动 +1 并记下出货内容、精确时间与截图；也可在开箱画面按 <code className="font-mono">F9</code> 手动抓拍。
+            自动原理（无需 OBS、零注入）：去「战绩与追分」开启「自动识别」后，Windows 原生截屏 + WinRT OCR 会在大厅自动检测开箱结果页（带防重），自动 +1 并记下出货内容、精确时间与截图；也可在开箱画面按 <code className="font-mono">F9</code> 手动抓拍。
           </p>
         </div>
       )}

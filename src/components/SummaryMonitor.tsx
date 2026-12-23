@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
 import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
-import { isPackScreenLines } from '../lib/packParser';
+import { appendPackToHeirloomStorage, isPackScreenLines } from '../lib/packParser';
 
 type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
 const stop = () => invoke('stop_summary');
@@ -167,10 +167,17 @@ export function SummaryMonitor({account, history, attach}: {
       else if (e.path) {
         const lines = e.lines ?? [];
         if (e.pack || (!e.summary && isPackScreenLines(lines))) {
+          const time = Date.now();
+          const { parsed } = appendPackToHeirloomStorage(account || undefined, {
+            lines,
+            path: e.path,
+            manual: !!e.manual,
+            time,
+          });
           window.dispatchEvent(new CustomEvent('apex-pack-opened', {
-            detail: { lines, path: e.path, manual: !!e.manual, time: Date.now() },
+            detail: { account: account || undefined, lines, path: e.path, manual: !!e.manual, time, rarity: parsed.rarity },
           }));
-          setStatus(`已识别大厅开箱（${e.manual ? 'F9 抓拍' : '自动'}），已自动同步到下方传家宝保底计数器。`);
+          setStatus(`已识别大厅开箱（${e.manual ? 'F9 抓拍' : '自动'}），已记入「神秘小工具 → 传家宝保底」。`);
           return;
         }
         const parsed = parseSummary(lines);
