@@ -11,6 +11,7 @@ pub struct HardwareInfo {
     pub monitor_width: u32,
     pub monitor_height: u32,
     pub refresh_rate: u32,
+    pub max_refresh_rate: Option<u32>,
     pub is_nvidia: bool,
     pub is_laptop: bool,
 }
@@ -40,6 +41,7 @@ pub fn collect_hardware_info() -> HardwareInfo {
     let mut monitor_width = 1920u32;
     let mut monitor_height = 1080u32;
     let mut refresh_rate = 144u32;
+    let mut max_refresh_rate: Option<u32> = None;
 
     #[cfg(windows)]
     {
@@ -47,7 +49,7 @@ pub fn collect_hardware_info() -> HardwareInfo {
             .args([
                 "-NoProfile",
                 "-Command",
-                "Get-CimInstance Win32_VideoController | Select-Object -First 1 Name,AdapterRAM,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate | ConvertTo-Json -Compress",
+                "Get-CimInstance Win32_VideoController | Select-Object -First 1 Name,AdapterRAM,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,MaxRefreshRate | ConvertTo-Json -Compress",
             ])
             .output()
         {
@@ -69,8 +71,70 @@ pub fn collect_hardware_info() -> HardwareInfo {
                     if let Some(r) = v.get("CurrentRefreshRate").and_then(|x| x.as_u64()) {
                         refresh_rate = r as u32;
                     }
+                    if let Some(r) = v.get("MaxRefreshRate").and_then(|x| x.as_u64()) {
+                        if r > 0 {
+                            max_refresh_rate = Some(r as u32);
+                        }
+                    }
                 }
             }
+        }
+
+        let display_probe = r#"
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class PrimaryDisplay {
+    // DEVMODEW layout, retaining only the fields used by this probe.
+    [StructLayout(LayoutKind.Explicit, Size = 220)]
+    private struct DisplayMode {
+        [FieldOffset(68)] public ushort dmSize;
+        [FieldOffset(172)] public uint dmPelsWidth;
+        [FieldOffset(176)] public uint dmPelsHeight;
+        [FieldOffset(184)] public uint dmDisplayFrequency;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool EnumDisplaySettings(string device, int index, ref DisplayMode mode);
+
+    public static uint[] Read() {
+        const int ENUM_CURRENT_SETTINGS = -1;
+        var mode = new DisplayMode { dmSize = (ushort)Marshal.SizeOf(typeof(DisplayMode)) };
+        if (!EnumDisplaySettings(null, ENUM_CURRENT_SETTINGS, ref mode)) return null;
+        uint curW = mode.dmPelsWidth, curH = mode.dmPelsHeight, curHz = mode.dmDisplayFrequency;
+        uint maxHz = 0;
+        for (int i = 0; EnumDisplaySettings(null, i, ref mode); i++) {
+            if (mode.dmPelsWidth == curW && mode.dmPelsHeight == curH)
+                maxHz = Math.Max(maxHz, mode.dmDisplayFrequency);
+        }
+        return new uint[] { curW, curH, curHz, maxHz };
+    }
+}
+'@
+ConvertTo-Json -InputObject ([PrimaryDisplay]::Read()) -Compress
+"#;
+        if let Ok(out) = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Command", display_probe])
+            .output()
+        {
+            if let Ok([cur_w, cur_h, cur_hz, max_hz]) =
+                serde_json::from_slice::<[u32; 4]>(&out.stdout)
+            {
+                if cur_w > 0 && cur_h > 0 && cur_hz > 0 && max_hz > 0 {
+                    monitor_width = cur_w;
+                    monitor_height = cur_h;
+                    refresh_rate = cur_hz;
+                    max_refresh_rate = Some(max_hz.max(cur_hz));
+                }
+            }
+        }
+    }
+
+    if let Some(m) = max_refresh_rate {
+        if m < refresh_rate {
+            max_refresh_rate = Some(refresh_rate);
         }
     }
 
@@ -82,6 +146,7 @@ pub fn collect_hardware_info() -> HardwareInfo {
         monitor_width,
         monitor_height,
         refresh_rate,
+        max_refresh_rate,
         is_nvidia,
         is_laptop: false,
     }

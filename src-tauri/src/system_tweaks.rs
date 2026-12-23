@@ -264,6 +264,7 @@ pub fn open_windows_setting(uri: String) -> Result<(), String> {
     {
         if !matches!(uri.as_str(),
             "ms-settings:gaming-gamemode" | DVR | "ms-settings:display-advancedgraphics"
+            | "ms-settings:display-advanced"
             | "ms-settings:powersleep" | STARTUP | "ms-settings:windowsdefender"
             | "ms-settings:windowsupdate"
         ) {

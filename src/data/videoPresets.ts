@@ -34,6 +34,7 @@ export interface HardwareInfo {
   monitorWidth: number;
   monitorHeight: number;
   refreshRate: number;
+  maxRefreshRate?: number;
   isNvidia: boolean;
   isLaptop: boolean;
 }

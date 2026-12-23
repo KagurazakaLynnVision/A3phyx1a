@@ -13,7 +13,8 @@ import {
   createNonameLaunchState,
   fovToScale,
 } from '../data/launchOptions';
-import { SteamAccount, bridge } from '../lib/tauriBridge';
+import type { HardwareInfo } from '../data/videoPresets';
+import { SteamAccount, bridge, isTauri } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
 
 interface LaunchOptionsPageProps {
@@ -32,6 +33,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [copied, setCopied] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [hardware, setHardware] = useState<HardwareInfo | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    bridge.getHardwareInfo().then(info => { if (active) setHardware(info); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -148,6 +156,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
     }));
   };
 
+  const monitorCurrentHz = hardware && hardware.refreshRate > 0 ? hardware.refreshRate : null;
+  const monitorMaxHz = hardware?.maxRefreshRate && hardware.maxRefreshRate > 0 ? hardware.maxRefreshRate : monitorCurrentHz;
+  const showMonitorMarker = monitorMaxHz !== null && monitorMaxHz > 0 && monitorMaxHz <= 300;
+  const monitorUnderclocked = monitorMaxHz !== null && monitorCurrentHz !== null && monitorMaxHz > monitorCurrentHz;
+  const pct = showMonitorMarker ? (monitorMaxHz / 300) * 100 : 0;
   const inBhopWarningZone = state.enableFpsMax && state.fpsMax >= 279;
 
   return (
@@ -288,22 +301,43 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </div>
         </div>
 
-        <input
-          type="range"
-          aria-label="帧率上限 (+fps_max)"
-          aria-describedby="fps-danger-range"
-          style={{
-            // The 18px thumb center travels from 9px to width − 9px.
-            backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
-          }}
-          min={0}
-          max={300}
-          step={1}
-          value={state.fpsMax}
-          disabled={!state.enableFpsMax}
-          onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
-          className="gemini-slider my-2 w-full focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40"
-        />
+        <div className={showMonitorMarker ? "relative pt-6 pb-1" : "relative"}>
+          {showMonitorMarker && (
+            <div
+              className="absolute top-0"
+              style={{ left: `calc(${pct}% + ${9 - (monitorMaxHz / 300) * 18}px)`, color: 'var(--accent)' }}
+            >
+              <button
+                type="button"
+                className="absolute whitespace-nowrap rounded-full px-2 text-[11px] font-semibold leading-5"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  transform: monitorMaxHz >= 270 ? 'translateX(-100%)' : monitorMaxHz <= 30 ? 'none' : 'translateX(-50%)',
+                }}
+                onClick={() => setState(prev => ({ ...prev, enableFpsMax: true, fpsMax: monitorMaxHz }))}
+              >
+                显示器 {monitorMaxHz}Hz
+              </button>
+              <span aria-hidden="true" className="pointer-events-none absolute top-5 h-3 w-px -translate-x-1/2 bg-current" />
+            </div>
+          )}
+          <input
+            type="range"
+            aria-label="帧率上限 (+fps_max)"
+            aria-describedby="fps-danger-range"
+            style={{
+              // The 18px thumb center travels from 9px to width − 9px.
+              backgroundImage: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
+            }}
+            min={0}
+            max={300}
+            step={1}
+            value={state.fpsMax}
+            disabled={!state.enableFpsMax}
+            onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
+            className="gemini-slider block my-2 w-full focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40"
+          />
+        </div>
 
         {/* Clickable preset stops */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -336,6 +370,31 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             279–300 慎用
           </span>
         </div>
+
+        {monitorUnderclocked && (
+          <div
+            role="alert"
+            className="mt-3 flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <strong>显示器最高刷新率未开启：</strong>检测到主显示器最高支持 {monitorMaxHz} Hz，当前 Windows 仅运行在 {monitorCurrentHz} Hz。建议在 Windows「设置 → 系统 → 屏幕 → 高级显示器」中切换至 {monitorMaxHz} Hz。
+              {isTauri() && (
+                <button
+                  type="button"
+                  className="mt-2 block rounded-lg border border-current px-2 py-1 text-[11px] font-medium"
+                  onClick={() => {
+                    void bridge.openWindowsSetting("ms-settings:display-advanced")
+                      .catch(error => onToast(`无法打开高级显示设置：${String(error)}`, 'warning'));
+                  }}
+                >
+                  打开高级显示设置
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* 279–300 FPS jitter warning */}
         <div

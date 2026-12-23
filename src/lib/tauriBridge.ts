@@ -555,6 +555,7 @@ export const bridge = {
       monitorWidth: 2560,
       monitorHeight: 1440,
       refreshRate: 240,
+      maxRefreshRate: 240,
       isNvidia: true,
       isLaptop: false,
     };
