@@ -1,6 +1,7 @@
 import { loadView } from '../components/ui/loadView';
 import { LiveStreamersBar } from '../components/LiveStreamersBar';
 import { StreamerTrafficPanel } from '../components/StreamerTrafficPanel';
+import { SocialPlatformLinks } from '../components/SocialPlatformLinks';
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
@@ -23,6 +24,7 @@ import {
   BookOpen,
   ArrowUpDown,
   RefreshCw,
+  Trophy,
 } from 'lucide-react';
 import {
   AlgsRegion,
@@ -84,6 +86,24 @@ const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
 
 type SourceTab = 'dynamic' | 'wiki' | 'algs';
 type SortMode = 'visits' | 'updated' | 'edpi';
+
+function getChampionMeta(p: PlayerPresetProfile) {
+  const titles = p.honors?.titles ?? [];
+  const winTitles = titles.filter(
+    (t) => /冠军|1st/i.test(t.result) && !/亚军|2nd|季军|3rd/i.test(t.result)
+  );
+  const mvpCount = titles.filter((t) => /mvp/i.test(t.result)).length;
+  const hasBestWin = Boolean(p.honors?.bestPlayoffs && /冠军/.test(p.honors.bestPlayoffs) && !/亚军/.test(p.honors.bestPlayoffs));
+  const isChampion = winTitles.length > 0 || hasBestWin;
+  if (!isChampion) return null;
+  const count = Math.max(winTitles.length, 1);
+  const headline = p.honors?.bestPlayoffs || `${winTitles[0].event} · ${winTitles[0].result}`;
+  const badgeText =
+    count > 1
+      ? `${count}× ALGS 冠军${mvpCount > 0 ? ' · MVP' : ''}`
+      : `ALGS 冠军${mvpCount > 0 ? ' · MVP' : ''}`;
+  return { count, mvpCount, headline, badgeText };
+}
 
 export function ProDatabasePage({
   activePlayerId,
@@ -678,6 +698,13 @@ export function ProDatabasePage({
             const isSelected = activePlayerId === p.id;
             const vc = visits[p.id] || 0;
             const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
+            const champ = getChampionMeta(p);
+            const isHeroChamp = Boolean(champ && p.photoUrl);
+            const photoSrc = p.photoUrl
+              ? /^https?:\/\//i.test(p.photoUrl)
+                ? p.photoUrl
+                : `${import.meta.env.BASE_URL}${p.photoUrl}`
+              : undefined;
             return (
               <div
                 key={p.id}
@@ -685,19 +712,87 @@ export function ProDatabasePage({
                   recordVisit(p.id);
                   setSelectedDetail({ kind: 'dynamic', profile: p });
                 }}
-                className="streamer-card gemini-surface gemini-surface-interactive cursor-pointer rounded-3xl border p-5"
+                className={`streamer-card gemini-surface gemini-surface-interactive relative cursor-pointer overflow-hidden rounded-3xl border p-5 ${
+                  isHeroChamp ? 'text-white' : ''
+                }`}
                 style={{
-                  borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)',
-                  boxShadow: isSelected ? '0 0 0 1px var(--accent), var(--shadow-card)' : undefined,
+                  borderColor: isSelected
+                    ? 'var(--accent)'
+                    : isHeroChamp
+                      ? 'rgba(245, 196, 81, 0.52)'
+                      : 'var(--border-subtle)',
+                  boxShadow: isSelected
+                    ? '0 0 0 1px var(--accent), var(--shadow-card)'
+                    : isHeroChamp
+                      ? '0 14px 36px -14px rgba(180, 125, 18, 0.34), inset 0 1px 0 rgba(255, 232, 163, 0.48)'
+                      : undefined,
+                  ...(isHeroChamp
+                    ? ({
+                        '--bg-card-subtle': 'rgba(15, 23, 32, 0.58)',
+                        '--bg-card': 'rgba(15, 23, 32, 0.52)',
+                        '--border-subtle': 'rgba(255, 255, 255, 0.14)',
+                        '--text-primary': '#f8fafc',
+                        '--text-secondary': 'rgba(226, 232, 240, 0.92)',
+                        '--text-muted': 'rgba(203, 213, 225, 0.8)',
+                        '--accent-text': '#6ee7b7',
+                      } as React.CSSProperties)
+                    : {}),
                 }}
               >
+                {isHeroChamp && photoSrc && (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                    >
+                      <img
+                        src={photoSrc}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover object-[78%_20%] transition-transform duration-500"
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            'linear-gradient(100deg, rgba(11,15,20,0.94) 0%, rgba(11,15,20,0.88) 44%, rgba(15,23,32,0.58) 72%, rgba(15,23,32,0.34) 100%)',
+                        }}
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            'radial-gradient(520px circle at 92% 10%, rgba(251,191,36,0.22), transparent 55%)',
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div className="relative z-10">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
-                      <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      <h2
+                        className="text-base font-semibold"
+                        style={{ color: isHeroChamp ? '#ffffff' : 'var(--text-primary)' }}
+                      >
                         {p.name}
                       </h2>
+                      {champ && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide"
+                          style={{
+                            borderColor: 'rgba(251, 191, 36, 0.55)',
+                            background: 'linear-gradient(135deg, rgba(251,191,36,0.28), rgba(217,119,6,0.22))',
+                            color: '#fde68a',
+                          }}
+                        >
+                          <Trophy className="h-3 w-3 text-amber-300" />
+                          {champ.badgeText}
+                        </span>
+                      )}
                       <span
                         className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
                         style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
@@ -713,13 +808,17 @@ export function ProDatabasePage({
                                 ? 'var(--success-soft)'
                                 : liveInfo.liveStatus === 2
                                   ? 'var(--warning-soft)'
-                                  : 'var(--bg-card-subtle)',
+                                  : isHeroChamp
+                                    ? 'rgba(255,255,255,0.12)'
+                                    : 'var(--bg-card-subtle)',
                             color:
                               liveInfo.liveStatus === 1
-                                ? 'var(--success)'
+                                ? isHeroChamp ? '#6ee7b7' : 'var(--success)'
                                 : liveInfo.liveStatus === 2
-                                  ? 'var(--warning)'
-                                  : 'var(--text-muted)',
+                                  ? isHeroChamp ? '#fde68a' : 'var(--warning)'
+                                  : isHeroChamp
+                                    ? 'rgba(255,255,255,0.72)'
+                                    : 'var(--text-muted)',
                           }}
                           title={liveInfo.title || undefined}
                         >
@@ -747,14 +846,16 @@ export function ProDatabasePage({
                           <span
                             className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
                             style={{
-                              backgroundColor:
-                                fresh.tone === 'fresh'
+                              backgroundColor: isHeroChamp
+                                ? 'rgba(255,255,255,0.12)'
+                                : fresh.tone === 'fresh'
                                   ? 'var(--success-soft)'
                                   : fresh.tone === 'stale'
                                     ? 'var(--warning-soft, rgba(245, 158, 11, 0.14))'
                                     : 'var(--bg-card-subtle)',
-                              color:
-                                fresh.tone === 'fresh'
+                              color: isHeroChamp
+                                ? 'rgba(255,255,255,0.82)'
+                                : fresh.tone === 'fresh'
                                   ? 'var(--success)'
                                   : fresh.tone === 'stale'
                                     ? 'var(--warning, #d97706)'
@@ -767,12 +868,23 @@ export function ProDatabasePage({
                       })()}
                       <span
                         className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                        style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
+                        style={{
+                          backgroundColor: isHeroChamp ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
+                          color: isHeroChamp ? 'rgba(255,255,255,0.75)' : 'var(--text-muted)',
+                        }}
                       >
                         <Eye className="h-3 w-3" /> 访问 {vc} 次
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {champ && (
+                      <p className="mt-1.5 text-xs font-medium text-amber-200/95">
+                        🏆 {champ.headline}
+                      </p>
+                    )}
+                    <p
+                      className="mt-1 text-xs"
+                      style={{ color: isHeroChamp ? 'rgba(226,232,240,0.78)' : 'var(--text-muted)' }}
+                    >
                       来源：{p.sourceLabel} · 点击卡片查看全部已知设置与外设
                     </p>
                   </div>
@@ -937,153 +1049,13 @@ export function ProDatabasePage({
                     );
                   })()}
 
-                {p.links && (
-                  <div
-                    className="mt-3 flex flex-wrap items-center gap-1.5 border-t pt-3 text-[11px]"
-                    style={{ borderColor: 'var(--border-subtle)' }}
-                  >
-                    <span className="mr-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>关联主页：</span>
-                    {p.links.bilibili && (
-                      <a
-                        href={p.links.bilibili}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                      >
-                        B站：{p.links.bilibiliLabel || '主页'} <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.liquipedia && (
-                      <a
-                        href={p.links.liquipedia}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
-                      >
-                        Liquipedia 百科 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.algs && (
-                      <a
-                        href={p.links.algs}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--success)' }}
-                      >
-                        ALGS 赛事统计 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.liveRoomUrl && (
-                      <a
-                        href={p.links.liveRoomUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{
-                          borderColor: liveInfo?.liveStatus === 1 ? 'var(--success)' : 'var(--border-subtle)',
-                          backgroundColor: liveInfo?.liveStatus === 1 ? 'var(--success-soft)' : 'var(--bg-card)',
-                          color: liveInfo?.liveStatus === 1 ? 'var(--success)' : 'var(--text-secondary)',
-                        }}
-                      >
-                        B站直播间 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.twitch && (
-                      <a
-                        href={p.links.twitch}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: '#9146ff' }}
-                      >
-                        Twitch 直播 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.youtube && (
-                      <a
-                        href={p.links.youtube}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                      >
-                        YouTube <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.huya && (
-                      <a
-                        href={p.links.huya}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                      >
-                        虎牙直播 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.douyu && (
-                      <a
-                        href={p.links.douyu}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                      >
-                        斗鱼直播 <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                    {p.links.twitter && (
-                      <a
-                        href={p.links.twitter}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                      >
-                        X / Twitter <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
-                    )}
-                  </div>
-                )}
+                <SocialPlatformLinks
+                  links={p.links}
+                  isLive={liveInfo?.liveStatus === 1}
+                  onVisit={() => recordVisit(p.id)}
+                  variant={isHeroChamp ? 'champion' : 'default'}
+                />
+                </div>
               </div>
             );
           })}
