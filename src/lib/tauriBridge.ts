@@ -458,7 +458,7 @@ export interface ServerLatencyResult {
 // Keep in sync with src-tauri/src/ping.rs.
 const latencyRegions = [
   ['tokyo', '东京 (Tokyo)', 'APAC-N', 'dynamodb.ap-northeast-1.amazonaws.com'],
-  ['hongkong', '香港 (Hong Kong)', 'APAC-S', 'dynamodb.ap-east-1.amazonaws.com'],
+  ['hongkong', 'Hong Kong, China (中国香港)', 'APAC-S', 'dynamodb.ap-east-1.amazonaws.com'],
   ['singapore', '新加坡 (Singapore)', 'APAC-S', 'dynamodb.ap-southeast-1.amazonaws.com'],
   ['seoul', '首尔 (Seoul)', 'APAC-N', 'dynamodb.ap-northeast-2.amazonaws.com'],
   ['sydney', '悉尼 (Sydney)', 'APAC-S', 'dynamodb.ap-southeast-2.amazonaws.com'],
@@ -860,7 +860,7 @@ export const bridge = {
       servers: [
         { region: 'Tokyo (东京)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 48 },
         { region: 'Singapore (新加坡)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 62 },
-        { region: 'Hong Kong (香港)', group: 'Apex 匹配', status: 'SLOW', responseTimeMs: 118 },
+        { region: 'Hong Kong, China (中国香港)', group: 'Apex 匹配', status: 'SLOW', responseTimeMs: 118 },
         { region: 'US West (美西)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 152 },
         { region: 'EA Login (亚太)', group: 'EA 登录', status: 'UP', responseTimeMs: 54 },
         { region: 'EA Accounts (全球)', group: 'EA 登录', status: 'UP', responseTimeMs: 81 },

@@ -118,6 +118,18 @@
   },
   {
     "id": "dandanshu",
+    "bio": {
+      "realName": "廖建舜",
+      "romanizedName": "Liao Jian-shun",
+      "nationality": "Chinese Taipei",
+      "born": "2008-04-05",
+      "status": "Active",
+      "yearsActive": "2025 – Present",
+      "team": "VK Gaming",
+      "alternateIds": ["BJJS012"],
+      "approxTotalWinnings": "$3,348",
+      "input": "Controller"
+    },
     "avatarUrl": "https://i1.hdslb.com/bfs/face/6d5c23faf3e7f961e63875273e1ea0db3be53642.jpg",
     "name": "蛋蛋鼠的BJ · BJJS_012",
     "tag": "手柄 · B站+百科",

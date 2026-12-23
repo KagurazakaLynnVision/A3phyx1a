@@ -22,7 +22,7 @@ type Region = (&'static str, &'static str, &'static str, &'static str);
 
 const REGIONS: [Region; 10] = [
     ("tokyo", "东京 (Tokyo)", "APAC-N", "dynamodb.ap-northeast-1.amazonaws.com"),
-    ("hongkong", "香港 (Hong Kong)", "APAC-S", "dynamodb.ap-east-1.amazonaws.com"),
+    ("hongkong", "Hong Kong, China (中国香港)", "APAC-S", "dynamodb.ap-east-1.amazonaws.com"),
     ("singapore", "新加坡 (Singapore)", "APAC-S", "dynamodb.ap-southeast-1.amazonaws.com"),
     ("seoul", "首尔 (Seoul)", "APAC-N", "dynamodb.ap-northeast-2.amazonaws.com"),
     ("sydney", "悉尼 (Sydney)", "APAC-S", "dynamodb.ap-southeast-2.amazonaws.com"),
