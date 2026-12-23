@@ -960,13 +960,35 @@ export function PlayerDetailModal({
                           {name}
                         </div>
                         <div className="flex justify-center py-4">
-                          <PlayerAvatar
-                            name={name}
-                            region={isDyn ? target.profile.region : target.entry.region}
-                            avatarUrl={isDyn ? target.profile.avatarUrl : getBuiltinAvatarUrl(target.entry.id)}
-                            size="xl"
-                            rounded="2xl"
-                          />
+                          {(() => {
+                            const rawPhoto = isDyn ? target.profile.photoUrl : undefined;
+                            const safePhoto = rawPhoto && /^player_photos\/[a-zA-Z0-9_-]+\.webp$/.test(rawPhoto)
+                              ? `${import.meta.env.BASE_URL}${rawPhoto}`
+                              : undefined;
+                            if (safePhoto) {
+                              return (
+                                <figure className="w-full px-3">
+                                  <img
+                                    src={safePhoto}
+                                    alt={`${name} 比赛定妆照`}
+                                    className="max-h-64 w-full rounded-2xl object-cover object-top"
+                                  />
+                                  <figcaption className="mt-1.5 text-center text-[10px] text-[var(--text-muted)]">
+                                    Liquipedia 赛事图
+                                  </figcaption>
+                                </figure>
+                              );
+                            }
+                            return (
+                              <PlayerAvatar
+                                name={name}
+                                region={isDyn ? target.profile.region : target.entry.region}
+                                avatarUrl={isDyn ? target.profile.avatarUrl : getBuiltinAvatarUrl(target.entry.id)}
+                                size="xl"
+                                rounded="2xl"
+                              />
+                            );
+                          })()}
                         </div>
 
                         <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
@@ -990,11 +1012,11 @@ export function PlayerDetailModal({
                               ))],
                               ['输入设备', bio?.input || (periph?.controller ? '手柄 (Controller)' : canCalc ? '键鼠 (MnK)' : '')],
                               ['赛区', regionText],
-                            ] as const).map(([label, value]) => (
+                            ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
                               <div key={label} className="flex items-center justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
                                 <dt className="shrink-0 text-[var(--text-secondary)]">{label}</dt>
                                 <dd className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
-                                  {value || <span className="font-normal text-[var(--text-muted)]">待补充</span>}
+                                  {value}
                                 </dd>
                               </div>
                             ))}
@@ -1028,13 +1050,43 @@ export function PlayerDetailModal({
                                   ['冠军次数', honors.championCount],
                                   ['MVP 次数', honors.mvpCount],
                                   ...bestResults,
-                                ] as const).map(([label, value]) => (
+                                ] as const).filter(([, value]) => value !== undefined && value !== null && value !== '').map(([label, value]) => (
                                   <div key={label} className="flex min-w-0 justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
                                     <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
-                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value ?? '待补充'}</dd>
+                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value}</dd>
                                   </div>
                                 ))}
                               </dl>
+                            </section>
+                          )}
+
+                          {bio?.teamHistory && bio.teamHistory.length > 0 && (
+                            <section className="min-w-0 break-words">
+                              <h4 className="bg-[var(--accent-soft)] px-3 py-2 text-center font-bold text-[var(--accent-text)]">
+                                History（战队履历）
+                              </h4>
+                              <ul className="max-h-64 divide-y overflow-y-auto">
+                                {bio.teamHistory.map((item, index) => (
+                                  <li
+                                    key={index}
+                                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[11px] leading-snug even:bg-[var(--bg-card)]"
+                                    style={{ borderColor: 'var(--border-subtle)' }}
+                                  >
+                                    <span className="italic tabular-nums text-[var(--text-secondary)]">
+                                      {item.period.endsWith('Present') ? (
+                                        <>
+                                          {item.period.slice(0, -'Present'.length)}
+                                          <strong className="font-semibold text-[var(--text-primary)]">Present</strong>
+                                        </>
+                                      ) : item.period}
+                                    </span>
+                                    <span className="font-medium text-[var(--text-primary)]">
+                                      {item.team}
+                                      {item.note && <span className="italic text-[var(--text-muted)]"> ({item.note})</span>}
+                                    </span>
+                                  </li>
+                                ))}
+                              </ul>
                             </section>
                           )}
 

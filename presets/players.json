@@ -130,7 +130,18 @@
         "BJJS012"
       ],
       "approxTotalWinnings": "$3,348",
-      "input": "Controller"
+      "input": "Controller",
+      "teamHistory": [
+        {
+          "period": "2025-08-17 – 2026-05-12",
+          "team": "VK Gaming"
+        },
+        {
+          "period": "2026-05-12",
+          "team": "VK Gaming",
+          "note": "Inactive"
+        }
+      ]
     },
     "avatarUrl": "https://i1.hdslb.com/bfs/face/6d5c23faf3e7f961e63875273e1ea0db3be53642.jpg",
     "name": "蛋蛋鼠的BJ · BJJS_012",
@@ -191,7 +202,8 @@
         "value": "104 或 110",
         "pathHint": "设置 → 视频 → 视野（FOV）"
       }
-    ]
+    ],
+    "photoUrl": "player_photos/dandanshu.webp"
   },
   {
     "id": "apex_jr",
@@ -290,7 +302,58 @@
         "value": "2560×1600 (16:10)",
         "pathHint": "设置 → 视频 → 分辨率"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "高嘉嵘",
+      "romanizedName": "Gao Jiarong",
+      "nationality": "China",
+      "born": "2003-09-01",
+      "status": "Active",
+      "yearsActive": "2022 – Present",
+      "alternateIds": [
+        "JonnyR"
+      ],
+      "teamHistory": [
+        {
+          "period": "2022-05-15 – 2025-01-01",
+          "team": "XNY"
+        },
+        {
+          "period": "2025-01-01 – 2025-03-29",
+          "team": "Source Gaming"
+        },
+        {
+          "period": "2025-03-29 – 2025-05-13",
+          "team": "XNY"
+        },
+        {
+          "period": "2025-05-13 – 2025-12-10",
+          "team": "JD Gaming"
+        },
+        {
+          "period": "2025-12-10 – 2026-01-06",
+          "team": "XNY"
+        },
+        {
+          "period": "2026-01-06 – 2026-02-24",
+          "team": "Cupid eSports"
+        },
+        {
+          "period": "2026-02-24 – 2026-04-09",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2026-04-09 – 2026-08-02",
+          "team": "Weibo Gaming"
+        },
+        {
+          "period": "2026-08-02 – Present",
+          "team": "VK Gaming"
+        }
+      ],
+      "team": "VK Gaming"
+    },
+    "photoUrl": "player_photos/apex_jr.webp"
   },
   {
     "id": "apex_qq",
@@ -476,7 +539,49 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/QQ"
-    }
+    },
+    "bio": {
+      "realName": "陳胤宏",
+      "romanizedName": "Chen Yin-hong",
+      "nationality": "Chinese Taipei",
+      "born": "2006-10-13",
+      "status": "Active",
+      "yearsActive": "2022 – Present",
+      "teamHistory": [
+        {
+          "period": "2022-09-30 – 2022-11-23",
+          "team": "MDY"
+        },
+        {
+          "period": "2022-12-05 – 2023-01-20",
+          "team": "Moon Sun",
+          "note": "Tryout"
+        },
+        {
+          "period": "2023-01-23 – 2024-05-12",
+          "team": "AGL"
+        },
+        {
+          "period": "2024-05-19 – 2025-08-08",
+          "team": "VK Gaming"
+        },
+        {
+          "period": "2025-08-08 – 2025-11-28",
+          "team": "VK Gaming",
+          "note": "Inactive"
+        },
+        {
+          "period": "2025-11-28 – 2026-07-11",
+          "team": "VK Gaming"
+        },
+        {
+          "period": "2026-08-07 – Present",
+          "team": "Wolves Esports"
+        }
+      ],
+      "team": "Wolves Esports"
+    },
+    "photoUrl": "player_photos/apex_qq.webp"
   },
   {
     "id": "gugu_gusenpai",
@@ -540,7 +645,77 @@
         "value": "120（Liquipedia 2025-08 记录）",
         "pathHint": "Steam 启动项 → +cl_fovScale \"1.687500\""
       }
-    ]
+    ],
+    "bio": {
+      "realName": "马永翔",
+      "romanizedName": "Ma Yongxiang",
+      "nationality": "China",
+      "born": "2005-01-04",
+      "status": "Active",
+      "yearsActive": "2021 – Present",
+      "alternateIds": [
+        "gusenpai",
+        "cya later",
+        "peekgod",
+        "evoiy4",
+        "000"
+      ],
+      "input": "controller",
+      "teamHistory": [
+        {
+          "period": "2021-04-21 – 2021-06-18",
+          "team": "Team NoFear"
+        },
+        {
+          "period": "2021-11-04 – 2022-03-11",
+          "team": "MDY"
+        },
+        {
+          "period": "2022-03-11 – 2022-11-11",
+          "team": "MDY Black"
+        },
+        {
+          "period": "2022-11-15 – 2023-03-23",
+          "team": "world not fair"
+        },
+        {
+          "period": "2023-03-23 – 2024-05-16",
+          "team": "Wonton Dumpling"
+        },
+        {
+          "period": "2024-05-16 – 2024-08-14",
+          "team": "Weibo Gaming"
+        },
+        {
+          "period": "2024-09-27 – 2025-04-12",
+          "team": "DreamFire",
+          "note": "Substitute"
+        },
+        {
+          "period": "2025-04-12 – 2025-05-19",
+          "team": "Wonton Dumpling"
+        },
+        {
+          "period": "2025-08-19 – 2025-12-10",
+          "team": "JD Gaming"
+        },
+        {
+          "period": "2025-12-10 – 2026-01-06",
+          "team": "XNY"
+        },
+        {
+          "period": "2026-01-06 – 2026-02-24",
+          "team": "Cupid eSports"
+        },
+        {
+          "period": "2026-04-01 – Present",
+          "team": "WOL",
+          "note": "Substitute"
+        }
+      ],
+      "team": "WOL"
+    },
+    "photoUrl": "player_photos/gugu_gusenpai.webp"
   },
   {
     "id": "pite174",
@@ -813,7 +988,66 @@
         "pathHint": "设置 → 音频 → 背景声音",
         "note": "(2023-02 视频)"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "王海鹏",
+      "romanizedName": "Wang Haipeng",
+      "nationality": "China",
+      "born": "2000-07-25",
+      "status": "Active",
+      "yearsActive": "2020 – Present",
+      "alternateIds": [
+        "174",
+        "Pite174",
+        "皮特174"
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-12-?? – 2020-04-07",
+          "team": "Golden Sage"
+        },
+        {
+          "period": "2020-09-?? – 2021-07-14",
+          "team": "Golden Sage"
+        },
+        {
+          "period": "2021-07-14 – 2021-10-25",
+          "team": "AXE"
+        },
+        {
+          "period": "2021-10-25 – 2023-01-02",
+          "team": "DreamFire",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2023-01-02 – 2023-01-21",
+          "team": "Mountain Sea Gaming"
+        },
+        {
+          "period": "2023-01-21 – 2025-05-15",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2025-05-15 – 2025-08-20",
+          "team": "EDward Gaming"
+        },
+        {
+          "period": "2025-08-20 – 2025-08-21",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2025-08-21 – 2026-03-05",
+          "team": "DreamFire",
+          "note": "Inactive"
+        },
+        {
+          "period": "2026-03-05 – Present",
+          "team": "Pork Xiaolongbao Xpert"
+        }
+      ],
+      "team": "Pork Xiaolongbao Xpert"
+    },
+    "photoUrl": "player_photos/pite174.webp"
   },
   {
     "id": "lqdud_laodiao",
@@ -891,7 +1125,46 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD"
-    }
+    },
+    "bio": {
+      "realName": "汪轶鹏",
+      "romanizedName": "Wang Yipeng",
+      "nationality": "China",
+      "born": "2000-06-07",
+      "status": "Retired",
+      "yearsActive": "2020 – 2026",
+      "alternateIds": [
+        "Ld",
+        "LDiao",
+        "LqDuDiao",
+        "Lq",
+        "LdQuQ",
+        "1t1sNonsense"
+      ],
+      "teamHistory": [
+        {
+          "period": "2022-07-20 – 2024-05-24",
+          "team": "MDY White"
+        },
+        {
+          "period": "2024-05-24 – 2024-09-04",
+          "team": "LGD Gaming"
+        },
+        {
+          "period": "2024-09-04 – 2024-09-15",
+          "team": "MDY White"
+        },
+        {
+          "period": "2024-09-25 – 2026-07-11",
+          "team": "VK Gaming"
+        },
+        {
+          "period": "2026-07-11",
+          "team": "Retired"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/lqdud_laodiao.webp"
   },
   {
     "id": "kasssa_kasha",
@@ -982,7 +1255,46 @@
         }
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa"
-    }
+    },
+    "bio": {
+      "realName": "蔡登浪",
+      "romanizedName": "Cai Denglang",
+      "nationality": "China",
+      "born": "1999-08-27",
+      "status": "Active",
+      "yearsActive": "2020 – Present",
+      "alternateIds": [
+        "kassssa",
+        "Kaa2a",
+        "Sin",
+        "神区化龙一念间！"
+      ],
+      "teamHistory": [
+        {
+          "period": "2020-01-?? – 2020-04-??",
+          "team": "Invictus Gaming"
+        },
+        {
+          "period": "2020-07-13 – 2020-08-30",
+          "team": "Invictus Gaming 2"
+        },
+        {
+          "period": "2021-06-15 – 2023-02-19",
+          "team": "MDY"
+        },
+        {
+          "period": "2023-02-19 – Present",
+          "team": "VK Gaming",
+          "note": "Co-Owner"
+        },
+        {
+          "period": "2023-02-19 – Present",
+          "team": "VK Gaming"
+        }
+      ],
+      "team": "VK Gaming"
+    },
+    "photoUrl": "player_photos/kasssa_kasha.webp"
   },
   {
     "id": "roieee",
@@ -1039,7 +1351,89 @@
         "value": "0.7 (eDPI 1120) / FOV 104",
         "pathHint": "设置 → 鼠标/视频"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "陳柏瀚",
+      "romanizedName": "Chen Po-han",
+      "nationality": "Chinese Taipei",
+      "born": "2000-10-26",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "alternateIds": [
+        "WoHenQi",
+        "Baidi",
+        "Go0dnINeOwWl"
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-06-29 – 2019-07-31",
+          "team": "NovaMS",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2019-10-14 – 2019-10-28",
+          "team": "Emcee Asia"
+        },
+        {
+          "period": "2020-05-18 – 2020-06-27",
+          "team": "CChaha"
+        },
+        {
+          "period": "2020-09-07 – 2020-10-06",
+          "team": "RSP",
+          "note": "Tryout"
+        },
+        {
+          "period": "2020-10-06 – 2020-12-21",
+          "team": "RedSea Perangai Gaming"
+        },
+        {
+          "period": "2020-11-01 – 2020-12-20",
+          "team": "Valor Esports"
+        },
+        {
+          "period": "2021-02-04 – 2021-02-24",
+          "team": "Perangai",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2021-04-05 – 2021-??-??",
+          "team": "K7 Esports"
+        },
+        {
+          "period": "2021-09-14 – 2021-10-20",
+          "team": "› RET",
+          "note": "Loan"
+        },
+        {
+          "period": "2021-10-20 – 2023-01-02",
+          "team": "DreamFire",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2023-01-02 – 2023-01-21",
+          "team": "Mountain Sea Gaming"
+        },
+        {
+          "period": "2023-01-21 – 2024-04-17",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2024-05-11 – 2024-05-14",
+          "team": "AGL"
+        },
+        {
+          "period": "2024-06-09 – 2025-08-22",
+          "team": "lonely let gone"
+        },
+        {
+          "period": "2025-08-22 – Present",
+          "team": "Deep Cross Gaming"
+        }
+      ],
+      "team": "Deep Cross Gaming"
+    },
+    "photoUrl": "player_photos/roieee.webp"
   },
   {
     "id": "3mz",
@@ -1090,7 +1484,65 @@
         "value": "400 DPI · 2.2 / 手柄 DS4",
         "pathHint": "设置 → 鼠标/控制器"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "王虎",
+      "romanizedName": "Wang Hu",
+      "nationality": "China",
+      "born": "1998-11-15",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "alternateIds": [
+        "GOTAHAVEYO"
+      ],
+      "input": "Controller",
+      "teamHistory": [
+        {
+          "period": "2019-05-28 – 2020-03-27",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2020-03-27 – 2020-06-09",
+          "team": "DreamFire",
+          "note": "Inactive"
+        },
+        {
+          "period": "2020-03-27 – 2020-06-09",
+          "team": "› A3E",
+          "note": "Loan"
+        },
+        {
+          "period": "2020-06-09 – 2023-01-02",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2023-01-02 – 2023-01-21",
+          "team": "Mountain Sea Gaming"
+        },
+        {
+          "period": "2023-01-21 – 2025-05-15",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2025-05-15 – 2025-08-20",
+          "team": "EDward Gaming"
+        },
+        {
+          "period": "2025-08-20 – 2026-04-09",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2026-04-09 – 2026-08-02",
+          "team": "Weibo Gaming"
+        },
+        {
+          "period": "2026-08-07 – Present",
+          "team": "DreamFire"
+        }
+      ],
+      "team": "DreamFire"
+    },
+    "photoUrl": "player_photos/3mz.webp"
   },
   {
     "id": "xiaokai",
@@ -1152,7 +1604,77 @@
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai"
     },
-    "avatarUrl": "avatars/xiaokai.webp"
+    "avatarUrl": "avatars/xiaokai.webp",
+    "bio": {
+      "realName": "高源",
+      "romanizedName": "Gao Yuan",
+      "nationality": "China",
+      "born": "2001-01-19",
+      "status": "Retired",
+      "yearsActive": "2019 – 2024",
+      "alternateIds": [
+        "Aprank"
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-06-04 – 2019-07-07",
+          "team": "EHOME"
+        },
+        {
+          "period": "2019-10-11 – 2020-03-27",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2020-03-27 – 2020-06-09",
+          "team": "DreamFire",
+          "note": "Inactive"
+        },
+        {
+          "period": "2020-03-27 – 2020-06-09",
+          "team": "› A3E",
+          "note": "Loan"
+        },
+        {
+          "period": "2020-06-09 – 2021-06-10",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2021-11-15 – 2022-07-18",
+          "team": "MDY White"
+        },
+        {
+          "period": "2022-07-18 – 2023-02-08",
+          "team": "Final Crazy"
+        },
+        {
+          "period": "2023-02-08 – 2023-03-17",
+          "team": "SaWeiQi E-sport"
+        },
+        {
+          "period": "2023-05-22 – 2024-05-16",
+          "team": "VK Gaming"
+        },
+        {
+          "period": "2024-05-16 – 2024-08-29",
+          "team": "VK Gaming",
+          "note": "Inactive"
+        },
+        {
+          "period": "2024-08-29 – 2024-09-05",
+          "team": "VK Gaming",
+          "note": "Coach"
+        },
+        {
+          "period": "2024-09-07 – 2025-02-15",
+          "team": "MDY"
+        },
+        {
+          "period": "2025-02-15",
+          "team": "Retired"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/xiaokai.webp"
   },
   {
     "id": "imperialhal",
@@ -1272,8 +1794,25 @@
     },
     "avatarUrl": "avatars/imperialhal.webp",
     "bio": {
-      "team": "Team Falcons"
-    }
+      "team": "Team Falcons",
+      "realName": "Phillip Dosen",
+      "nationality": "United States",
+      "born": "1999-05-31",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "input": "Controller",
+      "teamHistory": [
+        {
+          "period": "2019-03-06 – 2024-05-13",
+          "team": "TSM"
+        },
+        {
+          "period": "2024-05-28 – Present",
+          "team": "Team Falcons"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/imperialhal.webp"
   },
   {
     "id": "yukaf",
@@ -1371,8 +1910,37 @@
     },
     "avatarUrl": "avatars/yukaf.webp",
     "bio": {
-      "team": "ZETA DIVISION"
-    }
+      "team": "ZETA DIVISION",
+      "realName": "堀江 勇河",
+      "romanizedName": "Yuga Horie",
+      "nationality": "Japan",
+      "born": "2003-08-18",
+      "status": "Active",
+      "yearsActive": "2020 – Present",
+      "teamHistory": [
+        {
+          "period": "2021-01-16 – 2021-07-15",
+          "team": "Team Northeption"
+        },
+        {
+          "period": "2021-12-28 – 2022-05-26",
+          "team": "GameWith"
+        },
+        {
+          "period": "2022-05-26 – 2022-06-29",
+          "team": "BAKAGAKI"
+        },
+        {
+          "period": "2022-06-29 – 2026-02-25",
+          "team": "Fnatic"
+        },
+        {
+          "period": "2026-02-25 – Present",
+          "team": "ZETA DIVISION"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/yukaf.webp"
   },
   {
     "id": "faide",
@@ -1440,7 +2008,21 @@
       "resolution": "1728×1080 (16:10)",
       "updatedAt": "2026-12-22"
     },
-    "avatarUrl": "avatars/faide.webp"
+    "avatarUrl": "avatars/faide.webp",
+    "bio": {
+      "realName": "Cole Caswell",
+      "nationality": "United States",
+      "born": "2000-11-07",
+      "status": "Retired",
+      "yearsActive": "2019 – 2022",
+      "teamHistory": [
+        {
+          "period": "2020-02-20 – 2020-03-22",
+          "team": "UtheGamers"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/faide.webp"
   },
   {
     "id": "zer0",
@@ -1547,8 +2129,57 @@
     },
     "avatarUrl": "avatars/zer0.webp",
     "bio": {
-      "team": "Team Liquid"
-    }
+      "team": "Team Liquid",
+      "realName": "Rhys Perry",
+      "nationality": "Australia",
+      "born": "2000-06-29",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "alternateIds": [
+        "Zer0OCE",
+        "Hamilton Bushranger"
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-04-12 – 2019-10-04",
+          "team": "Excellence"
+        },
+        {
+          "period": "2019-10-04 – 2020-02-15",
+          "team": "EBC"
+        },
+        {
+          "period": "2020-02-15 – 2020-12-20",
+          "team": "EXO Clan"
+        },
+        {
+          "period": "2021-01-11 – 2021-09-06",
+          "team": "Reignite South"
+        },
+        {
+          "period": "2021-09-06 – 2022-07-04",
+          "team": "Reignite"
+        },
+        {
+          "period": "2022-07-05 – 2024-05-28",
+          "team": "DarkZero Esports"
+        },
+        {
+          "period": "2024-05-28 – 2025-09-10",
+          "team": "Team Falcons"
+        },
+        {
+          "period": "2025-09-10 – 2025-11-05",
+          "team": "FLCN",
+          "note": "Inactive"
+        },
+        {
+          "period": "2025-11-05 – Present",
+          "team": "Team Liquid"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/zer0.webp"
   },
   {
     "id": "genburten",
@@ -1634,8 +2265,55 @@
     "bio": {
       "team": "100 Thieves",
       "realName": "Noyan",
-      "input": "Controller"
-    }
+      "input": "Controller",
+      "nationality": "Australia",
+      "born": "1999-09-20",
+      "status": "Active",
+      "yearsActive": "2020 – Present",
+      "teamHistory": [
+        {
+          "period": "2019-11-15 – 2020-03-12",
+          "team": "FURY"
+        },
+        {
+          "period": "2020-04-30 – 2020-09-29",
+          "team": "HeadHunters"
+        },
+        {
+          "period": "2020-09-29 – 2020-12-20",
+          "team": "MiTH T2"
+        },
+        {
+          "period": "2021-01-11 – 2021-09-06",
+          "team": "Reignite South"
+        },
+        {
+          "period": "2021-09-06 – 2022-07-04",
+          "team": "Reignite"
+        },
+        {
+          "period": "2022-07-05 – 2024-05-28",
+          "team": "DarkZero Esports"
+        },
+        {
+          "period": "2024-05-28 – 2024-09-24",
+          "team": "Team Falcons"
+        },
+        {
+          "period": "2024-09-24 – 2024-11-11",
+          "team": "The Dojo"
+        },
+        {
+          "period": "2024-11-11 – 2026-01-07",
+          "team": "100 Thieves"
+        },
+        {
+          "period": "2026-01-07 – Present",
+          "team": "Crazy Thieves"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/genburten.webp"
   },
   {
     "id": "mande",
@@ -1703,7 +2381,48 @@
         "summary": "800 DPI / 1.5 (eDPI 1200) / ADS 1.0 / 1920×1080 (16:9) / FOV 110。"
       }
     ],
-    "avatarUrl": "avatars/mande.webp"
+    "avatarUrl": "avatars/mande.webp",
+    "bio": {
+      "realName": "Mikkel Halle Hestbek",
+      "nationality": "Denmark",
+      "born": "1997-08-11",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "teamHistory": [
+        {
+          "period": "2019-04-09 – 2019-04-20",
+          "team": "North",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2019-07-19 – 2020-12-31",
+          "team": "North"
+        },
+        {
+          "period": "2020-12-31 – 2021-03-20",
+          "team": "Mikkel, Can & Dan"
+        },
+        {
+          "period": "2021-03-20 – 2022-10-18",
+          "team": "SCARZ"
+        },
+        {
+          "period": "2022-11-01 – 2023-11-28",
+          "team": "Alliance",
+          "note": "Substitute"
+        },
+        {
+          "period": "2023-01-26 – 2024-04-02",
+          "team": "TSM",
+          "note": "Streamer"
+        },
+        {
+          "period": "2023-11-28 – 2024-03-15",
+          "team": "40%Worse"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/mande.webp"
   },
   {
     "id": "iitztimmy",
@@ -1767,7 +2486,54 @@
         "summary": "1800 DPI / 0.9 (eDPI 1620) / ADS 1.05 / ROG Harpe Ace Extreme / Artisan Raiden FX Mid / PG27AQDM。"
       }
     ],
-    "avatarUrl": "avatars/iitztimmy.webp"
+    "avatarUrl": "avatars/iitztimmy.webp",
+    "bio": {
+      "realName": "Timothy An",
+      "nationality": "United States",
+      "born": "2000-04-19",
+      "status": "Retired",
+      "yearsActive": "2019 – 2025",
+      "teamHistory": [
+        {
+          "period": "2019-12-18 – 2020-12-01",
+          "team": "Golden Guardians"
+        },
+        {
+          "period": "2022-11-09 – 2024-11-11",
+          "team": "100 Thieves",
+          "note": "Streamer"
+        },
+        {
+          "period": "2023-03-24 – 2024-01-17",
+          "team": "The Dojo"
+        },
+        {
+          "period": "2024-01-17 – 2024-06-12",
+          "team": "Disguised"
+        },
+        {
+          "period": "2024-06-12 – 2024-09-24",
+          "team": "Not Moist"
+        },
+        {
+          "period": "2024-09-24 – 2024-11-11",
+          "team": "The Dojo"
+        },
+        {
+          "period": "2024-11-11 – 2025-03-05",
+          "team": "100 Thieves"
+        },
+        {
+          "period": "2025-03-07 – 2025-07-13",
+          "team": "NRG"
+        },
+        {
+          "period": "2025-07-13",
+          "team": "Retired"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/iitztimmy.webp"
   },
   {
     "id": "albralelie",
@@ -1857,7 +2623,91 @@
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Albralelie"
     },
-    "avatarUrl": "avatars/albralelie.webp"
+    "avatarUrl": "avatars/albralelie.webp",
+    "bio": {
+      "realName": "Mac Kenzie Beckwith",
+      "nationality": "United States",
+      "born": "2000-09-13",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "teamHistory": [
+        {
+          "period": "2019-04-11 – 2019-05-23",
+          "team": "MRKN Clan"
+        },
+        {
+          "period": "2019-06-13 – 2020-10-01",
+          "team": "TSM"
+        },
+        {
+          "period": "2020-10-01 – 2023-04-08",
+          "team": "TSM",
+          "note": "Streamer"
+        },
+        {
+          "period": "2020-10-28 – 2021-06-13",
+          "team": "Team Liquid",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2021-06-25 – 2022-07-28",
+          "team": "Cloud9",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2022-10-26 – 2022-12-26",
+          "team": "FaZe Clan",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2023-02-16 – 2023-05-27",
+          "team": "LANimals"
+        },
+        {
+          "period": "2023-06-15 – 2023-07-10",
+          "team": "WC",
+          "note": "Stand-in"
+        },
+        {
+          "period": "2023-07-18 – 2023-12-13",
+          "team": "FURIA Esports"
+        },
+        {
+          "period": "2024-04-01 – 2025-02-04",
+          "team": "Stallions"
+        },
+        {
+          "period": "2025-02-26 – 2025-04-19",
+          "team": "Stallions"
+        },
+        {
+          "period": "2025-04-19 – 2025-08-30",
+          "team": "Twisted Minds"
+        },
+        {
+          "period": "2025-08-30 – 2025-09-29",
+          "team": "Stallions"
+        },
+        {
+          "period": "2025-10-01 – 2026-03-09",
+          "team": "Hotdog Mafia"
+        },
+        {
+          "period": "2026-03-09 – 2026-04-30",
+          "team": "Stallions"
+        },
+        {
+          "period": "2026-04-30 – 2026-08-07",
+          "team": "Team Nemesis"
+        },
+        {
+          "period": "2026-08-20 – Present",
+          "team": "Stallions"
+        }
+      ],
+      "team": "Stallions"
+    },
+    "photoUrl": "player_photos/albralelie.webp"
   },
   {
     "id": "verhulst",
@@ -1936,8 +2786,44 @@
     "avatarUrl": "avatars/verhulst.webp",
     "bio": {
       "team": "100 Thieves",
-      "realName": "Evan Verhulst"
-    }
+      "realName": "Evan Verhulst",
+      "nationality": "United States",
+      "born": "2002-11-27",
+      "status": "Active",
+      "yearsActive": "2021 – Present",
+      "alternateIds": [
+        "DoubleAV",
+        "Dwayne Pipe"
+      ],
+      "input": "controller",
+      "teamHistory": [
+        {
+          "period": "2021-06-01 – 2021-06-30",
+          "team": "Dudes Night Out"
+        },
+        {
+          "period": "2021-06-30 – 2021-10-17",
+          "team": "Team Intel"
+        },
+        {
+          "period": "2021-10-17 – 2021-12-01",
+          "team": "Esports Arena"
+        },
+        {
+          "period": "2021-12-01 – 2025-02-14",
+          "team": "TSM"
+        },
+        {
+          "period": "2025-03-07 – 2026-01-07",
+          "team": "100 Thieves"
+        },
+        {
+          "period": "2026-01-07 – 2026-07-13",
+          "team": "Crazy Thieves"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/verhulst.webp"
   },
   {
     "id": "sweetdreams",
@@ -2027,8 +2913,40 @@
     },
     "avatarUrl": "avatars/sweetdreams.webp",
     "bio": {
-      "team": "NRG"
-    }
+      "team": "NRG",
+      "realName": "Christopher Sexton",
+      "nationality": "United States",
+      "born": "1999-07-02",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "alternateIds": [
+        "GLANCER",
+        "LOCKEDIN"
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-02-10 – 2021-01-01",
+          "team": "Rogue"
+        },
+        {
+          "period": "2021-01-07 – 2023-09-15",
+          "team": "NRG"
+        },
+        {
+          "period": "2024-01-11 – 2025-02-13",
+          "team": "Luminosity Gaming"
+        },
+        {
+          "period": "2026-07-22 – 2026-10-15",
+          "team": "SSS"
+        },
+        {
+          "period": "2026-10-15 – Present",
+          "team": "NRG"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/sweetdreams.webp"
   },
   {
     "id": "selly",
@@ -2112,8 +3030,45 @@
     },
     "avatarUrl": "avatars/selly.webp",
     "bio": {
-      "team": "Crazy Raccoon"
-    }
+      "team": "Crazy Raccoon",
+      "realName": "안정환",
+      "romanizedName": "An Jeong-hwan",
+      "nationality": "South Korea",
+      "born": "1998-02-12",
+      "status": "Retired",
+      "yearsActive": "2019 – 2022",
+      "teamHistory": [
+        {
+          "period": "2019-10-08 – 2020-01-02",
+          "team": "T1 Korea"
+        },
+        {
+          "period": "2020-01-02 – 2020-12-27",
+          "team": "T1",
+          "note": "Streamer"
+        },
+        {
+          "period": "2020-12-27 – 2022-03-13",
+          "team": "Crazy Raccoon"
+        },
+        {
+          "period": "2022-03-13 – 2024-01-02",
+          "team": "CR",
+          "note": "Inactive"
+        },
+        {
+          "period": "2022-03-13 – 2022-04-28",
+          "team": "› αD",
+          "note": "Loan"
+        },
+        {
+          "period": "2024-01-02 – Present",
+          "team": "CR",
+          "note": "Streamer"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/selly.webp"
   },
   {
     "id": "ras",
@@ -2196,8 +3151,43 @@
     },
     "avatarUrl": "avatars/ras.webp",
     "bio": {
-      "team": "Crazy Raccoon"
-    }
+      "team": "Crazy Raccoon",
+      "realName": "송홍균",
+      "romanizedName": "Song Hong-gyun",
+      "nationality": "South Korea",
+      "born": "1999-09-28",
+      "status": "Retired",
+      "yearsActive": "2019 – 2023",
+      "teamHistory": [
+        {
+          "period": "2019-04-08 – 2020-01-03",
+          "team": "MVP"
+        },
+        {
+          "period": "2020-01-03 – 2020-01-16",
+          "team": "MVP Ares"
+        },
+        {
+          "period": "2020-02-13 – 2020-03-21",
+          "team": "Aura Esports"
+        },
+        {
+          "period": "2020-03-21 – 2023-08-19",
+          "team": "Crazy Raccoon"
+        },
+        {
+          "period": "2023-08-19 – 2025-08-19",
+          "team": "CR",
+          "note": "Inactive"
+        },
+        {
+          "period": "2025-08-19 – Present",
+          "team": "CR",
+          "note": "Streamer"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/ras.webp"
   },
   {
     "id": "hiswattson",
@@ -2258,7 +3248,39 @@
         "summary": "800 DPI / 1.54 (eDPI 1232) / 分倍镜 0.9/1.1/1.2/1.3 / 1920×1080 / FOV 104。"
       }
     ],
-    "avatarUrl": "avatars/hiswattson.webp"
+    "avatarUrl": "avatars/hiswattson.webp",
+    "bio": {
+      "realName": "Jacob McMillin",
+      "nationality": "United States",
+      "born": "2001-12-29",
+      "status": "Retired",
+      "yearsActive": "2020 – 2024",
+      "teamHistory": [
+        {
+          "period": "2021-01-01 – 2021-04-01",
+          "team": "Rare Xcellence"
+        },
+        {
+          "period": "2022-05-31 – 2023-07-15",
+          "team": "FURIA Esports"
+        },
+        {
+          "period": "2023-07-15 – 2023-12-17",
+          "team": "FUR",
+          "note": "Streamer"
+        },
+        {
+          "period": "2023-12-17 – 2024-04-18",
+          "team": "FURIA Esports"
+        },
+        {
+          "period": "2024-04-18 – 2024-11-15",
+          "team": "FUR",
+          "note": "Streamer"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/hiswattson.webp"
   },
   {
     "id": "reps",
@@ -2355,7 +3377,33 @@
       ],
       "sourceUrl": "https://liquipedia.net/apexlegends/Reps"
     },
-    "avatarUrl": "avatars/reps.webp"
+    "avatarUrl": "avatars/reps.webp",
+    "bio": {
+      "realName": "Jordan Wolfe",
+      "nationality": "United States",
+      "born": "1995-04-23",
+      "status": "Active",
+      "yearsActive": "2019 – Present",
+      "alternateIds": [
+        "David Honeybun",
+        "Sr."
+      ],
+      "teamHistory": [
+        {
+          "period": "2019-02-28 – 2019-06-26",
+          "team": "LFOffers"
+        },
+        {
+          "period": "2019-02-28 – 2019-06-26",
+          "team": "LFOffers"
+        },
+        {
+          "period": "2019-06-26 – 2025-03-06",
+          "team": "TSM"
+        }
+      ]
+    },
+    "photoUrl": "player_photos/reps.webp"
   },
   {
     "id": "koyful",
@@ -2415,7 +3463,56 @@
         "summary": "简介记录：显示器 Sony M10S 27寸 480Hz OLED、FOV 116。ProSettings 另留有 1680×1050 (16:10) / FOV 108 历史记录，未在简介列出的具体灵敏度请看原视频。",
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "Israel Lawrence",
+      "nationality": "United States",
+      "born": "2006-07-10",
+      "status": "Active",
+      "yearsActive": "2023 – Present",
+      "input": "controller",
+      "teamHistory": [
+        {
+          "period": "2023-02-11 – 2023-02-12",
+          "team": "BLVKHVND"
+        },
+        {
+          "period": "2023-06-04 – 2023-07-09",
+          "team": "Dudes Night Out"
+        },
+        {
+          "period": "2023-07-18 – 2023-11-13",
+          "team": "Sentinels"
+        },
+        {
+          "period": "2023-11-13 – 2024-01-12",
+          "team": "Sentinels",
+          "note": "Inactive"
+        },
+        {
+          "period": "2024-01-12 – 2024-04-30",
+          "team": "XSET"
+        },
+        {
+          "period": "2024-05-23 – 2024-09-04",
+          "team": "Spacestation Gaming"
+        },
+        {
+          "period": "2024-09-29 – 2025-01-17",
+          "team": "Moist Esports"
+        },
+        {
+          "period": "2025-01-17 – 2026-07-23",
+          "team": "Shopify Rebellion"
+        },
+        {
+          "period": "2026-08-12 – Present",
+          "team": "Crazy Thieves"
+        }
+      ],
+      "team": "Crazy Thieves"
+    },
+    "photoUrl": "player_photos/koyful.webp"
   },
   {
     "id": "lily",
@@ -2590,7 +3687,37 @@
         "summary": "分享硬核瞄准心得：手腕摆放、鼠标握姿、健康坐姿与肩膀酸胀缓解；视频未提供文字版 DPI / 灵敏度 / 键位参数。",
         "note": "具体设置以本人最新直播为准"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "邓远东",
+      "romanizedName": "Deng Yuandong",
+      "nationality": "China",
+      "born": "2002-08-04",
+      "status": "Active",
+      "yearsActive": "2023 – Present",
+      "alternateIds": [
+        "Mistak3r"
+      ],
+      "teamHistory": [
+        {
+          "period": "2023-07-10 – 2023-07-25",
+          "team": "Remarkable Team"
+        },
+        {
+          "period": "2023-07-25 – 2024-03-01",
+          "team": "RTG",
+          "note": "Substitute"
+        },
+        {
+          "period": "2025-04-12 – 2025-05-14",
+          "team": "Kill Devil"
+        },
+        {
+          "period": "2025-05-21 – 2025-08-04",
+          "team": "MDY Black"
+        }
+      ]
+    }
   },
   {
     "id": "hinson_xizhuang",
@@ -2606,7 +3733,18 @@
         "西装",
         "軒神",
         "AceGod"
-      ]
+      ],
+      "teamHistory": [
+        {
+          "period": "2026-03-16 – 2026-05-11",
+          "team": "GoaT"
+        },
+        {
+          "period": "2026-09-01 – Present",
+          "team": "GoaT"
+        }
+      ],
+      "team": "GoaT"
     },
     "name": "西装 · Hinson",
     "tag": "职业 · APAC-S",
@@ -2735,7 +3873,46 @@
         "sourceUrl": "https://liquipedia.net/apexlegends/WenXx",
         "summary": "400 DPI / 灵敏度 2 (eDPI 800) / ADS 1 / ULX Prophecy M / 红玉（WOL 战队）"
       }
-    ]
+    ],
+    "bio": {
+      "realName": "李文轩",
+      "romanizedName": "Li Wenxuan",
+      "nationality": "China",
+      "status": "Active",
+      "yearsActive": "2020 – Present",
+      "alternateIds": [
+        "Donut",
+        "Dount"
+      ],
+      "teamHistory": [
+        {
+          "period": "2020-06-02 – 2022-01-31",
+          "team": "April"
+        },
+        {
+          "period": "2022-08-09 – 2023-02-08",
+          "team": "Final Crazy"
+        },
+        {
+          "period": "2023-02-08 – 2024-09-15",
+          "team": "SaWeiQi E-sport"
+        },
+        {
+          "period": "2024-09-15",
+          "team": "Retired"
+        },
+        {
+          "period": "2025-02-12 – 2025-05-20",
+          "team": "DaBing SaWeiQi"
+        },
+        {
+          "period": "2025-05-20 – Present",
+          "team": "Wolves Esports"
+        }
+      ],
+      "team": "Wolves Esports"
+    },
+    "photoUrl": "player_photos/wenxx.webp"
   },
   {
     "id": "bubblegum",
