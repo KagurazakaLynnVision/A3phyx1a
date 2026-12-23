@@ -2495,15 +2495,21 @@
     },
     "manualInGame": [
       {
-        "category": "游戏内设置",
-        "label": "输入设备",
-        "value": "手柄（Controller）",
-        "pathHint": "设置 → 控制器"
+        "category": "输入设备",
+        "label": "主力手柄（B站评论区线索）",
+        "value": "火鸟 A（明日香联名外壳）· 8K 回报率 · 16-bit 精度 · 右摇杆高摇杆 + 动感凸帽",
+        "pathHint": "来源：B站评论区 UP MegaMagikarppp & 观众 Rendezvous-菠萝（2026-12-10 ~ 12-16）"
+      },
+      {
+        "category": "手柄灵敏度",
+        "label": "灵敏度 / 响应曲线（B站评论区线索）",
+        "value": "4-3 纯线性（已不再使用「稳定 -5」曲线）",
+        "pathHint": "来源：B站评论区 UP MegaMagikarppp & 观众 Rendezvous-菠萝（2026-12-10 ~ 12-12）"
       },
       {
         "category": "游戏内设置",
-        "label": "灵敏度 / ALC",
-        "value": "完整灵敏度/ALC 与实战演示见双语视频（12分01秒）与 YouTube 原片",
+        "label": "完整视频参考",
+        "value": "完整设置与实战演示见双语视频（12分01秒）与 YouTube 原片",
         "pathHint": "设置 → 控制器"
       },
       {
@@ -2520,6 +2526,13 @@
         "sourceUrl": "https://x.com/sacredx3",
         "summary": "更换为 ZOWIE XQ2566X，开启 DyAc 3 与 BR 色彩滤镜（排位拉枪跟枪更顺滑、更容易发现暗处敌人）。",
         "note": "暂未公开具体 OSD 数值"
+      },
+      {
+        "date": "2026-12-12",
+        "source": "B站评论区线索（UP MegaMagikarppp / theBestcharlie）",
+        "sourceUrl": "https://www.bilibili.com/video/BV14jkHzFESh",
+        "summary": "社区与 UP 反馈已换用火鸟 A 手柄（明日香外壳 · 8K 16-bit）、4-3 纯线性（不再使用「稳定 -5」）、右摇杆高摇杆 + 动感凸帽；另有 UP 12-15 印证改用卓威 2566X 系列显示器。",
+        "note": "属社区评论区线索，具体按键与官方参数仍以本人 X / 直播为准"
       },
       {
         "date": "2026-12-04",
