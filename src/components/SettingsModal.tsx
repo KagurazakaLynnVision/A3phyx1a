@@ -553,7 +553,10 @@ export function SettingsModal({
                 <ExternalLink className="ml-1 inline h-3 w-3 opacity-60" />
               </p>
               <p className="mt-1 opacity-80">
-                本工具开源遵循 MIT 协议，不注入游戏进程、不读写内存，完全安全。
+                本工具开源遵循 MIT 协议，不注入游戏进程、不读写内存；但任何第三方辅助仍无法保证 100% 零反作弊误判，使用前请自行评估。
+              </p>
+              <p className="mt-1 opacity-80">
+                第三方素材、选手档案与参数出处见仓库 <span className="font-mono">THIRD_PARTY_NOTICES.md</span>。如权利人、选手本人或 UP 主认为内容有误或需下架，<strong>可联系修正或移除</strong>（GitHub Issues）。
               </p>
             </section>
 

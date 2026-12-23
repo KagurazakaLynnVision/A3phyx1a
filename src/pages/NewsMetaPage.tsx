@@ -523,7 +523,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
             武器榜、传奇与海外资讯
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级与传奇选取率，并聚合 HYPERMYST / 官方公告更新（免翻墙直看摘要）。
+            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级与传奇选取率，并聚合 HYPERMYST / 官方公告更新（国内直看中文摘要）。
           </p>
         </div>
 

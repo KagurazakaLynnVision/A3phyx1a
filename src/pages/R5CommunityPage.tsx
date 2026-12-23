@@ -52,8 +52,8 @@ export function R5CommunityPage({ onToast }: Props) {
         </a>
       </header>
       <aside className="rounded-2xl bg-[var(--warning-soft)] px-5 py-3 text-[var(--warning)]">
-        <strong>独立目录 · 勿覆盖官服</strong>
-        <p>进官服前请先完全退出 R5 客户端，避免与 <strong>EA Javelin Anticheat</strong> 冲突。</p>
+        <strong>第三方社区 Mod · 独立目录勿覆盖官服</strong>
+        <p>R5Reloaded 为第三方开源社区项目（非 EA 官方，本软件不分发游戏本体）。进官服前请先完全退出 R5 客户端，避免与 <strong>EA Javelin Anticheat</strong> 冲突。</p>
       </aside>
 
       <section className={panel}>
