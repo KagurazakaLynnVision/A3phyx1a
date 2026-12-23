@@ -100,8 +100,35 @@ export interface MatchRecord {
 export interface R5InstallInfo {
   cfgPath: string;
   label: string;
+  launcherPath?: string | null;
   hasBackup: boolean;
   fileSize: number;
+}
+
+export interface R5ServerEntry {
+  name: string;
+  online: string;
+  playersCurrent: number;
+  playersMax: number;
+  map: string;
+  playlist: string;
+  description: string;
+  region: string;
+}
+
+export interface R5EndpointPing {
+  label: string;
+  host: string;
+  latencyMs: number | null;
+  ok: boolean;
+  error?: string | null;
+}
+
+export interface R5ServersResult {
+  servers: R5ServerEntry[];
+  pings: R5EndpointPing[];
+  fetchedAt: string;
+  error?: string | null;
 }
 
 export interface R5ScanResult {
@@ -1288,6 +1315,47 @@ export const bridge = {
       return invoke<string>('restore_r5_cfg', { cfgPath });
     }
     return `预览模式：将从备份还原 ${cfgPath}。`;
+  },
+
+  async launchR5Launcher(launcherPath: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('launch_r5_launcher', { launcherPath });
+    }
+    return `预览模式：将安全启动 ${launcherPath}（真机前会先校验官服未运行）。`;
+  },
+
+  async openR5CfgDir(cfgPath: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('open_r5_cfg_dir', { cfgPath });
+    }
+    return `预览模式：将打开目录 ${cfgPath}`;
+  },
+
+  async fetchR5ServersAndPing(): Promise<R5ServersResult> {
+    if (isTauri()) {
+      return invoke<R5ServersResult>('fetch_r5_servers_and_ping');
+    }
+    return {
+      servers: [
+        { name: '[CN] PWLA 1v1 Multi Map 2 [.30 AA]', online: '13/21', playersCurrent: 13, playersMax: 21, map: 'mp_rr_arena_composite', playlist: 'fs_1v1', description: '预览示例', region: 'CN' },
+        { name: '[CN(Hongkong)] PWLA 1v1 0.2AA', online: '9/28', playersCurrent: 9, playersMax: 28, map: 'mp_rr_party_crasher', playlist: 'fs_1v1', description: '预览示例', region: 'CN' },
+        { name: '[JP]R5JP AA-0.15 Preview-Release', online: '0/120', playersCurrent: 0, playersMax: 120, map: 'mp_rr_aqueduct', playlist: 'fs_1v1', description: '预览示例', region: 'APAC' },
+        { name: '[NA] Karma 1v1 Multi Map 1 [.30 AA]', online: '42/51', playersCurrent: 42, playersMax: 51, map: 'mp_rr_aqueduct', playlist: 'fs_1v1', description: '预览示例', region: 'NA' },
+      ],
+      pings: [
+        { label: 'R5 社区服主站 (Pylon)', host: 'r5r.org', latencyMs: 168, ok: true, error: null },
+        { label: 'R5Reloaded 官网', host: 'r5reloaded.com', latencyMs: 192, ok: true, error: null },
+      ],
+      fetchedAt: new Date().toTimeString().slice(0, 8),
+      error: null,
+    };
+  },
+
+  async probeR5CustomHost(host: string): Promise<R5EndpointPing> {
+    if (isTauri()) {
+      return invoke<R5EndpointPing>('probe_r5_custom_host', { host });
+    }
+    return { label: '自定义社区服', host, latencyMs: 42, ok: true, error: null };
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {

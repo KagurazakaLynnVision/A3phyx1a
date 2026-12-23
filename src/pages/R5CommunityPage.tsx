@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles } from 'lucide-react';
+import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles, Play, FolderOpen, Radio, Activity } from 'lucide-react';
 import {
   R5_DOWNLOAD_URL, R5_LAUNCH_OPTIONS, R5_LOW_SHADOW_SNIPPET,
   R5_REFERENCES, getR5LowShadowSnippet,
 } from '../data/r5Community';
-import { type R5ScanResult, bridge } from '../lib/tauriBridge';
+import { type R5EndpointPing, type R5ScanResult, type R5ServersResult, bridge } from '../lib/tauriBridge';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const panel = 'gemini-surface space-y-4 rounded-3xl p-5';
@@ -35,6 +35,65 @@ export function R5CommunityPage({ onToast }: Props) {
   const [copyOfficialBinds, setCopyOfficialBinds] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [writing, setWriting] = useState(false);
+  const [launching, setLaunching] = useState(false);
+  const [serversData, setServersData] = useState<R5ServersResult | null>(null);
+  const [loadingServers, setLoadingServers] = useState(false);
+  const [regionFilter, setRegionFilter] = useState<'ALL' | 'CN' | 'APAC' | 'NA' | 'EU'>('ALL');
+  const [customHost, setCustomHost] = useState('');
+  const [customPing, setCustomPing] = useState<R5EndpointPing | null>(null);
+  const [probingHost, setProbingHost] = useState(false);
+
+  const loadServers = async () => {
+    setLoadingServers(true);
+    try {
+      const res = await bridge.fetchR5ServersAndPing();
+      setServersData(res);
+    } finally {
+      setLoadingServers(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadServers();
+  }, []);
+
+  const handleLaunchR5 = async () => {
+    const lp = selectedInstall?.launcherPath || scanResult?.installs.find((i) => i.launcherPath)?.launcherPath;
+    if (!lp) {
+      onToast('未在本机检测到 R5R Launcher/launcher.exe，请先点击下载或确认安装目录。', 'warning');
+      return;
+    }
+    setLaunching(true);
+    try {
+      const msg = await bridge.launchR5Launcher(lp);
+      onToast(msg, 'success');
+    } catch (e) {
+      onToast(String(e), 'warning');
+    } finally {
+      setLaunching(false);
+    }
+  };
+
+  const handleOpenCfgDir = async () => {
+    if (!selectedCfgPath.trim()) return;
+    try {
+      const dir = await bridge.openR5CfgDir(selectedCfgPath);
+      onToast(`已打开目录：${dir}`, 'info');
+    } catch (e) {
+      onToast(String(e), 'warning');
+    }
+  };
+
+  const handleProbeCustom = async () => {
+    if (!customHost.trim()) return;
+    setProbingHost(true);
+    try {
+      const res = await bridge.probeR5CustomHost(customHost);
+      setCustomPing(res);
+    } finally {
+      setProbingHost(false);
+    }
+  };
 
   const runScan = async () => {
     setScanning(true);
@@ -108,14 +167,180 @@ export function R5CommunityPage({ onToast }: Props) {
     <div className="space-y-6 text-sm leading-6 text-[var(--text-secondary)]">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">R5 社区服</h1>
-        <a {...external} href={R5_DOWNLOAD_URL} className={action}>
-          <Download size={16} />下载 R5Reloaded [1]
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={launching}
+            onClick={() => void handleLaunchR5()}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          >
+            <Play size={15} />
+            {launching ? '启动中…' : '一键打开 R5 启动器'}
+          </button>
+          {selectedInstall && (
+            <button
+              type="button"
+              onClick={() => void handleOpenCfgDir()}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+            >
+              <FolderOpen size={15} />
+              打开 cfg 目录
+            </button>
+          )}
+          <a {...external} href={R5_DOWNLOAD_URL} className={action}>
+            <Download size={16} />下载 R5Reloaded [1]
+          </a>
+        </div>
       </header>
       <aside className="rounded-2xl bg-[var(--warning-soft)] px-5 py-3 text-[var(--warning)]">
         <strong>第三方社区 Mod · 独立目录勿覆盖官服</strong>
         <p>R5Reloaded 为第三方开源社区项目（非 EA 官方，本软件不分发游戏本体）。进官服前请先完全退出 R5 客户端，避免与 <strong>EA Javelin Anticheat</strong> 冲突。</p>
       </aside>
+
+      <section className={panel}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className={heading}><Radio size={18} />社区服实时大厅与测速</h2>
+          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            {serversData?.fetchedAt && <span className="font-mono">更新于 {serversData.fetchedAt}</span>}
+            <button
+              type="button"
+              disabled={loadingServers}
+              onClick={() => void loadServers()}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
+            >
+              <RefreshCw size={13} className={loadingServers ? 'animate-spin' : ''} />
+              {loadingServers ? '测速中…' : '刷新并测速'}
+            </button>
+          </div>
+        </div>
+
+        {/* Real endpoint pings + custom host TCP probe */}
+        <div className="grid gap-3 md:grid-cols-2">
+          {(serversData?.pings ?? []).map((p) => (
+            <div key={p.host} className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-4 py-2.5 text-xs">
+              <div>
+                <div className="font-medium text-[var(--text-primary)]">{p.label}</div>
+                <div className="font-mono text-[11px] text-[var(--text-muted)]">{p.host}</div>
+              </div>
+              <span
+                className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold"
+                style={{
+                  backgroundColor: p.ok ? 'var(--success-soft)' : 'var(--bg-card)',
+                  color: p.ok ? 'var(--success)' : 'var(--text-muted)',
+                }}
+              >
+                {p.latencyMs !== null ? `${p.latencyMs} ms` : '超时'}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={customHost}
+            onChange={(e) => setCustomHost(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && void handleProbeCustom()}
+            placeholder="自定义社区服测速：输入 IP:端口 或域名（如 example.com:37015）"
+            className={field + ' min-w-[240px] flex-1 font-mono text-xs'}
+          />
+          <button
+            type="button"
+            disabled={probingHost || !customHost.trim()}
+            onClick={() => void handleProbeCustom()}
+            className={action + ' text-xs'}
+          >
+            <Activity size={14} />
+            {probingHost ? '测速中…' : 'TCP 测延迟'}
+          </button>
+          {customPing && (
+            <span
+              className="rounded-full px-3 py-1 font-mono text-xs font-semibold"
+              style={{
+                backgroundColor: customPing.ok ? 'var(--success-soft)' : 'var(--bg-card-subtle)',
+                color: customPing.ok ? 'var(--success)' : 'var(--text-secondary)',
+              }}
+            >
+              {customPing.ok ? `${customPing.host} · ${customPing.latencyMs} ms` : customPing.error}
+            </span>
+          )}
+        </div>
+
+        {/* Region filter pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {([
+            ['ALL', '全部'],
+            ['CN', '国服 / 香港'],
+            ['APAC', '亚太'],
+            ['NA', '北美'],
+            ['EU', '欧洲'],
+          ] as const).map(([id, label]) => {
+            const active = regionFilter === id;
+            const count = (serversData?.servers ?? []).filter((s) => id === 'ALL' || s.region === id).length;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setRegionFilter(id)}
+                className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                style={{
+                  borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                  backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                  color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                }}
+              >
+                {label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {serversData?.error && (
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+            {serversData.error}
+          </div>
+        )}
+
+        <div className="max-h-72 overflow-y-auto overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
+                <th className="px-4 py-2 font-medium">服务器名称</th>
+                <th className="px-3 py-2 font-medium">地区</th>
+                <th className="px-3 py-2 font-medium">在线</th>
+                <th className="px-3 py-2 font-medium">地图</th>
+                <th className="px-4 py-2 font-medium">模式</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(serversData?.servers ?? [])
+                .filter((s) => regionFilter === 'ALL' || s.region === regionFilter)
+                .map((s, idx) => (
+                  <tr key={`${s.name}-${idx}`} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                    <td className="px-4 py-2 font-medium text-[var(--text-primary)]">{s.name}</td>
+                    <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
+                    <td className="px-3 py-2 font-mono font-semibold" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
+                      {s.online}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>
+                    <td className="px-4 py-2 font-mono text-[11px]">{s.playlist}</td>
+                  </tr>
+                ))}
+              {serversData && (serversData.servers ?? []).filter((s) => regionFilter === 'ALL' || s.region === regionFilter).length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-[var(--text-muted)]">
+                    当前筛选地区暂无在线社区服
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-[11px] text-[var(--text-muted)]">
+          注：<code>r5r.org/servers</code> 公开列表隐藏了单服 IP 以防 DDoS，上方实时延迟仅对主站、官网及你手动填写的社区服地址实测，不伪造单服 ping。
+        </p>
+      </section>
 
       <section className={panel}>
         <h2 className={heading}><Terminal size={18} />R5 启动项生成器</h2>

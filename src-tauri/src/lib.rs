@@ -293,6 +293,26 @@ fn restore_r5_cfg(cfg_path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn launch_r5_launcher(launcher_path: String) -> Result<String, String> {
+    r5::launch_r5_launcher(launcher_path)
+}
+
+#[tauri::command]
+fn open_r5_cfg_dir(cfg_path: String) -> Result<String, String> {
+    r5::open_r5_cfg_dir(cfg_path)
+}
+
+#[tauri::command]
+async fn fetch_r5_servers_and_ping() -> r5::R5ServersResult {
+    r5::fetch_r5_servers_and_ping().await
+}
+
+#[tauri::command]
+async fn probe_r5_custom_host(host: String) -> r5::R5EndpointPing {
+    r5::probe_r5_custom_host(host).await
+}
+
+#[tauri::command]
 async fn check_app_update(
     manifest_url: String,
     current_version: String,
@@ -444,6 +464,10 @@ pub fn run() {
             scan_r5_installs,
             apply_r5_low_shadow,
             restore_r5_cfg,
+            launch_r5_launcher,
+            open_r5_cfg_dir,
+            fetch_r5_servers_and_ping,
+            probe_r5_custom_host,
             check_app_update,
             install_app_update,
             fetch_remote_json,

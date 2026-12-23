@@ -9,8 +9,41 @@ use std::path::{Path, PathBuf};
 pub struct R5InstallInfo {
     pub cfg_path: String,
     pub label: String,
+    pub launcher_path: Option<String>,
     pub has_backup: bool,
     pub file_size: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct R5ServerEntry {
+    pub name: String,
+    pub online: String,
+    pub players_current: u32,
+    pub players_max: u32,
+    pub map: String,
+    pub playlist: String,
+    pub description: String,
+    pub region: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct R5EndpointPing {
+    pub label: String,
+    pub host: String,
+    pub latency_ms: Option<u64>,
+    pub ok: bool,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct R5ServersResult {
+    pub servers: Vec<R5ServerEntry>,
+    pub pings: Vec<R5EndpointPing>,
+    pub fetched_at: String,
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +183,28 @@ fn collect_r5_cfg_paths() -> Vec<PathBuf> {
     Vec::new()
 }
 
+fn find_launcher_near(cfg_path: &Path) -> Option<PathBuf> {
+    let mut cur = cfg_path.parent();
+    for _ in 0..6 {
+        let Some(dir) = cur else { break };
+        let cand = dir.join("R5R Launcher").join("launcher.exe");
+        if cand.is_file() {
+            return Some(cand);
+        }
+        let direct = dir.join("launcher.exe");
+        if direct.is_file()
+            && direct
+                .to_string_lossy()
+                .to_ascii_lowercase()
+                .contains("r5r")
+        {
+            return Some(direct);
+        }
+        cur = dir.parent();
+    }
+    None
+}
+
 pub fn scan_r5() -> R5ScanResult {
     let (sens, binds) = parse_official_settings();
     let installs = collect_r5_cfg_paths()
@@ -157,6 +212,8 @@ pub fn scan_r5() -> R5ScanResult {
         .map(|p| {
             let bak = p.with_file_name("config_default_pc.cfg.bak");
             let file_size = fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+            let launcher_path =
+                find_launcher_near(&p).map(|lp| lp.to_string_lossy().to_string());
             let label = p
                 .parent()
                 .and_then(|c| c.parent())
@@ -165,6 +222,7 @@ pub fn scan_r5() -> R5ScanResult {
             R5InstallInfo {
                 cfg_path: p.to_string_lossy().to_string(),
                 label,
+                launcher_path,
                 has_backup: bak.is_file(),
                 file_size,
             }
@@ -267,4 +325,304 @@ pub fn restore_cfg_backup(cfg_path: String) -> Result<String, String> {
         format!("还原失败（若在 Program Files 下请右键以管理员身份运行本软件）：{}", e)
     })?;
     Ok("已从 config_default_pc.cfg.bak 无损还原 R5 原配置！".into())
+}
+
+pub fn launch_r5_launcher(launcher_path: String) -> Result<String, String> {
+    if !cfg!(windows) {
+        return Err("一键启动 R5Reloaded 仅支持 Windows 桌面版。".into());
+    }
+    let p = PathBuf::from(launcher_path.trim());
+    let file_name = p
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let lower = p.to_string_lossy().to_ascii_lowercase();
+    if file_name != "launcher.exe" || !(lower.contains("r5reloaded") || lower.contains("r5r")) {
+        return Err("安全限制：仅允许启动 R5Reloaded 的 launcher.exe。".into());
+    }
+    if !p.is_file() {
+        return Err(format!("未找到 R5 启动器：{}", p.display()));
+    }
+    // Anti-cheat safety guard: never start R5 while official Apex (EA Javelin) is running.
+    let game = crate::hardware::detect_apex_process();
+    if game.running {
+        return Err(format!(
+            "检测到官服正在运行（{}），为避免与 EA Javelin 反作弊冲突，请先彻底退出官服后再启动 R5Reloaded！",
+            game.exe_name.unwrap_or_else(|| "r5apex_dx12.exe".into())
+        ));
+    }
+    let mut cmd = std::process::Command::new(&p);
+    if let Some(parent) = p.parent() {
+        cmd.current_dir(parent);
+    }
+    cmd.spawn()
+        .map_err(|e| format!("启动 R5 启动器失败（若在 Program Files 下可尝试管理员运行）：{}", e))?;
+    Ok("已启动 R5Reloaded 启动器！".into())
+}
+
+pub fn open_r5_cfg_dir(cfg_path: String) -> Result<String, String> {
+    let p = validate_r5_cfg_path(&cfg_path)?;
+    let dir = p
+        .parent()
+        .ok_or_else(|| "无法确定 R5 cfg 目录".to_string())?;
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer.exe")
+            .arg(dir)
+            .spawn()
+            .map_err(|e| format!("无法打开目录：{}", e))?;
+        return Ok(dir.to_string_lossy().to_string());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Err("仅 Windows 桌面版支持打开本地 R5 目录。".into())
+    }
+}
+
+fn unescape_html(s: &str) -> String {
+    s.replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&#x27;", "'")
+}
+
+fn detect_r5_region(name: &str, desc: &str) -> String {
+    let u = format!("{} {}", name, desc).to_ascii_uppercase();
+    if u.contains("[CN") || u.contains("HONGKONG") || u.contains("HONG KONG") || u.contains("CHINA") || u.contains("PWLA") {
+        "CN".into()
+    } else if u.contains("[JP") || u.contains("[KR") || u.contains("[SG") || u.contains("[ASIA") || u.contains("[APAC") || u.contains("TOKYO") || u.contains("JAPAN") {
+        "APAC".into()
+    } else if u.contains("[NA") || u.contains("[US") || u.contains("WEST") || u.contains("EAST") || u.contains("KARMA") {
+        "NA".into()
+    } else if u.contains("[EU") || u.contains("FRANKFURT") || u.contains("LONDON") || u.contains("GERMANY") {
+        "EU".into()
+    } else {
+        "OTHER".into()
+    }
+}
+
+fn parse_r5_servers_html(html: &str) -> Vec<R5ServerEntry> {
+    let row_re = match regex::Regex::new(r#"(?s)<tr\s+class="server-tbl-entry"[^>]*>(.*?)</tr>"#) {
+        Ok(r) => r,
+        Err(_) => return Vec::new(),
+    };
+    let cell_re = match regex::Regex::new(r"(?s)<td[^>]*>(.*?)</td>") {
+        Ok(r) => r,
+        Err(_) => return Vec::new(),
+    };
+    let tag_re = match regex::Regex::new(r"<[^>]+>") {
+        Ok(r) => r,
+        Err(_) => return Vec::new(),
+    };
+
+    let mut list = Vec::new();
+    for cap in row_re.captures_iter(html) {
+        let row_html = &cap[1];
+        let cells: Vec<String> = cell_re
+            .captures_iter(row_html)
+            .map(|c| {
+                let stripped = tag_re.replace_all(&c[1], "");
+                unescape_html(stripped.trim())
+            })
+            .collect();
+        if cells.len() < 4 {
+            continue;
+        }
+        let name = cells[0].clone();
+        let online = cells[1].clone();
+        let (cur, max) = online
+            .split_once('/')
+            .map(|(a, b)| (a.trim().parse::<u32>().unwrap_or(0), b.trim().parse::<u32>().unwrap_or(0)))
+            .unwrap_or((0, 0));
+        let map = cells[2].clone();
+        let playlist = cells[3].clone();
+        let description = cells.get(4).cloned().unwrap_or_default();
+        let region = detect_r5_region(&name, &description);
+        list.push(R5ServerEntry {
+            name,
+            online,
+            players_current: cur,
+            players_max: max,
+            map,
+            playlist,
+            description,
+            region,
+        });
+    }
+    list.sort_by(|a, b| {
+        let rank = |r: &str| match r {
+            "CN" => 0,
+            "APAC" => 1,
+            "NA" => 2,
+            "EU" => 3,
+            _ => 4,
+        };
+        rank(&a.region)
+            .cmp(&rank(&b.region))
+            .then_with(|| b.players_current.cmp(&a.players_current))
+    });
+    list
+}
+
+async fn http_ping(client: &reqwest::Client, label: &str, url: &str, host: &str) -> R5EndpointPing {
+    let start = std::time::Instant::now();
+    match client.head(url).send().await {
+        Ok(resp) => {
+            let ms = start.elapsed().as_millis() as u64;
+            R5EndpointPing {
+                label: label.into(),
+                host: host.into(),
+                latency_ms: Some(ms),
+                ok: resp.status().is_success() || resp.status().is_redirection() || resp.status().as_u16() == 405,
+                error: None,
+            }
+        }
+        Err(e) => R5EndpointPing {
+            label: label.into(),
+            host: host.into(),
+            latency_ms: None,
+            ok: false,
+            error: Some(e.without_url().to_string()),
+        },
+    }
+}
+
+pub async fn fetch_r5_servers_and_ping() -> R5ServersResult {
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(8))
+        .user_agent("XiaoShuiGuaiLab/0.1.6")
+        .build()
+    {
+        Ok(c) => c,
+        Err(e) => {
+            return R5ServersResult {
+                servers: Vec::new(),
+                pings: Vec::new(),
+                fetched_at: chrono::Local::now().format("%H:%M:%S").to_string(),
+                error: Some(e.to_string()),
+            }
+        }
+    };
+
+    let start_list = std::time::Instant::now();
+    let list_fut = client.get("https://r5r.org/servers").send();
+    let site_fut = http_ping(&client, "R5Reloaded 官网", "https://r5reloaded.com/", "r5reloaded.com");
+    let (list_res, site_ping) = tokio::join!(list_fut, site_fut);
+
+    let mut pings = Vec::with_capacity(2);
+    let mut servers = Vec::new();
+    let mut error = None;
+
+    match list_res {
+        Ok(resp) => {
+            let list_ms = start_list.elapsed().as_millis() as u64;
+            let status = resp.status();
+            pings.push(R5EndpointPing {
+                label: "R5 社区服主站 (Pylon)".into(),
+                host: "r5r.org".into(),
+                latency_ms: Some(list_ms),
+                ok: status.is_success(),
+                error: if status.is_success() {
+                    None
+                } else {
+                    Some(format!("HTTP {}", status))
+                },
+            });
+            if status.is_success() {
+                if let Ok(html) = resp.text().await {
+                    servers = parse_r5_servers_html(&html);
+                }
+            } else {
+                error = Some(format!("r5r.org/servers 返回 HTTP {}", status));
+            }
+        }
+        Err(e) => {
+            let msg = e.without_url().to_string();
+            pings.push(R5EndpointPing {
+                label: "R5 社区服主站 (Pylon)".into(),
+                host: "r5r.org".into(),
+                latency_ms: None,
+                ok: false,
+                error: Some(msg.clone()),
+            });
+            error = Some(format!("拉取 R5 实时服务器列表失败：{}", msg));
+        }
+    }
+    pings.push(site_ping);
+
+    R5ServersResult {
+        servers,
+        pings,
+        fetched_at: chrono::Local::now().format("%H:%M:%S").to_string(),
+        error,
+    }
+}
+
+pub async fn probe_r5_custom_host(raw_input: String) -> R5EndpointPing {
+    let cleaned = raw_input
+        .trim()
+        .trim_start_matches("http://")
+        .trim_start_matches("https://")
+        .split('/')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_string();
+    if cleaned.is_empty() {
+        return R5EndpointPing {
+            label: "自定义社区服".into(),
+            host: String::new(),
+            latency_ms: None,
+            ok: false,
+            error: Some("请输入 IP:端口 或域名".into()),
+        };
+    }
+    let addr = if cleaned.contains(':') {
+        cleaned.clone()
+    } else {
+        format!("{}:443", cleaned)
+    };
+    let addr_for_task = addr.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        use std::net::{TcpStream, ToSocketAddrs};
+        let mut addrs = match addr_for_task.to_socket_addrs() {
+            Ok(iter) => iter,
+            Err(e) => return Err(format!("域名/地址解析失败：{}", e)),
+        };
+        let Some(sock) = addrs.next() else {
+            return Err("未解析到可用 IP 地址".to_string());
+        };
+        let start = std::time::Instant::now();
+        TcpStream::connect_timeout(&sock, std::time::Duration::from_millis(2000))
+            .map(|_| start.elapsed().as_millis() as u64)
+            .map_err(|e| format!("连接失败（纯 UDP 游戏端口可能不响应 TCP 握手）：{}", e))
+    })
+    .await;
+
+    match res {
+        Ok(Ok(ms)) => R5EndpointPing {
+            label: "自定义社区服".into(),
+            host: addr,
+            latency_ms: Some(ms),
+            ok: true,
+            error: None,
+        },
+        Ok(Err(err)) => R5EndpointPing {
+            label: "自定义社区服".into(),
+            host: addr,
+            latency_ms: None,
+            ok: false,
+            error: Some(err),
+        },
+        Err(e) => R5EndpointPing {
+            label: "自定义社区服".into(),
+            host: addr,
+            latency_ms: None,
+            ok: false,
+            error: Some(format!("测速任务异常：{}", e)),
+        },
+    }
 }
