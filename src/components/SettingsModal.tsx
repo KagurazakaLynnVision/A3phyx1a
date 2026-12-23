@@ -15,9 +15,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
-import { AppSettings, AppUpdateInfo, RemotePresetInfo, bridge } from '../lib/tauriBridge';
+import { AppSettings, AppUpdateInfo, RemotePresetInfo, UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
+import { isDirectInstallerUrl } from './UpdateBanner';
 
 interface SettingsModalProps {
   open: boolean;
@@ -80,6 +81,30 @@ export function SettingsModal({
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [checkingApp, setCheckingApp] = useState(false);
   const [syncingData, setSyncingData] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
+
+  const handleInstallUpdate = async (info: AppUpdateInfo) => {
+    if (!isDirectInstallerUrl(info.downloadUrl)) {
+      await bridge.openExternalUrl(info.downloadUrl);
+      return;
+    }
+    setInstallingUpdate(true);
+    setUpdateProgress({ phase: 'connecting', percent: 0 });
+    try {
+      const msg = await bridge.installAppUpdate(
+        info.downloadUrl,
+        info.sha256 ?? '',
+        (ev) => setUpdateProgress(ev),
+      );
+      onToast(msg, 'success');
+    } catch (e) {
+      setUpdateProgress(null);
+      onToast(`自动更新失败：${String(e)}`, 'warning');
+    } finally {
+      setInstallingUpdate(false);
+    }
+  };
 
   useEffect(() => {
     if (open) setDraft(settings);
@@ -499,12 +524,19 @@ export function SettingsModal({
                   {appUpdate.hasUpdate && appUpdate.downloadUrl && (
                     <button
                       type="button"
-                      onClick={() => bridge.openExternalUrl(appUpdate.downloadUrl)}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white"
-                      style={{ backgroundColor: 'var(--accent)' }}
+                      disabled={installingUpdate}
+                      onClick={() => void handleInstallUpdate(appUpdate)}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-65"
+                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
-                      前往下载
-                      <ExternalLink className="h-3 w-3" />
+                      {installingUpdate
+                        ? `${updateProgress?.phase === 'verifying' ? '校验中…' : `下载中 ${updateProgress?.percent ?? 0}%`}`
+                        : isDirectInstallerUrl(appUpdate.downloadUrl)
+                          ? '立即更新'
+                          : '前往下载'}
+                      {!installingUpdate && !isDirectInstallerUrl(appUpdate.downloadUrl) && (
+                        <ExternalLink className="h-3 w-3" />
+                      )}
                     </button>
                   )}
                 </div>

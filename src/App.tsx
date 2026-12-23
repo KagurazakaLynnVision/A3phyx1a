@@ -5,6 +5,7 @@ import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
+import { UpdateBanner } from './components/UpdateBanner';
 import { SettingsModal } from './components/SettingsModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
@@ -98,6 +99,7 @@ export function App() {
     }
   }, []);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
+  const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
@@ -371,6 +373,13 @@ export function App() {
               {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
             </button>
           </div>
+          {appUpdate?.hasUpdate && !updateBannerDismissed && (
+            <UpdateBanner
+              update={appUpdate}
+              onDismiss={() => setUpdateBannerDismissed(true)}
+              onToast={pushToast}
+            />
+          )}
           {showGuide && (
             <OnboardingGuide onNavigate={navigate} onDismiss={dismissGuide} />
           )}

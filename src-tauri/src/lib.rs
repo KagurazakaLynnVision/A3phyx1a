@@ -279,6 +279,16 @@ async fn check_app_update(
 }
 
 #[tauri::command]
+async fn install_app_update(
+    app: tauri::AppHandle,
+    url: String,
+    expected_sha256: String,
+    events: tauri::ipc::Channel<serde_json::Value>,
+) -> Result<String, String> {
+    updater::download_and_install_update(app, url, expected_sha256, events).await
+}
+
+#[tauri::command]
 async fn fetch_remote_json(url: String) -> Result<serde_json::Value, String> {
     updater::fetch_remote_json(&url).await
 }
@@ -374,6 +384,7 @@ pub fn run() {
             download_nvidia_inspector,
             open_nvidia_tools_dir,
             check_app_update,
+            install_app_update,
             fetch_remote_json,
             open_external_url,
             check_bilibili_live_status,

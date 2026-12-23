@@ -161,9 +161,18 @@ export interface AppUpdateInfo {
   pubDate: string;
   notes: string;
   downloadUrl: string;
+  sha256?: string;
   sourceUrl: string;
   status: string;
   error?: string | null;
+}
+
+export interface UpdateProgressEvent {
+  phase: 'connecting' | 'downloading' | 'verifying' | 'installing' | 'done' | 'error';
+  downloaded?: number;
+  total?: number;
+  percent?: number;
+  message?: string;
 }
 
 export interface LiquipediaSyncResult {
@@ -1187,6 +1196,9 @@ export const bridge = {
         data.download_url ??
         data.html_url ??
         '';
+      const sha256 = String(
+        data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? '',
+      ).trim().toLowerCase();
       const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
       return {
         currentVersion: APP_VERSION,
@@ -1195,6 +1207,7 @@ export const bridge = {
         pubDate: String(data.pub_date ?? data.published_at ?? ''),
         notes: String(data.notes ?? data.body ?? ''),
         downloadUrl: String(downloadUrl),
+        sha256,
         sourceUrl: trimmed,
         status: hasUpdate ? 'update_available' : 'up_to_date',
         error: null,
@@ -1207,11 +1220,35 @@ export const bridge = {
         pubDate: '',
         notes: '',
         downloadUrl: '',
+        sha256: '',
         sourceUrl: trimmed,
         status: 'unreachable',
         error: '无法连接更新源（离线或占位端口尚未绑定真实仓库）',
       };
     }
+  },
+
+  async installAppUpdate(
+    url: string,
+    sha256: string,
+    onProgress: (ev: UpdateProgressEvent) => void,
+  ): Promise<string> {
+    if (isTauri()) {
+      const { Channel } = await import('@tauri-apps/api/core');
+      const events = new Channel<UpdateProgressEvent>();
+      events.onmessage = onProgress;
+      return invoke<string>('install_app_update', {
+        url,
+        expectedSha256: sha256,
+        events,
+      });
+    }
+    onProgress({ phase: 'downloading', downloaded: 4_800_000, total: 9_600_000, percent: 50 });
+    await new Promise((r) => setTimeout(r, 250));
+    onProgress({ phase: 'verifying', downloaded: 9_600_000, total: 9_600_000, percent: 100 });
+    await new Promise((r) => setTimeout(r, 200));
+    onProgress({ phase: 'done', percent: 100 });
+    return '预览模式：Windows 桌面版会自动下载安装包、校验 SHA-256 并启动覆盖安装。';
   },
 
   async syncStreamersRemote(syncUrl: string): Promise<StreamersSyncResult> {
