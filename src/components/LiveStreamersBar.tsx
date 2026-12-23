@@ -36,7 +36,7 @@ async function checkTwitch(login: string, controller: AbortController): Promise<
 }
 
 export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpenProfile }: Props) {
-  const [onlyLive, setOnlyLive] = useState(false);
+  const [onlyLive, setOnlyLive] = useState(true);
   const [refresh, setRefresh] = useState(0);
   const [twitch, setTwitch] = useState<Record<string, TwitchInfo>>({});
   const [checking, setChecking] = useState(false);
@@ -83,10 +83,10 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
         </h2>
         <span className="text-xs text-[var(--text-secondary)]">{live.length} 人正在直播 · {replayCount} 人轮播中</span>
         <div className="ml-auto flex items-center gap-1 text-xs">
-          {[false, true].map(value => (
+          {([true, false] as const).map(value => (
             <button key={String(value)} type="button" aria-pressed={onlyLive === value} onClick={() => setOnlyLive(value)}
-              className="rounded-xl px-3 py-2 text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]">
-              {value ? '仅看开播' : '全部'}
+              className="cursor-pointer rounded-xl px-3 py-2 text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]">
+              {value ? '仅看开播' : '显示全部'}
             </button>
           ))}
           <button type="button" disabled={busy} onClick={() => { setRefresh(n => n + 1); onRefreshBili?.(); }}
@@ -122,8 +122,15 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
             </div>
           );
         })}
-        {onlyLive && !live.length && <p className="text-xs text-[var(--text-muted)]">{busy ? '检测中…' : '暂未检测到正在直播的频道'}</p>}
+        {onlyLive && !live.length && (
+          <p className="py-1 text-xs text-[var(--text-muted)]">
+            {busy ? '正在检测开播状态…' : '当前暂无已关注主播开播（未开播默认隐藏，可点右上角「显示全部」查看）'}
+          </p>
+        )}
       </div>
+      <p className="mt-1 text-[10.5px] text-[var(--text-muted)]">
+        仅提供各平台外链直达，不内置转播或代理海外直播画面。
+      </p>
     </section>
   );
 }
