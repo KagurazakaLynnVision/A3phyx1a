@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { Channel, invoke } from '@tauri-apps/api/core';
+import { useEffect, useState } from 'react';
 import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
-import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
-import { appendPackToHeirloomStorage, isPackScreenLines } from '../lib/packParser';
-import { applyCurrencySnapshot } from '../lib/currencySync';
+import { encounters, matchCodePattern, summarize, type Card, type SummaryRecord } from '../lib/summary';
+import {
+  getSummarySessionState,
+  loadSummaryRecords,
+  saveSummaryRecords,
+  startSummarySession,
+  stopSummarySession,
+  subscribeSummarySession,
+  type SummarySessionState,
+} from '../lib/summarySession';
 import { AudioElimTriggerCard } from './AudioElimTriggerCard';
 
-type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; dead?:boolean; currency?:boolean; metals?:number; tokens?:number; coins?:number; exotics?:number|null; source?:'lobby'|'pack'; keyword?:string; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
-const stop = () => invoke('stop_summary');
 const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
 
@@ -112,113 +116,56 @@ export function SummaryMonitor({account, history, attach}: {
   account: string; history: MatchRecord[]; attach: (row: MatchRecord, file: File) => Promise<void>;
 }) {
   const key = 'apex-summary:v1:' + account;
-  const [records, setRecords] = useState<SummaryRecord[]>(() => {
-    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+  const [records, setRecords] = useState<SummaryRecord[]>(() => loadSummaryRecords(account));
+  const [session, setSession] = useState<SummarySessionState>(() => getSummarySessionState());
+  const [removed, setRemoved] = useState<SummaryRecord>();
+  const [reviewedOnly, setReviewedOnly] = useState(false);
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const [limit, setLimit] = useState(10);
+  const [slot, setSlot] = useState(() => {
+    const n = localStorage.getItem(key + ':slot');
+    return n === '0' ? 0 : n === '2' ? 2 : 1;
   });
-  const [stopping,setStopping] = useState(false);
-  const [removed,setRemoved] = useState<SummaryRecord>();
-  const [reviewedOnly,setReviewedOnly] = useState(false);
-  const [pendingOnly,setPendingOnly] = useState(false);
-  const [limit,setLimit] = useState(10);
-  const [slot,setSlot] = useState(() => {
-    const n=localStorage.getItem(key+':slot');
-    return n==='0' ? 0 : n==='2' ? 2 : 1;
-  });
-  const [active, setActive] = useState(false);
-  const [automatic, setAutomatic] = useState(true);
-  const [status, setStatus] = useState('');
-  const [preview, setPreview] = useState<{path:string; url:string}>();
-  const generation = useRef(0);
-  const running = useRef(false);
-  useEffect(() => () => {
-    generation.current++;
-    if (running.current) void stop().catch(() => {});
-  }, []);
+  const [automatic, setAutomatic] = useState(() => session.automatic);
+  const [localStatus, setLocalStatus] = useState('');
+  const [preview, setPreview] = useState<{ path: string; url: string }>();
+
+  const active = session.active;
+  const stopping = session.stopping;
+  const status = localStatus || session.status;
+  const setStatus = (msg: string) => setLocalStatus(msg);
+
+  useEffect(() => subscribeSummarySession((next) => {
+    setSession(next);
+    setLocalStatus('');
+  }), []);
+
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(records)); }
-    catch { setStatus('本机存储已满，无法保存识别记录'); }
-  }, [key, records]);
+    setRecords(loadSummaryRecords(account));
+  }, [account]);
+
+  useEffect(() => {
+    const onUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ account?: string; records?: SummaryRecord[] }>).detail;
+      if (!detail || detail.account !== account) return;
+      setRecords(detail.records ?? loadSummaryRecords(account));
+    };
+    window.addEventListener('apex-summary-records-updated', onUpdated);
+    return () => window.removeEventListener('apex-summary-records-updated', onUpdated);
+  }, [account]);
+
+  useEffect(() => {
+    if (!saveSummaryRecords(account, records)) {
+      setLocalStatus('本机存储已满，无法保存识别记录');
+    }
+  }, [account, records]);
 
   async function toggle() {
-    if (running.current) {
-      setStopping(true);
-      try {
-        await stop();
-        generation.current++;
-        running.current = false;
-        setActive(false);
-        setStatus('已停止');
-      } catch (err) {
-        setStatus('停止失败，请重试或退出软件。' + String(err));
-      } finally { setStopping(false); }
+    if (session.active) {
+      await stopSummarySession();
       return;
     }
-    const id = ++generation.current;
-    running.current = true;
-    setActive(true);
-    setStatus('正在启动 Windows OCR…');
-    const events = new Channel<Event>();
-    events.onmessage = e => {
-      if (generation.current !== id) return;
-      if (e.ended) {
-        running.current = false;
-        setActive(false);
-        setStatus(old => '识别已结束 · ' + old);
-      } else if (e.error) setStatus(e.error);
-      else if (e.ready) setStatus(e.hotkey ? '低内存哨兵已启用（仅复用 960px 缩略缓冲 · 淘汰后自动高频抓结算页）· F9 可手动抓拍；停留本页期间持续监听' : '低内存哨兵识别中（淘汰后自动抓结算页）· F9 已被占用');
-      else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
-        applyCurrencySnapshot({
-          metals: e.metals,
-          tokens: e.tokens,
-          coins: e.coins,
-          exotics: e.exotics ?? null,
-          source: e.source ?? 'lobby',
-        }, account || undefined);
-      }
-      else if (e.dead && !e.path) {
-        window.dispatchEvent(new CustomEvent('apex-player-dead', {
-          detail: { summary: !!e.summary, keyword: e.keyword || '淘汰画面', time: Date.now() },
-        }));
-      }
-      else if (e.path) {
-        if (e.dead || e.summary) {
-          window.dispatchEvent(new CustomEvent('apex-player-dead', {
-            detail: { summary: !!e.summary, keyword: e.keyword || (e.summary ? '对局总结页' : '淘汰画面'), time: Date.now() },
-          }));
-        }
-        const lines = e.lines ?? [];
-        if (e.pack || (!e.summary && isPackScreenLines(lines))) {
-          const time = Date.now();
-          const { parsed } = appendPackToHeirloomStorage(account || undefined, {
-            lines,
-            path: e.path,
-            manual: !!e.manual,
-            time,
-          });
-          window.dispatchEvent(new CustomEvent('apex-pack-opened', {
-            detail: { account: account || undefined, lines, path: e.path, manual: !!e.manual, time, rarity: parsed.rarity },
-          }));
-          setStatus(`已识别大厅开箱（${e.manual ? 'F9 抓拍' : '自动'}），已记入「神秘小工具 → 传家宝保底」。`);
-          return;
-        }
-        const parsed = parseSummary(lines);
-        const cards = recognizeCards(e.boxes ?? [], e.retry ?? []);
-        if (cards.length === 3) parsed.stats=cards.map(c=>c.combat);
-        const rec = { ...parsed, cards, slot, summary:!!e.summary, path:e.path, time:Date.now(), manual:!!e.manual, confirmed:false };
-        setRecords(old => [rec, ...old].slice(0, 500));
-        const mine=cards[slot];
-        const note=[rec.rank ? `第 ${rec.rank} 名` : '', mine?.combat ? `${mine.combat.split('/')[0]} 击杀` : '',
-          mine?.damage ? `${mine.damage} 伤害` : ''].filter(Boolean).join('，');
-        setStatus(`已保存截图。${note || '数据待核对'}。可稍后核对。`);
-      }
-    };
-    try { await invoke('start_summary', {automatic, deathOnly: false, events}); }
-    catch (err) {
-      running.current = false;
-      setActive(false);
-      const msg = String(err);
-      setStatus(msg.includes('OCR_ALREADY_RUNNING') ? '后台 OCR 正由「神秘小工具 → 死后刷抖音」使用；如需启用 F9 截图请先暂停该开关。' : msg);
-    }
+    await startSummarySession({ account, slot, automatic });
   }
   function update(r:SummaryRecord, patch:Partial<SummaryRecord>) {
     setRecords(old => old.map(v => v.path === r.path ? {...v, ...patch} : v));
@@ -255,7 +202,7 @@ export function SummaryMonitor({account, history, attach}: {
       {active && <strong className="text-[var(--accent-text)]">{automatic ? '自动检测已开启' : '手动抓拍模式'}</strong>}
       <span role="status" aria-live="polite" aria-atomic="true">{status}</span>
     </div>
-    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · 保持战绩页打开，切换账号或离开页面即停止。平时每 3.5 秒用复用的 960px 缩略缓冲做低内存哨兵检查，检测到淘汰后切到 2 秒高频窗口抓全分辨率结算图。F9 可直接保存当前画面；截图本机保留最近 100 张，每账号保留 500 条记录。</p>
+    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · <strong>开启后切去其他页面也会持续在后台运行</strong>（点「停止识别」或退出软件才停止）。平时每 3.5 秒用复用的 960px 缩略缓冲做低内存哨兵检查，检测到淘汰后切到 2 秒高频窗口抓全分辨率结算图，并同步识别大厅开箱出货与右上角货币。F9 可手动抓拍；本机保留最近 100 张截图与每账号 500 条记录。</p>
     <AudioElimTriggerCard
       onTrigger={(score, source) => setStatus(`命中全队阵亡音效声纹（${source} · 相似度 ${score}%）！已发出定向结算检查信号`)}
     />

@@ -246,6 +246,17 @@ export function initDeathDouyinGlobal() {
   if (initialized) return;
   initialized = true;
   window.addEventListener('apex-player-dead', handleExternalDeathEvent);
+  window.addEventListener('apex-summary-upgraded', () => {
+    if (!configState.enabled) return;
+    ownsOcr = false;
+    runtimeState = {
+      ...runtimeState,
+      watching: true,
+      sharedWithSummary: true,
+      statusText: '已与全功能 OCR 哨兵共享侦测流（零冲突）',
+    };
+    emit();
+  });
 }
 
 export async function startDeathWatcher(): Promise<void> {

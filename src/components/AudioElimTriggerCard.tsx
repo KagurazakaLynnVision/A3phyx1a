@@ -14,6 +14,7 @@ import {
   resampleTo16k,
   saveAudioTriggerRef,
 } from '../lib/audioFingerprint';
+import { triggerSummaryBurst } from '../lib/summarySession';
 
 export function AudioElimTriggerCard({
   onToast,
@@ -227,6 +228,7 @@ export function AudioElimTriggerCard({
         if (pct >= thresholdRef.current && now - lastHitAtRef.current >= 20_000) {
           lastHitAtRef.current = now;
           setTriggerCount((c) => c + 1);
+          void triggerSummaryBurst();
           window.dispatchEvent(new CustomEvent('apex-audio-elim-trigger', { detail: { score: pct, time: now } }));
           window.dispatchEvent(new CustomEvent('apex-player-dead', {
             detail: { summary: false, keyword: `阵亡音效匹配 ${pct}%`, time: now },

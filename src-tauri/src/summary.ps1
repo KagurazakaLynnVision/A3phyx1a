@@ -52,7 +52,7 @@ public static class SummaryWindow {
       $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
       $text = $result.Text -replace '\s',''
       $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
-      $pack = (!$summary) -and ($text -match '打开下一个组合包|开启下一个组合包|打開下一個組合包|OPENNEXTPACK|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS')
+      $pack = (!$summary) -and ($text -match '打开下一个组合包|开启下一个组合包|打開下一個組合包|再开一个|OPENNEXTPACK|OPENNEXT|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS|获得新物品|NEWITEM')
       $deadMatch = if (!$pack) { [regex]::Match($text, '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|击杀回放|擊殺回放|SQUADELIMINATED|ELIMINATED|KILLRECAP|观战中|SPECTATING') } else { $null }
       $dead = [bool]($deadMatch -and $deadMatch.Success)
       $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
@@ -178,6 +178,8 @@ public static class SummaryWindow {
   $lastCurrencyCheck = [datetime]::MinValue
   $lastCurrencySig = ''
   $burstUntil = [datetime]::MinValue
+  $burstFlag = Join-Path $env:TEMP ("xsg_burst_" + $env:APEX_PARENT)
+  if (Test-Path $burstFlag) { Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue }
   $lastOwnerCheck = [datetime]::MinValue
   $lastOwnerPid = [uint32]0
   $lastOwnerApex = $false
@@ -189,6 +191,12 @@ public static class SummaryWindow {
     Start-Sleep -Milliseconds 100
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
     $now = [datetime]::UtcNow
+    # External trigger (e.g. elimination audio fingerprint) wakes Stage 1 immediately for an 18s burst window.
+    if (Test-Path $burstFlag) {
+      Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue
+      $burstUntil = $now.AddSeconds(18)
+      $next = [datetime]::MinValue
+    }
     if (!$manual -and ($env:APEX_AUTO -ne '1' -or $now -lt $next)) { continue }
     # Idle guard polls every 3.5s; post-elimination burst window polls every 2.0s to catch Match Summary.
     $inBurst = ($now -lt $burstUntil)
@@ -293,7 +301,7 @@ public static class SummaryWindow {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
       $ocr = Read-Summary $bmp $stream
       $summary = $ocr.summary
-      $pack = $ocr.pack
+      $pack = $ocr.pack -or (!$summary -and $gPack)
       $dead = $ocr.dead
       if (!$manual -and !$summary -and !$pack) { continue }
       if ($pack -and !$summary) {

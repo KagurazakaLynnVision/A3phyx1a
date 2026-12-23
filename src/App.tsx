@@ -26,6 +26,7 @@ const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityP
 import type { CalcSourcePlayer } from './components/SensitivityCalculator';
 import type { MysteryToolTab } from './pages/MysteryToolsPage';
 import { initDeathDouyinGlobal } from './lib/deathDouyin';
+import { getSummarySessionState, subscribeSummarySession } from './lib/summarySession';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
@@ -125,8 +126,11 @@ export function App() {
   const [refreshingAllDb, setRefreshingAllDb] = useState(false);
   const [gameRunning, setGameRunning] = useState(false);
   const [manualGameMode, setManualGameMode] = useState(false);
+  const [ocrActive, setOcrActive] = useState(() => getSummarySessionState().active);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
   const isGameMode = gameRunning || manualGameMode;
+
+  useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('game-mode', isGameMode);
@@ -376,23 +380,41 @@ export function App() {
                 当前为 <strong>v{APP_VERSION}-beta 测试版</strong> · <strong>官方原版永久免费开源（MIT），若有人冒充收费出售请立即退款！</strong> 每次修改游戏文件前均会自动备份。
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setManualGameMode((v) => !v)}
-              className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
-              style={{
-                borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
-                backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
-                color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
-              }}
-              title="开启后关闭毛玻璃模糊与背景光晕，将打游戏时的 GPU/帧数影响降到最低"
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
-              />
-              {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {ocrActive && (
+                <button
+                  type="button"
+                  onClick={() => navigate('stats')}
+                  className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                  style={{
+                    borderColor: 'var(--success)',
+                    backgroundColor: 'var(--success-soft)',
+                    color: 'var(--success)',
+                  }}
+                  title="低内存 OCR 哨兵正在后台运行（切页不中断），点击前往战绩与追分管理"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--success)' }} />
+                  OCR 哨兵运行中
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setManualGameMode((v) => !v)}
+                className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                style={{
+                  borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
+                  backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
+                  color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
+                }}
+                title="开启后关闭毛玻璃模糊与背景光晕，将打游戏时的 GPU/帧数影响降到最低"
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
+                />
+                {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
+              </button>
+            </div>
           </div>
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
             <UpdateBanner

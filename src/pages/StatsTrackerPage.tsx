@@ -50,10 +50,6 @@ interface StatsTrackerPageProps {
 export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, accent, onToast }: StatsTrackerPageProps) {
   const [query, setQuery] = useState('');
   const [showKeyGuide, setShowKeyGuide] = useState(false);
-  const [apiKeyDraft, setApiKeyDraft] = useState(settings.alsApiKey);
-  useEffect(() => {
-    setApiKeyDraft(settings.alsApiKey);
-  }, [settings.alsApiKey]);
   const [platform, setPlatform] = useState<'PC' | 'PS4' | 'X1' | 'SWITCH'>('PC');
   const [player, setPlayer] = useState<PlayerSnapshot | null>(null);
   const [isLive, setIsLive] = useState(false);
@@ -257,17 +253,14 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
     return () => window.clearInterval(timer);
   }, [historyPlatform, historyUid]);
 
-  const handleSaveInlineKey = (cleanKey?: string) => {
-    const clean = (cleanKey ?? apiKeyDraft).trim();
+  const handleSaveInlineKey = (cleanKey: string) => {
+    const clean = cleanKey.trim();
     if (!clean) {
       onToast('请先粘贴从 portal.apexlegendsapi.com 免费获取的 API Key', 'warning');
       return;
     }
     const next = { ...settings, alsApiKey: clean };
     onSaveSettings?.(next);
-    if (!cleanKey) {
-      onToast('已保存 ALS API Key！现在可以直接查询实时战绩了', 'success');
-    }
     if (query.trim()) {
       void (async () => {
         setSearching(true);

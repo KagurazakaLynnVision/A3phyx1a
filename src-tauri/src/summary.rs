@@ -5,12 +5,31 @@ use tauri::ipc::Channel;
 #[derive(Default)]
 pub struct Monitor(Mutex<Option<Child>>);
 
+impl Monitor {
+    pub fn stop_child(&self) {
+        let mut guard = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(mut child) = guard.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
 #[tauri::command]
 pub fn stop_summary(state: tauri::State<'_, Monitor>) {
-    let mut guard = state.0.lock().unwrap();
-    if let Some(mut child) = guard.take() {
-        let _ = child.kill();
-        let _ = child.wait();
+    state.stop_child();
+}
+
+#[tauri::command]
+pub fn trigger_summary_burst() -> Result<(), String> {
+    #[cfg(not(windows))]
+    {
+        Ok(())
+    }
+    #[cfg(windows)]
+    {
+        let path = std::env::temp_dir().join(format!("xsg_burst_{}", std::process::id()));
+        std::fs::write(path, b"1").map_err(|e| e.to_string())
     }
 }
 

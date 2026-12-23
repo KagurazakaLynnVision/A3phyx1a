@@ -448,6 +448,7 @@ pub fn run() {
             set_mic_boost,
             summary::start_summary,
             summary::stop_summary,
+            summary::trigger_summary_burst,
             probe_server_latency,
             get_hardware_info,
             system_tweaks::get_system_tweaks_status,
@@ -508,6 +509,8 @@ pub fn run() {
                 let _ = res_state.set_auto(false, Default::default());
                 let mic_state = app.state::<mic::MicBoostState>();
                 mic_state.restore_on_exit();
+                let summary_state = app.state::<summary::Monitor>();
+                summary_state.stop_child();
             }
         });
 }
