@@ -242,6 +242,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
 
   useEffect(() => {
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       bridge.getGameProcessStatus().then(setGameStatus);
       bridge.getTrackerStatus().then((st) => {
         setTrackerStatus(st);

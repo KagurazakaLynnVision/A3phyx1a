@@ -85,7 +85,9 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
       }
     }
     void refresh();
-    const timer = status?.autoEnabled ? window.setInterval(refresh, 2000) : undefined;
+    const timer = status?.autoEnabled ? window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 2500) : undefined;
     return () => {
       revision.current++;
       window.clearInterval(timer);

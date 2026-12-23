@@ -182,18 +182,8 @@ mod win_disp {
         if pid == 0 {
             return false;
         }
-        let mut sys = sysinfo::System::new();
-        let target_pid = sysinfo::Pid::from_u32(pid);
-        sys.refresh_processes_specifics(
-            sysinfo::ProcessesToUpdate::Some(&[target_pid]),
-            false,
-            sysinfo::ProcessRefreshKind::new(),
-        );
-        sys.process(target_pid)
-            .map(|p| {
-                let n = p.name().to_string_lossy().to_lowercase();
-                n == "r5apex_dx12.exe" || n == "r5apex.exe"
-            })
+        crate::hardware::process_name_by_pid(pid)
+            .map(|n| n == "r5apex_dx12.exe" || n == "r5apex.exe")
             .unwrap_or(false)
     }
 }
@@ -333,7 +323,7 @@ impl DisplayResState {
                         let _ = cur.switch(false);
                     }
                 }
-                tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+                tokio::time::sleep(std::time::Duration::from_millis(2000)).await;
             }
         });
 

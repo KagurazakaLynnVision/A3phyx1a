@@ -62,6 +62,7 @@ export function AutoResolutionCard({
       if (active) setStatus(st);
     }).catch(() => {});
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       bridge.getDisplayResStatus().then((st) => {
         if (active) setStatus(st);
       }).catch(() => {});

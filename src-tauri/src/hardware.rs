@@ -1,7 +1,9 @@
 use serde::Serialize;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 use sysinfo::System;
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HardwareInfo {
     pub cpu: String,
@@ -16,16 +18,32 @@ pub struct HardwareInfo {
     pub is_laptop: bool,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GameProcessStatus {
     pub running: bool,
     pub exe_name: Option<String>,
 }
 
+static HW_CACHE: OnceLock<Mutex<Option<(Instant, HardwareInfo)>>> = OnceLock::new();
+static PROC_CACHE: OnceLock<Mutex<(System, Option<(Instant, GameProcessStatus)>)>> = OnceLock::new();
+
+fn proc_cache() -> &'static Mutex<(System, Option<(Instant, GameProcessStatus)>)> {
+    PROC_CACHE.get_or_init(|| Mutex::new((System::new(), None)))
+}
+
 pub fn collect_hardware_info() -> HardwareInfo {
-    let mut sys = System::new_all();
-    sys.refresh_cpu_all();
+    let cache = HW_CACHE.get_or_init(|| Mutex::new(None));
+    if let Ok(guard) = cache.lock() {
+        if let Some((at, ref info)) = *guard {
+            if at.elapsed() < Duration::from_secs(60) {
+                return info.clone();
+            }
+        }
+    }
+
+    let mut sys = System::new();
+    sys.refresh_cpu_list(sysinfo::CpuRefreshKind::new());
     sys.refresh_memory();
 
     let cpu = sys
@@ -164,7 +182,7 @@ ConvertTo-Json -InputObject ([PrimaryDisplay]::Read()) -Compress
         }
     }
 
-    HardwareInfo {
+    let info = HardwareInfo {
         cpu,
         gpu,
         vram_gb,
@@ -175,27 +193,59 @@ ConvertTo-Json -InputObject ([PrimaryDisplay]::Read()) -Compress
         max_refresh_rate,
         is_nvidia,
         is_laptop: false,
+    };
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((Instant::now(), info.clone()));
     }
+    info
 }
 
 pub fn detect_apex_process() -> GameProcessStatus {
-    let mut sys = System::new();
-    sys.refresh_processes_specifics(
+    let mut guard = match proc_cache().lock() {
+        Ok(g) => g,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    if let Some((at, ref cached)) = guard.1 {
+        if at.elapsed() < Duration::from_millis(1200) {
+            return cached.clone();
+        }
+    }
+    guard.0.refresh_processes_specifics(
         sysinfo::ProcessesToUpdate::All,
         true,
         sysinfo::ProcessRefreshKind::new(),
     );
-    for p in sys.processes().values() {
+    let mut status = GameProcessStatus {
+        running: false,
+        exe_name: None,
+    };
+    for p in guard.0.processes().values() {
         let name = p.name().to_string_lossy().to_lowercase();
         if name == "r5apex_dx12.exe" || name == "r5apex.exe" {
-            return GameProcessStatus {
+            status = GameProcessStatus {
                 running: true,
                 exe_name: Some(name),
             };
+            break;
         }
     }
-    GameProcessStatus {
-        running: false,
-        exe_name: None,
-    }
+    guard.1 = Some((Instant::now(), status.clone()));
+    status
+}
+
+pub fn process_name_by_pid(pid: u32) -> Option<String> {
+    let mut guard = match proc_cache().lock() {
+        Ok(g) => g,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    let target_pid = sysinfo::Pid::from_u32(pid);
+    guard.0.refresh_processes_specifics(
+        sysinfo::ProcessesToUpdate::Some(&[target_pid]),
+        false,
+        sysinfo::ProcessRefreshKind::new(),
+    );
+    guard
+        .0
+        .process(target_pid)
+        .map(|p| p.name().to_string_lossy().to_lowercase())
 }
