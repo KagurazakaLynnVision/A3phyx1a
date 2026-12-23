@@ -4,7 +4,7 @@ import { Calculator, Copy, Check, RotateCcw, ExternalLink, AlertCircle } from 'l
 
 const M_YAW = 0.022; // Apex Legends / Source Engine yaw degrees per count at sens=1
 const CM_PER_INCH = 2.54;
-const DPI_QUICK_OPTIONS = [400, 800, 1600, 3200] as const;
+const DPI_QUICK_OPTIONS = [400, 800, 1600, 4000] as const;
 
 // ===== Exact FPS Helper (fpshelper.com/advanced) Apex Legends constants & math =====
 const APEX_BASE_SPEED = 1 / 16363.6364;
