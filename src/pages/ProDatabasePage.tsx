@@ -25,7 +25,9 @@ import {
   ArrowUpDown,
   RefreshCw,
   Trophy,
+  Users,
 } from 'lucide-react';
+import { PLAYER_FOLLOWERS, formatFollowers } from '../data/playerFollowers';
 import {
   AlgsRegion,
   LiquipediaPlayerEntry,
@@ -86,7 +88,7 @@ function formatRelativeRefresh(ts: number): string {
 const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
 
 type SourceTab = 'dynamic' | 'wiki' | 'algs';
-type SortMode = 'visits' | 'updated' | 'edpi';
+type SortMode = 'followers' | 'visits' | 'updated' | 'edpi';
 
 function getChampionMeta(p: PlayerPresetProfile) {
   const titles = p.honors?.titles ?? [];
@@ -331,6 +333,14 @@ export function ProDatabasePage({
         .toLowerCase();
       return hay.includes(q);
     });
+    if (sortMode === 'followers') {
+      return [...filtered].sort((a, b) => {
+        const fa = PLAYER_FOLLOWERS[a.id]?.count ?? -1;
+        const fb = PLAYER_FOLLOWERS[b.id]?.count ?? -1;
+        if (fb !== fa) return fb - fa;
+        return (visits[b.id] || 0) - (visits[a.id] || 0);
+      });
+    }
     if (sortMode === 'visits') {
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
@@ -536,6 +546,7 @@ export function ProDatabasePage({
             }}
           >
             <option value="visits">按被访问次数（高→低）</option>
+            {sourceTab === 'dynamic' && <option value="followers">按粉丝数（高→低）</option>}
             <option value="updated">按最新更新日期</option>
             {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
           </select>
@@ -930,6 +941,18 @@ export function ProDatabasePage({
                       >
                         <Eye className="h-3 w-3" /> 访问 {vc} 次
                       </span>
+                      {PLAYER_FOLLOWERS[p.id] && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
+                          style={{
+                            backgroundColor: isHeroChamp ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
+                            color: isHeroChamp ? '#f8fafc' : 'var(--accent-text)',
+                          }}
+                          title={`${PLAYER_FOLLOWERS[p.id].platform} 公开粉丝数快照（${PLAYER_FOLLOWERS[p.id].date}）`}
+                        >
+                          <Users className="h-3 w-3" /> {formatFollowers(PLAYER_FOLLOWERS[p.id].count)} · {PLAYER_FOLLOWERS[p.id].platform}
+                        </span>
+                      )}
                     </div>
                     {champ && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
