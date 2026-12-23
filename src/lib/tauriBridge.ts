@@ -97,6 +97,20 @@ export interface MatchRecord {
   damageDelta?: number;
 }
 
+export interface R5InstallInfo {
+  cfgPath: string;
+  label: string;
+  hasBackup: boolean;
+  fileSize: number;
+}
+
+export interface R5ScanResult {
+  installs: R5InstallInfo[];
+  officialSensitivity: string | null;
+  officialBindCount: number;
+  supported: boolean;
+}
+
 export interface AutoResConfig {
   width: number;
   height: number;
@@ -1231,6 +1245,49 @@ export const bridge = {
       restoreOnAltTab: config.restoreOnAltTab,
       lastError: null,
     };
+  },
+
+  async scanR5Installs(): Promise<R5ScanResult> {
+    if (isTauri()) {
+      return invoke<R5ScanResult>('scan_r5_installs');
+    }
+    return {
+      installs: [
+        {
+          cfgPath: 'E:\\R5Reloaded\\R5R Library\\LIVE\\cfg\\config_default_pc.cfg',
+          label: 'E:\\R5Reloaded\\R5R Library\\LIVE',
+          hasBackup: false,
+          fileSize: 5779,
+        },
+      ],
+      officialSensitivity: '0.89',
+      officialBindCount: 68,
+      supported: false,
+    };
+  },
+
+  async applyR5LowShadow(
+    cfgPath: string,
+    sensitivity: string,
+    copyOfficialBinds: boolean,
+    snippetBody: string,
+  ): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('apply_r5_low_shadow', {
+        cfgPath,
+        sensitivity,
+        copyOfficialBinds,
+        snippetBody,
+      });
+    }
+    return `预览模式：将自动备份并写入 ${cfgPath}（灵敏度 ${sensitivity || '0.89'}，${copyOfficialBinds ? '已同步官服键位' : '未同步官服键位'}）。`;
+  },
+
+  async restoreR5Cfg(cfgPath: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('restore_r5_cfg', { cfgPath });
+    }
+    return `预览模式：将从备份还原 ${cfgPath}。`;
   },
 
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {

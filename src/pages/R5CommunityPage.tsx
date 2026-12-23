@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles } from 'lucide-react';
 import {
   R5_DOWNLOAD_URL, R5_LAUNCH_OPTIONS, R5_LOW_SHADOW_SNIPPET,
   R5_REFERENCES, getR5LowShadowSnippet,
 } from '../data/r5Community';
+import { type R5ScanResult, bridge } from '../lib/tauriBridge';
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const panel = 'gemini-surface space-y-4 rounded-3xl p-5';
@@ -29,6 +30,66 @@ export function R5CommunityPage({ onToast }: Props) {
   const [enabled, setEnabled] = useState(() => R5_LAUNCH_OPTIONS.map(option => option.defaultOn));
   const [fps, setFps] = useState('0');
   const [sensitivity, setSensitivity] = useState('');
+  const [scanResult, setScanResult] = useState<R5ScanResult | null>(null);
+  const [selectedCfgPath, setSelectedCfgPath] = useState('');
+  const [copyOfficialBinds, setCopyOfficialBinds] = useState(true);
+  const [scanning, setScanning] = useState(false);
+  const [writing, setWriting] = useState(false);
+
+  const runScan = async () => {
+    setScanning(true);
+    try {
+      const res = await bridge.scanR5Installs();
+      setScanResult(res);
+      if (!selectedCfgPath && res.installs[0]) {
+        setSelectedCfgPath(res.installs[0].cfgPath);
+      }
+      if (!sensitivity && res.officialSensitivity) {
+        setSensitivity(res.officialSensitivity);
+      }
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  useEffect(() => {
+    void runScan();
+  }, []);
+
+  const selectedInstall = scanResult?.installs.find((i) => i.cfgPath === selectedCfgPath);
+
+  const handleWriteR5 = async () => {
+    const target = selectedCfgPath.trim();
+    if (!target) {
+      onToast('请先选择或填入 R5Reloaded 的 config_default_pc.cfg 路径', 'warning');
+      return;
+    }
+    setWriting(true);
+    try {
+      const msg = await bridge.applyR5LowShadow(target, sensitivity, copyOfficialBinds, snippet);
+      onToast(msg, 'success');
+      await runScan();
+    } catch (e) {
+      onToast(String(e), 'warning');
+    } finally {
+      setWriting(false);
+    }
+  };
+
+  const handleRestoreR5 = async () => {
+    const target = selectedCfgPath.trim();
+    if (!target) return;
+    setWriting(true);
+    try {
+      const msg = await bridge.restoreR5Cfg(target);
+      onToast(msg, 'success');
+      await runScan();
+    } catch (e) {
+      onToast(String(e), 'warning');
+    } finally {
+      setWriting(false);
+    }
+  };
   const command = R5_LAUNCH_OPTIONS.filter((_, i) => enabled[i])
     .map(option => 'presets' in option ? `${option.command} ${fps}` : option.command).join(' ');
   const snippet = getR5LowShadowSnippet(sensitivity);
@@ -101,6 +162,90 @@ export function R5CommunityPage({ onToast }: Props) {
             • <strong>进社区服如何启用橡皮泥画质：</strong>进入 R5 社区服后，打开游戏内<strong>「设置 → 鼠标/键盘」</strong>并点击<strong>「重置键鼠设置（恢复默认）」</strong>即可立即生效低光影橡皮泥画质。
             <strong className="text-[var(--warning)]"> 注意：是重置「键鼠设置」，不是重置「画面/视频设置」！</strong>
           </p>
+        </div>
+        <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-semibold text-[var(--text-primary)]">自动检测并一键写入 R5 社区服（零碰官服）</div>
+              <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                首次写入会自动备份为 <code>config_default_pc.cfg.bak</code>，并只读从官服 <code>settings.cfg</code> 搬运键位与灵敏度。
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void runScan()}
+              disabled={scanning}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
+            >
+              <RefreshCw size={12} className={scanning ? 'animate-spin' : ''} />
+              {scanning ? '扫描中…' : '重新扫描本机 R5'}
+            </button>
+          </div>
+
+          {scanResult && scanResult.installs.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={selectedCfgPath}
+                onChange={(e) => setSelectedCfgPath(e.target.value)}
+                aria-label="选择 R5 安装目录"
+                className="min-w-[260px] flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+              >
+                {scanResult.installs.map((inst) => (
+                  <option key={inst.cfgPath} value={inst.cfgPath}>
+                    {inst.label} {inst.hasBackup ? '（已备份）' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <input
+              type="text"
+              value={selectedCfgPath}
+              onChange={(e) => setSelectedCfgPath(e.target.value)}
+              placeholder="未自动扫到，可手动粘贴 E:\R5Reloaded\R5R Library\LIVE\cfg\config_default_pc.cfg"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 font-mono text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            />
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={copyOfficialBinds}
+                onChange={(e) => setCopyOfficialBinds(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[var(--accent)]"
+              />
+              同步只读搬运官服键位
+              {scanResult?.officialBindCount ? (
+                <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                  （检测到 {scanResult.officialBindCount} 条{scanResult.officialSensitivity ? ` · 灵敏度 ${scanResult.officialSensitivity}` : ''}）
+                </span>
+              ) : null}
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedInstall?.hasBackup && (
+                <button
+                  type="button"
+                  disabled={writing}
+                  onClick={() => void handleRestoreR5()}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-60"
+                >
+                  <RotateCcw size={13} /> 还原备份
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={writing || invalid || !selectedCfgPath.trim()}
+                onClick={() => void handleWriteR5()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-55"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                <Sparkles size={13} />
+                {writing ? '写入中…' : '一键备份并写入 R5'}
+              </button>
+            </div>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="mr-auto flex flex-wrap items-center gap-2">鼠标灵敏度

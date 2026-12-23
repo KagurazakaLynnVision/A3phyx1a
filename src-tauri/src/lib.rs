@@ -6,6 +6,7 @@ mod hardware;
 mod keybinds;
 mod nvidia;
 mod ping;
+mod r5;
 mod screenshot;
 mod summary;
 mod steam;
@@ -272,6 +273,26 @@ fn open_nvidia_tools_dir(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn scan_r5_installs() -> r5::R5ScanResult {
+    r5::scan_r5()
+}
+
+#[tauri::command]
+fn apply_r5_low_shadow(
+    cfg_path: String,
+    sensitivity: String,
+    copy_official_binds: bool,
+    snippet_body: String,
+) -> Result<String, String> {
+    r5::apply_low_shadow_cfg(cfg_path, sensitivity, copy_official_binds, snippet_body)
+}
+
+#[tauri::command]
+fn restore_r5_cfg(cfg_path: String) -> Result<String, String> {
+    r5::restore_cfg_backup(cfg_path)
+}
+
+#[tauri::command]
 async fn check_app_update(
     manifest_url: String,
     current_version: String,
@@ -420,6 +441,9 @@ pub fn run() {
             apply_nvidia_preset,
             download_nvidia_inspector,
             open_nvidia_tools_dir,
+            scan_r5_installs,
+            apply_r5_low_shadow,
+            restore_r5_cfg,
             check_app_update,
             install_app_update,
             fetch_remote_json,
