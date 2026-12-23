@@ -5,6 +5,7 @@ mod keybinds;
 mod nvidia;
 mod ping;
 mod screenshot;
+mod summary;
 mod steam;
 mod system_tweaks;
 mod tracker;
@@ -280,8 +281,11 @@ async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<serde_json::Value,
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
+            summary::start_summary,
+            summary::stop_summary,
             probe_server_latency,
             get_hardware_info,
             system_tweaks::get_system_tweaks_status,

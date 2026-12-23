@@ -1,3 +1,4 @@
+import { SummaryMonitor } from "../components/SummaryMonitor";
 import { useEffect, useRef, useState } from 'react';
 import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
 import * as echarts from 'echarts';
@@ -435,6 +436,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
         </div>
       </div>
 
+      <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
       {/* Auto Tracker Controls */}
       <div className="gemini-surface rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -488,7 +490,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
                   localStorage.setItem('apex-auto-capture', String(e.target.checked));
                   setAutoCapture(e.target.checked);
                 }} />
-              自动抓取结算页截图
+              追分时另存主屏幕截图
             </label>
             <p className="text-[11px] text-[var(--text-muted)]">Windows · 保存整个主屏幕到本机 · 停止追分后可修改</p>
             <p className="text-[11px] text-[var(--text-muted)]">推荐将游戏设为「无边框窗口」以避免全屏黑屏</p>

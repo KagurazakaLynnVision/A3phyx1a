@@ -1,0 +1,89 @@
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+function Send-Result($data) { [Console]::WriteLine(($data | ConvertTo-Json -Depth 5 -Compress)) }
+try {
+  Add-Type -AssemblyName System.Drawing,System.Runtime.WindowsRuntime
+  Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class SummaryWindow {
+  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int left,top,right,bottom; }
+  [StructLayout(LayoutKind.Sequential)] struct Message { public IntPtr hwnd; public uint msg; public UIntPtr wp; public IntPtr lp; public uint time; public int x,y; public uint extra; }
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out Rect r);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref Rect point);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h,int id,uint flags,uint key);
+  [DllImport("user32.dll")] static extern bool PeekMessage(out Message m,IntPtr h,uint a,uint b,uint remove);
+  public static bool Pressed() { Message m; return PeekMessage(out m, IntPtr.Zero, 786, 786, 1); }
+}
+'@
+  [void][SummaryWindow]::SetProcessDPIAware()
+  $null = [Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
+  $null = [Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
+  $null = [Windows.Graphics.Imaging.SoftwareBitmap,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
+  $null = [Windows.Media.Ocr.OcrResult,Windows.Foundation,ContentType=WindowsRuntime]
+  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+  if (!$engine) { throw 'Windows OCR language pack unavailable' }
+  $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and
+    $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+  } | Select-Object -First 1
+  function Wait-WinRT($op,$type) {
+    $task = $asTask.MakeGenericMethod($type).Invoke($null,@($op))
+    $task.GetAwaiter().GetResult()
+  }
+  $parent = Get-Process -Id ([int]$env:APEX_PARENT)
+  $hotkey = [SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)
+  if (!$hotkey -and $env:APEX_AUTO -eq '0') { throw 'F9 is already in use' }
+  Send-Result @{ready=$true;hotkey=$hotkey}
+  $next = [datetime]::MinValue
+  $last = [datetime]::MinValue
+  while (!$parent.HasExited) {
+    Start-Sleep -Milliseconds 100
+    $manual = [SummaryWindow]::Pressed()
+    if (!$manual -and ($env:APEX_AUTO -ne '1' -or [datetime]::UtcNow -lt $next)) { continue }
+    $next = [datetime]::UtcNow.AddSeconds(2)
+    $window = [SummaryWindow]::GetForegroundWindow()
+    [uint32]$owner = 0
+    [void][SummaryWindow]::GetWindowThreadProcessId($window,[ref]$owner)
+    if ((Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName -notin @('r5apex','r5apex_dx12')) {
+      if ($manual) { Send-Result @{error='F9: Apex must be in foreground'} }
+      continue
+    }
+    $r = New-Object SummaryWindow+Rect
+    if (![SummaryWindow]::GetClientRect($window,[ref]$r) -or ![SummaryWindow]::ClientToScreen($window,[ref]$r)) { continue }
+    if ($r.right -lt 640 -or $r.bottom -lt 360) { continue }
+    $bmp = [Drawing.Bitmap]::new($r.right,$r.bottom)
+    $graphics = [Drawing.Graphics]::FromImage($bmp)
+    $stream = [IO.MemoryStream]::new()
+    $random = $soft = $null
+    try {
+      if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
+      $graphics.CopyFromScreen($r.left,$r.top,0,0,$bmp.Size)
+      if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
+      $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
+      $stream.Position = 0
+      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
+      $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+      $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+      $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+      $text = $result.Text -replace '\s',''
+      $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      if (!$manual -and !$summary) { continue }
+      $now = [datetime]::UtcNow
+      $repeat = ($now-$last).TotalSeconds -lt 45
+      $last = $now
+      if (!$manual -and $repeat) { continue }
+      $lines = @($result.Lines | ForEach-Object { $_.Text })
+      Send-Result @{lines=$lines;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary}
+    } finally {
+      if ($soft) { $soft.Dispose() }
+      if ($random) { $random.Dispose() }
+      $stream.Dispose()
+      $graphics.Dispose()
+      $bmp.Dispose()
+    }
+  }
+} catch { Send-Result @{error=$_.Exception.Message}; exit 1 }

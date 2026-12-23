@@ -1,0 +1,709 @@
+{
+  "teams": [
+    {
+      "name": "Relove Deep Cross Gaming",
+      "avg": 31.43,
+      "games": 92
+    },
+    {
+      "name": "VK GAMING",
+      "avg": 31.33,
+      "games": 86
+    },
+    {
+      "name": "Gen.G Citadel",
+      "avg": 26,
+      "games": 132
+    },
+    {
+      "name": "Rex Regum Qeon",
+      "avg": 23.87,
+      "games": 140
+    },
+    {
+      "name": "Daylight Savings",
+      "avg": 22.33,
+      "games": 54
+    },
+    {
+      "name": "PXX",
+      "avg": 19.5,
+      "games": 12
+    }
+  ],
+  "results": [
+    {
+      "time": 1797606235,
+      "label": "Weekly Match Point",
+      "games": 7,
+      "url": "https://eternalesports.club/lobbies/301/d2b933",
+      "scores": [
+        {
+          "rank": 20,
+          "points": 8,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1797529867,
+      "label": "Elim Round 2",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/56747f",
+      "scores": [
+        {
+          "rank": 9,
+          "points": 33,
+          "name": "Daylight Savings"
+        },
+        {
+          "rank": 11,
+          "points": 27,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 17,
+          "points": 20,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1797519775,
+      "label": "Winner's Bracket",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/371d5a",
+      "scores": [
+        {
+          "rank": 12,
+          "points": 26,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1797442474,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/1a9a05",
+      "scores": [
+        {
+          "rank": 4,
+          "points": 52,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 7,
+          "points": 47,
+          "name": "VK GAMING"
+        }
+      ]
+    },
+    {
+      "time": 1797433371,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/69e0e8",
+      "scores": [
+        {
+          "rank": 19,
+          "points": 10,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1797358852,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/cc9e28",
+      "scores": [
+        {
+          "rank": 13,
+          "points": 29,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 18,
+          "points": 15,
+          "name": "Daylight Savings"
+        }
+      ]
+    },
+    {
+      "time": 1797347032,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/e961bc",
+      "scores": [
+        {
+          "rank": 11,
+          "points": 28,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 19,
+          "points": 14,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 20,
+          "points": 11,
+          "name": "VK GAMING"
+        }
+      ]
+    },
+    {
+      "time": 1797270674,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/0a60b3",
+      "scores": [
+        {
+          "rank": 6,
+          "points": 42,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 17,
+          "points": 22,
+          "name": "Daylight Savings"
+        },
+        {
+          "rank": 18,
+          "points": 17,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1797261259,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/10ae07",
+      "scores": [
+        {
+          "rank": 13,
+          "points": 28,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 17,
+          "points": 20,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 19,
+          "points": 14,
+          "name": "PXX"
+        }
+      ]
+    },
+    {
+      "time": 1797001387,
+      "label": "Weekly Match Point",
+      "games": 5,
+      "url": "https://eternalesports.club/lobbies/301/e45563",
+      "scores": [
+        {
+          "rank": 17,
+          "points": 13,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1796924896,
+      "label": "Elim Round",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/a295fd",
+      "scores": [
+        {
+          "rank": 3,
+          "points": 52,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 13,
+          "points": 28,
+          "name": "Daylight Savings"
+        }
+      ]
+    },
+    {
+      "time": 1796915325,
+      "label": "Winners Bracket",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/5ab15e",
+      "scores": [
+        {
+          "rank": 20,
+          "points": 8,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796837688,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/2ea90a",
+      "scores": [
+        {
+          "rank": 13,
+          "points": 25,
+          "name": "PXX"
+        },
+        {
+          "rank": 14,
+          "points": 24,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796828635,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/7d0d1e",
+      "scores": [
+        {
+          "rank": 11,
+          "points": 31,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 13,
+          "points": 31,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 16,
+          "points": 27,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796751119,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/679818",
+      "scores": [
+        {
+          "rank": 16,
+          "points": 25,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 17,
+          "points": 24,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 20,
+          "points": 7,
+          "name": "Daylight Savings"
+        }
+      ]
+    },
+    {
+      "time": 1796742258,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/353b9b",
+      "scores": [
+        {
+          "rank": 6,
+          "points": 40,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 19,
+          "points": 7,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 20,
+          "points": 5,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1796664818,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/41d9aa",
+      "scores": [
+        {
+          "rank": 11,
+          "points": 33,
+          "name": "Daylight Savings"
+        },
+        {
+          "rank": 14,
+          "points": 26,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 20,
+          "points": 10,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796655908,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/1a7801",
+      "scores": [
+        {
+          "rank": 8,
+          "points": 35,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 13,
+          "points": 26,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 16,
+          "points": 21,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1796396677,
+      "label": "Weekly Match Point",
+      "games": 8,
+      "url": "https://eternalesports.club/lobbies/301/a32bdc",
+      "scores": [
+        {
+          "rank": 10,
+          "points": 42,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 12,
+          "points": 30,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 13,
+          "points": 30,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 17,
+          "points": 26,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796320299,
+      "label": "Elim Round",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/436303",
+      "scores": [
+        {
+          "rank": 5,
+          "points": 45,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 11,
+          "points": 31,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 17,
+          "points": 21,
+          "name": "Daylight Savings"
+        },
+        {
+          "rank": 19,
+          "points": 9,
+          "name": "Rex Regum Qeon"
+        }
+      ]
+    },
+    {
+      "time": 1796310201,
+      "label": "Winners",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/f654b3",
+      "scores": [
+        {
+          "rank": 1,
+          "points": 67,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 11,
+          "points": 29,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 14,
+          "points": 20,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 17,
+          "points": 18,
+          "name": "Relove Deep Cross Gaming"
+        }
+      ]
+    },
+    {
+      "time": 1796233612,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/4401fa",
+      "scores": [
+        {
+          "rank": 5,
+          "points": 42,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 9,
+          "points": 37,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 13,
+          "points": 32,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 20,
+          "points": 7,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1796223810,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/a7d9aa",
+      "scores": [
+        {
+          "rank": 7,
+          "points": 41,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 11,
+          "points": 33,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 13,
+          "points": 30,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 20,
+          "points": 11,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1796146723,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/ad8143",
+      "scores": [
+        {
+          "rank": 4,
+          "points": 57,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 5,
+          "points": 44,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 11,
+          "points": 30,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 13,
+          "points": 28,
+          "name": "Daylight Savings"
+        }
+      ]
+    },
+    {
+      "time": 1796137490,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/5c7f74",
+      "scores": [
+        {
+          "rank": 1,
+          "points": 67,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 12,
+          "points": 31,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 19,
+          "points": 17,
+          "name": "Relove Deep Cross Gaming"
+        }
+      ]
+    },
+    {
+      "time": 1796060306,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/4a444e",
+      "scores": [
+        {
+          "rank": 6,
+          "points": 45,
+          "name": "Gen.G Citadel"
+        },
+        {
+          "rank": 11,
+          "points": 36,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 12,
+          "points": 29,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 16,
+          "points": 14,
+          "name": "Daylight Savings"
+        }
+      ]
+    },
+    {
+      "time": 1796051278,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/cb8203",
+      "scores": [
+        {
+          "rank": 8,
+          "points": 38,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 10,
+          "points": 35,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 20,
+          "points": 11,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1795629079,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/db90cf",
+      "scores": [
+        {
+          "rank": 3,
+          "points": 50,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 16,
+          "points": 22,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 17,
+          "points": 17,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1795619289,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/3983e1",
+      "scores": [
+        {
+          "rank": 6,
+          "points": 44,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 13,
+          "points": 24,
+          "name": "Relove Deep Cross Gaming"
+        },
+        {
+          "rank": 18,
+          "points": 14,
+          "name": "Gen.G Citadel"
+        }
+      ]
+    },
+    {
+      "time": 1795541747,
+      "label": "INTL LAN L3",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/303/76ee77",
+      "scores": [
+        {
+          "rank": 14,
+          "points": 25,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 19,
+          "points": 15,
+          "name": "VK GAMING"
+        }
+      ]
+    },
+    {
+      "time": 1795532649,
+      "label": "INTL LAN",
+      "games": 6,
+      "url": "https://eternalesports.club/lobbies/301/e4caa6",
+      "scores": [
+        {
+          "rank": 14,
+          "points": 22,
+          "name": "Rex Regum Qeon"
+        },
+        {
+          "rank": 16,
+          "points": 19,
+          "name": "VK GAMING"
+        },
+        {
+          "rank": 18,
+          "points": 17,
+          "name": "Relove Deep Cross Gaming"
+        }
+      ]
+    }
+  ]
+}

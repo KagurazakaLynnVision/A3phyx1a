@@ -1,3 +1,4 @@
+import { ApacScrims } from "../components/ApacScrims";
 import { useState } from 'react';
 import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
 import { ExternalLink, Users } from 'lucide-react';
@@ -210,12 +211,13 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          ALGS 近期官方赛果
+          ALGS 赛果与训练赛
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          查看 2026 年冠军赛、季后赛和各赛区常规赛排名。
+          查看亚太南队伍训练赛分数及 2026 年官方赛事排名。
         </p>
       </header>
+      <ApacScrims />
 
       <div className="space-y-3">
         <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
