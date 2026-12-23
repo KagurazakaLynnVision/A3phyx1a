@@ -220,3 +220,47 @@ ${settingsXml}
   </Profile>
 </ArrayOfProfile>`;
 }
+
+/**
+ * Generates an Apex-only NVIDIA Profile Inspector .nip configuring driver-level
+ * NIS 2.0 Sharpening using official HexSettingIDs verified against Reference.xml (v3.0.2.1):
+ * - 0x00598949: NIS Allow (0x0F allows GL/DX9/DX11/DX12)
+ * - 0x00ABAC31: NIS V2 Enable
+ * - 0x00ABAC21: NIS V2 Mode
+ * - 0x00ABAB21: NIS V2 Value (0-100)
+ */
+export function generateSharpenNipXml(sharpness: number): string {
+  const level = Math.max(0, Math.min(100, Math.round(Number.isFinite(sharpness) ? sharpness : 0)));
+  const enable = level > 0 ? 1 : 0;
+  const allow = level > 0 ? 0x0f : 0;
+  const rows = [
+    { name: 'NIS Allow', id: 0x00598949, val: allow },
+    { name: 'NIS V2 Enable Nvapp Or Nvcp Required', id: 0x00abac31, val: enable },
+    { name: 'NIS V2 Mode Nvapp Or Nvcp Required', id: 0x00abac21, val: enable },
+    { name: 'NIS V2 Value Nvapp Or Nvcp Required', id: 0x00abab21, val: level },
+  ];
+  const settingsXml = rows
+    .map(
+      (r) => `      <ProfileSetting>
+        <SettingNameInfo>${r.name}</SettingNameInfo>
+        <SettingID>${r.id}</SettingID>
+        <SettingValue>${r.val}</SettingValue>
+        <ValueType>Dword</ValueType>
+      </ProfileSetting>`,
+    )
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="utf-16"?>
+<ArrayOfProfile>
+  <Profile>
+    <ProfileName>Apex Legends</ProfileName>
+    <Executeables>
+      <string>r5apex.exe</string>
+      <string>r5apex_dx12.exe</string>
+    </Executeables>
+    <Settings>
+${settingsXml}
+    </Settings>
+  </Profile>
+</ArrayOfProfile>`;
+}

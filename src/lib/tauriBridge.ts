@@ -1170,11 +1170,19 @@ export const bridge = {
     };
   },
 
-  async applyNvidiaPreset(mode: 'default' | 'noname', nipXml: string): Promise<string> {
+  async applyNvidiaPreset(mode: 'default' | 'noname' | 'sharpen' | 'sharpen_off', nipXml: string): Promise<string> {
     if (isTauri()) {
       return invoke<string>('apply_nvidia_preset', { mode, nipXml });
     }
-    localStorage.setItem(LS_NVIDIA_MODE, mode);
+    if (mode === 'default' || mode === 'noname') {
+      localStorage.setItem(LS_NVIDIA_MODE, mode);
+    }
+    if (mode === 'sharpen') {
+      return '预览模式：已生成 Apex 专属 N 卡驱动级 NIS 2.0 锐化配置 (.nip)。';
+    }
+    if (mode === 'sharpen_off') {
+      return '预览模式：已关闭 Apex 专属 N 卡驱动级锐化配置 (.nip)。';
+    }
     return mode === 'noname'
       ? '预览模式：已生成并模拟导入无名同款 Apex 专属 14 项 3D 配置 (.nip)。'
       : '预览模式：已模拟恢复 Apex 专属 14 项 NVIDIA 官方默认设置。';

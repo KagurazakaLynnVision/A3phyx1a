@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
 import { bridge, type DisplayFilterStatus } from '../lib/tauriBridge';
+import { generateSharpenNipXml } from '../data/nvidiaPresets';
 
 import {
   DISPLAY_COLOR_PRESETS as presets,
@@ -60,6 +61,8 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   const [image, setImage] = useState(defaultImage);
   const [status, setStatus] = useState<DisplayFilterStatus>();
   const [busy, setBusy] = useState(false);
+  const [sharpBusy, setSharpBusy] = useState(false);
+  const [sharpMsg, setSharpMsg] = useState('');
   const [error, setError] = useState('');
   const [imageError, setImageError] = useState(false);
   const revision = useRef(0);
@@ -320,10 +323,71 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>立即体验滤镜</button>
         <button type="button" className={`liquid-glass-btn ${button}`} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩</button>
       </div>
+
+      {/* NVIDIA driver-level NIS 2.0 sharpening (real edge sharpening, Apex-only profile) */}
+      <div
+        className="mt-4 space-y-2 rounded-2xl border p-3.5 text-xs"
+        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong className="text-[var(--text-primary)]">N 卡驱动级锐化 · 复原 M10S / 卓威清晰度</strong>
+            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              当前锐利度 <span className="font-mono font-semibold text-[var(--text-primary)]">{params.sharpness}</span>%（写入 Apex 独立 Profile，不动桌面；推荐 25–50 防过锐白边）。
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={sharpBusy}
+              onClick={async () => {
+                setSharpBusy(true);
+                setSharpMsg('');
+                try {
+                  const lvl = Math.max(0, Math.min(100, Math.round(params.sharpness)));
+                  const xml = generateSharpenNipXml(lvl);
+                  const msg = await bridge.applyNvidiaPreset(lvl > 0 ? 'sharpen' : 'sharpen_off', xml);
+                  setSharpMsg(msg);
+                } catch (e) {
+                  setSharpMsg(`写入失败：${String(e)}`);
+                } finally {
+                  setSharpBusy(false);
+                }
+              }}
+              className={`liquid-glass-btn-primary ${button}`}
+            >
+              {sharpBusy ? '写入中…' : params.sharpness > 0 ? `写入 N 卡锐化 (${Math.round(params.sharpness)}%)` : '关闭 N 卡锐化'}
+            </button>
+            <button
+              type="button"
+              disabled={sharpBusy}
+              onClick={async () => {
+                setSharpBusy(true);
+                setSharpMsg('');
+                try {
+                  const msg = await bridge.applyNvidiaPreset('sharpen_off', generateSharpenNipXml(0));
+                  setSharpMsg(msg);
+                } catch (e) {
+                  setSharpMsg(`关闭失败：${String(e)}`);
+                } finally {
+                  setSharpBusy(false);
+                }
+              }}
+              className={`liquid-glass-btn ${button}`}
+            >
+              关闭锐化
+            </button>
+          </div>
+        </div>
+        {sharpMsg && <p role="status" className="text-[11px] font-medium text-[var(--accent-text)]">{sharpMsg}</p>}
+        <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+          原理：通过官方 <code>nvidiaProfileInspector</code> 写入驱动原生 <strong>NIS 2.0</strong> 四项参数（<code>0x00598949 / 0x00ABAC31 / 0x00ABAC21 / 0x00ABAB21</code>，含 <code>r5apex_dx12.exe</code>），零注入。若新驱动未生效，请先在 NVIDIA App / 控制面板 →「管理 3D 设置」→「图像缩放」启用一次以激活驱动管线。
+        </p>
+      </div>
       {(error || status?.lastError) && <p role="alert" className="mt-2 text-[var(--danger)]">{error || status?.lastError}</p>}
       <div className="mt-3 space-y-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
         <p>零注入：Windows 原生 GDI SetDeviceGammaRamp 调整整个桌面色彩，仅检测进程名，不读写游戏内存。无法保证 EA Javelin 零风险。自动模式下退出 Apex 或正常关闭小水怪实验室时尝试还原。</p>
-        <p>GDI 伽马表可调整 Gamma、RGB 色温和亮度 / 对比度曲线，近似模拟黑平衡。饱和度和锐利度仅供预览，可配合 N 卡数字振动和显示器 OSD 调整。GDI 无法完整复刻数字振动、硬件锐化或 DyAc+ 动态清晰度。</p>
+        <p>GDI 伽马表可调整 Gamma、RGB 色温和亮度 / 对比度曲线，近似模拟黑平衡；锐利度现已支持上方「N 卡驱动级锐化」写入 Apex 独立 Profile。饱和度（数字振动）与 DyAc+ 动态清晰度仍需配合 N 卡控制面板或显示器 OSD 调整。</p>
         <p>自动模式在小水怪实验室运行期间生效。游戏运行时调色会同步到整个桌面，已应用时请先还原再对比原图。</p>
       </div>
     </div>

@@ -95,7 +95,7 @@ pub fn apply_preset(
     mode: &str,
     nip_xml: &str,
 ) -> Result<String, String> {
-    if !matches!(mode, "default" | "noname") {
+    if !matches!(mode, "default" | "noname" | "sharpen" | "sharpen_off") {
         return Err("未知的 NVIDIA 预设".to_string());
     }
     let dir = app_dir.join("nvidia_backup");
@@ -133,11 +133,14 @@ pub fn apply_preset(
         ));
     }
 
-    let _ = fs::write(app_dir.join("nvidia_mode.txt"), mode);
-    Ok(if mode == "noname" {
-        "已静默导入无名同款 Apex 专属 14 项 3D 配置！".to_string()
-    } else {
-        "已导入 Apex 专属 14 项 NVIDIA 默认预设！".to_string()
+    if matches!(mode, "default" | "noname") {
+        let _ = fs::write(app_dir.join("nvidia_mode.txt"), mode);
+    }
+    Ok(match mode {
+        "noname" => "已静默导入无名同款 Apex 专属 14 项 3D 配置！".to_string(),
+        "sharpen" => "已静默写入 Apex 专属 N 卡驱动级 NIS 2.0 图像锐化！（重启 Apex 生效）".to_string(),
+        "sharpen_off" => "已关闭 Apex 专属 N 卡驱动级图像锐化。".to_string(),
+        _ => "已导入 Apex 专属 14 项 NVIDIA 默认预设！".to_string(),
     })
 }
 
