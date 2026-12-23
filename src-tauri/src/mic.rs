@@ -62,10 +62,10 @@ public static class BolinMic {
     [PreserveSig] int GetMute(out bool pbMute);
   }
 
-  private static IAudioEndpointVolume GetMic() {
+  private static IAudioEndpointVolume GetMicRole(int role) {
     var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
     IMMDevice dev;
-    Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(1, 0, out dev)); // eCapture=1, eConsole=0
+    Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(1, role, out dev)); // eCapture=1
     Guid iid = new Guid("5CDF2C82-841E-4546-9722-0CF74078229A");
     IAudioEndpointVolume vol;
     Marshal.ThrowExceptionForHR(dev.Activate(ref iid, 23, IntPtr.Zero, out vol));
@@ -73,7 +73,7 @@ public static class BolinMic {
   }
 
   public static string ReadState() {
-    var vol = GetMic();
+    var vol = GetMicRole(0);
     float level = 0; bool mute = false;
     Marshal.ThrowExceptionForHR(vol.GetMasterVolumeLevelScalar(out level));
     Marshal.ThrowExceptionForHR(vol.GetMute(out mute));
@@ -81,12 +81,20 @@ public static class BolinMic {
   }
 
   public static void WriteState(float level, bool mute) {
-    var vol = GetMic();
     if (level < 0f) level = 0f;
     if (level > 1f) level = 1f;
     Guid empty = Guid.Empty;
-    Marshal.ThrowExceptionForHR(vol.SetMasterVolumeLevelScalar(level, ref empty));
-    Marshal.ThrowExceptionForHR(vol.SetMute(mute, ref empty));
+    // Update both eConsole (0) and eCommunications (2) so OOPZ / Discord / Apex Voice Chat all receive the change.
+    var volConsole = GetMicRole(0);
+    Marshal.ThrowExceptionForHR(volConsole.SetMasterVolumeLevelScalar(level, ref empty));
+    Marshal.ThrowExceptionForHR(volConsole.SetMute(mute, ref empty));
+    try {
+      var volComm = GetMicRole(2);
+      volComm.SetMasterVolumeLevelScalar(level, ref empty);
+      volComm.SetMute(mute, ref empty);
+    } catch {
+      // ignore if communications endpoint matches console or is unavailable
+    }
   }
 }
 "#;
@@ -151,6 +159,23 @@ fn read_raw_mic() -> Result<(f32, bool), String> {
 #[cfg(not(windows))]
 fn write_raw_mic(_: f32, _: bool) -> Result<(f32, bool), String> {
     Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+}
+
+pub fn open_recording_panel() -> Result<(), String> {
+    #[cfg(not(windows))]
+    {
+        Err("仅 Windows 桌面端支持打开系统麦克风属性面板".into())
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("control.exe")
+            .args(["mmsys.cpl,,1"])
+            .creation_flags(0x0800_0000)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("打开声音录制面板失败：{e}"))
+    }
 }
 
 impl MicBoostState {

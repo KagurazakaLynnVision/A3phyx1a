@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Download,
+  ExternalLink,
   Megaphone,
   Mic,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
+  Sliders,
   Square,
   Volume2,
 } from 'lucide-react';
 import { type MicStatus, bridge, isTauri } from '../lib/tauriBridge';
+
+const VIRTUAL_CABLE_RE = /cable input|vb-audio|voicemeeter|blackhole|virtual audio|soundflower/i;
+const VB_CABLE_URL = 'https://vb-audio.com/Cable/';
 
 interface BolinPreset {
   id: 'mild' | 'bolin' | 'nuke';
@@ -81,11 +86,21 @@ export function BolinVoiceCard({
   const recordTimerRef = useRef<number>(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
 
+  const virtualCable = outputDevices.find((d) => VIRTUAL_CABLE_RE.test(d.label));
+  const selectedOutput = outputDevices.find((d) => d.deviceId === outputId);
+  const sendingToVirtual = Boolean(outputId && selectedOutput && VIRTUAL_CABLE_RE.test(selectedOutput.label));
+
   const refreshDevices = async () => {
     try {
       const list = await navigator.mediaDevices.enumerateDevices();
+      const outs = list.filter((d) => d.kind === 'audiooutput');
       setInputDevices(list.filter((d) => d.kind === 'audioinput'));
-      setOutputDevices(list.filter((d) => d.kind === 'audiooutput'));
+      setOutputDevices(outs);
+      // Auto-select virtual cable if present and user hasn't picked a device yet.
+      if (!outputId) {
+        const found = outs.find((d) => VIRTUAL_CABLE_RE.test(d.label));
+        if (found) setOutputId(found.deviceId);
+      }
     } catch {
       // ignore permission errors before start
     }
@@ -100,15 +115,21 @@ export function BolinVoiceCard({
   }, []);
 
   // Update live DSP parameters immediately without restarting audio stream.
+  // Crucial fix: when routing to a virtual cable (VB-Cable/VoiceMeeter), ALWAYS output full-strength
+  // clipped audio (1.0) even when headphone monitorOut is unchecked — otherwise teammates hear silence!
   useEffect(() => {
     if (preGainRef.current) preGainRef.current.gain.value = dbToGain(gainDb);
     if (shaperRef.current) shaperRef.current.curve = makeDistortionCurve(drive);
     if (bassRef.current) bassRef.current.gain.value = bassDb;
     if (screamRef.current) screamRef.current.gain.value = screamDb;
     if (monitorGainRef.current) {
-      monitorGainRef.current.gain.value = monitorOut ? (safeLimiter ? 0.32 : 0.88) : 0;
+      monitorGainRef.current.gain.value = sendingToVirtual
+        ? 1.0
+        : monitorOut
+          ? (safeLimiter ? 0.32 : 0.88)
+          : 0;
     }
-  }, [gainDb, drive, bassDb, screamDb, monitorOut, safeLimiter]);
+  }, [gainDb, drive, bassDb, screamDb, monitorOut, safeLimiter, sendingToVirtual]);
 
   // Allow hot-switching output device (e.g. VB-Cable) while running.
   useEffect(() => {
@@ -294,7 +315,14 @@ export function BolinVoiceCard({
       analyser.fftSize = 512;
 
       const monitorGain = audioCtx.createGain();
-      monitorGain.gain.value = monitorOut ? (safeLimiter ? 0.32 : 0.88) : 0;
+      const targetIsVirtual = Boolean(
+        outputId && outputDevices.some((d) => d.deviceId === outputId && VIRTUAL_CABLE_RE.test(d.label)),
+      );
+      monitorGain.gain.value = targetIsVirtual
+        ? 1.0
+        : monitorOut
+          ? (safeLimiter ? 0.32 : 0.88)
+          : 0;
 
       source.connect(preGain);
       preGain.connect(bass);
@@ -573,7 +601,7 @@ export function BolinVoiceCard({
             </span>
           </div>
           <p className="leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            直接调用 CoreAudio 把默认麦克风拉满到 <strong>100%</strong> 并取消静音（自动记住原音量，还原或退出软件即恢复）。
+            同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（OOPZ / Discord / Apex 语音全部生效；退出自动还原）。无需安装任何驱动，队友立刻能听到！
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -584,6 +612,20 @@ export function BolinVoiceCard({
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               一键拉满 100%
+            </button>
+            <button
+              type="button"
+              disabled={!isWinDesktop}
+              onClick={() => {
+                bridge.openMicSettings()
+                  .then(() => onToast?.('已打开声音录制面板：双击你的麦克风 → 级别 → 把「麦克风增强」拉到 +20/+30 dB 即可无驱真炸麦', 'info'))
+                  .catch((e) => onToast?.(String(e), 'warning'));
+              }}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-55"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+            >
+              <Sliders className="h-3.5 w-3.5" />
+              打开麦克风增强 (+20/+30dB)
             </button>
             <button
               type="button"
@@ -606,7 +648,7 @@ export function BolinVoiceCard({
         <div className="gemini-surface space-y-3 rounded-[28px] p-5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              进游戏 / OOPZ 路由（可选虚拟声卡）
+              进游戏 / OOPZ 路由（让队友听到 DSP 核爆）
             </h3>
             <button
               type="button"
@@ -620,6 +662,49 @@ export function BolinVoiceCard({
               刷新设备
             </button>
           </div>
+
+          {/* Honest routing banner so users immediately know why teammates can/cannot hear DSP */}
+          {virtualCable ? (
+            <div
+              className="rounded-xl border px-3 py-2 text-[11px] leading-relaxed"
+              style={{
+                borderColor: 'rgba(48,209,88,0.35)',
+                backgroundColor: 'var(--success-soft)',
+                color: 'var(--success)',
+              }}
+            >
+              <strong>已检测到虚拟声卡：{virtualCable.label}</strong>
+              {sendingToVirtual
+                ? ' · 已全功率输出（100% 不受试听开关影响）。现在只需把 OOPZ / Apex 的麦克风输入改为「CABLE Output」，队友立刻听到核爆炸麦！'
+                : ' · 请在下方「输出设备」中选中它，即可全功率直灌 OOPZ / Apex。'}
+            </div>
+          ) : (
+            <div
+              className="space-y-1.5 rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-card-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <div>
+                <strong style={{ color: 'var(--text-primary)' }}>未检测到 VB-Cable 等虚拟声卡</strong>
+                ：上方 DSP 失真效果默认不会进入 OOPZ / Apex，所以队友现在听不到失真。
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <span style={{ color: 'var(--text-muted)' }}>想用 DSP 核爆？装完免费虚拟声卡后点「刷新设备」：</span>
+                <button
+                  type="button"
+                  onClick={() => void bridge.openExternalUrl(VB_CABLE_URL)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+                >
+                  下载 VB-Cable 官网
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
           <div className="grid gap-2">
             <label className="space-y-1">
               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输入麦克风</span>

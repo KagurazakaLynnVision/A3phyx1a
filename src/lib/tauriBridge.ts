@@ -1405,6 +1405,13 @@ export const bridge = {
     };
   },
 
+  async openMicSettings(): Promise<void> {
+    if (!isTauri()) {
+      throw new Error('仅 Windows 桌面端支持打开系统麦克风属性面板');
+    }
+    return invoke<void>('open_mic_settings');
+  },
+
   async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {
     const fetchOne = async (url: string): Promise<AppUpdateInfo> => {
       const trimmed = url.trim();

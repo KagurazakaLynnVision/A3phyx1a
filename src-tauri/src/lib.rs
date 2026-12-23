@@ -427,6 +427,11 @@ async fn set_mic_boost(
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn open_mic_settings() -> Result<(), String> {
+    mic::open_recording_panel()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -446,6 +451,7 @@ pub fn run() {
             set_display_res_auto,
             get_mic_status,
             set_mic_boost,
+            open_mic_settings,
             summary::start_summary,
             summary::stop_summary,
             summary::trigger_summary_burst,
