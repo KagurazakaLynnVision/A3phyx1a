@@ -4,6 +4,7 @@ import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
 import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
 import { appendPackToHeirloomStorage, isPackScreenLines } from '../lib/packParser';
 import { applyCurrencySnapshot } from '../lib/currencySync';
+import { AudioElimTriggerCard } from './AudioElimTriggerCard';
 
 type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; dead?:boolean; currency?:boolean; metals?:number; tokens?:number; coins?:number; exotics?:number|null; source?:'lobby'|'pack'; keyword?:string; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
 const stop = () => invoke('stop_summary');
@@ -254,7 +255,10 @@ export function SummaryMonitor({account, history, attach}: {
       {active && <strong className="text-[var(--accent-text)]">{automatic ? '自动检测已开启' : '手动抓拍模式'}</strong>}
       <span role="status" aria-live="polite" aria-atomic="true">{status}</span>
     </div>
-    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · 保持战绩页打开，切换账号或离开页面即停止。仅在 Apex 前台读取游戏窗口区域（含叠加层），自动模式约每 2 秒检测一次。F9 直接保存当前画面。截图本机共保留最近 100 张，每个账号保留 500 条记录。</p>
+    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · 保持战绩页打开，切换账号或离开页面即停止。平时每 3.5 秒用复用的 960px 缩略缓冲做低内存哨兵检查，检测到淘汰后切到 2 秒高频窗口抓全分辨率结算图。F9 可直接保存当前画面；截图本机保留最近 100 张，每账号保留 500 条记录。</p>
+    <AudioElimTriggerCard
+      onTrigger={(score, source) => setStatus(`命中全队阵亡音效声纹（${source} · 相似度 ${score}%）！已发出定向结算检查信号`)}
+    />
     {records.length > 0 && <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <strong>{reviewedOnly ? '已核对战绩' : '自动统计 · 含待核对数据'}</strong>
