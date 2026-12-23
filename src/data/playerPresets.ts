@@ -2,7 +2,7 @@ import builtInPlayers from '../../presets/players.json';
 import { buildKeybindPatchEntries, loadAllKeybindPresets } from './keybindPresets';
 import { VIDEO_PRESETS, VideoPresetId } from './videoPresets';
 
-export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板';
+export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板' | '卓威显示器 OSD';
 
 export interface ManualSettingItem {
   category: ManualSettingCategory;
@@ -65,6 +65,32 @@ export const M10S_DISPLAY_TIP = {
     'VRR / G-SYNC：开启（极少数场景若闪烁再关闭）',
   ],
 };
+
+export const ZOWIE_QQ_DISPLAY_TIP = {
+  title: 'Apex-QQ · ZOWIE XL2566K 画面参数参考',
+  note: '仅参考 · 不支持一键导入，需在卓威显示器 OSD 或 XL Setting to Share 中手动对照设置',
+  items: [
+    '显示器型号：ZOWIE XL2566K（360Hz）',
+    '模式：玩家2 (Gamer 2)',
+    'Black eQualizer (黑平衡)：20',
+    '色彩自然饱和度 (Color Vibrance)：11',
+    '低蓝光 (Low Blue Light)：0',
+    '色温 (Color Temperature)：标准',
+    'DyAc+：高',
+    '亮度：65',
+    '对比度：60',
+    '锐利度：7',
+    'AMA：关闭',
+    'NVIDIA 控制面板颜色：亮度 50%、灰度 1.0、颜色饱和度（数字振动）70%',
+    '2024-10 游戏画面：1728×1080（16:10 全屏 360Hz）、亮度 62%、FOV 110',
+  ],
+  sourceUrl: 'https://www.bilibili.com/video/BV1zvyTYMEFW',
+  verifiedDate: '2024-10-17',
+};
+
+export function isApexQqProfile(playerId?: string): boolean {
+  return playerId === 'apex_qq';
+}
 
 export function hasM10sMonitor(monitor?: string): boolean {
   return Boolean(monitor && /m10s/i.test(monitor));

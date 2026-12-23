@@ -305,7 +305,8 @@
     "peripherals": {
       "mousepad": "皓风琦 Nica (直播间同款贴片)",
       "resolution": "1920×1200 (16:10)",
-      "updatedAt": "2026-12-19"
+      "updatedAt": "2026-12-19",
+      "monitor": "ZOWIE XL2566K 360Hz (2024-10 视频)"
     },
     "history": [
       {
@@ -321,6 +322,13 @@
         "sourceUrl": "https://www.bilibili.com/video/BV1utbfzgEhV",
         "summary": "2025年7月21日直播录播（16分33秒，UP：我仍将一无所知），与当前 2026-12-19 记录分期留档；具体该期画面/灵敏度/键位数值请点击原视频对照。",
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+      },
+      {
+        "date": "2024-10-17",
+        "source": "B站视频 BV1zvyTYMEFW",
+        "sourceUrl": "https://www.bilibili.com/video/BV1zvyTYMEFW",
+        "summary": "显示器型号：ZOWIE XL2566K（360Hz），模式：玩家2 (Gamer 2)，Black eQualizer (黑平衡)：20，色彩自然饱和度 (Color Vibrance)：11，低蓝光 (Low Blue Light)：0，色温 (Color Temperature)：标准，DyAc+：高，亮度：65，对比度：60，锐利度：7，AMA：关闭，NVIDIA 控制面板颜色：亮度 50%、灰度 1.0、颜色饱和度（数字振动）70%，2024-10 游戏画面：1728×1080（16:10 全屏 360Hz）、亮度 62%、FOV 110。视频期灵敏度 2.45 / ADS 1.1。",
+        "note": "滚轮上前进、滚轮下跳跃、C 长按蹲、X 备用互动、I 副背包、鼠标侧键4近战、侧键5检视、F1 表情轮盘。解绑切换武器、求生物品及 4 往下治疗快捷。"
       }
     ],
     "autoApply": {
@@ -363,6 +371,72 @@
         "label": "分辨率",
         "value": "1920×1200 (16:10)",
         "pathHint": "设置 → 视频 → 分辨率"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "显示器型号",
+        "value": "ZOWIE XL2566K（360Hz）",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "模式",
+        "value": "玩家2 (Gamer 2)",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "Black eQualizer (黑平衡)",
+        "value": "20",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "色彩自然饱和度 (Color Vibrance)",
+        "value": "11",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "低蓝光 (Low Blue Light)",
+        "value": "0",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "色温 (Color Temperature)",
+        "value": "标准",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "DyAc+",
+        "value": "高",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "亮度",
+        "value": "65",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "对比度",
+        "value": "60",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "锐利度",
+        "value": "7",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "AMA",
+        "value": "关闭",
+        "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
       }
     ],
     "honors": {

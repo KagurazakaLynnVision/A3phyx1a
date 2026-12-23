@@ -1,3 +1,4 @@
+import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -842,6 +843,7 @@ export function ProDatabasePage({
                   </div>
                 )}
 
+                <QqDisplayTip playerId={p.id} />
                 {hasM10sMonitor(p.peripherals?.monitor) && (
                   <div
                     className="mt-3 rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed"

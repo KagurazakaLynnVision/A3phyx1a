@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Archive,
   RotateCcw,
@@ -36,6 +36,70 @@ const SECTIONS: KeybindSection[] = [
   '武器与技能 (WEAPONS & ABILITIES)',
   '沟通 (COMMUNICATION)',
 ];
+
+function isSafeKeybindImage(path?: string): path is string {
+  return typeof path === 'string' && /^keybinds\/[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg)$/.test(path);
+}
+
+function KeybindReference({ preset, path }: { preset: KeybindPresetProfile; path: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [fitWidth, setFitWidth] = useState(true);
+  const src = `${import.meta.env.BASE_URL}${path}`;
+  const caption = preset.referenceImageCaption || `${preset.name} 游戏内键位`;
+  const source = preset.sourceUrl && /^https?:\/\//i.test(preset.sourceUrl) ? (
+    <a href={preset.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+      {preset.sourceLabel} <ExternalLink className="h-3 w-3" />
+    </a>
+  ) : preset.sourceLabel;
+  const open = () => {
+    setFitWidth(true);
+    dialog.current?.showModal();
+  };
+
+  return (
+    <section className="gemini-surface rounded-3xl p-5 text-xs">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>游戏内原图对照长图</h2>
+          <p className="my-1" style={{ color: 'var(--text-secondary)' }}>{caption}</p>
+          <div style={{ color: 'var(--accent-text)' }}>{source}</div>
+        </div>
+        <button type="button" onClick={open} className="rounded-full px-4 py-2 font-medium"
+          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+          放大查看完整长图
+        </button>
+      </div>
+      <div className="max-h-[420px] overflow-y-auto rounded-2xl border" style={{ borderColor: 'var(--border-subtle)' }}>
+        <button type="button" className="block w-full cursor-zoom-in" onClick={open} aria-label="放大键位原图">
+          <img src={src} alt={caption} className="w-full h-auto block" />
+        </button>
+      </div>
+      <dialog
+        ref={dialog}
+        aria-label="游戏内键位完整长图"
+        className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-black/90 open:flex open:flex-col"
+      >
+        <div className="flex flex-wrap items-center justify-end gap-3 bg-black/80 px-5 py-3">
+          <div className="mr-auto">{source}</div>
+          <button type="button" className="rounded-full bg-white/15 px-4 py-2" onClick={() => setFitWidth((fit) => !fit)}>
+            {fitWidth ? '原始比例' : '适应宽度'}
+          </button>
+          <button type="button" className="rounded-full bg-white/15 px-4 py-2" onClick={() => dialog.current?.close()}>
+            关闭
+          </button>
+        </div>
+        <div
+          className="flex-1 overflow-auto overscroll-contain p-5"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) dialog.current?.close();
+          }}
+        >
+          <img src={src} alt={caption} className={fitWidth ? 'block h-auto w-full' : 'mx-auto block h-auto w-auto max-w-none'} />
+        </div>
+      </dialog>
+    </section>
+  );
+}
 
 function KeyCap({ label, highlight = false }: { label: string; highlight?: boolean }) {
   if (!label) {
@@ -165,6 +229,10 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         mouseSettings: Array.isArray(parsed.mouseSettings) ? parsed.mouseSettings : [],
         keybinds: parsed.keybinds,
         audioReference: parsed.audioReference,
+        ...(isSafeKeybindImage(parsed.referenceImage) && {
+          referenceImage: parsed.referenceImage,
+          referenceImageCaption: typeof parsed.referenceImageCaption === 'string' ? parsed.referenceImageCaption : undefined,
+        }),
       };
       const nextCustom = [nextProfile, ...loadCustomKeybindPresets().filter((x) => x.id !== nextProfile.id)];
       saveCustomKeybindPresets(nextCustom);
@@ -452,6 +520,10 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
           </div>
         </div>
       </div>
+
+      {isSafeKeybindImage(activePreset.referenceImage) && (
+        <KeybindReference key={activePreset.id} preset={activePreset} path={activePreset.referenceImage} />
+      )}
 
       {/* In-game exact order tables */}
       <div className="space-y-4">

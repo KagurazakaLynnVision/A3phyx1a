@@ -1,3 +1,4 @@
+import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -734,6 +735,7 @@ export function PlayerDetailModal({
                           </div>
                         )}
 
+                        <QqDisplayTip playerId={isDyn ? target.profile.id : target.entry.id} />
                         {hasM10sMonitor(periph?.monitor) && (
                           <div
                             className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"

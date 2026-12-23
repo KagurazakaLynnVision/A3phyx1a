@@ -45,6 +45,8 @@ export interface KeybindPresetProfile {
   note?: string;
   mouseSettings: KeybindMouseSetting[];
   keybinds: KeybindItem[];
+  referenceImage?: string;
+  referenceImageCaption?: string;
   audioReference?: KeybindAudioItem[];
 }
 
@@ -180,6 +182,8 @@ const YUKAF_KEYBINDS: KeybindItem[] = [
 export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
   {
     id: 'noname',
+    referenceImage: 'keybinds/noname_202609.webp',
+    referenceImageCaption: '无名游戏内键位原图拼接长图（BV1Ch4B6SEA2 · 720P 逐帧去重 · 对照手调）',
     name: '无名 · iHateTheWorld',
     tag: '完整逐帧核对',
     sourceLabel: 'B站 BV1Ch4B6SEA2 · 720P',
@@ -245,6 +249,64 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
     verifiedNote: '标题明确记录独特手型习惯：大拇指按 Shift、小拇指按 Tab；其余完整键位暂未逐帧整理，请点击原视频查看。为避免误覆盖你的按键，本条仅供浏览参考，不直接写入 settings.cfg。',
     mouseSettings: [],
     keybinds: [],
+  },
+  {
+    id: 'apex_qq_2410',
+    name: 'Apex-QQ（2410版 · 实拍长图）',
+    region: 'APAC-S',
+    updatedAt: '2024-10-17',
+    verifiedDate: '2024-10-17',
+    tag: 'B站视频实拍',
+    sourceLabel: 'B站 BV1zvyTYMEFW · 720P 逐帧核对',
+    sourceUrl: 'https://www.bilibili.com/video/BV1zvyTYMEFW',
+    referenceImage: 'keybinds/apex_qq_202410.webp',
+    referenceImageCaption: 'Apex-QQ 游戏内键位原图拼接长图（BV1zvyTYMEFW · 含未注入项直观对照）',
+    note: '高亮项为 QQ 标志性改键（C 长按蹲 / I 副背包 / 鼠标侧键4近战 / 鼠标侧键5检视 / F1 表情轮盘 / 解绑切换武器与求生物品及 4 往下治疗快捷）。2026-12 直播间已改 800 DPI / 1.3。',
+    mouseSettings: [
+      { labelEn: 'Mouse Sensitivity', labelCn: '鼠标灵敏度', value: '2.45', note: '2024-10 视频期值；2026-12-19 直播间最新为 800 DPI / 1.3 / ADS 1.1' },
+      { labelEn: 'ADS Mouse Sensitivity Multiplier', labelCn: '开镜灵敏度倍率', value: '1.1', note: '每个光学变焦等级自定义 ADS：关闭' },
+      { labelEn: 'Mouse Acceleration', labelCn: '鼠标加速', value: 'Off' },
+      { labelEn: 'Mouse Invert', labelCn: '鼠标反转', value: 'Off' },
+      { labelEn: 'Clamp Mouse Cursor to Game Window', labelCn: '锁定光标到游戏窗口', value: 'Off' },
+      { labelEn: 'Lighting Effects', labelCn: '外设灯光联动', value: 'Off' },
+    ],
+    keybinds: [
+      { id: 'forward', section: '移动 (MOVEMENT)', labelEn: 'Move Forward', labelCn: '前进', key1: 'W', key2: '滚轮上', cfgCommand: '+forward', cfgKey1: 'w', cfgKey2: 'MWHEELUP', highlight: true },
+      { id: 'backward', section: '移动 (MOVEMENT)', labelEn: 'Move Back', labelCn: '后退', key1: 'S', cfgCommand: '+backward', cfgKey1: 's' },
+      { id: 'moveleft', section: '移动 (MOVEMENT)', labelEn: 'Move Left', labelCn: '左移', key1: 'A', cfgCommand: '+moveleft', cfgKey1: 'a' },
+      { id: 'moveright', section: '移动 (MOVEMENT)', labelEn: 'Move Right', labelCn: '右移', key1: 'D', cfgCommand: '+moveright', cfgKey1: 'd' },
+      { id: 'speed', section: '移动 (MOVEMENT)', labelEn: 'Sprint / Toggle Zoom', labelCn: '疾跑 / 切换倍镜', key1: 'LSHIFT', cfgCommand: '+speed', cfgKey1: 'LSHIFT' },
+      { id: 'jump', section: '移动 (MOVEMENT)', labelEn: 'Jump', labelCn: '跳跃', key1: 'SPACE', key2: '滚轮下', cfgCommand: '+jump', cfgKey1: 'SPACE', cfgKey2: 'MWHEELDOWN', highlight: true },
+      { id: 'toggle_duck', section: '移动 (MOVEMENT)', labelEn: 'Crouch (Toggle)', labelCn: '蹲（切换）', key1: '' },
+      { id: 'duck', section: '移动 (MOVEMENT)', labelEn: 'Crouch (Hold)', labelCn: '蹲（长按）', key1: 'LCTRL', key2: 'C', cfgCommand: '+duck', cfgKey1: 'LCTRL', cfgKey2: 'c', highlight: true },
+      { id: 'offhand1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Tactical Ability', labelCn: '战术技能 (Q)', key1: 'Q', cfgCommand: '+offhand1', cfgKey1: 'q' },
+      { id: 'offhand4', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Ultimate Ability', labelCn: '终极技能 (大招)', key1: 'Z', cfgCommand: '+offhand4', cfgKey1: 'z' },
+      { id: 'use', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Interact / Pickup', labelCn: '互动 / 拾取', key1: 'E', cfgCommand: '+use; +use_long', cfgKey1: 'e' },
+      { id: 'use_alt', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Alternate Interact', labelCn: '备用互动', key1: 'X', cfgCommand: '+use_alt', cfgKey1: 'x', highlight: true },
+      { id: 'inventory', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inventory (Toggle)', labelCn: '背包（切换）', key1: 'TAB', key2: 'I', cfgCommand: 'toggle_inventory', cfgKey1: 'TAB', cfgKey2: 'i', highlight: true },
+      { id: 'map', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Map (Toggle)', labelCn: '地图（切换）', key1: 'M', cfgCommand: 'toggle_map', cfgKey1: 'm' },
+      { id: 'attack', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Attack', labelCn: '开火', key1: '鼠标左键', cfgCommand: '+attack', cfgKey1: 'MOUSE1' },
+      { id: 'firemode', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Toggle Fire Mode', labelCn: '切换开火模式', key1: 'B', cfgCommand: '+scriptCommand3', cfgKey1: 'b' },
+      { id: 'zoom_toggle', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Aim Down Sight (Toggle)', labelCn: '开镜（切换）', key1: '' },
+      { id: 'zoom', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Aim Down Sight (Hold)', labelCn: '开镜（长按）', key1: '鼠标右键', cfgCommand: '+zoom', cfgKey1: 'MOUSE2' },
+      { id: 'melee', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Melee', labelCn: '近战', key1: 'MOUSE4', cfgCommand: '+melee', cfgKey1: 'MOUSE4', highlight: true },
+      { id: 'reload', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Reload', labelCn: '换弹', key1: 'R', cfgCommand: '+reload', cfgKey1: 'r' },
+      { id: 'cycle_weapon', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Cycle Weapon', labelCn: '循环切换武器', key1: '', note: '视频中明确解除绑定' },
+      { id: 'weapon1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 1', labelCn: '武器 1', key1: '1', cfgCommand: 'weaponSelectPrimary0', cfgKey1: '1' },
+      { id: 'weapon2', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 2', labelCn: '武器 2', key1: '2', cfgCommand: 'weaponSelectPrimary1', cfgKey1: '2' },
+      { id: 'holster', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Holster Weapons', labelCn: '收枪', key1: '3', cfgCommand: 'weaponSelectPrimary2', cfgKey1: '3' },
+      { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: 'G', cfgCommand: '+strafe', cfgKey1: 'g' },
+      { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: '', note: '视频中明确解除绑定' },
+      { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: '4', cfgCommand: '+scriptCommand4', cfgKey1: '4' },
+      { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '', note: '4 往下治疗快捷全部解除绑定' },
+      { id: 'medkit', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Med Kit', labelCn: '大血 (医疗箱)', key1: '' },
+      { id: 'shield_cell', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Cell', labelCn: '小电 (护盾电池)', key1: '' },
+      { id: 'shield_battery', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Shield Battery', labelCn: '大电 (护盾充电器)', key1: '' },
+      { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: '' },
+      { id: 'utility', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Character Utility Action', labelCn: '角色额外功能', key1: 'H', cfgCommand: '+scriptCommand5', cfgKey1: 'h' },
+      { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'MOUSE5', cfgCommand: 'weapon_inspect', cfgKey1: 'MOUSE5', highlight: true },
+      { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: 'F1', cfgCommand: '+scriptCommand7', cfgKey1: 'F1', highlight: true },
+    ],
   },
   {
     id: 'apex_qq_2507',
