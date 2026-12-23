@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
-import { encounters, parseSummary, type SummaryRecord } from '../lib/summary';
+import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
 
-type Event = { ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
-const stop = () => invoke('stop_summary').catch(() => {});
-const field = 'rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
+type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
+const stop = () => invoke('stop_summary');
+const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
 
 export function SummaryMonitor({account, history, attach}: {
@@ -15,6 +15,15 @@ export function SummaryMonitor({account, history, attach}: {
   const [records, setRecords] = useState<SummaryRecord[]>(() => {
     try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
   });
+  const [stopping,setStopping] = useState(false);
+  const [removed,setRemoved] = useState<SummaryRecord>();
+  const [reviewedOnly,setReviewedOnly] = useState(false);
+  const [pendingOnly,setPendingOnly] = useState(false);
+  const [limit,setLimit] = useState(10);
+  const [slot,setSlot] = useState(() => {
+    const n=localStorage.getItem(key+':slot');
+    return n==='0' ? 0 : n==='2' ? 2 : 1;
+  });
   const [active, setActive] = useState(false);
   const [automatic, setAutomatic] = useState(true);
   const [status, setStatus] = useState('');
@@ -23,7 +32,7 @@ export function SummaryMonitor({account, history, attach}: {
   const running = useRef(false);
   useEffect(() => () => {
     generation.current++;
-    if (running.current) void stop();
+    if (running.current) void stop().catch(() => {});
   }, []);
   useEffect(() => {
     try { localStorage.setItem(key, JSON.stringify(records)); }
@@ -31,14 +40,20 @@ export function SummaryMonitor({account, history, attach}: {
   }, [key, records]);
 
   async function toggle() {
-    const id = ++generation.current;
     if (running.current) {
-      await stop();
-      running.current = false;
-      setActive(false);
-      setStatus('已停止');
+      setStopping(true);
+      try {
+        await stop();
+        generation.current++;
+        running.current = false;
+        setActive(false);
+        setStatus('已停止');
+      } catch (err) {
+        setStatus('停止失败，请重试或退出软件。' + String(err));
+      } finally { setStopping(false); }
       return;
     }
+    const id = ++generation.current;
     running.current = true;
     setActive(true);
     setStatus('正在启动 Windows OCR…');
@@ -52,9 +67,15 @@ export function SummaryMonitor({account, history, attach}: {
       } else if (e.error) setStatus(e.error);
       else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍' : '自动识别中 · F9 已被占用');
       else if (e.path) {
-        const rec = { ...parseSummary(e.lines ?? []), path:e.path, time:Date.now(), manual:!!e.manual, confirmed:false };
+        const parsed = parseSummary(e.lines ?? []);
+        const cards = recognizeCards(e.boxes ?? [], e.retry ?? []);
+        if (cards.length === 3) parsed.stats=cards.map(c=>c.combat);
+        const rec = { ...parsed, cards, slot, summary:!!e.summary, path:e.path, time:Date.now(), manual:!!e.manual, confirmed:false };
         setRecords(old => [rec, ...old].slice(0, 500));
-        setStatus('已保存结算图，请检查编号和名次');
+        const mine=cards[slot];
+        const note=[rec.rank ? `第 ${rec.rank} 名` : '', mine?.combat ? `${mine.combat.split('/')[0]} 击杀` : '',
+          mine?.damage ? `${mine.damage} 伤害` : ''].filter(Boolean).join('，');
+        setStatus(`已保存截图。${note || '数据待核对'}。可稍后核对。`);
       }
     };
     try { await invoke('start_summary', {automatic, events}); }
@@ -63,33 +84,72 @@ export function SummaryMonitor({account, history, attach}: {
   function update(r:SummaryRecord, patch:Partial<SummaryRecord>) {
     setRecords(old => old.map(v => v.path === r.path ? {...v, ...patch} : v));
   }
+  function editCard(r:SummaryRecord, patch:Partial<Card>) {
+    const cards=Array.from({length:3}, (_,i) => r.cards?.[i] ?? {combat:'',damage:'',survival:''});
+    const index=r.slot ?? 1;
+    cards[index]={...cards[index],...patch};
+    update(r,{cards, ...(r.cards?.length && r.stats.length===3 ? {stats:cards.map(c=>c.combat)} : {})});
+  }
   const counts = encounters(records);
-  return <section className="gemini-surface space-y-3 rounded-3xl p-4 text-xs">
+  const totals=summarize(reviewedOnly ? records.filter(r=>r.confirmed) : records);
+  const pending=records.filter(r=>!r.confirmed);
+  const shown=pendingOnly ? pending : records;
+  const avg=(n:number,d:number)=>d ? (n/d).toFixed(1) : '—';
+  const slotOptions=<><option value={0}>左侧</option><option value={1}>中间</option><option value={2}>右侧</option></>;
+  return <section className="gemini-surface space-y-3 rounded-3xl p-4 text-sm">
     <div className="flex flex-wrap items-center gap-3">
-      <strong className="text-sm">结算页识别</strong>
+      <strong className="text-base">结算页识别</strong>
       <label className="flex items-center gap-2"><input type="checkbox" checked={automatic} disabled={active}
         onChange={e => setAutomatic(e.target.checked)}/>自动检测</label>
-      <button className={action} disabled={!account || !isTauri() || !navigator.userAgent.includes('Windows')} onClick={toggle}>
-        {active ? '停止识别' : automatic ? '开启识别与 F9' : '仅启用 F9'}
+      <label>我的卡片 <select disabled={active} className={field} value={slot} onChange={e=>{
+        setSlot(Number(e.target.value));localStorage.setItem(key+':slot',e.target.value);
+      }}>{slotOptions}</select></label>
+      <button className={action} disabled={stopping || !account || !isTauri() || !navigator.userAgent.includes('Windows')} onClick={toggle}>
+        {stopping ? '正在停止…' : active ? '停止识别' : automatic ? '开启识别与 F9' : '仅启用 F9'}
       </button>
-      <span role="status">{status}</span>
+      {active && <strong className="text-[var(--accent-text)]">{automatic ? '自动检测已开启' : '手动抓拍模式'}</strong>}
+      <span role="status" aria-live="polite" aria-atomic="true">{status}</span>
     </div>
     <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · 保持战绩页打开，切换账号或离开页面即停止。仅在 Apex 前台读取游戏窗口区域（含叠加层），自动模式约每 2 秒检测一次。F9 直接保存当前画面。截图本机共保留最近 100 张，每个账号保留 500 条记录。</p>
+    {records.length > 0 && <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <strong>{reviewedOnly ? '已核对战绩' : '自动统计 · 含待核对数据'}</strong>
+        <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={reviewedOnly}
+          onChange={e=>setReviewedOnly(e.target.checked)}/>只统计已核对记录</label>
+      </div>
+      <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {[
+          ['记录局数',totals.games,'相同完整编号只算一次'],
+          ['胜率',totals.ranked ? avg(totals.wins*100,totals.ranked)+'%' : '—',totals.ranked+' 局中获胜 '+totals.wins+' 局'],
+          ['场均击杀',avg(totals.kills,totals.combatSamples),totals.combatSamples+' 局 · 共 '+totals.kills+' 击杀'],
+          ['场均伤害',avg(totals.damage,totals.damageSamples),totals.damageSamples+' 局 · 共 '+totals.damage+' 伤害'],
+        ].map(([label,value,note])=><div key={label} className="rounded-2xl bg-[var(--bg-card-subtle)] p-3">
+          <dt>{label}</dt><dd className="my-1 text-2xl font-semibold tabular-nums">{value}</dd>
+          <dd className="text-xs text-[var(--text-secondary)]">{note}</dd>
+        </div>)}
+      </dl>
+      <p>按抓拍时所选卡片统计，缺失数值不计入均值。未识别为结算页的手动截图需要先核对。</p>
+      <label className="flex min-h-10 items-center gap-2"><input type="checkbox" checked={pendingOnly} onChange={e=>{setPendingOnly(e.target.checked);setLimit(10);}}/>只看待核对记录（{pending.length}）</label>
+    </>}
+    {removed && <div className="flex items-center gap-2" role="status">已移除一条记录，截图仍保留。
+      <button className={action} onClick={()=>{
+        setRecords(old=>[removed,...old].sort((a,b)=>b.time-a.time).slice(0,500));setRemoved(undefined);
+      }}>撤销移除</button></div>}
     {records.length > 0 && <p className="text-[var(--text-muted)]">队友卡片下的长编号用于统计相遇次数。对局编号完整时，同一局的同一队友只计一次。对局编号被截断时请留空，并移除重复截图记录。</p>}
     {counts.length > 0 && <details><summary className="cursor-pointer">已核对的队友编号 · {counts.length} 个</summary>
       <div className="mt-2 flex flex-wrap gap-3">{counts.map(([id,n]) => <span key={id} className="font-mono">{id} × {n}</span>)}</div>
     </details>}
-    {records.length > 0 && <div className="max-h-96 space-y-3 overflow-auto">
-      {records.map(r => <article key={r.path} className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+    {records.length > 0 && <div className="space-y-3">
+      {shown.slice(0,limit).map(r => <article key={r.path} className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
         <div className="flex flex-wrap items-center gap-3">
           <span>{new Date(r.time).toLocaleString()} · {r.manual ? 'F9' : '自动'} · {r.confirmed ? '已核对' : '待核对'}</span>
-          {r.stats.length > 0 && <span>击杀 / 助攻 / 击倒　{r.stats.join(' · ')}</span>}
+          {r.stats.length > 0 && <span>击杀 / 助攻 / 击倒（识别到 {r.stats.length} 组）　{r.stats.join(' · ')}</span>}
           <button className={action} onClick={async () => {
             if (preview?.path === r.path) return setPreview(undefined);
             try { setPreview({path:r.path,url:await bridge.getMatchScreenshot(r.path)}); }
             catch (err) { setStatus(String(err)); }
           }}>{preview?.path === r.path ? '收起' : '核对截图'}</button>
-          <button onClick={() => setRecords(old => old.filter(v => v.path !== r.path))}>移除记录（保留截图）</button>
+          <button className={field} onClick={() => {setRemoved(r);setRecords(old => old.filter(v => v.path !== r.path));}}>移除记录</button>
         </div>
         {preview?.path === r.path && <div className="space-y-2">
           <img src={preview.url} alt="本机结算图" className="w-full rounded-xl"/>
@@ -108,9 +168,21 @@ export function SummaryMonitor({account, history, attach}: {
           if (new Set(ids).size !== ids.length) return setStatus('两个队友编号重复，请核对');
           update(r,{confirmed:true, ids});
         }}>
+          <fieldset className="flex w-full flex-wrap items-center gap-3">
+            <legend className="mb-2 font-semibold">个人战绩</legend>
+            <label>卡片 <select className={field} disabled={r.confirmed} value={r.slot ?? 1}
+              onChange={e=>update(r,{slot:Number(e.target.value)})}>{slotOptions}</select></label>
+            <label>击杀 / 助攻 / 击倒 <input className={field+' w-28'} readOnly={r.confirmed} placeholder="如 4/2/4"
+              pattern="[0-9]{1,2}/[0-9]{1,2}/[0-9]{1,2}" value={r.cards?.[r.slot ?? 1]?.combat ?? ''}
+              onChange={e=>editCard(r,{combat:e.target.value})}/></label>
+            <label>伤害 <input className={field+' w-24'} readOnly={r.confirmed} inputMode="numeric" pattern="[0-9]{1,5}"
+              value={r.cards?.[r.slot ?? 1]?.damage ?? ''} onChange={e=>editCard(r,{damage:e.target.value})}/></label>
+            <label>存活 <input className={field+' w-24'} readOnly={r.confirmed} placeholder="分:秒" pattern="[0-9]{1,2}:[0-5][0-9]"
+              value={r.cards?.[r.slot ?? 1]?.survival ?? ''} onChange={e=>editCard(r,{survival:e.target.value})}/></label>
+          </fieldset>
           <label>排名 <input className={field+' w-16'} type="number" min="1" max="20" readOnly={r.confirmed} value={r.rank} onChange={e => update(r,{rank:e.target.value})}/></label>
           <input aria-label="可选对局编号" placeholder="完整对局编号（可选）" className={field+' w-60 font-mono'}
-            value={r.matchCode ?? ''} readOnly={r.confirmed} pattern="[a-fA-F0-9]{8}:[0-9]+:[0-9]+:[0-9]+"
+            value={r.matchCode ?? ''} readOnly={r.confirmed} pattern={matchCodePattern}
             onChange={e=>update(r,{matchCode:e.target.value.trim()})}/>
           {[0,1].map(i => <input key={i} aria-label={'队友 ID '+(i+1)} placeholder={'队友 ID '+(i+1)} className={field+' w-48 font-mono'}
             readOnly={r.confirmed} pattern="[0-9]{15,22}" inputMode="numeric" value={r.ids[i] ?? ''} onChange={e => {
@@ -119,6 +191,7 @@ export function SummaryMonitor({account, history, attach}: {
           <button className={action}>{r.confirmed ? '重新核对' : '确认并按编号归并'}</button>
         </form>
       </article>)}
+      {shown.length>limit && <button className={action} onClick={()=>setLimit(n=>n+10)}>查看更多（剩余 {shown.length-limit} 条）</button>}
     </div>}
   </section>;
 }

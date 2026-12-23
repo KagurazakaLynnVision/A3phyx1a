@@ -45,8 +45,17 @@ public static class SummaryWindow {
       $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
       $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
       $text = $result.Text -replace '\s',''
-      $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
-      return @{summary=$summary;lines=@($result.Lines | ForEach-Object { $_.Text })}
+      $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      $boxes = @()
+      if ($summary -or $manual) {
+        $boxes = @($result.Lines | ForEach-Object {
+          if ($_.Words[0]) {
+            $rect = $_.Words[0].BoundingRect
+            @{text=$_.Text; x=($rect.X / $bmp.Width); y=($rect.Y / $bmp.Height)}
+          }
+        })
+      }
+      return @{summary=$summary;boxes=$boxes;lines=@($result.Lines | ForEach-Object { $_.Text })}
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
@@ -63,7 +72,7 @@ public static class SummaryWindow {
       $graphics.Clear([Drawing.Color]::White)
       $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,35)
       $ocr = Read-Summary $bmp $stream
-      if (!$ocr.summary) { throw 'Synthetic summary not detected' }
+      if (!$ocr.summary -or $ocr.boxes.Count -lt 2) { throw 'Synthetic summary not detected' }
       Write-Output 'SUMMARY_TEST_OK'
       return
     } finally {
@@ -106,10 +115,23 @@ public static class SummaryWindow {
       if (!$manual -and !$summary) { continue }
       $now = [datetime]::UtcNow
       $repeat = ($now-$last).TotalSeconds -lt 45
-      $last = $now
+      if ($summary) { $last = $now }
       if (!$manual -and $repeat) { continue }
-      $lines = $ocr.lines
-      Send-Result @{lines=$lines;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary}
+      # A second pass uses the same frame, never the desktop after the game loses focus.
+      $retry = @()
+      if ($summary -and $bmp.Width -ne 1280) {
+        $small = $tempStream = $null
+        try {
+          $small = [Drawing.Bitmap]::new($bmp,1280,[int](1280*$bmp.Height/$bmp.Width))
+          $tempStream = [IO.MemoryStream]::new()
+          $retry = (Read-Summary $small $tempStream).boxes
+        } catch { $retry = @() }
+        finally {
+          if ($small) { $small.Dispose() }
+          if ($tempStream) { $tempStream.Dispose() }
+        }
+      }
+      Send-Result @{lines=$ocr.lines;boxes=$ocr.boxes;retry=$retry;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary}
     } finally {
       $stream.Dispose()
       $graphics.Dispose()

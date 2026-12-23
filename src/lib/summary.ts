@@ -1,3 +1,7 @@
+// The eight hexadecimal digits can appear first or last. Reject partial footers.
+export const matchCodePattern = '[a-fA-F0-9]{8}:[0-9]+:[0-9]+:[0-9]+|[0-9]+:[0-9]+:[0-9]+:[a-fA-F0-9]{8}';
+const fullCode = new RegExp('^(?:' + matchCodePattern + ')$');
+
 export function parseSummary(lines: string[]) {
   // IDs are opaque strings. Even 64-bit IDs lose precision as JS numbers.
   const ids = new Set<string>();
@@ -8,15 +12,18 @@ export function parseSummary(lines: string[]) {
     }
   }
   const raw = lines.join('\n');
-  const rank = raw.match(/(?:SQUAD\s*PLACED|小[队隊]排名)\s*#?\s*(20|1\d|[1-9])\b/i)?.[1]
+  const champions = lines.some(line => /^(?:champions|冠军|冠軍)$/i.test(line.replace(/\s/g, '')))
+    && /damage dealt|survival time|造成伤害|生存时间|生存時間/i.test(raw);
+  const rank = champions ? '1' : raw.match(/(?:SQUAD\s*PLACED|小[队隊]排名)\s*#?\s*(20|1\d|[1-9])\b/i)?.[1]
     ?? raw.match(/#\s*(20|1\d|[1-9])\b/)?.[1] ?? '';
   const stats = Array.from(raw.matchAll(/\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})\b/g), m => m.slice(1).join('/'));
   // A clipped footer or a card ID must never identify an entire match.
-  const matchCode = raw.match(/(?:^|\s)([a-f\d]{8}:\d+:\d+:\d+)(?=\s|$)/im)?.[1]?.toLowerCase() ?? '';
+  const matchCode = raw.replace(/[ \t]*[:：][ \t]*/g, ':').split(/\s+/).find(s => fullCode.test(s))?.toLowerCase() ?? '';
   return { matchCode, ids: [...ids].slice(0,2), rank, stats: stats.slice(0,3) };
 }
 
 export type SummaryRecord = ReturnType<typeof parseSummary> & {
+  cards?: Card[]; slot?: number; summary?: boolean;
   path: string; time: number; confirmed: boolean; manual: boolean;
 };
 
@@ -33,4 +40,65 @@ export function encounters(records: SummaryRecord[]) {
     }
   }
   return [...counts].sort((a,b) => b[1] - a[1]);
+}
+
+export type TextBox = {text:string; x:number; y:number};
+export type Card = {combat:string; damage:string; survival:string};
+
+function cardStats(boxes: TextBox[]) {
+  // Use position, not recognition order. A numeric player name is not damage.
+  const lines = boxes.map(b => ({...b, text:b.text.replace(/\s/g,'').replace(/：/g,':')}));
+  const anchors = lines.filter(b => /^\d{1,2}\/\d{1,2}\/\d{1,2}\/?$/.test(b.text)
+    && b.y > 0.2 && b.y < 0.7).sort((a,b)=>a.x-b.x);
+  if (anchors.length !== 3 || anchors[1].x-anchors[0].x < 0.14 ||
+      anchors[2].x-anchors[1].x < 0.14 || anchors.some(a=>Math.abs(a.y-anchors[1].y)>0.055)) return [];
+  return anchors.map(a => {
+    const column = lines.filter(b=> Math.abs(a.x-b.x)<0.048 && b.y>a.y && b.y-a.y<0.16)
+      .sort((l,r)=>l.y-r.y);
+    const label = column.find(b=>/^(damagedealt|造成伤害|造成傷害|伤害|傷害)$/i.test(b.text) && b.y-a.y<0.065);
+    const damage = label && column.find(b=>b.y>label.y && b.y-label.y<0.039 &&
+      /^(?:\d{1,5}|\d{1,2}[,，]\d{3})$/.test(b.text));
+    const survival = column.find(b=>/^\d{1,2}:[0-5]\d$/.test(b.text));
+    return {combat:a.text.replace(/\/$/,''), damage:damage?.text.replace(/[,，]/g,'') ?? '',survival:survival?.text ?? ''};
+  });
+}
+
+export function recognizeCards(boxes:TextBox[], retry:TextBox[] = []):Card[] {
+  const first = cardStats(boxes);
+  const second = cardStats(retry);
+  if (!first.length) return second;
+  return first.map((card,i)=>{
+    const alt=second[i];
+    if (!alt || alt.combat!==card.combat) return card;
+    return {...card,damage:card.damage || alt.damage,survival:card.survival || alt.survival};
+  });
+}
+
+export function summarize(records:SummaryRecord[]) {
+  const seen=new Set<string>();
+  let ranked=0, wins=0, kills=0, damage=0, combatSamples=0, damageSamples=0, games=0;
+  // Prefer the reviewed copy when the same match was captured more than once.
+  const sorted=[...records].sort((a,b)=>Number(!!b.confirmed)-Number(!!a.confirmed));
+  for (const r of sorted) {
+    if (!r.confirmed && !r.summary) continue;
+    const code=r.matchCode?.toLowerCase();
+    if (code && seen.has(code)) continue;
+    if (code) seen.add(code);
+    games++;
+    if (/^(?:[1-9]|1\d|20)$/.test(r.rank)) {
+      ranked++;
+      if (r.rank==='1') wins++;
+    }
+    const card=r.cards?.[r.slot ?? 1];
+    if (!card) continue;
+    if (/^\d{1,2}\/\d{1,2}\/\d{1,2}$/.test(card.combat)) {
+      kills+=Number(card.combat.split('/')[0]);
+      combatSamples++;
+    }
+    if (/^\d{1,5}$/.test(card.damage)) {
+      damage+=Number(card.damage);
+      damageSamples++;
+    }
+  }
+  return {games, wins, ranked, kills, damage, combatSamples, damageSamples};
 }
