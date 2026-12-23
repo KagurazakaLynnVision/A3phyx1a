@@ -2227,10 +2227,15 @@
     "region": "NA",
     "sourceLabel": "B站双语搬运 BV14jkHzFESh (2026-12-04) / YouTube",
     "sourceUrl": "https://www.bilibili.com/video/BV14jkHzFESh",
-    "verifiedDate": "2026-12-04",
+    "verifiedDate": "2026-12-23",
     "links": {
       "youtube": "https://www.youtube.com/watch?v=FAZgdBDUQ44",
-      "algs": "https://apexlegendsstatus.com/algs/"
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "twitter": "https://x.com/sacredx3"
+    },
+    "peripherals": {
+      "monitor": "ZOWIE XQ2566X（开启 DyAc 3 · BR 色彩滤镜）",
+      "updatedAt": "2026-12-23"
     },
     "autoApply": {
       "videoPresetId": "",
@@ -2253,9 +2258,22 @@
         "label": "灵敏度 / ALC",
         "value": "完整灵敏度/ALC 与实战演示见双语视频（12分01秒）与 YouTube 原片",
         "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "卓威显示器 OSD",
+        "label": "ZOWIE XQ2566X 显示器设置",
+        "value": "开启 DyAc 3 + BR 色彩滤镜（具体亮度/黑平衡等 OSD 数值暂未公开）",
+        "pathHint": "显示器 OSD 菜单"
       }
     ],
     "history": [
+      {
+        "date": "2026-12-23",
+        "source": "X (@sacredx3) 显示器外设更新",
+        "sourceUrl": "https://x.com/sacredx3",
+        "summary": "更换为 ZOWIE XQ2566X，开启 DyAc 3 与 BR 色彩滤镜（排位拉枪跟枪更顺滑、更容易发现暗处敌人）。",
+        "note": "暂未公开具体 OSD 数值"
+      },
       {
         "date": "2026-12-04",
         "source": "2026年第一手柄玩家Sacred完整设置 (BV14jkHzFESh)",
