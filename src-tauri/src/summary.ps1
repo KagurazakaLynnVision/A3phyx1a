@@ -16,6 +16,10 @@ public static class SummaryWindow {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h,int id,uint flags,uint key);
   [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr h,int id);
+  [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr h);
+  [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr h, IntPtr hdc);
+  [DllImport("gdi32.dll")] public static extern int SetStretchBltMode(IntPtr hdc, int mode);
+  [DllImport("gdi32.dll")] public static extern bool StretchBlt(IntPtr dest, int dx, int dy, int dw, int dh, IntPtr src, int sx, int sy, int sw, int sh, int rop);
   [DllImport("user32.dll")] static extern bool PeekMessage(out Message m,IntPtr h,uint a,uint b,uint remove);
   public static bool Pressed() { Message m; return PeekMessage(out m, IntPtr.Zero, 786, 786, 1); }
 }
@@ -38,6 +42,8 @@ public static class SummaryWindow {
   function Read-Summary($bmp,$stream) {
     $soft = $random = $null
     try {
+      $stream.SetLength(0)
+      $stream.Position = 0
       $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
       $stream.Position = 0
       $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
@@ -67,18 +73,18 @@ public static class SummaryWindow {
       if ($random) { $random.Dispose() }
     }
   }
-  function Read-Currency($bmp) {
+  function Read-CurrencyStrip($left,$top,$width,$height) {
     $crop = $soft = $random = $cs = $g = $null
     try {
-      $cx = [int]($bmp.Width * 0.60)
-      $cy = [int]($bmp.Height * 0.015)
-      $cw = [Math]::Max(120, [int]($bmp.Width * 0.39))
-      $ch = [Math]::Max(40, [int]($bmp.Height * 0.115))
-      if ($cx + $cw -gt $bmp.Width) { $cw = $bmp.Width - $cx }
-      if ($cy + $ch -gt $bmp.Height) { $ch = $bmp.Height - $cy }
+      $cx = [int]($width * 0.60)
+      $cy = [int]($height * 0.015)
+      $cw = [Math]::Max(120, [int]($width * 0.39))
+      $ch = [Math]::Max(40, [int]($height * 0.115))
+      if ($cx + $cw -gt $width) { $cw = $width - $cx }
+      if ($cy + $ch -gt $height) { $ch = $height - $cy }
       $crop = [Drawing.Bitmap]::new($cw, $ch)
       $g = [Drawing.Graphics]::FromImage($crop)
-      $g.DrawImage($bmp, [Drawing.Rectangle]::new(0,0,$cw,$ch), [Drawing.Rectangle]::new($cx,$cy,$cw,$ch), [Drawing.GraphicsUnit]::Pixel)
+      $g.CopyFromScreen($left + $cx, $top + $cy, 0, 0, $crop.Size)
       $cs = [IO.MemoryStream]::new()
       $crop.Save($cs, [Drawing.Imaging.ImageFormat]::Png)
       $cs.Position = 0
@@ -101,7 +107,7 @@ public static class SummaryWindow {
         if ($merged.Count -gt 0) {
           $last = $merged[$merged.Count - 1]
           $gap = $tk.x - $last.endX
-          if ($gap -lt ($bmp.Width * 0.014)) {
+          if ($gap -lt ($width * 0.014)) {
             $last.t = $last.t + $tk.t
             $last.endX = [Math]::Max($last.endX, $tk.endX)
             continue
@@ -171,21 +177,113 @@ public static class SummaryWindow {
   $lastDeadSig = ''
   $lastCurrencyCheck = [datetime]::MinValue
   $lastCurrencySig = ''
+  $burstUntil = [datetime]::MinValue
+  $lastOwnerCheck = [datetime]::MinValue
+  $lastOwnerPid = [uint32]0
+  $lastOwnerApex = $false
+  $guardBmp = $guardGraphics = $guardStream = $null
+  $guardW = 0
+  $guardH = 0
+  try {
   while (!$parent.HasExited) {
     Start-Sleep -Milliseconds 100
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
-    if (!$manual -and ($env:APEX_AUTO -ne '1' -or [datetime]::UtcNow -lt $next)) { continue }
-    $next = [datetime]::UtcNow.AddSeconds(2)
+    $now = [datetime]::UtcNow
+    if (!$manual -and ($env:APEX_AUTO -ne '1' -or $now -lt $next)) { continue }
+    # Idle guard polls every 3.5s; post-elimination burst window polls every 2.0s to catch Match Summary.
+    $inBurst = ($now -lt $burstUntil)
+    $next = if ($inBurst) { $now.AddSeconds(2) } else { $now.AddMilliseconds(3500) }
     $window = [SummaryWindow]::GetForegroundWindow()
     [uint32]$owner = 0
     [void][SummaryWindow]::GetWindowThreadProcessId($window,[ref]$owner)
-    if ((Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName -notin @('r5apex','r5apex_dx12')) {
+    if ($owner -ne $lastOwnerPid -or ($now - $lastOwnerCheck).TotalSeconds -ge 2) {
+      $lastOwnerPid = $owner
+      $lastOwnerCheck = $now
+      $lastOwnerApex = (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName -in @('r5apex','r5apex_dx12')
+    }
+    if (!$lastOwnerApex) {
       if ($manual) { Send-Result @{error='F9: Apex must be in foreground'} }
       continue
     }
     $r = New-Object SummaryWindow+Rect
     if (![SummaryWindow]::GetClientRect($window,[ref]$r) -or ![SummaryWindow]::ClientToScreen($window,[ref]$r)) { continue }
     if ($r.right -lt 640 -or $r.bottom -lt 360) { continue }
+
+    # Stage 1 (low-memory guard): StretchBlt straight into a single reused 960px-wide bitmap (~2 MB vs ~15 MB).
+    $needFull = $manual
+    $guardOcr = $null
+    if (!$manual) {
+      $tw = [Math]::Min(960, $r.right)
+      $th = [Math]::Max(360, [int]($tw * $r.bottom / $r.right))
+      if (!$guardBmp -or $guardW -ne $tw -or $guardH -ne $th) {
+        if ($guardGraphics) { $guardGraphics.Dispose() }
+        if ($guardBmp) { $guardBmp.Dispose() }
+        if (!$guardStream) { $guardStream = [IO.MemoryStream]::new() }
+        $guardW = $tw; $guardH = $th
+        $guardBmp = [Drawing.Bitmap]::new($guardW, $guardH)
+        $guardGraphics = [Drawing.Graphics]::FromImage($guardBmp)
+      }
+      $srcDc = [SummaryWindow]::GetDC([IntPtr]::Zero)
+      $dstDc = [IntPtr]::Zero
+      try {
+        $dstDc = $guardGraphics.GetHdc()
+        [void][SummaryWindow]::SetStretchBltMode($dstDc, 3)
+        [void][SummaryWindow]::StretchBlt($dstDc, 0, 0, $guardW, $guardH, $srcDc, $r.left, $r.top, $r.right, $r.bottom, 0x00CC0020)
+      } finally {
+        if ($dstDc -ne [IntPtr]::Zero) { $guardGraphics.ReleaseHdc($dstDc) }
+        if ($srcDc -ne [IntPtr]::Zero) { [void][SummaryWindow]::ReleaseDC([IntPtr]::Zero, $srcDc) }
+      }
+      if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
+      $guardOcr = Read-Summary $guardBmp $guardStream
+      $gSummary = $guardOcr.summary
+      $gPack = $guardOcr.pack
+      $gDead = $guardOcr.dead
+      $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
+      $gIsLobby = (!$gSummary -and !$gDead) -and ($gLobbyText -match '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS')
+      if (($gIsLobby -or $gPack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $gPack)) {
+        $lastCurrencyCheck = $now
+        $cur = Read-CurrencyStrip $r.left $r.top $r.right $r.bottom
+        if ($cur) {
+          $curSig = "$($cur.metals)|$($cur.tokens)|$($cur.coins)|$($cur.exotics)"
+          if ($curSig -ne $lastCurrencySig -or $gPack) {
+            $lastCurrencySig = $curSig
+            $src = if ($gPack) { 'pack' } else { 'lobby' }
+            Send-Result @{ currency = $true; metals = $cur.metals; tokens = $cur.tokens; coins = $cur.coins; exotics = $cur.exotics; source = $src; manual = $false }
+          }
+        }
+      }
+      if (!$gPack) { $lastPackSig = '' }
+      if (!$gDead) { $lastDeadSig = '' }
+      if ($gDead -and !$gSummary -and !$gPack) {
+        # Start targeted post-elimination burst window so Match Summary is captured promptly.
+        $burstUntil = $now.AddSeconds(16)
+        $deadSig = $guardOcr.deadKeyword + '|' + (($guardOcr.lines | Select-Object -First 4) -join '|')
+        if ((($now - $lastDead).TotalSeconds -ge 12) -and ($deadSig -ne $lastDeadSig)) {
+          $lastDead = $now
+          $lastDeadSig = $deadSig
+          Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$guardOcr.deadKeyword}
+        }
+        continue
+      }
+      if ($deathOnly -and $gSummary) {
+        if (($now - $last).TotalSeconds -ge 30) {
+          $last = $now
+          Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$true;pack=$false;dead=$true;keyword='对局总结页'}
+        }
+        continue
+      }
+      if (!$gSummary -and !$gPack) { continue }
+      if ($deathOnly) { continue }
+      if ($gSummary -and (($now - $last).TotalSeconds -lt 45)) { continue }
+      if ($gPack) {
+        $gPackSig = ($guardOcr.lines -join '|')
+        if ((($now - $lastPack).TotalSeconds -lt 4) -or ($gPackSig -eq $lastPackSig)) { continue }
+      }
+      $needFull = $true
+    }
+    if (!$needFull) { continue }
+
+    # Stage 2 (triggered full capture): allocate full-res bitmap ONLY for F9, Match Summary, or Pack Opening.
     $bmp = [Drawing.Bitmap]::new($r.right,$r.bottom)
     $graphics = [Drawing.Graphics]::FromImage($bmp)
     $stream = [IO.MemoryStream]::new()
@@ -197,39 +295,8 @@ public static class SummaryWindow {
       $summary = $ocr.summary
       $pack = $ocr.pack
       $dead = $ocr.dead
-      $now = [datetime]::UtcNow
-      $lobbyText = ($ocr.lines -join '') -replace '\s',''
-      $isLobby = (!$summary -and !$dead) -and ($lobbyText -match '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS')
-      if (($isLobby -or $pack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $pack)) {
-        $lastCurrencyCheck = $now
-        $cur = Read-Currency $bmp
-        if ($cur) {
-          $curSig = "$($cur.metals)|$($cur.tokens)|$($cur.coins)|$($cur.exotics)"
-          if ($curSig -ne $lastCurrencySig -or $pack) {
-            $lastCurrencySig = $curSig
-            $src = if ($pack) { 'pack' } else { 'lobby' }
-            Send-Result @{ currency = $true; metals = $cur.metals; tokens = $cur.tokens; coins = $cur.coins; exotics = $cur.exotics; source = $src; manual = $manual }
-          }
-        }
-      }
-      if (!$pack) { $lastPackSig = '' }
-      if (!$dead) { $lastDeadSig = '' }
-      if (!$manual -and !$summary -and !$pack -and !$dead) { continue }
-      if ($dead -and !$summary -and !$pack -and !$manual) {
-        $deadSig = $ocr.deadKeyword + '|' + (($ocr.lines | Select-Object -First 4) -join '|')
-        if ((($now - $lastDead).TotalSeconds -lt 12) -or ($deadSig -eq $lastDeadSig)) { continue }
-        $lastDead = $now
-        $lastDeadSig = $deadSig
-        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$ocr.deadKeyword}
-        continue
-      }
-      if ($deathOnly -and $summary -and !$manual) {
-        if (($now - $last).TotalSeconds -lt 30) { continue }
-        $last = $now
-        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();manual=$false;summary=$true;pack=$false;dead=$true;keyword='对局总结页'}
-        continue
-      }
-      if ($pack -and !$summary -and !$deathOnly) {
+      if (!$manual -and !$summary -and !$pack) { continue }
+      if ($pack -and !$summary) {
         $packSig = ($ocr.lines -join '|')
         $packRepeat = (($now - $lastPack).TotalSeconds -lt 4) -or ($packSig -eq $lastPackSig)
         if (!$manual -and $packRepeat) { continue }
@@ -238,9 +305,8 @@ public static class SummaryWindow {
         Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$false;pack=$true}
         continue
       }
-      if ($deathOnly) { continue }
       $repeat = ($now-$last).TotalSeconds -lt 45
-      if ($summary) { $last = $now }
+      if ($summary) { $last = $now; $burstUntil = [datetime]::MinValue }
       if (!$manual -and $repeat) { continue }
       # A second pass uses the same frame, never the desktop after the game loses focus.
       $retry = @()
@@ -262,6 +328,11 @@ public static class SummaryWindow {
       $graphics.Dispose()
       $bmp.Dispose()
     }
+  }
+  } finally {
+    if ($guardGraphics) { $guardGraphics.Dispose() }
+    if ($guardBmp) { $guardBmp.Dispose() }
+    if ($guardStream) { $guardStream.Dispose() }
   }
 } catch {
   if ($env:APEX_SUMMARY_TEST -eq '1') {

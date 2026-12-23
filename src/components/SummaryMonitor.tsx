@@ -164,7 +164,7 @@ export function SummaryMonitor({account, history, attach}: {
         setActive(false);
         setStatus(old => '识别已结束 · ' + old);
       } else if (e.error) setStatus(e.error);
-      else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍（同时监听对局结算 + 大厅开箱 + 货币 + 阵亡）' : '自动识别中（结算 + 开箱 + 货币 + 阵亡）· F9 已被占用');
+      else if (e.ready) setStatus(e.hotkey ? '低内存哨兵已启用（仅复用 960px 缩略缓冲 · 淘汰后自动高频抓结算页）· F9 可手动抓拍；停留本页期间持续监听' : '低内存哨兵识别中（淘汰后自动抓结算页）· F9 已被占用');
       else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
         applyCurrencySnapshot({
           metals: e.metals,
