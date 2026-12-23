@@ -1,5 +1,6 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
 import { HeirloomCounterCard } from "../components/HeirloomCounterCard";
+import { CraftingMetalsCalculator } from "../components/CraftingMetalsCalculator";
 import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActivityHeatmap';
@@ -371,6 +372,7 @@ export function StatsTrackerPage({ settings, resolvedTheme, accent, onToast }: S
 
       <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
       <HeirloomCounterCard account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
+      <CraftingMetalsCalculator account={historyUid ? `${historyPlatform}:${historyUid}` : undefined} />
       {/* Auto Tracker Controls */}
       <div className="gemini-surface rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
