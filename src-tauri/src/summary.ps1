@@ -38,14 +38,14 @@ public static class SummaryWindow {
   function Read-Summary($bmp,$stream) {
     $soft = $random = $null
     try {
-    $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
-    $stream.Position = 0
-    $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
-    $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
-    $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-    $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
-    $text = $result.Text -replace '\s',''
-    $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
+      $stream.Position = 0
+      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
+      $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
+      $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+      $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+      $text = $result.Text -replace '\s',''
+      $summary = $text -match 'MATCHSUMMARY|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
       return @{summary=$summary;lines=@($result.Lines | ForEach-Object { $_.Text })}
     } finally {
       if ($soft) { $soft.Dispose() }
@@ -116,4 +116,10 @@ public static class SummaryWindow {
       $bmp.Dispose()
     }
   }
-} catch { Send-Result @{error=$_.Exception.Message}; exit 1 }
+} catch {
+  if ($env:APEX_SUMMARY_TEST -eq '1') {
+    Write-Output ("::error::Summary test at line {0}: {1}" -f $_.InvocationInfo.ScriptLineNumber,$_.Exception.Message)
+  }
+  Send-Result @{error=$_.Exception.Message}
+  exit 1
+}

@@ -50,4 +50,4 @@ jobs:
         run: |
           $script = Get-Content -Raw -Encoding UTF8 src-tauri/src/summary.ps1
           $result = & ([scriptblock]::Create($script))
-          if ($result -notmatch 'SUMMARY_TEST_OK') { throw 'Windows summary test failed' }
+          if ($result -ne 'SUMMARY_TEST_OK') { throw 'Windows summary test failed' }

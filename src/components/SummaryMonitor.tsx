@@ -75,6 +75,7 @@ export function SummaryMonitor({account, history, attach}: {
       <span role="status">{status}</span>
     </div>
     <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · 保持战绩页打开，切换账号或离开页面即停止。仅在 Apex 前台读取游戏窗口区域（含叠加层），自动模式约每 2 秒检测一次。F9 直接保存当前画面。截图本机共保留最近 100 张，每个账号保留 500 条记录。</p>
+    {records.length > 0 && <p className="text-[var(--text-muted)]">队友卡片下的长编号用于统计相遇次数。对局编号完整时，同一局的同一队友只计一次。对局编号被截断时请留空，并移除重复截图记录。</p>}
     {counts.length > 0 && <details><summary className="cursor-pointer">已核对的队友编号 · {counts.length} 个</summary>
       <div className="mt-2 flex flex-wrap gap-3">{counts.map(([id,n]) => <span key={id} className="font-mono">{id} × {n}</span>)}</div>
     </details>}
@@ -108,6 +109,9 @@ export function SummaryMonitor({account, history, attach}: {
           update(r,{confirmed:true, ids});
         }}>
           <label>排名 <input className={field+' w-16'} type="number" min="1" max="20" readOnly={r.confirmed} value={r.rank} onChange={e => update(r,{rank:e.target.value})}/></label>
+          <input aria-label="可选对局编号" placeholder="完整对局编号（可选）" className={field+' w-60 font-mono'}
+            value={r.matchCode ?? ''} readOnly={r.confirmed} pattern="[a-fA-F0-9]{8}:[0-9]+:[0-9]+:[0-9]+"
+            onChange={e=>update(r,{matchCode:e.target.value.trim()})}/>
           {[0,1].map(i => <input key={i} aria-label={'队友 ID '+(i+1)} placeholder={'队友 ID '+(i+1)} className={field+' w-48 font-mono'}
             readOnly={r.confirmed} pattern="[0-9]{15,22}" inputMode="numeric" value={r.ids[i] ?? ''} onChange={e => {
               const ids = [...r.ids]; ids[i] = e.target.value.trim(); update(r,{ids});
