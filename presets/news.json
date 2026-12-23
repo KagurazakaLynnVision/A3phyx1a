@@ -2,11 +2,31 @@
   "updatedAt": "2026-12-23",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
-    { "name": "HYPERMYST (@HYPERMYSTx)", "role": "X 爆料 / 解包资讯", "url": "https://x.com/HYPERMYSTx" },
-    { "name": "HYPERMYST (YouTube)", "role": "视频解读与更新汇总", "url": "https://www.youtube.com/@HYPERMYST" },
-    { "name": "PlayApex (官方 X)", "role": "重生官方公告", "url": "https://x.com/PlayApex" },
-    { "name": "r/ApexUncovered", "role": "海外解包社区汇总", "url": "https://www.reddit.com/r/ApexUncovered/" },
-    { "name": "ALS 传奇选取率", "role": "高分段传奇选取率统计", "url": "https://apexlegendsstatus.com/game-stats/legends-pick-rates" }
+    {
+      "name": "HYPERMYST (@HYPERMYSTx)",
+      "role": "X 爆料 / 解包资讯",
+      "url": "https://x.com/HYPERMYSTx"
+    },
+    {
+      "name": "HYPERMYST (YouTube)",
+      "role": "视频解读与更新汇总",
+      "url": "https://www.youtube.com/@HYPERMYST"
+    },
+    {
+      "name": "PlayApex (官方 X)",
+      "role": "重生官方公告",
+      "url": "https://x.com/PlayApex"
+    },
+    {
+      "name": "r/ApexUncovered",
+      "role": "海外解包社区汇总",
+      "url": "https://www.reddit.com/r/ApexUncovered/"
+    },
+    {
+      "name": "ALS 传奇选取率",
+      "role": "高分段传奇选取率统计",
+      "url": "https://apexlegendsstatus.com/game-stats/legends-pick-rates"
+    }
   ],
   "items": [
     {
@@ -36,7 +56,8 @@
       "tag": "平衡补丁",
       "date": "2026-12-10",
       "summary": "密客（Crypto）EMP 对满护盾伤害调整为固定 50；修复冬季快车复活无敌期间可攻击敌人的异常，并修正钻石「Goliath」对局结算页入场费显示错误。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s31-dec-balance",
@@ -49,7 +70,8 @@
       "tag": "平衡补丁",
       "date": "2026-12-09",
       "summary": "C.A.R. 基础伤害 14→13、换弹时间增加、腰射扩散增大并延长首次切枪开火延迟；复仇女神全等级弹匣减少 4 发（基础 20→16、紫/金 32→28、腐化 36→32）并增强水平/垂直随机后坐力。R-301 与平行步枪出场率随之回升。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s31-winter-express",
@@ -62,7 +84,8 @@
       "tag": "限时活动",
       "date": "2026-12-08",
       "summary": "经典列车抢点模式于 2026-12-08 至 2027-01-05 回归冬日主题世界尽头，同步上线 Holo-Day Bash 节日商店与探路者、动力小子、直布罗陀主题外观。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s31-s32-leaks-hypermyst",
@@ -89,7 +112,8 @@
       "tag": "平衡补丁",
       "date": "2026-11-25",
       "summary": "密客部署并进入无人机视角耗时从 2.2 秒缩短至 1.3 秒；无人机电量改为仅在主动操控时消耗，提升侦察与架点容错。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s31-godzilla-event",
@@ -102,7 +126,8 @@
       "tag": "限时活动",
       "date": "2026-11-10",
       "summary": "活动时间 2026-11-10 至 2026-12-01（Wildcard 风暴点场景改造）。哥斯拉定期发射热线并标记爆炸区，抢先进入可拾取特殊专注轻机枪空投；上线 10 款怪兽主题外观与「背鳍匕首」通用近战。同日补丁允许密客无人机透窗扫描，且电量耗尽不再打断队友拉人。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s31-cipher-launch",
@@ -115,7 +140,8 @@
       "tag": "赛季资讯",
       "date": "2026-11-03",
       "summary": "密客迎来重做（25 秒电量、360° 扫描标记、大招可一键释放无人机）；小帮手改用重型弹药并新增双持（Akimbo Wingman）；局内加入高价值「据点（Strongholds）」；钻石及以上排位启用传奇禁用。空投轮换：双持莫桑比克进入空投，L-STAR 与赫姆洛克重返地面。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "algs-2026-s2-playoffs",
@@ -137,7 +163,8 @@
       "tag": "排位与赛事",
       "date": "2026-10-20",
       "summary": "公布 S31 与 S32 排位改版规划：S31 落地 20 级入场门槛、局内中位数动态扣分与钻石+ 传奇禁用；S32 计划拆分为 Open 与 Pro-Am 双联赛，并新增黑铁（Iron）、翡翠（Emerald）、宗师（Grandmaster）等段位。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s30-oct-matchmaking-bots",
@@ -150,7 +177,8 @@
       "tag": "反作弊",
       "date": "2026-10-07",
       "summary": "10 月 7 日起于美西服务器开展默认跨平台匹配测试（随后扩展至 Wildcard），收窄段位差并缩短排队时间；同期上线的脚本检测模型在 10 月封禁超 1,000 个第三方刷号账号，显著降低挂机举报量。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s30-ea-javelin",
@@ -163,7 +191,8 @@
       "tag": "反作弊",
       "date": "2026-09-29",
       "summary": "2026-09-29 起 Apex PC 端由 Easy Anti-Cheat 切换至 EA 自研内核级反作弊 EA Javelin（初期不强制开启 BIOS Secure Boot）。上线首周即拦截 265,550 次作弊尝试，重点加强对 DMA 与恶意驱动的检测。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s30-sf6-event",
@@ -176,7 +205,8 @@
       "tag": "限时活动",
       "date": "2026-09-22",
       "summary": "活动时间 2026-09-22 至 10-13，奥林匹斯地图加入卢克健身房、街机与破坏卡车等联动改造；收集代币可进入第三人称格斗形态（隆 / 春丽 / 豪鬼 / 达尔西姆招式），并推出「波动拳」神话通用近战与 8 款联动皮肤。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     },
     {
       "id": "s30-split2-midseason",
@@ -189,7 +219,8 @@
       "tag": "平衡补丁",
       "date": "2026-09-15",
       "summary": "导雷者（Conduit）、暴雷（Fuse）、卡特莉丝（Catalyst）与寻血猎犬获得增强，希尔（Seer）与 Axle 遭到削弱；同步加强远程武器手感，并针对非法外设与控制器改装上线新一轮检测。",
-      "url": "https://www.ea.com/games/apex-legends/news"
+      "url": "https://www.ea.com/games/apex-legends/news",
+      "authorAvatar": "avatars/playapex.webp"
     }
   ]
 }
