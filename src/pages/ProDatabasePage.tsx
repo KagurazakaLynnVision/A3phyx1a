@@ -52,6 +52,7 @@ import {
 } from '../components/SensitivityCalculator';
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
+import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
 
 declare const __ALGS_COUNT__: number;
 const officialCount = __ALGS_COUNT__;
@@ -140,6 +141,40 @@ export function ProDatabasePage({
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
+  const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
+
+  const openTeamModal = (teamName: string) => {
+    updateDetail(null);
+    setSelectedTeam({
+      team: teamName,
+      rank: 0,
+      eventTitle: '战队档案 · 改名沿革与队员时间轴',
+      eventUrl: `https://liquipedia.net/apexlegends/${encodeURIComponent(teamName.replace(/\s+/g, '_'))}`,
+    });
+  };
+
+  const openPlayerByName = (name: string) => {
+    const norm = name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
+    const dyn = customStreamers.find(
+      (p) =>
+        p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm ||
+        p.name.toLowerCase().includes(name.toLowerCase())
+    );
+    if (dyn) {
+      recordVisit(dyn.id);
+      updateDetail({ kind: 'dynamic', profile: dyn });
+      return;
+    }
+    const wiki = liquipediaDb.players.find(
+      (p) => p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm
+    );
+    if (wiki) {
+      recordVisit(`lp_${wiki.id}`);
+      updateDetail({ kind: 'wiki', entry: wiki });
+    } else {
+      onToast(`本地暂未收录 ${name} 的详细设置档案`, 'info');
+    }
+  };
   const [refreshingSingle, setRefreshingSingle] = useState(false);
   const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
@@ -1401,8 +1436,19 @@ export function ProDatabasePage({
         }}
         onRefreshSingle={handleRefreshSingle}
         refreshing={refreshingSingle}
+        onOpenTeam={openTeamModal}
         onToast={onToast}
       />
+
+      {selectedTeam && (
+        <TeamRosterModal
+          key={selectedTeam.team}
+          selection={selectedTeam}
+          onClose={() => setSelectedTeam(null)}
+          onOpenPlayerProfile={openPlayerByName}
+          onSelectTeam={openTeamModal}
+        />
+      )}
     </div>
   );
 }

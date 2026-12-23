@@ -73,6 +73,7 @@ interface PlayerDetailModalProps {
   onLoadCalculator: (source: CalcSourcePlayer) => void;
   onRefreshSingle?: (target: PlayerDetailTarget) => Promise<void>;
   refreshing?: boolean;
+  onOpenTeam?: (teamName: string) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
@@ -162,6 +163,7 @@ export function PlayerDetailModal({
   onLoadCalculator,
   onRefreshSingle,
   refreshing = false,
+  onOpenTeam,
   onToast,
 }: PlayerDetailModalProps) {
   const [citeFormat, setCiteFormat] = useState<CiteFormat>('harvard');
@@ -1055,10 +1057,22 @@ export function PlayerDetailModal({
                                 <dt className="shrink-0 text-[var(--text-secondary)]">{label}</dt>
                                 <dd className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
                                   {label === '所属战队' && teamText ? (
-                                    <span className="flex items-center justify-end gap-1.5">
-                                      <TeamLogo key={teamText} team={teamText} />
-                                      <span className="min-w-0">{teamText}</span>
-                                    </span>
+                                    onOpenTeam ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => onOpenTeam(teamText)}
+                                        className="inline-flex cursor-pointer items-center justify-end gap-1.5 rounded-lg px-1 py-0.5 transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
+                                        title={`查看 ${teamText} 战队档案与队员时间轴`}
+                                      >
+                                        <TeamLogo key={teamText} team={teamText} />
+                                        <span className="min-w-0 underline decoration-dotted underline-offset-2">{teamText}</span>
+                                      </button>
+                                    ) : (
+                                      <span className="flex items-center justify-end gap-1.5">
+                                        <TeamLogo key={teamText} team={teamText} />
+                                        <span className="min-w-0">{teamText}</span>
+                                      </span>
+                                    )
                                   ) : value}
                                 </dd>
                               </div>
@@ -1110,29 +1124,58 @@ export function PlayerDetailModal({
                             </h4>
                             <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
                               {bio.teamHistory.map((item, index) => (
-                                <li
-                                  key={item.team + index}
-                                  className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-2"
-                                >
-                                  <TeamLogo team={item.team} />
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-1 break-words">
-                                      <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
-                                      {item.note && (
-                                        <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
-                                          {item.note}
+                                <li key={item.team + index}>
+                                  {onOpenTeam ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenTeam(item.team)}
+                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-2 text-left transition-colors hover:bg-[var(--accent-soft)]"
+                                      title={`查看 ${item.team} 战队沿革与队员时间轴`}
+                                    >
+                                      <TeamLogo team={item.team} />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-1 break-words">
+                                          <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
+                                          {item.note && (
+                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                              {item.note}
+                                            </span>
+                                          )}
+                                        </div>
+                                        <span className="block overflow-x-auto whitespace-nowrap text-[10.5px] tabular-nums text-[var(--text-muted)]">
+                                          {item.period.endsWith('Present') ? (
+                                            <>
+                                              {item.period.slice(0, -'Present'.length)}
+                                              <strong className="font-semibold text-[var(--accent-text)]">Present</strong>
+                                            </>
+                                          ) : item.period}
                                         </span>
-                                      )}
+                                      </div>
+                                      <span className="shrink-0 text-[10px] font-medium text-[var(--accent-text)]">详情 →</span>
+                                    </button>
+                                  ) : (
+                                    <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-2">
+                                      <TeamLogo team={item.team} />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex flex-wrap items-center gap-1 break-words">
+                                          <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
+                                          {item.note && (
+                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                              {item.note}
+                                            </span>
+                                          )}
+                                        </div>
+                                        <span className="block overflow-x-auto whitespace-nowrap text-[10.5px] tabular-nums text-[var(--text-muted)]">
+                                          {item.period.endsWith('Present') ? (
+                                            <>
+                                              {item.period.slice(0, -'Present'.length)}
+                                              <strong className="font-semibold text-[var(--accent-text)]">Present</strong>
+                                            </>
+                                          ) : item.period}
+                                        </span>
+                                      </div>
                                     </div>
-                                    <span className="block overflow-x-auto whitespace-nowrap text-[10.5px] tabular-nums text-[var(--text-muted)]">
-                                      {item.period.endsWith('Present') ? (
-                                        <>
-                                          {item.period.slice(0, -'Present'.length)}
-                                          <strong className="font-semibold text-[var(--accent-text)]">Present</strong>
-                                        </>
-                                      ) : item.period}
-                                    </span>
-                                  </div>
+                                  )}
                                 </li>
                               ))}
                             </ul>
