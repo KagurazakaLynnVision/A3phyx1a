@@ -55,15 +55,10 @@ export interface PlayerProfileLinks {
 }
 
 export const M10S_DISPLAY_TIP = {
-  title: 'Sony INZONE M10S 画面参数参考（仅提示 · 无硬件接口）',
-  note: '未安装 INZONE Hub 时无公开本地控制接口，以下参数仅作显示参考，请在显示器 OSD 菜单或 INZONE Hub 中手动设置。',
-  items: [
-    '图像模式：FPS Pro / FPS Pro+（与 Fnatic 联合调校，强化敌人轮廓）',
-    '画面尺寸：27 寸全屏 或 24.5 寸模式（推荐对齐底部）',
-    '黑平衡 (Black Equalizer)：开启 / 适度提亮暗部，避免高光过曝',
-    '亮度参考：70%–90%（OLED 强光/护眼按环境光微调）',
-    'VRR / G-SYNC：开启（极少数场景若闪烁再关闭）',
-  ],
+  title: 'Sony INZONE M10S 显示器驱动',
+  note: '选手未公开具体 OSD 画面参数；M10S 不支持本软件直接写入，请安装索尼官方 INZONE Hub 或在显示器 OSD 菜单中自行调整。',
+  downloadUrl: 'https://www.sony.net/inzonehub-support',
+  downloadLabel: '下载官方 INZONE Hub 驱动',
 };
 
 export const ZOWIE_QQ_DISPLAY_TIP = {

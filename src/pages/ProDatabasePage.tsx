@@ -863,17 +863,22 @@ export function ProDatabasePage({
                       color: 'var(--text-secondary)',
                     }}
                   >
-                    <div className="font-semibold" style={{ color: 'var(--accent-text)' }}>
-                      {M10S_DISPLAY_TIP.title}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
+                        {M10S_DISPLAY_TIP.title}
+                      </span>
+                      <a
+                        href={M10S_DISPLAY_TIP.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-semibold transition-opacity hover:opacity-85"
+                        style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+                      >
+                        {M10S_DISPLAY_TIP.downloadLabel}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                      <span>• FPS Pro / Pro+</span>
-                      <span>• 24.5"（对齐底部）或 27"</span>
-                      <span>• 黑平衡开启</span>
-                      <span>• 亮度 70%–90%</span>
-                      <span>• VRR 开启</span>
-                    </div>
-                    <div className="mt-0.5 opacity-80" style={{ color: 'var(--text-muted)' }}>
+                    <div className="mt-1 opacity-85" style={{ color: 'var(--text-muted)' }}>
                       {M10S_DISPLAY_TIP.note}
                     </div>
                   </div>

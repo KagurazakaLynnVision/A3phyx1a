@@ -750,15 +750,22 @@ export function PlayerDetailModal({
                               color: 'var(--text-secondary)',
                             }}
                           >
-                            <div className="mb-1.5 font-semibold" style={{ color: 'var(--accent-text)' }}>
-                              {M10S_DISPLAY_TIP.title}
+                            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
+                                {M10S_DISPLAY_TIP.title}
+                              </span>
+                              <a
+                                href={M10S_DISPLAY_TIP.downloadUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                                style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+                              >
+                                {M10S_DISPLAY_TIP.downloadLabel}
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
                             </div>
-                            <ul className="space-y-1 text-[11.5px]">
-                              {M10S_DISPLAY_TIP.items.map((item) => (
-                                <li key={item}>• {item}</li>
-                              ))}
-                            </ul>
-                            <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                               {M10S_DISPLAY_TIP.note}
                             </p>
                           </div>
