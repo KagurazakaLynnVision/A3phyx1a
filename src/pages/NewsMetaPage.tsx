@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
   Users,
   X,
   Newspaper,
@@ -180,6 +182,8 @@ interface NewsItem {
   platform?: string;
   verified?: boolean;
   originalText?: string;
+  detailTranslation?: string;
+  images?: string[];
   image?: string;
   tag: string;
   date: string;
@@ -218,7 +222,21 @@ function NewsCard({ item }: { item: NewsItem }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const author = item.authorName || item.source;
   const avatar = safeAvatar(item.authorAvatar);
-  const image = safeNewsImage(item.image);
+  const [detailMode, setDetailMode] = useState<"zh" | "en" | "both">("zh");
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const gallery: string[] = [...new Set([item.image, ...(item.images ?? [])]
+    .map(safeNewsImage).filter((src): src is string => !!src))];
+  const bilingual = !!(item.detailTranslation && item.originalText);
+  const parallel = bilingual && detailMode === 'both';
+  const detailClass = 'whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]';
+
+  useEffect(() => {
+    if (lightboxIdx !== null && !dialog.current?.open) dialog.current?.showModal();
+  }, [lightboxIdx]);
+
+  function stepImage(delta: number) {
+    setLightboxIdx(index => index === null ? null : (index + delta + gallery.length) % gallery.length);
+  }
 
   return (
     <article className="gemini-surface rounded-3xl p-5 text-[var(--text-primary)]">
@@ -243,33 +261,81 @@ function NewsCard({ item }: { item: NewsItem }) {
       </header>
       <h2 className="mt-4 text-base font-bold">{item.title}</h2>
       <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
-      {item.originalText && (
+      {(item.detailTranslation || item.originalText) && (
         <div className="mt-3">
           <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
             className="text-xs font-medium text-[var(--accent-text)] hover:underline">
-            {expanded ? '收起英文原文' : '展开英文原文'}
+            {item.detailTranslation
+              ? expanded ? '收起详情' : bilingual ? '展开详细译文与英文原文' : '展开详细译文'
+              : expanded ? '收起英文原文' : '展开英文原文'}
           </button>
           {expanded && (
-            <p lang="en" className="mt-2 whitespace-pre-line rounded-2xl bg-[var(--bg-card-subtle)] p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {item.originalText}
-            </p>
+            <div className="mt-2 break-words rounded-2xl bg-[var(--bg-card-subtle)] p-4">
+              {bilingual && (
+                <div role="group" aria-label="详情语言" className="mb-3 inline-flex flex-wrap rounded-xl border border-[var(--border-subtle)] p-1">
+                  {([['zh', '中文译文'], ['en', '英文原文'], ['both', '双语对照']] as const).map(([mode, label]) => (
+                    <button key={mode} type="button" aria-pressed={detailMode === mode} onClick={() => setDetailMode(mode)}
+                      className="rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-[var(--accent-text)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]">
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className={parallel ? 'grid grid-cols-1 gap-4 md:grid-cols-2' : undefined}>
+                {item.detailTranslation && (!bilingual || detailMode !== 'en') && (
+                  <div className="min-w-0">
+                    {parallel && <h3 className="mb-1 text-xs font-semibold text-[var(--accent-text)]">中文译文</h3>}
+                    <p className={detailClass}>{item.detailTranslation}</p>
+                  </div>
+                )}
+                {item.originalText && (!bilingual || detailMode !== 'zh') && (
+                  <div className="min-w-0">
+                    {parallel && <h3 lang="en" className="mb-1 text-xs font-semibold text-[var(--accent-text)]">English Original</h3>}
+                    <p lang="en" className={detailClass}>{item.originalText}</p>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
       )}
-      {image && (
+      {gallery.length > 0 && (
         <>
           <button type="button" aria-label="放大查看配图" aria-haspopup="dialog"
-            onClick={() => dialog.current?.showModal()} className="mt-4 block w-full rounded-2xl">
-            <img src={image} alt={item.title} className="max-h-[420px] w-full cursor-zoom-in rounded-2xl border border-[var(--border-subtle)] object-cover" />
+            onClick={() => setLightboxIdx(0)} className="mt-4 block w-full rounded-2xl">
+            <img src={gallery[0]} alt={item.title} className="max-h-[420px] w-full cursor-zoom-in rounded-2xl border border-[var(--border-subtle)] object-cover" />
           </button>
-          <dialog ref={dialog} aria-label={item.title}
+          {gallery.length > 1 && (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {gallery.slice(1).map((src, idx) => (
+                <button key={src} type="button" aria-label={`放大查看配图 ${idx + 2}`} aria-haspopup="dialog"
+                  onClick={() => setLightboxIdx(idx + 1)}>
+                  <img src={src} alt="" className="h-24 w-full cursor-zoom-in rounded-xl border border-[var(--border-subtle)] object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+          <dialog ref={dialog} aria-label={item.title} onClose={() => setLightboxIdx(null)}
             className="fixed inset-0 m-auto max-h-[90vh] max-w-[94vw] bg-transparent p-0 backdrop:bg-black/90"
             onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
             <button type="button" aria-label="关闭预览" onClick={() => dialog.current?.close()}
               className="fixed right-4 top-4 rounded-full bg-black/70 p-2 text-white hover:bg-black">
               <X className="h-5 w-5" />
             </button>
-            <img src={image} alt={item.title} className="max-h-[90vh] max-w-[94vw] rounded-xl object-contain" />
+            <img src={gallery[lightboxIdx ?? 0]} alt={`${item.title}（${(lightboxIdx ?? 0) + 1}/${gallery.length}）`}
+              className="max-h-[90vh] max-w-[94vw] rounded-xl object-contain" />
+            {gallery.length > 1 && (
+              <>
+                <button type="button" aria-label="上一张" onClick={() => stepImage(-1)}
+                  className="fixed left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 text-white hover:bg-black">
+                  <ChevronLeft />
+                </button>
+                <button type="button" aria-label="下一张" onClick={() => stepImage(1)}
+                  className="fixed right-4 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-2 text-white hover:bg-black">
+                  <ChevronRight />
+                </button>
+              </>
+            )}
           </dialog>
         </>
       )}
