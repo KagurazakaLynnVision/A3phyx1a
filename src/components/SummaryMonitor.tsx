@@ -8,6 +8,103 @@ const stop = () => invoke('stop_summary');
 const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
 
+const aliasKey = 'apex-studio-teammate-aliases-v1';
+type Directory = Record<string, { label: string; primaryUid?: string }>;
+const validUid = (id: unknown): id is string => typeof id === 'string' && /^\d{15,22}$/.test(id);
+
+function loadDirectory(): Directory {
+  try {
+    const saved = JSON.parse(localStorage.getItem(aliasKey) || '{}');
+    const directory: Directory = {};
+    for (const [uid, entry] of Object.entries(saved)) {
+      if (!validUid(uid) || !entry || typeof entry !== 'object' ||
+          !('label' in entry) || typeof entry.label !== 'string') continue;
+      const primaryUid = 'primaryUid' in entry ? entry.primaryUid : undefined;
+      directory[uid] = { label: entry.label, primaryUid: validUid(primaryUid) ? primaryUid : undefined };
+    }
+    return directory;
+  } catch { return {}; }
+}
+
+function TeammateDirectory({ records, directory, onSave }: {
+  records: SummaryRecord[];
+  directory: Directory;
+  onSave: (next: Directory) => void;
+}) {
+  const [editing, setEditing] = useState('');
+  const primary = (uid: string) => directory[uid]?.primaryUid ?? uid;
+  const counts = new Map(encounters(records, primary));
+  const groups = new Map([...counts.keys()].map(uid => [uid, [uid]]));
+  for (const uid of Object.keys(directory)) {
+    const root = primary(uid);
+    if (!groups.has(root)) groups.set(root, [root]);
+    if (uid !== root) groups.get(root)!.push(uid);
+  }
+
+  function save(next: Directory) {
+    onSave(next);
+    setEditing('');
+  }
+
+  function rename(uid: string, label: string) {
+    const root = primary(uid);
+    save({ ...directory, [root]: { label: label.trim() } });
+  }
+
+  function merge(root: string, target: string) {
+    // Keep every secondary UID one hop from its primary, even after repeated merges.
+    const next = { ...directory, [target]: { label: directory[target]?.label ?? '' } };
+    for (const uid of groups.get(root) ?? []) {
+      next[uid] = { label: directory[uid]?.label ?? '', primaryUid: target };
+    }
+    save(next);
+  }
+
+  return <details className="text-xs">
+    <summary className="cursor-pointer text-sm">已核对的队友编号 · {counts.size} 人 / 固定队友管理</summary>
+    <form className="my-2 flex flex-wrap items-center gap-2" onSubmit={e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+      rename(String(data.get('uid')), String(data.get('label')));
+      e.currentTarget.reset();
+    }}>
+      <input className={field+' w-28'} name="label" aria-label="备注名" placeholder="备注名" required pattern=".*\S.*" maxLength={32}/>
+      <input className={field+' w-48 font-mono'} name="uid" aria-label="固定队友编号" placeholder="15–22 位数字编号"
+        required pattern="[0-9]{15,22}" inputMode="numeric"/>
+      <button className={action}>添加 / 更新固定队友</button>
+    </form>
+    <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+      {[...groups].map(([root, ids]) => <div key={root} className="flex flex-wrap items-center gap-2 py-2">
+        <strong className="break-all text-[var(--accent-text)]">{directory[root]?.label || '未备注'}</strong>
+        {ids.map(uid => <span key={uid} className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-1 font-mono">
+          UID {uid}
+          {uid !== root && <button type="button" className="ml-2 text-[var(--accent-text)]" onClick={() =>
+            save({ ...directory, [uid]: { label: directory[uid].label } })}>解绑</button>}
+        </span>)}
+        <span>相遇 {counts.get(root) ?? 0} 次</span>
+        <button type="button" className="text-[var(--accent-text)]" onClick={() => setEditing(editing === root ? '' : root)}>
+          {editing === root ? '取消' : '编辑 / 合并'}
+        </button>
+        {editing === root && <form className="flex w-full flex-wrap items-center gap-2" onSubmit={e => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const target = data.get('target');
+          if (validUid(target)) merge(root, target);
+          else rename(root, String(data.get('label')));
+        }}>
+          <input className={field+' w-28'} name="label" aria-label="编辑备注名" placeholder="备注名" maxLength={32} defaultValue={directory[root]?.label}/>
+          {groups.size > 1 && <select className={field+' max-w-full'} name="target" aria-label="合并到已有队友">
+            <option value="">合并到已有队友（可选）</option>
+            {[...groups.keys()].filter(uid => uid !== root).map(uid =>
+              <option key={uid} value={uid}>{directory[uid]?.label || '未备注'} · {uid}</option>)}
+          </select>}
+          <button className={action}>保存</button>
+        </form>}
+      </div>)}
+    </div>
+  </details>;
+}
+
 export function SummaryMonitor({account, history, attach}: {
   account: string; history: MatchRecord[]; attach: (row: MatchRecord, file: File) => Promise<void>;
 }) {
@@ -90,7 +187,13 @@ export function SummaryMonitor({account, history, attach}: {
     cards[index]={...cards[index],...patch};
     update(r,{cards, ...(r.cards?.length && r.stats.length===3 ? {stats:cards.map(c=>c.combat)} : {})});
   }
-  const counts = encounters(records);
+  const [directory, setDirectory] = useState(loadDirectory);
+  function saveDirectory(next: Directory) {
+    try {
+      localStorage.setItem(aliasKey, JSON.stringify(next));
+      setDirectory(next);
+    } catch { setStatus('无法保存队友备注，请检查本机存储'); }
+  }
   const totals=summarize(reviewedOnly ? records.filter(r=>r.confirmed) : records);
   const pending=records.filter(r=>!r.confirmed);
   const shown=pendingOnly ? pending : records;
@@ -136,9 +239,7 @@ export function SummaryMonitor({account, history, attach}: {
         setRecords(old=>[removed,...old].sort((a,b)=>b.time-a.time).slice(0,500));setRemoved(undefined);
       }}>撤销移除</button></div>}
     {records.length > 0 && <p className="text-[var(--text-muted)]">队友卡片下的长编号用于统计相遇次数。对局编号完整时，同一局的同一队友只计一次。对局编号被截断时请留空，并移除重复截图记录。</p>}
-    {counts.length > 0 && <details><summary className="cursor-pointer">已核对的队友编号 · {counts.length} 个</summary>
-      <div className="mt-2 flex flex-wrap gap-3">{counts.map(([id,n]) => <span key={id} className="font-mono">{id} × {n}</span>)}</div>
-    </details>}
+    <TeammateDirectory records={records} directory={directory} onSave={saveDirectory}/>
     {records.length > 0 && <div className="space-y-3">
       {shown.slice(0,limit).map(r => <article key={r.path} className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -184,10 +285,17 @@ export function SummaryMonitor({account, history, attach}: {
           <input aria-label="可选对局编号" placeholder="完整对局编号（可选）" className={field+' w-60 font-mono'}
             value={r.matchCode ?? ''} readOnly={r.confirmed} pattern={matchCodePattern}
             onChange={e=>update(r,{matchCode:e.target.value.trim()})}/>
-          {[0,1].map(i => <input key={i} aria-label={'队友 ID '+(i+1)} placeholder={'队友 ID '+(i+1)} className={field+' w-48 font-mono'}
-            readOnly={r.confirmed} pattern="[0-9]{15,22}" inputMode="numeric" value={r.ids[i] ?? ''} onChange={e => {
-              const ids = [...r.ids]; ids[i] = e.target.value.trim(); update(r,{ids});
-            }}/>)}
+          {[0,1].map(i => {
+            const uid = r.ids[i];
+            const label = directory[directory[uid]?.primaryUid ?? uid]?.label;
+            return <label key={i} className="flex flex-wrap items-center gap-2">
+              <input aria-label={'队友 ID '+(i+1)} placeholder={'队友 ID '+(i+1)} className={field+' w-48 font-mono'}
+                readOnly={r.confirmed} pattern="[0-9]{15,22}" inputMode="numeric" value={r.ids[i] ?? ''} onChange={e => {
+                  const ids = [...r.ids]; ids[i] = e.target.value.trim(); update(r,{ids});
+                }}/>
+              {label && <span className="text-xs text-[var(--accent-text)]">{label}</span>}
+            </label>;
+          })}
           <button className={action}>{r.confirmed ? '重新核对' : '确认并按编号归并'}</button>
         </form>
       </article>)}

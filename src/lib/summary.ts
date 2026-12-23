@@ -27,12 +27,12 @@ export type SummaryRecord = ReturnType<typeof parseSummary> & {
   path: string; time: number; confirmed: boolean; manual: boolean;
 };
 
-export function encounters(records: SummaryRecord[]) {
+export function encounters(records: SummaryRecord[], resolveUid = (uid: string) => uid) {
   const counts = new Map<string, number>();
   const seen = new Set<string>();
   for (const r of records) {
     if (!r.confirmed) continue;
-    for (const id of new Set(r.ids.filter(Boolean))) {
+    for (const id of new Set(r.ids.filter(Boolean).map(resolveUid))) {
       const key = r.matchCode?.toLowerCase() + '/' + id;
       if (r.matchCode && seen.has(key)) continue;
       if (r.matchCode) seen.add(key);

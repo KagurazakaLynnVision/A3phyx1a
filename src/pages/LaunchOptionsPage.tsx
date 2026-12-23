@@ -582,6 +582,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               <span>116 (无名)</span>
               <span>120</span>
             </div>
+            {state.enableFov && state.fov > 116 && (
+              <p className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--accent-text)]">
+                视野提示：实测腰射实际视野约在 FOV 116.23 达到上限（参考职业选手 Lible_Ace 测试），继续调高主要影响开镜视野与开镜手感。
+              </p>
+            )}
           </div>
           <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             按精确线性换算表生成：<code className="font-mono">1.55 + (FOV-110)×0.01375</code>
