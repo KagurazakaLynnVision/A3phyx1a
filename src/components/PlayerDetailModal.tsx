@@ -1,3 +1,4 @@
+import { getTeamLogoPath } from "../data/teamLogos";
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
@@ -31,6 +32,31 @@ import { PlayerAvatar } from './PlayerAvatar';
 import { getBuiltinAvatarUrl, M10S_DISPLAY_TIP, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
+
+function TeamLogo({ team }: { team: string }) {
+  const src = getTeamLogoPath(team);
+  const [failed, setFailed] = useState(false);
+
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        className="h-5 w-5 shrink-0 rounded-md bg-[var(--bg-card-subtle)] object-contain p-0.5"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <span aria-hidden="true" className="h-5 w-5 shrink-0 inline-flex items-center justify-center rounded-md bg-[var(--accent-soft)] text-[9px] font-bold text-[var(--accent-text)]">
+      {team.match(/[a-zA-Z0-9\p{Script=Han}]/gu)?.slice(0, 2).join('').toUpperCase()}
+    </span>
+  );
+}
+
+const infoCard = 'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3';
+const infoHeading = 'inline-flex rounded-full bg-[var(--accent-soft)] px-2.5 py-1 font-bold text-[var(--accent-text)]';
 
 export type PlayerDetailTarget =
   | { kind: 'dynamic'; profile: PlayerPresetProfile }
@@ -947,19 +973,12 @@ export function PlayerDetailModal({
                       </section>
                     </div>
 
-                    {/* RIGHT: Liquipedia-style Infobox */}
                     <aside className="min-w-0 self-start lg:sticky lg:top-0">
-                      <div
-                        className="overflow-hidden rounded-2xl border text-xs"
-                        style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card-subtle)' }}
-                      >
-                        <div
-                          className="px-3.5 py-2.5 text-center font-bold"
-                          style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                        >
+                      <div className="gemini-surface rounded-3xl border border-[var(--border-subtle)] p-3.5 text-xs space-y-3">
+                        <div className="rounded-2xl bg-[var(--accent-soft)] px-3.5 py-2 text-center text-sm font-bold text-[var(--accent-text)]">
                           {name}
                         </div>
-                        <div className="flex justify-center py-4">
+                        <div className="flex justify-center">
                           {(() => {
                             const rawPhoto = isDyn ? target.profile.photoUrl : target.entry.photoUrl;
                             const safePhoto = rawPhoto?.startsWith("https://liquipedia.net/commons/images/") ? rawPhoto : rawPhoto && /^player_photos\/[a-zA-Z0-9_-]+\.webp$/.test(rawPhoto)
@@ -967,7 +986,7 @@ export function PlayerDetailModal({
                               : undefined;
                             if (safePhoto) {
                               return (
-                                <figure className="w-full px-3">
+                                <figure className="w-full">
                                   <img
                                     src={safePhoto}
                                     referrerPolicy="no-referrer"
@@ -993,11 +1012,9 @@ export function PlayerDetailModal({
                           })()}
                         </div>
 
-                        <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                          <h4 className="bg-[var(--accent-soft)] px-3 py-2 text-center font-bold text-[var(--accent-text)]">
-                            Player Information（选手档案）
-                          </h4>
-                          <dl>
+                        <section className={infoCard}>
+                          <h4 className={infoHeading}>选手档案</h4>
+                          <dl className="mt-2 space-y-1.5">
                             {([
                               ['本名', bio?.realName],
                               ['英文拼写', bio?.romanizedName],
@@ -1014,150 +1031,156 @@ export function PlayerDetailModal({
                               ))],
                               ['输入设备', bio?.input || (periph?.controller ? '手柄 (Controller)' : canCalc ? '键鼠 (MnK)' : '')],
                               ['赛区', regionText],
-                            ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
-                              <div key={label} className="flex items-center justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
+                            ] as const).filter(([, value]) => Boolean(value) && (typeof value !== 'string' || !!value.trim() && value.trim() !== '待补充')).map(([label, value]) => (
+                              <div key={label} className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 odd:bg-[var(--bg-card-subtle)]/70">
                                 <dt className="shrink-0 text-[var(--text-secondary)]">{label}</dt>
                                 <dd className="min-w-0 break-words text-right font-medium text-[var(--text-primary)]">
-                                  {value}
+                                  {label === '所属战队' && teamText ? (
+                                    <span className="flex items-center justify-end gap-1.5">
+                                      <TeamLogo key={teamText} team={teamText} />
+                                      <span className="min-w-0">{teamText}</span>
+                                    </span>
+                                  ) : value}
                                 </dd>
                               </div>
                             ))}
                           </dl>
-                          <div className="flex justify-between gap-2 px-3 py-2">
-                            <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
-                              <Calendar className="h-3 w-3" /> 更新
+                          <div className="mt-2 flex flex-wrap justify-between gap-1 text-[10px] tabular-nums text-[var(--text-muted)]">
+                            <span className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-1.5">
+                              <Calendar className="h-3 w-3" /> 更新 {updatedAt}
                             </span>
-                            <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{updatedAt}</span>
-                          </div>
-                          <div className="flex justify-between gap-2 px-3 py-2">
-                            <span className="inline-flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
-                              <Eye className="h-3 w-3" /> 访问
+                            <span className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-1.5">
+                              <Eye className="h-3 w-3" /> 访问 {visitCount} 次
                             </span>
-                            <span className="font-mono" style={{ color: 'var(--text-primary)' }}>{visitCount} 次</span>
                           </div>
+                        </section>
 
-                          {honors && (
-                            <section className="min-w-0 break-words">
-                              <h4 className="bg-[var(--bg-card)] px-3 py-1.5 text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)]">
-                                <a href="#wiki-honors" className="flex justify-between text-[var(--accent-text)] hover:underline"
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    scrollToSection('wiki-honors');
-                                  }}>
-                                  大赛荣誉摘要 <span>查看详情 ↓</span>
-                                </a>
-                              </h4>
-                              <dl>
-                                {([
-                                  ['冠军次数', honors.championCount],
-                                  ['MVP 次数', honors.mvpCount],
-                                  ...bestResults,
-                                ] as const).filter(([, value]) => value !== undefined && value !== null && value !== '').map(([label, value]) => (
-                                  <div key={label} className="flex min-w-0 justify-between gap-2 px-3 py-2 even:bg-[var(--bg-card)]">
-                                    <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
-                                    <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value}</dd>
-                                  </div>
-                                ))}
-                              </dl>
-                            </section>
-                          )}
+                        {honors && (
+                          <section className={infoCard}>
+                            <h4 className="mb-2">
+                              <a href="#wiki-honors" className="flex items-center justify-between text-[var(--accent-text)] hover:underline"
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  scrollToSection('wiki-honors');
+                                }}>
+                                <span className={infoHeading}>大赛荣誉摘要</span> <span className="text-[10px]">查看详情 ↓</span>
+                              </a>
+                            </h4>
+                            <dl>
+                              {([
+                                ['冠军次数', honors.championCount],
+                                ['MVP 次数', honors.mvpCount],
+                                ...bestResults,
+                              ] as const).filter(([, value]) => value !== undefined && value !== null && value !== '').map(([label, value]) => (
+                                <div key={label} className="flex min-w-0 justify-between gap-2 break-words px-2.5 py-1.5">
+                                  <dt className="shrink-0 text-[var(--text-muted)]">{label}</dt>
+                                  <dd className="min-w-0 text-right font-medium text-[var(--text-primary)]">{value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </section>
+                        )}
 
-                          {bio?.teamHistory && bio.teamHistory.length > 0 && (
-                            <section className="min-w-0 break-words">
-                              <h4 className="bg-[var(--accent-soft)] px-3 py-2 text-center font-bold text-[var(--accent-text)]">
-                                History（战队履历）
-                              </h4>
-                              <ul className="max-h-64 divide-y overflow-y-auto">
-                                {bio.teamHistory.map((item, index) => (
-                                  <li
-                                    key={index}
-                                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[11px] leading-snug even:bg-[var(--bg-card)]"
-                                    style={{ borderColor: 'var(--border-subtle)' }}
-                                  >
-                                    <span className="italic tabular-nums text-[var(--text-secondary)]">
+                        {bio?.teamHistory && bio.teamHistory.length > 0 && (
+                          <section className={infoCard}>
+                            <h4 className="mb-2 flex items-center justify-between">
+                              <span className={infoHeading}>战队履历</span>
+                              <span className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                {bio.teamHistory.length} 支
+                              </span>
+                            </h4>
+                            <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
+                              {bio.teamHistory.map((item, index) => (
+                                <li
+                                  key={item.team + index}
+                                  className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-2"
+                                >
+                                  <TeamLogo team={item.team} />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1 break-words">
+                                      <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
+                                      {item.note && (
+                                        <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                          {item.note}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <span className="block overflow-x-auto whitespace-nowrap text-[10.5px] tabular-nums text-[var(--text-muted)]">
                                       {item.period.endsWith('Present') ? (
                                         <>
                                           {item.period.slice(0, -'Present'.length)}
-                                          <strong className="font-semibold text-[var(--text-primary)]">Present</strong>
+                                          <strong className="font-semibold text-[var(--accent-text)]">Present</strong>
                                         </>
                                       ) : item.period}
                                     </span>
-                                    <span className="font-medium text-[var(--text-primary)]">
-                                      {item.team}
-                                      {item.note && <span className="italic text-[var(--text-muted)]"> ({item.note})</span>}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </section>
-                          )}
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
 
-                          {(dpiNum > 0 || sensNum > 0 || resolutionText || fovNum > 0) && (
-                            <>
-                              <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-                                核心参数速览
+                        {(dpiNum > 0 || sensNum > 0 || resolutionText || fovNum > 0) && (
+                          <section className={infoCard}>
+                            <h4 className={infoHeading}>核心参数速览</h4>
+                            {dpiNum > 0 && (
+                              <div className="flex justify-between gap-2 px-3 py-1.5">
+                                <span style={{ color: 'var(--text-muted)' }}>DPI</span>
+                                <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{dpiNum}</span>
                               </div>
-                              {dpiNum > 0 && (
-                                <div className="flex justify-between gap-2 px-3 py-1.5">
-                                  <span style={{ color: 'var(--text-muted)' }}>DPI</span>
-                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{dpiNum}</span>
-                                </div>
-                              )}
-                              {sensNum > 0 && (
-                                <div className="flex justify-between gap-2 px-3 py-1.5">
-                                  <span style={{ color: 'var(--text-muted)' }}>Sens</span>
-                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{sensNum}</span>
-                                </div>
-                              )}
-                              {edpiText && (
-                                <div className="flex justify-between gap-2 px-3 py-1.5">
-                                  <span style={{ color: 'var(--text-muted)' }}>eDPI</span>
-                                  <span className="font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>{edpiText}</span>
-                                </div>
-                              )}
-                              {fovNum > 0 && (
-                                <div className="flex justify-between gap-2 px-3 py-1.5">
-                                  <span style={{ color: 'var(--text-muted)' }}>FOV</span>
-                                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{fovNum}</span>
-                                </div>
-                              )}
-                              {resolutionText && (
-                                <div className="flex justify-between gap-2 px-3 py-1.5">
-                                  <span style={{ color: 'var(--text-muted)' }}>分辨率</span>
-                                  <span className="max-w-[155px] break-words text-right font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
-                                    {resolutionText}
-                                  </span>
-                                </div>
-                              )}
-                            </>
-                          )}
+                            )}
+                            {sensNum > 0 && (
+                              <div className="flex justify-between gap-2 px-3 py-1.5">
+                                <span style={{ color: 'var(--text-muted)' }}>Sens</span>
+                                <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{sensNum}</span>
+                              </div>
+                            )}
+                            {edpiText && (
+                              <div className="flex justify-between gap-2 px-3 py-1.5">
+                                <span style={{ color: 'var(--text-muted)' }}>eDPI</span>
+                                <span className="font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>{edpiText}</span>
+                              </div>
+                            )}
+                            {fovNum > 0 && (
+                              <div className="flex justify-between gap-2 px-3 py-1.5">
+                                <span style={{ color: 'var(--text-muted)' }}>FOV</span>
+                                <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{fovNum}</span>
+                              </div>
+                            )}
+                            {resolutionText && (
+                              <div className="flex justify-between gap-2 px-3 py-1.5">
+                                <span style={{ color: 'var(--text-muted)' }}>分辨率</span>
+                                <span className="max-w-[155px] break-words text-right font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
+                                  {resolutionText}
+                                </span>
+                              </div>
+                            )}
+                          </section>
+                        )}
 
-                          {wikiLinks.length > 0 && (
-                            <>
-                              <div className="px-3 py-1.5 text-[10.5px] font-semibold tracking-wider uppercase" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-                                主页与链接
-                              </div>
-                              <div className="flex flex-wrap gap-1.5 p-3">
-                                {wikiLinks.map((lk) => (
-                                  <a
-                                    key={lk.url + lk.label}
-                                    href={lk.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
-                                    style={{
-                                      borderColor: lk.highlight ? 'var(--success)' : 'var(--border-subtle)',
-                                      backgroundColor: lk.highlight ? 'var(--success-soft)' : 'var(--bg-card)',
-                                      color: lk.highlight ? 'var(--success)' : lk.color || 'var(--text-secondary)',
-                                    }}
-                                  >
-                                    {lk.label} <ExternalLink className="h-2.5 w-2.5" />
-                                  </a>
-                                ))}
-                              </div>
-                            </>
-                          )}
-                        </div>
+                        {wikiLinks.length > 0 && (
+                          <section className={infoCard}>
+                            <h4 className={infoHeading}>主页与链接</h4>
+                            <div className="flex flex-wrap gap-1.5 mt-2">
+                              {wikiLinks.map((lk) => (
+                                <a
+                                  key={lk.url + lk.label}
+                                  href={lk.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
+                                  style={{
+                                    borderColor: lk.highlight ? 'var(--success)' : 'var(--border-subtle)',
+                                    backgroundColor: lk.highlight ? 'var(--success-soft)' : 'var(--bg-card)',
+                                    color: lk.highlight ? 'var(--success)' : lk.color || 'var(--text-secondary)',
+                                  }}
+                                >
+                                  {lk.label} <ExternalLink className="h-2.5 w-2.5" />
+                                </a>
+                              ))}
+                            </div>
+                          </section>
+                        )}
                       </div>
 
                       <div className="mt-3 flex flex-col gap-2">
@@ -1165,7 +1188,7 @@ export function PlayerDetailModal({
                           type="button"
                           disabled={!isDyn && !canCalc && !target.entry.hasFullHardware}
                           onClick={() => onSetAsReference(target)}
-                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
                           style={{ backgroundColor: 'var(--accent)' }}
                         >
                           {isSelected && <Check className="h-3.5 w-3.5" />}
@@ -1174,7 +1197,7 @@ export function PlayerDetailModal({
                         <button
                           type="button"
                           onClick={onClose}
-                          className="w-full cursor-pointer rounded-xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                          className="w-full cursor-pointer rounded-2xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
                           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
                         >
                           关闭百科页
