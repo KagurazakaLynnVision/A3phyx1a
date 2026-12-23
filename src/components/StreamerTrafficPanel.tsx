@@ -1,94 +1,134 @@
-import { useState } from 'react';
-import { BarChart3, ChevronDown, ExternalLink } from 'lucide-react';
-import { STREAMER_TRAFFIC_LIST, type StreamerTrafficEntry } from '../data/streamerTraffic';
+import { useEffect, useRef, useState } from 'react';
+import * as echarts from 'echarts';
+import { ChevronDown, ExternalLink, TrendingUp } from 'lucide-react';
+import { TRAFFIC_CURVE_DATES, TRAFFIC_CURVE_SERIES } from '../data/streamerTraffic';
 import { bridge } from '../lib/tauriBridge';
 
-const regions = [
-  ['all', '全部 (14)'],
-  ['domestic', '国内 · 贴吧流量级 (8)'],
-  ['overseas', '海外 · Twitch 峰值 (6)'],
-] as const;
-const filterClass = 'rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]';
+const ranges = [[7, '近 7 天'], [14, '近 14 天'], [TRAFFIC_CURVE_DATES.length, '12 月']] as const;
+
+function formatPeak(value: number) {
+  if (value >= 10000) return `${Number((value / 10000).toFixed(1))}w`;
+  return value >= 1000 ? `${value / 1000}k` : String(value);
+}
+
+function TrafficChart({ days, hidden }: { days: number; hidden: string[] }) {
+  const container = useRef<HTMLDivElement>(null);
+  const chart = useRef<echarts.ECharts | null>(null);
+
+  useEffect(() => {
+    const element = container.current!;
+    const instance = echarts.init(element);
+    chart.current = instance;
+
+    function applyTheme() {
+      const styles = getComputedStyle(document.documentElement);
+      const color = (key: string) => styles.getPropertyValue(key).trim();
+      const muted = color('--text-muted');
+      const border = color('--border-subtle');
+      instance.setOption<echarts.EChartsOption>({
+        grid: { left: 40, right: 20, top: 16, bottom: 28 },
+        tooltip: {
+          trigger: 'axis', order: 'valueDesc', confine: true,
+          backgroundColor: color('--bg-card'), borderColor: border,
+          textStyle: { color: color('--text-primary'), fontSize: 12 },
+        },
+        xAxis: {
+          type: 'category', boundaryGap: false,
+          axisLabel: { color: muted, fontSize: 11, hideOverlap: true },
+          axisLine: { lineStyle: { color: border } },
+          axisTick: { show: false },
+        },
+        yAxis: {
+          type: 'value', min: 0,
+          axisLabel: { color: muted, fontSize: 11, formatter: formatPeak },
+          splitLine: { lineStyle: { color: border, type: 'dashed' } },
+        },
+      });
+    }
+
+    applyTheme();
+    const theme = new MutationObserver(applyTheme);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+    const resize = new ResizeObserver(() => instance.resize());
+    resize.observe(element);
+    return () => {
+      resize.disconnect();
+      theme.disconnect();
+      instance.dispose();
+      chart.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    chart.current?.setOption<echarts.EChartsOption>({
+      xAxis: { data: TRAFFIC_CURVE_DATES.slice(-days) },
+      series: TRAFFIC_CURVE_SERIES.filter(({ id }) => !hidden.includes(id))
+        .map(({ id, name, color, values }) => ({
+          id, name, color, data: values.slice(-days),
+          type: 'line' as const, smooth: 0.25, symbol: 'circle', symbolSize: 5,
+          showSymbol: false, lineStyle: { width: 2 },
+        })),
+    }, { replaceMerge: ['series'] });
+  }, [days, hidden]);
+
+  return <div ref={container} className="h-[260px] w-full" />;
+}
 
 export function StreamerTrafficPanel({ onOpenProfile }: { onOpenProfile?: (playerId: string) => void }) {
+  void onOpenProfile;
   const [expanded, setExpanded] = useState(true);
-  const [region, setRegion] = useState<'all' | StreamerTrafficEntry['region']>('all');
-  const [daily, setDaily] = useState(false);
-  const rows = STREAMER_TRAFFIC_LIST
-    .filter(entry => region === 'all' || region === entry.region)
-    .flatMap(entry => {
-      const value = daily ? entry.latestDailyPeak : entry.peakViewers;
-      return value === undefined ? [] : [{ entry, value }];
-    })
-    .sort((a, b) => b.value - a.value);
-  const maxVal = rows[0]?.value ?? 0;
+  const [days, setDays] = useState(14);
+  const [hidden, setHidden] = useState<string[]>([]);
+
+  function toggleCurve(id: string) {
+    setHidden(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+  }
 
   return (
-    <section className="gemini-surface rounded-3xl p-5 text-[var(--text-primary)]">
-      <h2>
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-          className="flex w-full items-center gap-2 text-left font-semibold">
-          <BarChart3 size={18} className="shrink-0 text-[var(--accent-text)]" />
-          主播流量级统计（社区峰值与历史最高在线）
-          <ChevronDown size={18} className={`ml-auto shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-        </button>
-      </h2>
+    <section className="gemini-surface rounded-3xl p-4 sm:p-5 text-[var(--text-primary)]">
+      <header className="flex flex-wrap items-center gap-2">
+        <h2 className="flex items-center gap-2 text-sm font-semibold sm:text-base">
+          <TrendingUp size={18} className="text-[var(--accent-text)]" />
+          主播流量级曲线（每日峰值趋势）
+        </h2>
+        <div className="ml-auto flex items-center gap-2">
+          <div className="flex rounded-full bg-[var(--bg-card-subtle)] p-0.5">
+            {ranges.map(([count, label]) => (
+              <button key={count} type="button" aria-pressed={days === count}
+                onClick={() => setDays(count)}
+                className="rounded-full px-2.5 py-1 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]">
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" aria-expanded={expanded} aria-label={expanded ? '收起曲线' : '展开曲线'}
+            onClick={() => setExpanded(!expanded)} className="p-1">
+            <ChevronDown size={16} className={expanded ? 'rotate-180' : ''} />
+          </button>
+        </div>
+      </header>
       {expanded && (
         <>
-          <div className="my-4 flex flex-wrap justify-between gap-2">
-            <div className="flex flex-wrap gap-1">
-              {regions.map(([id, label]) => (
-                <button key={id} type="button" className={filterClass} aria-pressed={region === id}
-                  onClick={() => setRegion(id)}>{label}</button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-1">
-              <button type="button" className={filterClass} aria-pressed={!daily} onClick={() => setDaily(false)}>历史峰值排行</button>
-              <button type="button" className={filterClass} aria-pressed={daily} onClick={() => setDaily(true)}>最新日峰 (12-22)</button>
-            </div>
+          <div className="mt-3 mb-1 flex flex-wrap gap-1.5">
+            {TRAFFIC_CURVE_SERIES.map(({ id, name, color, values }) => (
+              <button key={id} type="button" aria-pressed={!hidden.includes(id)}
+                onClick={() => toggleCurve(id)}
+                className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs transition-opacity aria-[pressed=false]:opacity-40">
+                <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+                {name}
+                <span className="tabular-nums text-[var(--text-secondary)]">
+                  {values[values.length - 1].toLocaleString('en-US')}
+                </span>
+              </button>
+            ))}
           </div>
-          {!rows.length && <p className="py-4 text-center text-sm text-[var(--text-muted)]">海外频道暂无 12-22 日峰数据</p>}
-          <ol className="divide-y divide-[var(--border-subtle)]">
-            {rows.map(({ entry, value }, index) => {
-              const { playerId, liveUrl } = entry;
-              const width = value > 0 ? Math.max(4, Math.round((value / maxVal) * 100)) : 0;
-              const color = entry.region === 'domestic' ? 'var(--accent)' : 'var(--success)';
-              return (
-                <li key={entry.id} className="flex items-center gap-2 py-2 hover:bg-[var(--bg-card-subtle)]">
-                  <button type="button" disabled={!playerId || !onOpenProfile}
-                    onClick={() => playerId && onOpenProfile?.(playerId)}
-                    className="grid min-w-0 flex-1 grid-cols-[2rem_1fr] items-center gap-x-2 gap-y-1 text-left text-xs enabled:cursor-pointer sm:grid-cols-[2rem_14rem_1fr_5rem]">
-                    <span className="row-span-2 font-mono text-[var(--text-muted)]">#{index + 1}</span>
-                    <span className="flex flex-wrap items-center gap-2 font-semibold">
-                      {entry.name}
-                      <span className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">{entry.platform}</span>
-                    </span>
-                    <span className="col-start-2 h-2 overflow-hidden rounded-full bg-[var(--bg-card-subtle)] sm:col-start-3">
-                      <span className="block h-full rounded-full" style={{ width: width + '%', backgroundColor: color }} />
-                    </span>
-                    <strong className="col-start-2 text-sm tabular-nums sm:col-start-4 sm:text-right">{value.toLocaleString()}</strong>
-                    <span className="col-start-2 col-end-[-1] leading-relaxed text-[var(--text-muted)]">
-                      {daily ? entry.latestDailyDate : entry.peakDate} · {entry.note}
-                    </span>
-                  </button>
-                  <div className="w-8 shrink-0">
-                    {liveUrl && (
-                      <button type="button" aria-label={entry.name + ' 直播间'} onClick={() => void bridge.openExternalUrl(liveUrl)}
-                        className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]">
-                        <ExternalLink size={15} />
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <footer className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] leading-5 text-[var(--text-muted)]">
-            <p>[1] 百度贴吧「天才美少女卡莎吧」iispig《流量级 正式连载！》
-              <button type="button" className="text-[var(--accent-text)] hover:underline"
-                onClick={() => void bridge.openExternalUrl('https://tieba.baidu.com/p/10674999322')}>p/10674999322</button>
-              （2026-12-23 00:45 更新，统计截至 12-22；属社区分钟级统计，非平台官方 API）</p>
-            <p>[2] TwitchTracker / Streams Charts 公开历史最高同时在线记录</p>
+          <TrafficChart days={days} hidden={hidden} />
+          <footer className="mt-1 flex items-center gap-3 overflow-x-auto whitespace-nowrap text-[11px] text-[var(--text-muted)]">
+            <button type="button" className="inline-flex items-center gap-1 hover:text-[var(--accent-text)]"
+              onClick={() => void bridge.openExternalUrl('https://tieba.baidu.com/p/10674999322')}>
+              贴吧「天才美少女卡莎吧」iispig《流量级 正式连载！》<ExternalLink size={12} />
+            </button>
+            0 = 当日未开播或未录得有效峰值
           </footer>
         </>
       )}

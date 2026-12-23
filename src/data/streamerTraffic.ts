@@ -1,198 +1,48 @@
-export interface StreamerTrafficEntry {
+export interface TrafficCurveSeries {
   id: string;
   name: string;
+  color: string;
   playerId?: string;
-  region: 'domestic' | 'overseas';
-  platform: 'Bilibili' | 'Twitch';
-  peakViewers: number;
-  peakDate: string;
-  latestDailyPeak?: number;
-  latestDailyDate?: string;
-  note: string;
-  liveUrl?: string;
-  bilibiliUid?: string;
-  twitchLogin?: string;
+  values: number[];
 }
 
-export const STREAMER_TRAFFIC_LIST: StreamerTrafficEntry[] = [
+export const TRAFFIC_CURVE_DATES = Array.from(
+  { length: 22 }, (_, i) => `12-${String(i + 1).padStart(2, '0')}`
+);
+
+export const TRAFFIC_CURVE_SERIES: TrafficCurveSeries[] = [
   {
-    id: 'qq',
-    name: 'QQ（Apex-QQ）',
-    playerId: 'apex_qq',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 107159,
-    peakDate: '2026-11-02',
-    latestDailyPeak: 15647,
-    latestDailyDate: '2026-12-22',
-    note: '12/15–22 日常峰值 1.36w–1.63w；11/01 曾达 52,417',
-    liveUrl: 'https://live.bilibili.com/26161543',
-    bilibiliUid: '3461575992150130'
+    id: 'qq', name: 'QQ', color: '#00b86b', playerId: 'apex_qq',
+    values: [14382,22242,15211,13568,11726,10487,14433,13919,14959,15312,15316,12667,13940,10869,13612,13871,16312,16323,13978,12368,15265,15647],
   },
   {
-    id: 'pite174',
-    name: '脾肾 / 皮特174',
-    playerId: 'pite174',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 27227,
-    peakDate: '2026-09-12',
-    latestDailyPeak: 4671,
-    latestDailyDate: '2026-12-22',
-    note: '常规 4k–1w，赛事日飙升（9/04 26,629 · 11/02 26,036）',
-    liveUrl: 'https://live.bilibili.com/3990387',
-    bilibiliUid: '13470007'
+    id: 'kasha', name: '卡哥', color: '#ef4444', playerId: 'kasssa_kasha',
+    values: [8417,8038,8115,8005,6371,0,0,7508,5803,5372,4554,5934,0,3367,14878,6205,11382,12733,9325,9489,8117,11871],
   },
   {
-    id: 'lqdud',
-    name: '老q嘟嘟 / 老吊',
-    playerId: 'lqdud_laodiao',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 24785,
-    peakDate: '2026-11-02',
-    latestDailyPeak: 192,
-    latestDailyDate: '2026-12-22',
-    note: '日常基线较低，大赛/热点日显著冲高',
-    liveUrl: 'https://live.bilibili.com/23097212',
-    bilibiliUid: '404145981'
+    id: 'feitianju', name: '飞天狙', color: '#f59e0b',
+    values: [7054,9655,9109,7806,6797,0,0,4969,10451,7898,11966,6483,7463,9280,8250,8917,9369,6194,6036,6320,8004,7071],
   },
   {
-    id: 'kasha',
-    name: '卡哥 / 卡莎',
-    playerId: 'kasssa_kasha',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 22697,
-    peakDate: '2026-08-06',
-    latestDailyPeak: 11871,
-    latestDailyDate: '2026-12-22',
-    note: '开播波动大（12/15 达 14,878；9/12 达 21,711）',
-    liveUrl: 'https://live.bilibili.com/1733394496',
-    bilibiliUid: '3493269266762688'
+    id: 'pite174', name: '脾肾 / 皮特', color: '#3b82f6', playerId: 'pite174',
+    values: [6825,5028,3987,4525,3533,4000,5145,3276,4129,4662,4151,4504,4898,5351,6114,9113,7290,6280,7322,4814,3091,4671],
   },
   {
-    id: 'feitianju',
-    name: '飞天狙（绯鞠 / 狙神）',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 22020,
-    peakDate: '2026-09-17',
-    latestDailyPeak: 7071,
-    latestDailyDate: '2026-12-22',
-    note: '核心盘最稳（12/15–22 约 6k–9.4k；9/19 达 21,827）'
+    id: 'dandanshu', name: '蛋蛋鼠', color: '#8b5cf6', playerId: 'dandanshu',
+    values: [1496,1050,0,0,0,0,0,0,3261,1766,1524,1836,2278,2403,1733,2829,1462,1075,2510,2715,2240,2199],
   },
   {
-    id: '3mz',
-    name: '虎圣帝君 / 三明治',
-    playerId: '3mz',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 14000,
-    peakDate: '2026-09-12',
-    latestDailyPeak: 0,
-    latestDailyDate: '2026-12-22',
-    note: '非赛事日基线偏低，赛事日冲高',
-    liveUrl: 'https://live.bilibili.com/30771932',
-    bilibiliUid: '38979291'
+    id: 'tianshu', name: '田鼠', color: '#14b8a6',
+    values: [2193,1841,1496,1641,0,0,0,0,2337,1169,1044,1800,4532,3867,3003,2493,3001,2347,2983,3397,0,1094],
   },
   {
-    id: 'dandanshu',
-    name: '蛋蛋鼠（BJJS_012）',
-    playerId: 'dandanshu',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 10663,
-    peakDate: '2026-11-21',
-    latestDailyPeak: 2199,
-    latestDailyDate: '2026-12-22',
-    note: '日常约 1k–5k',
-    liveUrl: 'https://live.bilibili.com/1882958350',
-    bilibiliUid: '1230315976'
+    id: 'lqdud', name: '老q嘟嘟', color: '#ec4899', playerId: 'lqdud_laodiao',
+    values: [0,0,681,499,581,9024,691,339,315,1500,276,333,0,0,0,474,593,4003,389,320,355,192],
   },
   {
-    id: 'tianshu',
-    name: '田鼠（甜药）',
-    region: 'domestic',
-    platform: 'Bilibili',
-    peakViewers: 8151,
-    peakDate: '2026-08-30',
-    latestDailyPeak: 1094,
-    latestDailyDate: '2026-12-22',
-    note: '日常约 1k–5k，观赛日冲高'
+    id: '3mz', name: '虎圣帝君', color: '#64748b', playerId: '3mz',
+    values: [1090,1293,1132,988,1049,674,962,774,942,930,972,902,941,0,0,0,723,698,749,826,726,0],
   },
-  {
-    id: 'imperialhal',
-    name: 'ImperialHal',
-    playerId: 'imperialhal',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 324352,
-    peakDate: '2021-06-13',
-    note: 'ALGS 冠军赛总决赛历史纪录；日常大赛常达 3.5w–10w+',
-    liveUrl: 'https://www.twitch.tv/imperialhal__',
-    twitchLogin: 'imperialhal__'
-  },
-  {
-    id: 'iitztimmy',
-    name: 'iiTzTimmy',
-    playerId: 'iitztimmy',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 140635,
-    peakDate: '历史纪录',
-    note: 'Streams Charts / TwitchTracker 记录 ~138k–140k',
-    liveUrl: 'https://www.twitch.tv/iiTzTimmy',
-    twitchLogin: 'iitztimmy'
-  },
-  {
-    id: 'faide',
-    name: 'Faide',
-    playerId: 'faide',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 44107,
-    peakDate: '2023-08-25',
-    note: '常规日常峰值约 3k–6k',
-    liveUrl: 'https://www.twitch.tv/Faide',
-    twitchLogin: 'faide'
-  },
-  {
-    id: 'sweetdreams',
-    name: 'Sweetdreams',
-    playerId: 'sweetdreams',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 36903,
-    peakDate: '历史纪录',
-    note: 'Streams Charts / TwitchTracker 记录 ~35.7k–36.9k',
-    liveUrl: 'https://www.twitch.tv/sweetdreams',
-    twitchLogin: 'sweetdreams'
-  },
-  {
-    id: 'hiswattson',
-    name: 'HisWattson',
-    playerId: 'hiswattson',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 26930,
-    peakDate: '历史纪录',
-    note: 'Streams Charts / TwitchTracker 记录 ~21.4k–26.9k',
-    liveUrl: 'https://www.twitch.tv/hiswattson',
-    twitchLogin: 'hiswattson'
-  },
-  {
-    id: 'mande',
-    name: 'Mande',
-    playerId: 'mande',
-    region: 'overseas',
-    platform: 'Twitch',
-    peakViewers: 26206,
-    peakDate: '历史纪录',
-    note: '个人直播峰值 ~26k，常规日常约 2k–4k',
-    liveUrl: 'https://www.twitch.tv/mande',
-    twitchLogin: 'mande'
-  }
 ];
 
 export const FEATURED_LIVE_CHANNELS = [
