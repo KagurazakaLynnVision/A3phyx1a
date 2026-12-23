@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Search,
   Archive,
   RotateCcw,
   Sparkles,
@@ -28,7 +29,6 @@ import { ConfirmActionModal } from '../components/ConfirmActionModal';
 import { ControllerLayoutsPanel } from '../components/ControllerLayoutsPanel';
 
 interface KeybindsPageProps {
-  syncVersion?: number;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
@@ -148,7 +148,7 @@ function KeyCap({ label, highlight = false }: { label: string; highlight?: boole
   );
 }
 
-export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
+export function KeybindsPage({ onToast }: KeybindsPageProps) {
   const [presets, setPresets] = useState<KeybindPresetProfile[]>(() => loadAllKeybindPresets());
   const [mode, setMode] = useState<'mnk' | 'controller'>('mnk');
   const [selectedId, setSelectedId] = useState<string>('noname');
@@ -156,13 +156,30 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const [query, setQuery] = useState('');
+  const terms = query.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = terms.length ? presets.flatMap(p => {
+    const name = [p.name, p.id].join(' ').normalize('NFKC').toLowerCase();
+    const rest = terms.filter(t => !name.includes(t) || t.length === 1);
+    if (!rest.length) return [{ preset: p, rows: [] as KeybindPresetProfile['keybinds'] }];
+    const rows = p.keybinds.filter(row => {
+      const keys = [row.key1, row.key2, row.cfgKey1, row.cfgKey2].filter(Boolean).map(k => String(k).toLowerCase());
+      const text = [row.labelCn, row.labelEn, row.section, row.note, row.cfgCommand].join(' ').normalize('NFKC').toLowerCase();
+      return rest.every(t => keys.includes(t) || (!/^[a-z0-9]$/.test(t) && text.includes(t)));
+    });
+    return rows.length ? [{ preset: p, rows }] : [];
+  }) : [];
+  function choose(id: string) {
+    setSelectedId(id);
+    setQuery('');
+  }
   const activePreset = presets.find((p) => p.id === selectedId) ?? presets[0];
   const entries = activePreset.isReferenceOnly ? [] : buildKeybindPatchEntries(activePreset.keybinds);
   const canApply = entries.length > 0;
 
   useEffect(() => {
     bridge.getKeybindsState().then(setState);
-  }, [syncVersion]);
+  }, []);
 
   const handleBackupNow = async () => {
     setBusy(true);
@@ -259,7 +276,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
       const nextCustom = [nextProfile, ...loadCustomKeybindPresets().filter((x) => x.id !== nextProfile.id)];
       saveCustomKeybindPresets(nextCustom);
       setPresets(loadAllKeybindPresets());
-      setSelectedId(nextProfile.id);
+      choose(nextProfile.id);
       onToast(`已导入键位预设：${nextProfile.name}`, 'success');
     } catch (err) {
       onToast(`导入失败：${String(err)}`, 'warning');
@@ -328,7 +345,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               <button
                 type="button"
                 onClick={handleCopySnippet}
-                disabled={!canApply}
+                disabled={!canApply || !!terms.length}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-50"
                 style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
               >
@@ -338,12 +355,12 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                disabled={busy || !canApply}
+                disabled={busy || !canApply || !!terms.length}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                套用当前键位
+                套用{activePreset.name.split('·')[0].trim()}键位
               </button>
             </>
           )}
@@ -356,6 +373,34 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
         <>
       {/* Multi-preset selector bar */}
       <div className="gemini-surface rounded-3xl p-4">
+        <label className="mb-3 flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-sm focus-within:border-[var(--accent)]">
+          <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          <input type="search" aria-label="搜索选手、动作或按键" placeholder="搜索选手、动作或按键，如 无名、跳跃、LCTRL"
+            className="min-w-0 flex-1 bg-transparent outline-none" value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') setQuery('');
+              if (e.key === 'Enter' && matches.length === 1) choose(matches[0].preset.id);
+            }} />
+        </label>
+        {terms.length > 0 && <div className="mb-4 space-y-2">
+          <p role="status" className="text-xs text-[var(--text-muted)]">
+            {matches.length ? `找到 ${matches.length} 套预设，选择后查看整套键位。` : '未找到匹配的键位或选手。'}
+          </p>
+          <div className="max-h-72 overflow-y-auto">
+            {matches.map(({ preset, rows }) => (
+              <button type="button" key={preset.id} onClick={() => choose(preset.id)}
+                className="block w-full rounded-xl px-3 py-2 text-left text-xs hover:bg-[var(--bg-hover)]">
+                <span className="font-semibold text-[var(--accent-text)]">{preset.name}{preset.isReferenceOnly && ' · 仅参考'}</span>
+                {rows.map(row => <span key={row.id} className="mt-1 flex items-center justify-between gap-2">
+                  {row.labelCn} <span className="font-mono">{[row.key1, row.key2].filter(Boolean).join(' / ') || '未绑定'}</span>
+                </span>)}
+              </button>
+            ))}
+          </div>
+        </div>}
+        {!terms.length && <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {presets.map((p) => {
@@ -364,7 +409,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setSelectedId(p.id)}
+                  onClick={() => choose(p.id)}
                   className="cursor-pointer rounded-2xl border px-3.5 py-2 text-left transition-all"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -468,9 +513,10 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
             </div>
           </div>
         )}
+        </>}
       </div>
 
-      {/* File location & backup history */}
+      {!terms.length && <>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {activePreset.isReferenceOnly ? (
           <div className="gemini-surface rounded-3xl p-5">
@@ -624,7 +670,7 @@ export function KeybindsPage({ syncVersion = 0, onToast }: KeybindsPageProps) {
           );
         })}
       </div>
-
+      </>}
         </>
       )}
 

@@ -68,10 +68,8 @@ export function App() {
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
-  const [applyingKeybinds, setApplyingKeybinds] = useState(false);
-  const [confirmKind, setConfirmKind] = useState<'visuals' | 'keybinds' | null>(null);
+  const [confirmVisuals, setConfirmVisuals] = useState(false);
   const [visualSyncVersion, setVisualSyncVersion] = useState(0);
-  const [keybindSyncVersion, setKeybindSyncVersion] = useState(0);
   const [playerPresets, setPlayerPresets] = useState<PlayerPresetProfile[]>(() => loadAllPlayerPresets());
   const [activePlayerId, setActivePlayerId] = useState<string>(() => loadActivePlayerId());
   const [dbRefreshVersion, setDbRefreshVersion] = useState(0);
@@ -98,9 +96,8 @@ export function App() {
   const selected = playerPresets.find((p) => p.id === activePlayerId);
   const activePlayer = selected ?? playerPresets[0];
   const plan = getPlayerSwitchPlan(selected);
-  const { shortName, available, missing, entries, backups } = plan;
-  const visuals = confirmKind === 'visuals';
-  const empty = visuals ? !available.length : !entries.length;
+  const { shortName, available, missing, backups } = plan;
+  const empty = !available.length;
 
   const pushToast = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -264,7 +261,7 @@ export function App() {
 
     setVisualSyncVersion((v) => v + 1);
     setApplyingVisuals(false);
-    setConfirmKind(null);
+    setConfirmVisuals(false);
 
     if (done.length > 0) {
       pushToast(
@@ -276,21 +273,6 @@ export function App() {
     }
   };
 
-  const executeApplyKeybinds = async () => {
-    if (!entries.length) return;
-    setApplyingKeybinds(true);
-    try {
-      await bridge.backupKeybindsNow(`一键切换${shortName}键位前自动备份`);
-      await bridge.applyKeybinds(entries);
-      setKeybindSyncVersion((v) => v + 1);
-      setConfirmKind(null);
-      pushToast(`已按日期自动备份原键位，并应用${shortName}键位（settings.cfg）`, 'success');
-    } catch (e) {
-      pushToast(`切换键位失败：${String(e)}`, 'warning');
-    } finally {
-      setApplyingKeybinds(false);
-    }
-  };
 
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
@@ -304,10 +286,8 @@ export function App() {
         plan={plan}
         activePlayerId={activePlayerId}
         onSelectPlayer={handleSelectPlayer}
-        onApplyVisuals={() => setConfirmKind('visuals')}
+        onApplyVisuals={() => setConfirmVisuals(true)}
         applyingVisuals={applyingVisuals}
-        onApplyKeybinds={() => setConfirmKind('keybinds')}
-        applyingKeybinds={applyingKeybinds}
         resolvedTheme={resolvedTheme}
         themeMode={themeMode}
         onToggleTheme={cycleQuick}
@@ -356,7 +336,7 @@ export function App() {
           <div key={activeTab} className="page-view">
             {activeTab === 'video' && <VideoConfigPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
-            {activeTab === 'keybinds' && <KeybindsPage syncVersion={keybindSyncVersion} onToast={pushToast} />}
+            {activeTab === 'keybinds' && <KeybindsPage onToast={pushToast} />}
             {activeTab === 'prodb' && (
               <ProDatabasePage
                 activePlayerId={activePlayer.id}
@@ -421,32 +401,29 @@ export function App() {
       />
 
       <ConfirmActionModal
-        open={confirmKind !== null}
+        open={confirmVisuals}
         title={empty
-          ? `${shortName} 的${visuals ? '画面' : '键位'}配置缺失（尚未收录）`
-          : `确认一键切换「${shortName}」${visuals ? '画面设置' : '键位'}？`}
+          ? `${shortName} 的画面配置缺失（尚未收录）`
+          : `确认一键切换「${shortName}」画面设置？`}
         description={empty ? '未修改任何设置，也未写入文件。' : '请核对以下内容，确认后才会写入。'}
         warning={[
-          visuals && missing.length
+          missing.length
             ? `缺失项：${missing.join('、')}${empty ? '。' : '。将跳过这些项并保留当前设置。'}`
-            : empty ? '缺失项：键位预设。settings.cfg 保持不变。' : null,
+            : null,
           plan.freshnessWarning && `时间提示：${plan.freshnessWarning}`,
         ].filter(Boolean).join('　')}
-        changes={visuals ? available : empty ? [] : [`settings.cfg：应用${shortName}的 ${entries.length} 条键位映射`]}
-        backupNote={empty ? '' : !visuals ? '写入前自动按日期备份 settings.cfg，可在键位预设页恢复。'
-          : backups.length ? `写入前自动按日期备份：${backups.join('、')}` : '仅应用 N 卡配置，不涉及游戏文件备份。'}
-        confirmLabel={empty ? (visuals ? '查看选手资料' : '打开键位预设') : undefined}
-        loading={confirmKind === 'visuals' ? applyingVisuals : applyingKeybinds}
-        onCancel={() => setConfirmKind(null)}
+        changes={available}
+        backupNote={empty ? '' : backups.length ? `写入前自动按日期备份：${backups.join('、')}` : '仅应用 N 卡配置，不涉及游戏文件备份。'}
+        confirmLabel={empty ? '查看选手资料' : undefined}
+        loading={applyingVisuals}
+        onCancel={() => setConfirmVisuals(false)}
         onConfirm={() => {
           if (empty) {
-            setConfirmKind(null);
-            if (visuals) setPendingPlayerJump(activePlayerId);
-            setActiveTab(visuals ? 'prodb' : 'keybinds');
-          } else if (visuals) {
+            setConfirmVisuals(false);
+            setPendingPlayerJump(activePlayerId);
+            setActiveTab('prodb');
+          } else {
             void executeApplyVisuals();
-          } else if (confirmKind === 'keybinds') {
-            void executeApplyKeybinds();
           }
         }}
       />

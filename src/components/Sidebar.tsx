@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   SlidersHorizontal,
@@ -10,6 +11,7 @@ import {
   Sun,
   Moon,
   Sparkles,
+  Search,
   Keyboard,
   Users,
   Database,
@@ -35,8 +37,6 @@ interface SidebarProps {
   onSelectPlayer: (id: string) => void;
   onApplyVisuals: () => void;
   applyingVisuals: boolean;
-  onApplyKeybinds: () => void;
-  applyingKeybinds: boolean;
   resolvedTheme: 'light' | 'dark';
   themeMode: ThemeMode;
   onToggleTheme: () => void;
@@ -49,7 +49,7 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
     items: [
       { id: 'video', label: '画质 CFG', desc: '预设与只读锁定', icon: SlidersHorizontal },
       { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
-      { id: 'keybinds', label: '键位预设', desc: '游戏内同顺序与备份', icon: Keyboard },
+      { id: 'keybinds', label: '键位预设', desc: '键鼠、手柄与自动备份', icon: Keyboard },
       { id: 'nvidia', label: 'N 卡优化', desc: 'Apex 独立 3D 配置', icon: Cpu },
       { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
     ],
@@ -78,14 +78,23 @@ export function Sidebar({
   onSelectPlayer,
   onApplyVisuals,
   applyingVisuals,
-  onApplyKeybinds,
-  applyingKeybinds,
   resolvedTheme,
   themeMode,
   onToggleTheme,
   hasPresetUpdate,
 }: SidebarProps) {
-  const { shortName, available, missing, entries } = plan;
+  const { shortName, available, missing } = plan;
+  const [query, setQuery] = useState('');
+  const term = query.toLowerCase().replace(/\s/g, '');
+  const groups = NAV_GROUPS.map(group => ({
+    ...group,
+    items: group.items.filter(item =>
+      [item.label, item.desc, item.id, group.title].some(value => value.toLowerCase().replace(/\s/g, '').includes(term))),
+  })).filter(group => group.items.length);
+  function navigate(tab: NavTab) {
+    setQuery('');
+    onSelect(tab);
+  }
   const dateHint = plan.freshnessWarning
     ? plan.freshnessWarning.startsWith('记录于') ? '记录较久' : '日期待确认'
     : '';
@@ -117,7 +126,7 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Player / Pro Preset selector + Split one-click actions */}
+      {/* Player / Pro Preset selector + visual settings and search */}
       <div className="mb-4 flex flex-col gap-2">
         <div
           className="flex items-center gap-2 rounded-2xl border px-3 py-1.5"
@@ -161,33 +170,23 @@ export function Sidebar({
           </div>
         </button>
 
-        <button
-          type="button"
-          onClick={onApplyKeybinds}
-          disabled={applyingKeybinds}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border px-3.5 py-2 text-left transition-all hover:bg-[var(--bg-hover)] active:scale-[0.99] disabled:opacity-65"
-          style={{
-            borderColor: 'var(--border-subtle)',
-            backgroundColor: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          <Keyboard className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-          <div className="min-w-0">
-            <div className="break-all text-xs font-semibold leading-tight">
-              {applyingKeybinds ? '正在备份并同步键位…' : `一键切换${shortName}键位`}
-            </div>
-            <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              {dateHint ? `${entries.length ? '自动备份键位' : '未收录键位'} · ${dateHint}`
-                : entries.length ? '自动备份原键位 + settings.cfg' : '暂未收录键位（点击查看）'}
-            </div>
-          </div>
-        </button>
+        <label className="flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-xs focus-within:border-[var(--accent)] border-[var(--border-subtle)] bg-[var(--bg-card)]">
+          <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          <input type="search" aria-label="搜索功能" placeholder="搜索功能，如 FOV、键位"
+            className="min-w-0 flex-1 bg-transparent outline-none" value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') setQuery('');
+              if (e.key === 'Enter' && term && groups.length) navigate(groups[0].items[0].id);
+            }} />
+        </label>
       </div>
 
       {/* Navigation list */}
       <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-        {NAV_GROUPS.map(({ title, items }) => (
+        {!groups.length && <p role="status" className="px-3 py-2 text-xs text-[var(--text-muted)]">未找到功能，请换个关键词。</p>}
+        {groups.map(({ title, items }) => (
           <section key={title} className="flex flex-col gap-1 last:mt-2">
             <h2 className="px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
               {title}
@@ -199,7 +198,7 @@ export function Sidebar({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onSelect(item.id)}
+                  onClick={() => navigate(item.id)}
                   className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
                   style={{
                     color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',

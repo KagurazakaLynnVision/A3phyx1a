@@ -1,5 +1,4 @@
 import builtInPlayers from '../../presets/players.json';
-import { buildKeybindPatchEntries, loadAllKeybindPresets } from './keybindPresets';
 import { VIDEO_PRESETS, VideoPresetId } from './videoPresets';
 
 export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板' | '卓威显示器 OSD';
@@ -298,12 +297,6 @@ export function getPlayerSwitchPlan(player?: PlayerPresetProfile) {
   const noname = player?.id === 'noname' && !player.isCustom;
   const video = VIDEO_PRESETS.find(p => p.id === auto?.videoPresetId && (p.id !== 'noname' || noname));
   const nvidia = noname && auto?.hasNvidiaPreset === true;
-  const keybindId = player?.id === 'pite174' && !player.isCustom ? 'pite174_2302' : player?.id;
-  const preset = auto?.hasCustomKeybinds === true
-    ? loadAllKeybindPresets().find(p => p.id === keybindId && (p.id !== 'noname' || noname))
-    : undefined;
-  const entries = Array.isArray(preset?.keybinds) ? buildKeybindPatchEntries(preset.keybinds) : [];
-
   // A label with multiple alternatives cannot identify a single display mode.
   const resolution = String(auto?.resolutionLabel ?? '').trim()
     .match(/^([1-9]\d{2,4})\s*[×xX]\s*([1-9]\d{2,4})(?:\s*[(（][^×xX]*[)）])?$/);
@@ -329,5 +322,5 @@ export function getPlayerSwitchPlan(player?: PlayerPresetProfile) {
   else missing.push('N 卡预设');
 
   const freshnessWarning = player ? getPlayerFreshnessWarning(player.verifiedDate) : null;
-  return { shortName, freshnessWarning, video, resolution, launch, scale, nvidia, available, missing, backups, entries };
+  return { shortName, freshnessWarning, video, resolution, launch, scale, nvidia, available, missing, backups };
 }
