@@ -46,6 +46,7 @@ public static class SummaryWindow {
       $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
       $text = $result.Text -replace '\s',''
       $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
+      $pack = (!$summary) -and ($text -match '打开下一个组合包|开启下一个组合包|打開下一個組合包|OPENNEXTPACK|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS')
       $boxes = @()
       if ($summary -or $manual) {
         # WinRT collections can surface as a single pipeline object in Windows PowerShell.
@@ -57,7 +58,7 @@ public static class SummaryWindow {
           }
         })
       }
-      return @{summary=$summary;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
+      return @{summary=$summary;pack=$pack;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
@@ -95,6 +96,8 @@ public static class SummaryWindow {
   Send-Result @{ready=$true;hotkey=$hotkey}
   $next = [datetime]::MinValue
   $last = [datetime]::MinValue
+  $lastPack = [datetime]::MinValue
+  $lastPackSig = ''
   while (!$parent.HasExited) {
     Start-Sleep -Milliseconds 100
     $manual = [SummaryWindow]::Pressed()
@@ -119,8 +122,19 @@ public static class SummaryWindow {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
       $ocr = Read-Summary $bmp $stream
       $summary = $ocr.summary
-      if (!$manual -and !$summary) { continue }
+      $pack = $ocr.pack
+      if (!$pack) { $lastPackSig = '' }
+      if (!$manual -and !$summary -and !$pack) { continue }
       $now = [datetime]::UtcNow
+      if ($pack -and !$summary) {
+        $packSig = ($ocr.lines -join '|')
+        $packRepeat = (($now - $lastPack).TotalSeconds -lt 4) -or ($packSig -eq $lastPackSig)
+        if (!$manual -and $packRepeat) { continue }
+        $lastPack = $now
+        $lastPackSig = $packSig
+        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$false;pack=$true}
+        continue
+      }
       $repeat = ($now-$last).TotalSeconds -lt 45
       if ($summary) { $last = $now }
       if (!$manual -and $repeat) { continue }

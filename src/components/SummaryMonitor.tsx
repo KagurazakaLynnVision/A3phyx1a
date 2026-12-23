@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
 import { encounters, matchCodePattern, parseSummary, recognizeCards, summarize, type Card, type TextBox, type SummaryRecord } from '../lib/summary';
+import { isPackScreenLines } from '../lib/packParser';
 
-type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
+type Event = { boxes?:TextBox[]; retry?:TextBox[]; summary?:boolean; pack?:boolean; ready?: boolean; hotkey?: boolean; ended?: boolean; error?: string; path?: string; lines?: string[]; manual?: boolean };
 const stop = () => invoke('stop_summary');
 const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
@@ -162,9 +163,17 @@ export function SummaryMonitor({account, history, attach}: {
         setActive(false);
         setStatus(old => '识别已结束 · ' + old);
       } else if (e.error) setStatus(e.error);
-      else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍' : '自动识别中 · F9 已被占用');
+      else if (e.ready) setStatus(e.hotkey ? '已启用 · F9 抓拍（同时监听对局结算 + 大厅开箱）' : '自动识别中（对局结算 + 大厅开箱）· F9 已被占用');
       else if (e.path) {
-        const parsed = parseSummary(e.lines ?? []);
+        const lines = e.lines ?? [];
+        if (e.pack || (!e.summary && isPackScreenLines(lines))) {
+          window.dispatchEvent(new CustomEvent('apex-pack-opened', {
+            detail: { lines, path: e.path, manual: !!e.manual, time: Date.now() },
+          }));
+          setStatus(`已识别大厅开箱（${e.manual ? 'F9 抓拍' : '自动'}），已自动同步到下方传家宝保底计数器。`);
+          return;
+        }
+        const parsed = parseSummary(lines);
         const cards = recognizeCards(e.boxes ?? [], e.retry ?? []);
         if (cards.length === 3) parsed.stats=cards.map(c=>c.combat);
         const rec = { ...parsed, cards, slot, summary:!!e.summary, path:e.path, time:Date.now(), manual:!!e.manual, confirmed:false };
