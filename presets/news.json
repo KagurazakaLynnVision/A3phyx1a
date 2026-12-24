@@ -9,8 +9,28 @@
     },
     {
       "name": "HYPERMYST (YouTube)",
-      "role": "视频解读与更新汇总",
+      "role": "视频解包与商店/更新汇总",
       "url": "https://www.youtube.com/@HYPERMYST"
+    },
+    {
+      "name": "Thordan Smash (YouTube)",
+      "role": "每日 Apex 新闻与新传奇爆料",
+      "url": "https://www.youtube.com/@ThordanSmash"
+    },
+    {
+      "name": "RossTheeSquirrel (YouTube)",
+      "role": "商城折扣与版本解包追踪",
+      "url": "https://www.youtube.com/@RossTheeSquirrel"
+    },
+    {
+      "name": "The Gaming Merchant (YouTube)",
+      "role": "机制实测与版本深度解读",
+      "url": "https://www.youtube.com/@TheGamingMerchant"
+    },
+    {
+      "name": "VeryApex 中文资讯",
+      "role": "国内 Apex 中文资讯与赛事汇总",
+      "url": "https://www.veryapex.com/news"
     },
     {
       "name": "PlayApex (官方 X)",
@@ -60,6 +80,167 @@
       "url": "https://store.steampowered.com/news/app/1172470/view/1852363463753330"
     },
     {
+      "id": "yt-060e80d8819e",
+      "title": "He Unlocked Movement 💀",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-23",
+      "summary": "#shorts",
+      "url": "https://www.youtube.com/shorts/zyHullRxsZM",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-40f59f914307",
+      "title": "Everything New In The Apex Shop Today",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-23",
+      "summary": "Everything New In The Apex Shop Today Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fringes of the Fro…",
+      "url": "https://www.youtube.com/watch?v=_ZbnTXTWe_M",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-f2ba51d714d3",
+      "title": "Apex Legends New Legend Tempest: Abilities & Gameplay",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-23",
+      "summary": "Apex Legends New Legend Tempest: Abilities & Gameplay we discuss the new legend and his gameplay and abilities as a upcoming recon legend that will be added soon. He has a haunt…",
+      "url": "https://www.youtube.com/watch?v=5x_h3A768O4"
+    },
+    {
+      "id": "yt-d2922f348ccd",
+      "title": "End of Year Sale is LIVE in Apex Legends!",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-23",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/KB0uWArW09Q"
+    },
+    {
+      "id": "yt-50ff2a2d8eef",
+      "title": "Apex Legends New Update Has Made It Impossible",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-22",
+      "summary": "Apex Legends New Update Has Made It Impossible with the latest apex legends news about the exciting apex news leaks and apex legends update circulating in the community 🎮. While…",
+      "url": "https://www.youtube.com/watch?v=RBXaQTVsYZU"
+    },
+    {
+      "id": "yt-cb69e81af7ed",
+      "title": "Ranked Refunds Are Coming To Apex Legends!",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-22",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/pTWsCaKvhnU"
+    },
+    {
+      "id": "yt-5e8af869b709",
+      "title": "APEX ANNOUNCEMENT.!!",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-21",
+      "summary": "APEX ANNOUNCEMENT.!! Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fringes of the Frontier. Play for f…",
+      "url": "https://www.youtube.com/watch?v=agHACmWQ4xs",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-3fe85fe1b9f3",
+      "title": "Apex Legends New Rank Verification Update Is Insane",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-21",
+      "summary": "Apex Legends New Rank Verification Update Is Insane as they are introducing a new twist to ranked play with Solo que! Inspired by the popular limited-time Rumble mode, Solo Quee…",
+      "url": "https://www.youtube.com/watch?v=POZA_XMn-Rw"
+    },
+    {
+      "id": "yt-a08c0ea5c7e4",
+      "title": "Apex Legends New Update Gives Free Apex Coins & Bans Accounts",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-20",
+      "summary": "Apex Legends Surprise Update Today & Huge Ban Wave As a result of this evening’s rollback, we’re working to restore progress made throughout the course of yesterday,” it said. “…",
+      "url": "https://www.youtube.com/watch?v=nZ9_OC0p5Is"
+    },
+    {
+      "id": "yt-9a48bd826fc7",
+      "title": "*NEW* CRYPTO LORE Cinematic Trailer - Apex Legends",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-19",
+      "summary": "*NEW* CRYPTO LORE Cinematic Trailer - Apex Legends Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fring…",
+      "url": "https://www.youtube.com/watch?v=XhY5fgHwWuQ",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-b4694305c87e",
+      "title": "Apex Legends New Split 2 Buffs & Nerfs Are Getting Crazy",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-19",
+      "summary": "Apex Legends New Split 2 Perk Buffs & Nerfs Are Getting Crazy bringing significant changes, including major Apex Legends Updates affecting the assault class. According to Apex L…",
+      "url": "https://www.youtube.com/watch?v=_y0-0dbYbKw"
+    },
+    {
+      "id": "yt-161bf1ef73fd",
+      "title": "NEXT BIG UPDATE NEWS & MORE 👀",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-18",
+      "summary": "NEXT BIG UPDATE NEWS & MORE 👀 Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fringes of the Frontier. P…",
+      "url": "https://www.youtube.com/watch?v=vTBp35mTPZM",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
       "id": "steam-1852363463725892",
       "title": "Anti-Cheat Enforcement Update - 12/16/2026",
       "source": "EA / Steam 官方公告",
@@ -88,6 +269,46 @@
       "url": "https://store.steampowered.com/news/app/1172470/view/1852363463723110"
     },
     {
+      "id": "yt-94e34373d652",
+      "title": "Apex’s New Anti-Cheat 😭",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-16",
+      "summary": "#shorts",
+      "url": "https://www.youtube.com/shorts/h3WweMqOkxw",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-134445dfdf9c",
+      "title": "Ad | Upgrade your Ranked experience with the Wingman Tracker app! 🏆",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-15",
+      "summary": "Ad | Upgrade your Ranked experience with the Wingman Tracker app! 🏆 Search Wingman Tracker on the App Store or Google Play, or tap the link in my bio. #apexlegends #apexranked",
+      "url": "https://www.youtube.com/shorts/H7FRQImzd-4"
+    },
+    {
+      "id": "yt-531df1668695",
+      "title": "An Apex Legends MOVIE Is Being Made!",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-15",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/oeChbdyEJSM"
+    },
+    {
       "id": "steam-1851729137130705",
       "title": "Apex Legends: Latest Update 12/14/2026",
       "source": "EA / Steam 官方公告",
@@ -114,6 +335,19 @@
       "date": "2026-12-14",
       "summary": "We saw a lot of discourse around the recent nerfs to the Nemesis and C.A.R. and wanted to provide more insight into why our teams decided these changes were necessary.As you can see, the popularity of the Nemesis and…",
       "url": "https://store.steampowered.com/news/app/1172470/view/1851729137130380"
+    },
+    {
+      "id": "yt-a5b8b78e0cec",
+      "title": "This NEW Update in Apex Legends is Weird…",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-11",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/0Ir3JxKowm4"
     },
     {
       "id": "s31-dec-10-hotfix",
@@ -403,57 +637,6 @@
         "news/s30-oct-matchmaking-bots_3.webp",
         "news/s30-oct-matchmaking-bots_4.webp"
       ]
-    },
-    {
-      "id": "s30-ea-javelin",
-      "title": "PC 端反作弊切换：EA Javelin 正式替代 EAC",
-      "source": "EA 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "反作弊",
-      "date": "2026-09-29",
-      "summary": "2026-09-29 起 Apex PC 端由 Easy Anti-Cheat 切换至 EA 自研内核级反作弊 EA Javelin（初期不强制开启 BIOS Secure Boot）。上线首周即拦截 265,550 次作弊尝试，重点加强对 DMA 与恶意驱动的检测。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1844751498222163",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "For a fully localized version of the following, please visit the official blog page.\n\nIntro\n\nEffective September 29th, 2026, Apex Legends will be switching its PC anticheat system to EA Javelin Anticheat. We extend our deepest gratitudes to the Easy Anti Cheat team at Epic Games for a long and fruitful partnership. Moving to EA Javelin Anticheat will give our anticheat teams greater visibility into emerging threats and more flexibility to develop and improve detections as cheating evolves. This is an important step aligned with our priority to establish and maintain a high standard of competitive integrity in the Apex games.\n\nEA Javelin Anticheat\n\nEA Javelin Anticheat is a PC anticheat solution designed to ensure fair play in EA games by preventing and detecting cheating while focusing on privacy and security. The goal is for players to have a level playing field where results, progression and success are determined purely by merit. This gives our players a more secure experience, preventing cheaters from impacting others’ gameplay, security and privacy.\n\nOn titles that currently use EA Javelin Anticheat, the solution has prevented millions of cheating attempts while maintaining an accuracy rate of over 99%.\n\nRead more about EA Javelin Anticheat here.\n\nWhat to Expect\n\nWhen this feature goes live on September 29th, PC players will be prompted to download a game update. After the update completes, launch Apex Legends and you’ll automatically be migrated to EA Javelin Anticheat – simple as that!\n\nSome players may be familiar with EA Javelin Anticheat from other EA titles and might remember a component requiring them to navigate bios menus on their PC to enable secure boot. At this time, that is\n\nnot\n\nthe case for Apex Legends; simply download, install, launch, and play.\n\nConsole Anticheat\n\nWhile this update highlights our core PC protection layer, maintaining game integrity is a multi-platform priority. We continue to actively invest in specialized data models and server-side detection methods targeted at console-specific cheats. Bringing our anti-cheat engineering, telemetry, and data capabilities together in-house gives our teams greater speed and visibility, sharpening our ability to curb cheating across the entire landscape.\n\nOutro\n\nThis is an important step for Apex Legends as we continue to invest in creating the best possible competitive experience for our players. We will continue to develop our anticheat tools to achieve a high standard of competitive integrity and will continue to provide updates as they become available. To stay up-to-date on the latest anti-cheat updates, be sure to follow ApexLiveComms on X and Threads.",
-      "detailTranslation": "完整本地化版本请访问官方博客。\n\nPC 反作弊系统切换\n自 2026 年 9 月 29 日起，《Apex 英雄》PC 版将切换至 EA Javelin 反作弊系统。感谢 Epic Games 的 Easy Anti Cheat 团队长期以来富有成效的合作。新系统能让团队更清楚地了解新威胁，随着作弊手段演变，更灵活地开发和改进检测方法。这是建立并维持高标准竞技公平性的重要一步。\n\nEA Javelin 的作用\nJavelin 是面向 EA 游戏的 PC 反作弊方案，在预防和检测作弊的同时重视隐私与安全。我们希望所有玩家都能公平竞争，让实力决定成绩、进度和成就，同时避免作弊者损害其他玩家的游戏体验、安全与隐私。\n\n在已经使用 Javelin 的游戏中，该系统已拦截数百万次作弊尝试，准确率保持在 99% 以上。更多信息可参阅 EA Javelin 反作弊介绍。\n\nPC 玩家如何更新\n• 9 月 29 日上线后，PC 玩家会收到游戏更新下载提示。更新完成后启动《Apex 英雄》，系统就会自动切换至 Javelin。\n• 玩过其他 EA 游戏的玩家可能记得，某些情况下需要进入电脑的 BIOS 菜单启用安全启动（Secure Boot）。《Apex 英雄》目前没有这项要求，下载、安装并启动游戏即可游玩。\n\n主机反作弊\n维护竞技公平是所有平台的共同目标。我们会继续投入资源，开发专门针对主机作弊的数据模型和服务器端检测方法。将反作弊工程、遥测和数据分析能力整合到内部团队后，我们能更快、更全面地掌握情况，提升各平台的反作弊能力。\n\n后续消息\n我们会继续改进反作弊工具，为玩家提供更好的竞技体验，并在有新进展时公布消息。可在 X 和 Threads 上关注 ApexLiveComms，了解最新反作弊动态。",
-      "image": "news/s30-ea-javelin.webp"
-    },
-    {
-      "id": "s30-sf6-event",
-      "title": "Apex 英雄 × 街头霸王 6（Street Fighter 6）联动",
-      "source": "EA 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "限时活动",
-      "date": "2026-09-22",
-      "summary": "活动时间 2026-09-22 至 10-13，奥林匹斯地图加入卢克健身房、街机与破坏卡车等联动改造；收集代币可进入第三人称格斗形态（隆 / 春丽 / 豪鬼 / 达尔西姆招式），并推出「波动拳」神话通用近战与 8 款联动皮肤。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1844115010504929",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "A new challenger enters! Two of gaming’s fiercest competitions meet in one Arena. Throw down in Wildcard with Street Fighter 6 fighting styles and launch Hadokens and Shroyukens across a remixed Olympus.\n\nDrop into Wildcard, grab your Fighter Gear, and channel the power of a Street Fighter 6 character. Pick between the fighting styles of Ryu, Chun-Li, Akuma, and Dhalsim: each with a Passive, Tactical, and Ultimate based on their Street Fighter 6 moveset.\n\nCollect Tokens to fill your Fight Gauge, then unleash Fighter Form: third-person combat with your Fighter Gear’s Tactical and Ultimate unlocked, stronger melee, a block, damage resistance, and bonus speed.\n\nIt all goes down on a Street Fighter 6 remix of Olympus! Throw down in Luke’s Gym, and check out the Blanka-chan balloons, statues, arcade cabinet decorations, and more.\n\nThrow down with 8 new Iconic Skins dressing Legends as Street Fighter 6 characters, including Sparrow as Ryu, Alter as Chun-Li, Gibraltar as Akuma, Pathfinder as Dhalsim, and more! Channel the spirit of Street Fighter 6 with the new Hadoken Mythic Universal Melee cosmetic and matching Deathbox.",
-      "detailTranslation": "新的挑战者登场\n两大竞技游戏在同一座竞技场相遇！进入 Wildcard，在重新布置的奥林匹斯上施展《街头霸王 6》的波动拳和升龙拳。\n\n选择格斗风格\n落地后拾取格斗装备，从隆、春丽、豪鬼和达尔西姆的格斗风格中任选其一。每种风格都有一套根据该角色在《街头霸王 6》中的招式设计的被动、战术和终极技能。\n\n进入格斗形态\n收集代币蓄满格斗槽，即可进入第三人称格斗形态。此时会解锁格斗装备的战术技能和终极技能，近战攻击更强，还能格挡、减免伤害并获得额外移速。\n\n联动版奥林匹斯\n前往卢克的健身房一决高下，沿途还能看到布兰卡酱气球、雕像和街机机台装饰等。\n\n联动外观\n8 款全新标志性皮肤让传奇化身《街头霸王 6》角色，包括化身隆的麻雀、化身春丽的变幻、化身豪鬼的直布罗陀和化身达尔西姆的探路者等。另有全新「波动拳」神话级通用近战外观及配套死亡之箱。",
-      "image": "news/s30-sf6-event.webp"
-    },
-    {
-      "id": "s30-split2-midseason",
-      "title": "第 30 赛季「Marked」下半赛段更新与平衡调整",
-      "source": "EA 官方补丁说明",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-09-15",
-      "summary": "导雷者（Conduit）、暴雷（Fuse）、卡特莉丝（Catalyst）与寻血猎犬获得增强，希尔（Seer）与 Axle 遭到削弱；同步加强远程武器手感，并针对非法外设与控制器改装上线新一轮检测。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1843481262702712",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "INTRO\n\nWelcome back to Split 2 of Apex Legends: Marked. To start the second half of the season, we’ve got Legend balancing changes, some adjustment to loot availability (including more healing items), buffs to a trio of long range weapons, and the usual array of tweaks, fixes and adjustments. Split 2 starts on September 15th, so assemble your squad and get ready to jump back into Marked!\n\nANTI CHEAT UPDATE\n\nIn the leadup to Split 2, we implemented significant, new systems to detect players using unauthorized controller hardware or software in Apex Legends on all platforms including: PC, PlayStation, Xbox, and Nintendo Switch 2.\n\nPrior to implementation, we spent several months thoroughly validating these systems to ensure they can accurately identify prohibited behavior. Players that trigger these detections will be actioned upon and may be banned accordingly upon review. Playing on console does not make you exempt from detection or enforcement.\n\nThis is just the beginning for these new systems which we will continue to improve to keep pace with evolving cheating methods.\n\nWe want the community to know that we are actively working to identify and remove cheaters at every level of play — including the highest ranks. Thank you to everyone who reports suspicious behavior and helps us keep Apex Legends fair.\n\nFor more anti-cheat information, check out our most recent update!\n\nPATCH NOTES\n\nLEGEND BUFFS\n\nConduit\n\nDev note: Our main goal is to give Conduit players more avenues for skill expression and to ensure her abilities feel functional, readable, and fluid. Apex’s Shield Healer saw a big uptick in her success throughout Season 29 thanks to some overhauls to her Tactical and its associated upgrades. Despite Conduit receiving a few nerfs since then, we still wanted to come back to her this Season to focus on polishing and refining her Ultimate, as mentioned in the Season 29 Designer’s Notes. Beyond her base kit, we wanted to give Conduit two brand new Level 2 Upgrades that are now fully unique to her and emphasize different aspects of her aggressive support style.\n\nTactical\n\n•\nAdded preview visuals on the shield bar to indicate how much Temp Shield will be generated by the end of the regen period.\n\nUltimate\n\n•\nVarious aspects of the Ultimate’s deployment have been smoothed out, meaning it fires faster and gets you back to guns sooner.\n•\nCan now toggle orientation while targeting to deploy jammers in a forward line.\n•\nAdded a new HUD element to better inform players if their deployment location will cause jammers to break.\n\n•\nAlso, individual jammer indicators now turn red if they would break at the current targeting location.\n\n•\nJammers now spawn higher and slightly closer together, creating a tighter formation that covers more vertical space.\n•\nJammers activate significantly faster, establishing the barricade’s threat area quicker.\n\nUpgrades\n\n•\nBoth Level 2 Upgrades, Battpack and Bigger Jam, have been removed.\n•\n\nNEW:\nConcurrency (Level 2)\n•\nRefire Energy Barricade once with no cooldown within 10s of initial firing.\n•\nJammers spawn in a tighter formation with 2 less jammers.\n•\n\nNEW:\nJammed Up (Level 2)\n\n[Full patch notes available via the official announcement link below]",
-      "detailTranslation": "「Marked」第二赛段｜9 月 15 日开启\n欢迎回来！赛季下半程将调整传奇平衡和物资供应，增加治疗物品，增强三款远程武器，并带来一系列常规优化与修复。集结小队，准备重返战场！\n\n反作弊更新\n第二赛段开始前，我们在所有平台部署了新的检测系统，用于识别使用未经授权的手柄硬件或软件的玩家。覆盖平台包括 PC、PlayStation、Xbox 和 Nintendo Switch 2。\n\n上线前，团队花了数月充分验证系统，确保能准确识别违规行为。触发检测的玩家将受到处理，经审核后可能被封禁。主机玩家同样在检测和处罚范围内。\n\n这只是开始。我们会持续改进系统，跟上作弊手段的变化。团队正在各个水平层级识别并清除作弊者，包括最高段位。感谢所有举报可疑行为、帮助维护公平竞技环境的玩家。更多反作弊信息请参阅最近一期更新。\n\n补丁说明｜导雷者增强\n开发者说明：我们希望让导雷者玩家有更多发挥技巧的空间，让技能更实用、效果更直观、操作更流畅。第 29 赛季重做战术技能及相关升级后，这位护盾治疗型传奇的实战表现明显提升。尽管此后经历过几次削弱，我们仍希望落实第 29 赛季设计师笔记中提到的计划，在本赛季重点打磨她的终极技能。此外，我们还设计了两个全新的专属 2 级升级，分别突出她主动进攻型辅助打法的不同侧面。\n\n战术技能\n• 护盾条新增预览效果，显示此次恢复结束时将生成多少临时护盾。\n\n终极技能\n• 优化多个部署环节，技能发射更快，玩家也能更早切回枪械。\n• 瞄准时可切换部署方向，让干扰器朝前方排成一列。\n• 抬头显示界面（HUD）新增提示，帮助判断所选位置是否会导致干扰器损毁。按当前瞄准位置部署时会损毁的干扰器，其对应指示器会变红。\n• 干扰器生成位置更高，彼此间距略微缩小，阵型更紧凑，能覆盖更大的垂直空间。\n• 干扰器激活速度大幅提升，能量屏障能更快形成威胁区域。\n\n2 级升级\n• 移除原有的 Battpack 和 Bigger Jam。\n• 新增 Concurrency：首次发射能量屏障后的 10 秒内，可无视冷却再发射一次。干扰器数量减少 2 个，排列更紧密。\n• 新增 Jammed Up。\n\n完整补丁说明请查看下方官方公告。",
-      "image": "news/s30-split2-midseason.webp"
     }
   ]
 }

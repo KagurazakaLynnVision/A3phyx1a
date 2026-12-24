@@ -21,6 +21,56 @@ MAX_ITEMS = 40
 UA = "ApexStudio/0.1.10 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
 STEAM_APP_ID = 1172470
 
+# Verified, active official YouTube Atom RSS feeds (free, zero API key).
+# `require_apex_kw=True` filters out non-Apex videos for multi-game creators.
+DEFAULT_YOUTUBE_SOURCES: list[dict] = [
+    {
+        "channel_id": "UCg3qoh3g1dyyPa6smptiZEQ",
+        "source": "HYPERMYST (YouTube)",
+        "author": "HYPERMYST",
+        "handle": "@HYPERMYST",
+        "avatar": "avatars/hypermyst.webp",
+        "tag": "海外爆料",
+        "limit": 6,
+        "require_apex_kw": False,
+    },
+    {
+        "channel_id": "UCpO6Jl1JPo1Mhqgv3z3NMuQ",
+        "source": "Thordan Smash (YouTube)",
+        "author": "Thordan Smash",
+        "handle": "@ThordanSmash",
+        "avatar": "",
+        "tag": "海外爆料",
+        "limit": 5,
+        "require_apex_kw": True,
+    },
+    {
+        "channel_id": "UCKB1_j8RLTcwreCqAOqX8Ug",
+        "source": "RossTheeSquirrel (YouTube)",
+        "author": "RossTheeSquirrel",
+        "handle": "@RossTheeSquirrel",
+        "avatar": "",
+        "tag": "海外爆料",
+        "limit": 5,
+        "require_apex_kw": True,
+    },
+    {
+        "channel_id": "UCz2_M6-NBgdiLvDOmlH074g",
+        "source": "The Gaming Merchant (YouTube)",
+        "author": "The Gaming Merchant",
+        "handle": "@TheGamingMerchant",
+        "avatar": "",
+        "tag": "版本解读",
+        "limit": 4,
+        "require_apex_kw": True,
+    },
+]
+
+APEX_TOPIC_RE = re.compile(
+    r"apex|legend|heirloom|season|patch|split|mythic|ranked|algs|respawn|shop|sale|event|buff|nerf|leak|update|crypto|tempest|recolor|winter\s*express",
+    re.I,
+)
+
 
 def remote_id(prefix: str, url: str) -> str:
     return f"{prefix}-{hashlib.sha256(url.encode()).hexdigest()[:12]}"
@@ -171,7 +221,16 @@ def fetch_als_news(api_key: str) -> list[dict]:
     return items
 
 
-def fetch_youtube_rss(channel_id: str, source_name: str = "HYPERMYST (YouTube)") -> list[dict]:
+def fetch_youtube_rss(
+    channel_id: str,
+    source_name: str = "HYPERMYST (YouTube)",
+    author_name: str = "HYPERMYST",
+    author_handle: str = "@HYPERMYST",
+    author_avatar: str = "",
+    tag: str = "海外爆料",
+    limit: int = 6,
+    require_apex_kw: bool = False,
+) -> list[dict]:
     if not channel_id:
         return []
     url = f"https://www.youtube.com/feeds/videos.xml?channel_id={urllib.parse.quote(channel_id)}"
@@ -182,26 +241,41 @@ def fetch_youtube_rss(channel_id: str, source_name: str = "HYPERMYST (YouTube)")
     ns = {
         "atom": "http://www.w3.org/2005/Atom",
         "yt": "http://www.youtube.com/xml/schemas/2015",
+        "media": "http://search.yahoo.com/mrss/",
     }
     items: list[dict] = []
-    for entry in root.findall("atom:entry", ns)[:8]:
+    for entry in root.findall("atom:entry", ns)[:12]:
         title = entry.findtext("atom:title", default="", namespaces=ns).strip()
         published = entry.findtext("atom:published", default="", namespaces=ns)[:10]
         link_el = entry.find("atom:link", ns)
         link = link_el.attrib.get("href", "") if link_el is not None else ""
         if not title or not link:
             continue
-        items.append(
-            {
-                "id": remote_id("yt", link),
-                "title": title,
-                "source": source_name,
-                "tag": "海外爆料",
-                "date": published or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
-                "summary": "来自 HYPERMYST 频道的最新 Apex 更新 / 爆料视频，点击原文直达。",
-                "url": link,
-            }
-        )
+        if require_apex_kw and not APEX_TOPIC_RE.search(title):
+            continue
+        desc = entry.findtext("media:group/media:description", default="", namespaces=ns).strip()
+        clean_desc = re.sub(r"https?://\S+", "", desc)
+        clean_desc = re.sub(r"\s+", " ", clean_desc).strip()
+        if len(clean_desc) > 180:
+            clean_desc = clean_desc[:177].rstrip() + "…"
+        item: dict = {
+            "id": remote_id("yt", link),
+            "title": title,
+            "source": source_name,
+            "authorName": author_name,
+            "authorHandle": author_handle,
+            "platform": "youtube",
+            "verified": True,
+            "tag": tag,
+            "date": published or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+            "summary": clean_desc or f"来自 {author_name} YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+            "url": link,
+        }
+        if author_avatar:
+            item["authorAvatar"] = author_avatar
+        items.append(item)
+        if len(items) >= limit:
+            break
     return items
 
 
@@ -229,12 +303,29 @@ def main() -> int:
         except Exception as exc:
             print(f"[WARN] ALS news fetch failed: {exc}", file=sys.stderr)
 
-    yt_channel = os.environ.get("HYPERMYST_CHANNEL_ID", "").strip()
-    if yt_channel:
+    for cfg in DEFAULT_YOUTUBE_SOURCES:
         try:
-            fetched.extend(fetch_youtube_rss(yt_channel))
+            fetched.extend(
+                fetch_youtube_rss(
+                    channel_id=cfg["channel_id"],
+                    source_name=cfg["source"],
+                    author_name=cfg["author"],
+                    author_handle=cfg["handle"],
+                    author_avatar=cfg["avatar"],
+                    tag=cfg["tag"],
+                    limit=cfg["limit"],
+                    require_apex_kw=cfg["require_apex_kw"],
+                )
+            )
         except Exception as exc:
-            print(f"[WARN] HYPERMYST RSS fetch failed: {exc}", file=sys.stderr)
+            print(f"[WARN] YouTube RSS fetch failed ({cfg['source']}): {exc}", file=sys.stderr)
+
+    extra_yt_channel = os.environ.get("HYPERMYST_CHANNEL_ID", "").strip()
+    if extra_yt_channel and all(c["channel_id"] != extra_yt_channel for c in DEFAULT_YOUTUBE_SOURCES):
+        try:
+            fetched.extend(fetch_youtube_rss(extra_yt_channel))
+        except Exception as exc:
+            print(f"[WARN] Extra YouTube RSS fetch failed: {exc}", file=sys.stderr)
 
     if not fetched:
         print("[OK] No new remote items fetched; keeping existing presets/news.json untouched.")
