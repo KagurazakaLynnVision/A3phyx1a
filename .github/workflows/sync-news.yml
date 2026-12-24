@@ -29,4 +29,5 @@ jobs:
             git add presets/news.json
             git commit -m "chore(news): sync Apex Legends official news & leaks"
             git push
+            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/news.json" || true
           fi

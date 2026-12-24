@@ -6,8 +6,10 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import html
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -16,11 +18,42 @@ from pathlib import Path
 
 NEWS_PATH = Path(__file__).resolve().parent.parent / "presets" / "news.json"
 MAX_ITEMS = 40
-UA = "ApexStudio/0.1.4 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
+UA = "ApexStudio/0.1.10 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
+STEAM_APP_ID = 1172470
 
 
 def remote_id(prefix: str, url: str) -> str:
     return f"{prefix}-{hashlib.sha256(url.encode()).hexdigest()[:12]}"
+
+
+def clean_steam_text(raw: str) -> str:
+    text = html.unescape(raw or "")
+    # Strip Steam BBCode tags and clan image placeholders.
+    text = re.sub(r"\{STEAM_CLAN_IMAGE\}/\S+", "", text)
+    text = re.sub(r"\[img\].*?\[/img\]", "", text, flags=re.I | re.S)
+    text = re.sub(r"\[url=[^\]]*\](.*?)\[/url\]", r"\1", text, flags=re.I | re.S)
+    text = re.sub(r"\[/?[a-z0-9*]+(?:=[^\]]*)?\]", "", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > 220:
+        text = text[:217].rstrip() + "…"
+    return text
+
+
+def classify_official_tag(title: str) -> str:
+    low = title.lower()
+    if any(k in low for k in ("anti-cheat", "anticheat", "ban", "enforcement")):
+        return "反作弊"
+    if any(k in low for k in ("patch", "update", "hotfix", "balance", "fix")):
+        return "平衡补丁"
+    if any(k in low for k in ("sale", "event", "collection", "store", "skin", "milestone", "mythic")):
+        return "活动与皮肤"
+    return "官方公告"
+
+
+def extract_steam_gid(url: str) -> str:
+    m = re.search(r"/(?:view|steam_community_announcements)/(\d{12,})", url or "")
+    return m.group(1) if m else ""
 
 
 def publication_date(raw: dict) -> str:
@@ -37,18 +70,24 @@ def publication_date(raw: dict) -> str:
 
 
 def merge_items(fetched: list[dict], existing: list[dict]) -> list[dict]:
-    seen_ids, remote_urls = set(), set()
+    seen_ids, seen_urls, seen_gids = set(), set(), set()
     merged = []
-    for item in [*fetched, *existing]:
+    # Prefer existing hand-curated Chinese entries when the same Steam GID/URL already exists.
+    for item in [*existing, *fetched]:
         key = str(item.get("id") or "").strip()
         url = str(item.get("url") or "").strip()
+        gid = extract_steam_gid(url)
         if not key or key in seen_ids:
             continue
-        if key.startswith(("als-", "yt-")) and url:
-            if url in remote_urls:
-                continue
-            remote_urls.add(url)
+        if gid and gid in seen_gids:
+            continue
+        if key.startswith(("als-", "yt-", "steam-")) and url and url in seen_urls:
+            continue
         seen_ids.add(key)
+        if url:
+            seen_urls.add(url)
+        if gid:
+            seen_gids.add(gid)
         merged.append(item)
 
     def sort_key(item: dict) -> tuple[str, str]:
@@ -56,6 +95,48 @@ def merge_items(fetched: list[dict], existing: list[dict]) -> list[dict]:
         return date[:7], date if len(date) >= 10 else f"{date}-00"
 
     return sorted(merged, key=sort_key, reverse=True)[:MAX_ITEMS]
+
+
+def fetch_steam_official_news(count: int = 20) -> list[dict]:
+    """Fetch official EA/Respawn Steam Community Announcements (feed_type=1, zero API key)."""
+    url = (
+        f"https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
+        f"?appid={STEAM_APP_ID}&count={count}&maxlength=500&format=json"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    raw_items = data.get("appnews", {}).get("newsitems") or []
+    items: list[dict] = []
+    for raw in raw_items:
+        if not isinstance(raw, dict):
+            continue
+        # feed_type == 1 strictly filters for official Steam Community Announcements (skips third-party blogs).
+        if raw.get("feed_type") != 1:
+            continue
+        gid = str(raw.get("gid") or "").strip()
+        title = str(raw.get("title") or "").strip()
+        if not gid or not title:
+            continue
+        canonical_url = f"https://store.steampowered.com/news/app/{STEAM_APP_ID}/view/{gid}"
+        summary = clean_steam_text(str(raw.get("contents") or "")) or "EA / Steam 官方 Apex Legends 公告，点击原文查看完整内容。"
+        items.append(
+            {
+                "id": f"steam-{gid}",
+                "title": title,
+                "source": "EA / Steam 官方公告",
+                "authorName": "PlayApex / EA",
+                "authorHandle": "@PlayApex",
+                "authorAvatar": "avatars/playapex.webp",
+                "platform": "ea",
+                "verified": True,
+                "tag": classify_official_tag(title),
+                "date": publication_date(raw),
+                "summary": summary,
+                "url": canonical_url,
+            }
+        )
+    return items
 
 
 def fetch_als_news(api_key: str) -> list[dict]:
@@ -135,6 +216,11 @@ def main() -> int:
 
     existing_items: list[dict] = list(existing_doc.get("items") or [])
     fetched: list[dict] = []
+
+    try:
+        fetched.extend(fetch_steam_official_news(20))
+    except Exception as exc:
+        print(f"[WARN] Steam official news fetch failed: {exc}", file=sys.stderr)
 
     als_key = os.environ.get("ALS_API_KEY", "").strip()
     if als_key:
