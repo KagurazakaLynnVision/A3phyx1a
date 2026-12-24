@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,33 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-45f75a48c304",
+      "title": "SEASON 32 NEWS: NEW SYSTEM 👀",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-24",
+      "summary": "SEASON 32 UPDATE NEWS: NEW SYSTEM 👀 Apex is targeting S32 for an RP refund system to compensate players for losses caused by disconnects, but players are also requesting that an…",
+      "url": "https://www.youtube.com/watch?v=At9MOWlDfdk",
+      "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-97e4a710643a",
+      "title": "New Leaked Items Coming To Apex Legends In Huge Update",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-24",
+      "summary": "Top 5 New Items Coming To Apex Legends ...As there are a host of leaks about new survival items and more coming ranging from Titan battyers and Arc Snare from the Titanfall game…",
+      "url": "https://www.youtube.com/watch?v=Q7EJ6KH0jn4"
+    },
     {
       "id": "s31-godzilla-dorsal-dagger-recolor-20261223",
       "title": "哥斯拉联动「背鳍匕首」换色版解包：或于 1 月 5 日 Split 2 上架神话商店",
@@ -591,52 +618,6 @@
       "date": "2026-11-01",
       "summary": "2026-10-29 至 11-01 于美国拉斯维加斯 Orleans Arena 举行（总奖金 $2,000,000）。Team Liquid（Zer0 / Sikezz / Panic）以 91 分夺冠并赢得 $600,000，Zer0 达成生涯第 100 场 ALGS 胜利里程碑；Team Vision（80 分）、Forged Wolves（76 分）分列二三。",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs"
-    },
-    {
-      "id": "s31-ranked-roadmap",
-      "title": "排位路线图公布：S31 传奇禁用与 S32 双联赛改革",
-      "source": "EA 官方开发者日志",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "排位与赛事",
-      "date": "2026-10-20",
-      "summary": "公布 S31 与 S32 排位改版规划：S31 落地 20 级入场门槛、局内中位数动态扣分与钻石+ 传奇禁用；S32 计划拆分为 Open 与 Pro-Am 双联赛，并新增黑铁（Iron）、翡翠（Emerald）、宗师（Grandmaster）等段位。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1846651706696166",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "TLDR;\n\nRead on to hear all about major changes to Ranked coming in Season 31 and 32, including:\n\n•\nNEW Legend Banning\n•\nScoring adjustments for wide-skill matches\n•\nUI clarity improvements\n•\nNEW Iron, Emerald, and Grandmaster Ranks\n•\nNEW Pro-Am League\n•\nRanked rewards overhaul\n•\nand more!\n\nINTRO\n\nOver the next two seasons, we are adding major improvements and features to Ranked mode in Apex Legends™. As we worked to create these additions, we had a few guiding design philosophies; things we want to ensure that players feel about the mode:\n\n•\nRanked is the most competitive way to play Apex Legends\n•\nRanked is rewarding for all who play\n•\nRanked provides more ways to showcase your accomplishments\n•\nThere is trust in fairness of competition\n\nWhile you read about the changes coming to the next two seasons, keep in mind: This isn’t everything. There are more changes to come, both in the short term and beyond Season 32, and as we approach each season, we will provide more detailed information about the additions and changes. Keep an eye out for more updates down the line!\n\nSEASON 31\n\nIn Season 31, starting in November, we’re adding a Legend Ban system in Diamond+ matches, meaningful score adjustments, and other quality of life improvements. The intention here is to make changes that provide tangible value to players and lay the foundation for larger changes that come in Season 32, in early 2027.\n\nBack to Top\n\nLEGEND BANNING\n\nLegend Banning has been a long-discussed feature, internally and externally, and we’re excited to bring it to life in Season 31 to help break up dominant metas at high-tier Ranked play, and keep the Ranked experience fresh and exciting. Legend Banning will be enabled alongside Drop Zone deployment, so that any match with Diamond+ players will use the feature.\n\nThe pre-match flow for Diamond+ matches now includes a dedicated Banning Phase, where each player will get to choose one Legend for possible banning.\n\nOnce all players have elected a Legend for banning (or the selection timer expires), all chosen Legends will display their chance of being banned for that match. The percent chance of being banned is determined by the total votes for that Legend - more votes, higher chance of being banned.\n\nThe system then randomly selects Legends using the percentages, and players move onto the Legend Selection phase where banned Legends cannot be chosen by any player for that match.\n\nWhy not just ban the most-voted Legends, you ask?\n\nWhile we did consider this as a solution, the overall goal of Legend Banning is to help keep the meta fresh by disrupting dominant patterns in Legend picks. A system that consistently bans the most-voted Legends creates its own banning meta, and it works directly against that goal.\n\nAs with all of our new features, we will monitor how this impacts Legend selection across all games, and continue to iterate on it as we find opportunities for improvement.\n\nBack to Top\n\nSCORING ADJUSTMENTS FOR WIDE-SKILL LOBBIES\n\nIn Season 31, while we continue to refine matchmaking, we’re making changes to entry costs to make matches with wide skill distributions feel more fair.\n\n[Full patch notes available via the official announcement link below]",
-      "detailTranslation": "第 31、32 赛季排位赛路线图\n两季的主要改动包括传奇禁用、实力跨度较大对局的计分调整、界面信息优化、新增黑铁（Iron）、翡翠（Emerald）和宗师（Grandmaster）段位、全新 Pro-Am 联赛，以及排位赛奖励改版等。\n\n设计目标\n• 让排位赛成为《Apex 英雄》中最具竞技性的玩法。\n• 让每位参与排位赛的玩家都有所收获。\n• 提供更多展示个人成就的方式。\n• 让玩家信任比赛的公平性。\n\n这份路线图只列出部分计划。近期和第 32 赛季之后还会有更多改动。每个赛季临近时，我们都会公布更详细的内容。\n\n第 31 赛季｜11 月开始\n我们将在钻石及以上对局引入传奇禁用，调整计分并改善游戏体验。这些改动旨在让玩家切实受益，也为 2027 年初第 32 赛季更大规模的调整打下基础。\n\n传奇禁用流程\n团队内部和社区都讨论这个功能很久了。我们希望打破高段位排位赛中占主导地位的阵容套路，让每场比赛都有新鲜感。传奇禁用与跳伞区部署机制同时启用，只要对局中有钻石及以上段位的玩家，就会采用这套规则。\n\n• 赛前新增独立的禁用阶段，每位玩家可提名一名希望禁用的传奇。\n• 所有人选完或倒计时结束后，系统会显示每名获提名传奇在本局被禁用的概率。概率取决于总票数，得票越多，概率越高。\n• 系统按这些概率随机抽取要禁用的传奇，随后进入传奇选择阶段。本局所有玩家都无法选择被禁用的传奇。\n\n为什么不直接禁用得票最多的传奇？\n我们考虑过这种方案。但如果每次都禁用票数最高的传奇，久而久之就会形成固定的禁用套路，反而违背了打破固有选角模式的初衷。我们会持续观察各场比赛的选角变化，寻找改进机会。\n\n实力跨度较大对局的计分调整\n第 31 赛季中，我们会继续优化匹配，同时调整入场费，让同场玩家实力差距较大时的比赛更公平。\n\n完整补丁说明请查看下方官方公告。",
-      "image": "news/s31-ranked-roadmap.webp",
-      "images": [
-        "news/s31-ranked-roadmap.webp",
-        "news/s31-ranked-roadmap_2.webp",
-        "news/s31-ranked-roadmap_3.webp",
-        "news/s31-ranked-roadmap_4.webp"
-      ]
-    },
-    {
-      "id": "s30-oct-matchmaking-bots",
-      "title": "美西跨平台匹配测试与 10 月脚本刷号封禁行动",
-      "source": "EA 官方 / SteamDB",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "反作弊",
-      "date": "2026-10-07",
-      "summary": "10 月 7 日起于美西服务器开展默认跨平台匹配测试（随后扩展至 Wildcard），收窄段位差并缩短排队时间；同期上线的脚本检测模型在 10 月封禁超 1,000 个第三方刷号账号，显著降低挂机举报量。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1846018067930690",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "First week of EA Javelin Anticheat\n\nSince the transition to EA Javelin Anticheat, we’ve continued to monitor, identify, and disrupt cheating across Apex Legends. The move to Javelin gives our Anti-Cheat team greater visibility into threats and more flexibility to respond as new cheats emerge.\n\nWe wanted to share an update on what we’ve seen since the transition, including the volume of cheat attempts prevented, enforcement actions taken, and the types of cheating we’ve disrupted. Before diving into the numbers, we should discuss\n\ncheat prevention\n\n.\n\nIn the first week following the launch of Javelin Anti-Cheat,\n265,550\ncheating attempts have been prevented before they could impact gameplay.\n\nThis is an important distinction when looking at anti-cheat numbers. Javelin is designed not only to identify and action cheaters, but to prevent unauthorized software and cheating attempts from functioning in the first place.\n\nThat means a successful prevention does not always result in a ban — and that is by design.\n\nWhen looking only at enforcement numbers, it can be easy to assume that fewer bans means fewer cheating attempts are being identified. In reality, a significant amount of Javelin's work happens before a cheater ever reaches the point where we need to issue a ban.\n\n265,550 prevented attempts represent 265,550 instances where cheating was stopped before it could even have an impact on the game.\n\nAs we continue to evolve Javelin and expand its coverage, our focus will remain on stopping cheating as early as possible: prevent it when we can, detect it when it gets through, and take action when we have the evidence to do so.\n\nJavelin by the Numbers\n\nWeek 1 of EA Javelin Anticheat:\n\n•\n265,550 cheat attempts prevented\n•\n12,969 accounts banned\n•\n40 cheat programs tracked\n•\n91% of tracked cheat programs disrupted\n\nThese numbers represent activity identified and actioned by our Anti-Cheat systems during this period. We’ll continue to monitor these trends as cheat developers adapt and new threats emerge.\n\nEnforcement Breakdown\n\nOur enforcement efforts cover a range of cheating methods, including traditional PC cheats as well as third-party hardware and controller-based cheating. While we cannot share a full breakdown of every ban we issue, we can highlight a couple of wins on hardware cheating from the last week:\n\n•\nAimzenix: 4,058 bans\n•\nCronus: 1,201 bans\n•\nTitan: 141 bans\n•\nXIM: 199 bans\n\nThese enforcement actions are based on detections and supporting evidence designed to distinguish cheating behavior from legitimate hardware use.\n\nWhat Comes Next\n\nDespite the early success we’ve found with EA Javelin Anticheat, we are actively investigating videos circulating featuring some pretty egregious cheating activity; more to share soon.\n\nCheating is constantly evolving, and our work doesn’t stop with the transition to Javelin. As new cheat providers, techniques, and devices emerge, we’re continuing to develop and validate new detections and expand our ability to disrupt them.\n\nWhile this anti-cheat update focuses on PC, as EA Javelin Anticheat is a PC system, we will have important updates for console players in the coming weeks.\n\nOur goal remains the same: upholding gameplay integrity and ensuring fair play is for everyone.",
-      "detailTranslation": "EA Javelin 反作弊上线首周\n切换到 Javelin 后，我们继续监测、识别并阻止《Apex 英雄》中的作弊行为。新系统让反作弊团队更清楚地掌握威胁，也能更灵活地应对新出现的外挂。\n\n如何理解作弊拦截次数\n上线第一周，Javelin 在作弊行为影响游戏之前就拦截了 265,550 次作弊尝试。每一次拦截都意味着一次作弊尝试尚未影响对局就被阻止了。\n\n除了识别和处罚作弊者，Javelin 还会从一开始就阻止未经授权的软件和作弊手段生效。因此，成功拦截并不一定会导致封禁，这是系统设计的一部分。只看处罚数字容易产生误解。封禁减少未必意味着识别到的作弊尝试变少，因为 Javelin 的大量工作发生在需要封禁之前。\n\n随着系统完善和覆盖范围扩大，我们仍会尽早阻止作弊。能提前拦截的就提前拦截，漏过拦截的就设法检测，证据充分时再采取处罚措施。\n\n首周数据\n• 拦截 265,550 次作弊尝试。\n• 封禁 12,969 个账号。\n• 追踪 40 款作弊程序。\n• 成功干扰了所追踪作弊程序中的 91%。\n\n以上数据反映反作弊系统在这段时间内识别和处理的活动。随着外挂开发者调整策略、新威胁不断出现，我们会继续监测这些趋势。\n\n处罚明细\n处罚范围涵盖传统 PC 外挂、第三方硬件和手柄作弊。我们无法公布每一笔封禁的详细情况，以下是上周部分硬件作弊相关的封禁数。\n• Aimzenix：4,058\n• Cronus：1,201\n• Titan：141\n• XIM：199\n\n团队依据检测结果和佐证材料采取行动，以区分作弊行为和正常的硬件使用。\n\n后续工作\n尽管 Javelin 初见成效，我们仍在积极调查近期流传的视频中一些十分猖獗的作弊行为，稍后会公布更多信息。面对新的外挂提供商、作弊技术和设备，我们会持续开发、验证新的检测方法，提升干扰作弊的能力。\n\nJavelin 是 PC 系统，因此本次更新聚焦 PC。未来几周也会为主机玩家带来重要消息。我们的目标始终是维护竞技公正，让每个人都能公平对战。",
-      "image": "news/s30-oct-matchmaking-bots.webp",
-      "images": [
-        "news/s30-oct-matchmaking-bots.webp",
-        "news/s30-oct-matchmaking-bots_2.webp",
-        "news/s30-oct-matchmaking-bots_3.webp",
-        "news/s30-oct-matchmaking-bots_4.webp"
-      ]
     }
   ]
 }
