@@ -1,10 +1,11 @@
 {
   "sourceName": "ApexLens (Practice Mode Labs LLC)",
   "sourceUrl": "https://apexlens.gg/weapons/",
-  "patchCovered": "S30 Marked Midseason (2026-09-15)",
-  "sourceUpdatedAt": "2026-09-28",
+  "patchCovered": "S31 Cipher · 12/9 平衡补丁（基于 ApexLens 基准按公式重算）",
+  "sourceUpdatedAt": "2026-12-09",
+  "updatedAt": "2026-12-25",
   "healthBaseline": 200,
-  "note": "数据引自 ApexLens 公开武器库（基准为 200 HP 紫甲、身体命中、首枪至尾枪 TTK）。由于源站当前覆盖至 S30 下半赛段（2026-09-28），部分在 S31「Cipher」与 12 月平衡补丁中改动的武器已额外标注「S31 变化提示」。",
+  "note": "基准引自 ApexLens 公开武器库，客户端按（单发总伤 × RPM / 60）与护甲血量实时计算 DPS / 击倒枪数 / TTK；已同步套用 S31「Cipher」与 12/9 热补丁数值（C.A.R. 伤 13、小帮手重型弹药、双持莫桑比克弹丸 18），并支持免重装热更新。",
   "weapons": [
     {
       "name": "R-99 冲锋枪",
@@ -22,12 +23,12 @@
       "class": "SMG",
       "category": "冲锋枪",
       "ammo": "Light, Heavy",
-      "body": 14,
-      "shots": 15,
+      "body": 13,
+      "shots": 16,
       "rpm": 930,
-      "dps": 217,
-      "ttk": 0.9,
-      "s31Note": "S31 12/9 补丁基础伤害 14→13、腰射扩散增大、换弹变慢，实际 TTK 有所拉长"
+      "dps": 201.5,
+      "ttk": 0.97,
+      "s31Note": "S31 12/9 补丁基础伤害 14→13（已按新数值重算 DPS/TTK）、腰射扩散增大、换弹变慢"
     },
     {
       "name": "平行步枪 (Flatline)",
@@ -77,13 +78,13 @@
       "name": "小帮手 (Wingman)",
       "class": "Pistol",
       "category": "手枪",
-      "ammo": "Sniper",
+      "ammo": "Heavy",
       "body": 50,
       "shots": 4,
       "rpm": 168,
       "dps": 140,
       "ttk": 1.07,
-      "s31Note": "S31 改用重型弹药并新增双持（Akimbo）机制"
+      "s31Note": "S31 已改用重型弹药并新增双持（Akimbo）机制（表内为单持基准）"
     },
     {
       "name": "EVA-8 自动霰弹枪",
@@ -101,12 +102,12 @@
       "class": "Shotgun",
       "category": "霰弹枪",
       "ammo": "Shotgun",
-      "body": "17×3",
+      "body": "18×3",
       "shots": 4,
       "rpm": 168,
-      "dps": 142.8,
+      "dps": 151.2,
       "ttk": 1.07,
-      "s31Note": "S31 双持莫桑比克已进入空投（弹丸伤上调至 18）"
+      "s31Note": "S31 双持莫桑比克已进入空投（弹丸伤上调至 18，已按 18×3 重算单持基准）"
     },
     {
       "name": "转换者 (Alternator)",

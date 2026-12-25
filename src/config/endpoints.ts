@@ -11,6 +11,7 @@ export interface ResolvedEndpoints {
   liquipediaDbUrl: string;
   changelogUrl: string;
   weaponMetaUrl: string;
+  weaponTtkUrl: string;
   newsUrl: string;
   releasesPageUrl: string;
 }
@@ -35,6 +36,7 @@ export function buildChannelEndpoints(
         liquipediaDbUrl: `${cleanWorker}/presets/liquipedia_players.json`,
         changelogUrl: `${cleanWorker}/presets/changelog.json`,
         weaponMetaUrl: `${cleanWorker}/presets/weapon_meta.json`,
+        weaponTtkUrl: `${cleanWorker}/presets/weapon_ttk.json`,
         newsUrl: `${cleanWorker}/presets/news.json`,
         releasesPageUrl,
       };
@@ -46,6 +48,7 @@ export function buildChannelEndpoints(
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
       changelogUrl: `${jsdelivrBase}/presets/changelog.json`,
       weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
+      weaponTtkUrl: `${jsdelivrBase}/presets/weapon_ttk.json`,
       newsUrl: `${jsdelivrBase}/presets/news.json`,
       releasesPageUrl,
     };
@@ -59,6 +62,7 @@ export function buildChannelEndpoints(
       liquipediaDbUrl: `${jsdelivrBase}/presets/liquipedia_players.json`,
       changelogUrl: `${jsdelivrBase}/presets/changelog.json`,
       weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
+      weaponTtkUrl: `${jsdelivrBase}/presets/weapon_ttk.json`,
       newsUrl: `${jsdelivrBase}/presets/news.json`,
       releasesPageUrl,
     };
@@ -71,6 +75,7 @@ export function buildChannelEndpoints(
     liquipediaDbUrl: `${githubRawBase}/presets/liquipedia_players.json`,
     changelogUrl: `${githubRawBase}/presets/changelog.json`,
     weaponMetaUrl: `${githubRawBase}/presets/weapon_meta.json`,
+    weaponTtkUrl: `${githubRawBase}/presets/weapon_ttk.json`,
     newsUrl: `${githubRawBase}/presets/news.json`,
     releasesPageUrl,
   };

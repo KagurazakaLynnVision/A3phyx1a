@@ -19,11 +19,21 @@ import {
 import { WeaponRankBarChart } from '../components/WeaponRankBarChart';
 import { weaponDetails } from '../data/weaponDetails';
 import { LegendPickRates } from './LegendPickRates';
-import ttkData from '../../presets/weapon_ttk.json';
+import rawTtkData from '../../presets/weapon_ttk.json';
 import rawMeta from '../../presets/weapon_meta.json';
 import rawNews from '../../presets/news.json';
 import { buildChannelEndpoints } from '../config/endpoints';
+import {
+  ammoToZh,
+  classToZh,
+  computeWeaponMetrics,
+  isValidWeaponTtk,
+  parseBodyDamage,
+  type WeaponTtkData,
+} from '../lib/weaponStats';
 import { AppSettings, bridge, isValidNewsData, isValidWeaponMeta, loadCachedHotJson } from '../lib/tauriBridge';
+
+const DEFAULT_WEAPON_TTK = rawTtkData as unknown as WeaponTtkData;
 
 function articleLabel(url: string) {
   const { hostname, pathname } = new URL(url);
@@ -78,26 +88,32 @@ function WeaponSilhouette({ name, compact, large }: { name: string; compact?: bo
   );
 }
 
-function bodyDamage(body: number | string) {
-  if (typeof body === 'number') return body;
-  const [damage, pellets] = body.split('×').map(Number);
-  return damage * pellets;
-}
-
-function WeaponTtkTable({ open }: { open: (name: string) => void }) {
+function WeaponTtkTable({
+  ttkData,
+  healthBaseline,
+  open,
+}: {
+  ttkData: WeaponTtkData;
+  healthBaseline: number;
+  open: (name: string) => void;
+}) {
   const [sort, setSort] = useState<'ttk' | 'dps' | 'body'>('ttk');
-  const rows = [...ttkData.weapons].sort((a, b) => {
-    if (sort === 'body') return bodyDamage(b.body) - bodyDamage(a.body);
-    const left = a[sort];
-    const right = b[sort];
-    if (left === null || right === null) return Number(left === null) - Number(right === null);
-    return sort === 'ttk' ? left - right : right - left;
-  });
+  const rows = ttkData.weapons
+    .map((w) => computeWeaponMetrics(w, healthBaseline))
+    .sort((a, b) => {
+      if (sort === 'body') return parseBodyDamage(b.body) - parseBodyDamage(a.body);
+      const left = a[sort];
+      const right = b[sort];
+      if (left === null || right === null) return Number(left === null) - Number(right === null);
+      return sort === 'ttk' ? left - right : right - left;
+    });
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>ApexLens TTK / DPS 对照表</h4>
+        <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+          TTK / DPS 对照表（{healthBaseline} HP 实时重算）
+        </h4>
         <div className="flex gap-1" role="group" aria-label="武器排序">
           {([['ttk', 'TTK ↑'], ['dps', 'DPS ↓'], ['body', '单发伤害 ↓']] as const).map(([key, label]) => (
             <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}
@@ -108,8 +124,8 @@ function WeaponTtkTable({ open }: { open: (name: string) => void }) {
           ))}
         </div>
       </div>
-      <p>S30 · 紫甲 {ttkData.healthBaseline} HP · 身体全中 · 从首枪命中到击倒。单发伤害按全部弹丸命中排序。— 表示源站暂无数据。</p>
-      <p>表内数值及弹药沿用 S30 数据，S31 变化仅作提示，未重新计算。</p>
+      <p>{ttkData.patchCovered} · {healthBaseline} HP 身体全中 · 从首枪命中到击倒。单发伤害按全部弹丸命中排序。— 表示暂无完整射速数据。</p>
+      <p>所有 DPS / 击倒枪数 / TTK 均由基础伤害与射速按公式实时计算，支持热补丁免重装同步。</p>
       <div className="overflow-x-auto">
         <table aria-label="ApexLens TTK / DPS 对照表" className="w-full min-w-[620px] text-right tabular-nums">
           <thead>
@@ -135,7 +151,7 @@ function WeaponTtkTable({ open }: { open: (name: string) => void }) {
                     </div>
                   )}
                 </th>
-                <td><span className="whitespace-nowrap rounded-full px-2 py-1" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>{w.category} · {w.ammo}</span></td>
+                <td><span className="whitespace-nowrap rounded-full px-2 py-1" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>{w.category} · {ammoToZh(w.ammo)}</span></td>
                 <td>{w.body}</td>
                 <td>{w.shots}</td>
                 <td>{w.rpm ?? '—'}</td>
@@ -372,7 +388,19 @@ const TIER_STYLES: Record<string, { bg: string; color: string; border: string }>
   C: { bg: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: 'var(--border-subtle)' },
 };
 
-function WeaponDialog({ name, meta, dismiss }: { name: string; meta: WeaponMetaData; dismiss: () => void }) {
+function WeaponDialog({
+  name,
+  meta,
+  ttkData,
+  healthBaseline,
+  dismiss,
+}: {
+  name: string;
+  meta: WeaponMetaData;
+  ttkData: WeaponTtkData;
+  healthBaseline: number;
+  dismiss: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -387,11 +415,17 @@ function WeaponDialog({ name, meta, dismiss }: { name: string; meta: WeaponMetaD
   const care = meta.carePackage.find(matches);
   const tier = meta.tiers.find(group => group.weapons.some(matches));
   const entry = tier?.weapons.find(matches);
-  const stats = ttkData.weapons.find(matches);
+  const rawStats = ttkData.weapons.find(matches);
+  const stats = rawStats ? computeWeaponMetrics(rawStats, healthBaseline) : undefined;
   const patch = slug && weaponDetails[slug];
   const fields = [
-    ['身体伤害', stats?.body], ['击杀弹数', stats?.shots], ['RPM', stats?.rpm],
-    ['DPS', stats?.dps], ['TTK (s)', stats?.ttk?.toFixed(2)], ['类别', stats?.class], ['弹药', stats?.ammo],
+    ['身体伤害', stats?.body],
+    ['击杀弹数', stats?.shots],
+    ['射速 (RPM)', stats?.rpm],
+    ['DPS 秒伤', stats?.dps],
+    ['TTK (秒)', stats?.ttk?.toFixed(2)],
+    ['类别', stats ? classToZh(stats.class) : undefined],
+    ['弹药', stats ? ammoToZh(stats.ammo) : undefined],
   ];
 
   return (
@@ -418,7 +452,9 @@ function WeaponDialog({ name, meta, dismiss }: { name: string; meta: WeaponMetaD
           <p className="mt-1">{care?.note ?? entry?.summary}</p>
         </div>
         <section>
-          <h3 className="mb-2 font-medium">S30 紫甲 200 HP 基准 · ApexLens 2026-09-28</h3>
+          <h3 className="mb-2 font-medium">
+            {healthBaseline} HP 身体命中基准 · {ttkData.sourceUpdatedAt}
+          </h3>
           {stats && stats.name !== name && <p className="mb-2">基准武器：{stats.name}</p>}
           <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {fields.map(([label, value]) => (
@@ -454,8 +490,12 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<'weapons' | 'legends' | 'news'>('weapons');
   const [catFilter, setCatFilter] = useState<string>('全部');
+  const [healthBaseline, setHealthBaseline] = useState<number>(200);
   const [weaponMeta, setWeaponMeta] = useState<WeaponMetaData>(() =>
     loadCachedHotJson<WeaponMetaData>('weaponMeta', DEFAULT_WEAPON_META, isValidWeaponMeta),
+  );
+  const [weaponTtk, setWeaponTtk] = useState<WeaponTtkData>(() =>
+    loadCachedHotJson<WeaponTtkData>('weaponTtk', DEFAULT_WEAPON_TTK, isValidWeaponTtk),
   );
   const [newsData, setNewsData] = useState<NewsData>(() =>
     loadCachedHotJson<NewsData>('news', DEFAULT_NEWS_DATA, isValidNewsData),
@@ -470,9 +510,13 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
       setRefreshing(true);
       try {
         const endpoints = buildChannelEndpoints(settings.updateChannel, settings.workerUrl);
-        const [meta, news] = await Promise.all([
+        const [meta, ttk, news] = await Promise.all([
           bridge.fetchHotJson(endpoints.weaponMetaUrl, 'weaponMeta', isValidWeaponMeta, weaponMeta).then(result => {
             if (result.data) setWeaponMeta(result.data);
+            return result.status;
+          }),
+          bridge.fetchHotJson(endpoints.weaponTtkUrl, 'weaponTtk', isValidWeaponTtk, weaponTtk).then(result => {
+            if (result.data) setWeaponTtk(result.data);
             return result.status;
           }),
           bridge.fetchHotJson(endpoints.newsUrl, 'news', isValidNewsData, newsData).then(result => {
@@ -486,14 +530,15 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
         ]);
         if (!silent) {
           const labels = { updated: '已更新', unchanged: '无变化', failed: '同步失败' };
-          const tone = [meta, news].includes('failed') ? 'warning' : [meta, news].includes('updated') ? 'success' : 'info';
-          onToast(`武器榜${labels[meta]}，资讯${labels[news]}`, tone);
+          const list = [meta, ttk, news];
+          const tone = list.includes('failed') ? 'warning' : list.includes('updated') ? 'success' : 'info';
+          onToast(`武器榜${labels[meta]}，DPS/TTK${labels[ttk]}，资讯${labels[news]}`, tone);
         }
       } finally {
         setRefreshing(false);
       }
     },
-    [settings.updateChannel, settings.workerUrl, onToast, weaponMeta, newsData],
+    [settings.updateChannel, settings.workerUrl, onToast, weaponMeta, weaponTtk, newsData],
   );
 
   useEffect(() => {
@@ -516,7 +561,15 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
 
   return (
     <div className="space-y-6">
-      {selected && <WeaponDialog name={selected} meta={weaponMeta} dismiss={() => setSelected(null)} />}
+      {selected && (
+        <WeaponDialog
+          name={selected}
+          meta={weaponMeta}
+          ttkData={weaponTtk}
+          healthBaseline={healthBaseline}
+          dismiss={() => setSelected(null)}
+        />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -633,6 +686,9 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           </div>
 
           <WeaponRankBarChart
+            ttkData={weaponTtk}
+            healthBaseline={healthBaseline}
+            onChangeHealth={setHealthBaseline}
             catFilter={catFilter}
             renderWeaponIcon={name => <WeaponSilhouette name={name} compact />}
             onSelectWeapon={setSelected}
@@ -718,14 +774,14 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
               <a href="#weapon-ref-1" className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看 ApexLens 数据来源">[1]</a>
               <a href="#weapon-ref-2" className="ml-0.5 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看武器轮廓来源">[2]</a>
             </h3>
-            <WeaponTtkTable open={setSelected} />
+            <WeaponTtkTable ttkData={weaponTtk} healthBaseline={healthBaseline} open={setSelected} />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
               <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>参考资料与致谢</h4>
               <ol className="space-y-1 text-[11px]">
                 <li id="weapon-ref-1">
                   <span className="mr-1.5 font-mono text-[10px]">[1]</span>
-                  <a href={ttkData.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
-                    ApexLens · Practice Mode Labs LLC · S30 Marked Midseason ({ttkData.sourceUpdatedAt})
+                  <a href={weaponTtk.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    {weaponTtk.sourceName} · {weaponTtk.patchCovered} ({weaponTtk.sourceUpdatedAt})
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </li>

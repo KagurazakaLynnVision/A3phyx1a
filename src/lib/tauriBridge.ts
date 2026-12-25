@@ -1,4 +1,6 @@
 import { saveCachedLiquipediaDb } from '../data/liquipediaCache';
+import { isValidWeaponTtk } from './weaponStats';
+export { isValidWeaponTtk };
 import { invoke } from '@tauri-apps/api/core';
 import nonamePresetJson from '../../presets/noname.json';
 import {
@@ -292,6 +294,7 @@ const LS_SETTINGS = 'apex-studio-settings';
 const LS_LAST_DB_REFRESH = 'apex-studio-last-db-refresh';
 const LS_CHANGELOG_CACHE = 'apex-studio-cache-changelog';
 const LS_WEAPON_META_CACHE = 'apex-studio-cache-weapon-meta';
+const LS_WEAPON_TTK_CACHE = 'apex-studio-cache-weapon-ttk';
 const LS_NEWS_CACHE = 'apex-studio-cache-news';
 const LS_MOCK_TRACKER = 'apex-studio-mock-tracker';
 
@@ -339,7 +342,12 @@ export function isValidChangelog(d: unknown) {
       && Array.isArray(e.items) && e.items.every(i => typeof i === 'string'));
 }
 
-const hotValidators = { news: isValidNewsData, weaponMeta: isValidWeaponMeta, changelog: isValidChangelog };
+const hotValidators = {
+  news: isValidNewsData,
+  weaponMeta: isValidWeaponMeta,
+  weaponTtk: isValidWeaponTtk,
+  changelog: isValidChangelog,
+};
 type HotKey = keyof typeof hotValidators;
 
 function olderThan(key: HotKey, candidate: unknown, baseline: unknown) {
@@ -353,14 +361,20 @@ function olderThan(key: HotKey, candidate: unknown, baseline: unknown) {
   type Dated = { updatedAt: string; items?: unknown[] };
   const a = candidate as Dated;
   const b = baseline as Dated;
-  const date = (d: Dated) => d.updatedAt.trim().replaceAll('/', '-').replace(' ', 'T');
+  const date = (d: Dated) => String(d.updatedAt ?? (d as { sourceUpdatedAt?: string }).sourceUpdatedAt ?? '').trim().replaceAll('/', '-').replace(' ', 'T');
   return date(a) < date(b) || (key === 'news' && date(a) === date(b)
     && (a.items?.length ?? 0) < (b.items?.length ?? 0));
 }
 
+function hotCacheKey(key: HotKey): string {
+  if (key === 'changelog') return LS_CHANGELOG_CACHE;
+  if (key === 'weaponMeta') return LS_WEAPON_META_CACHE;
+  if (key === 'weaponTtk') return LS_WEAPON_TTK_CACHE;
+  return LS_NEWS_CACHE;
+}
+
 export function loadCachedHotJson<T>(key: HotKey, fallback: T, validate = hotValidators[key]): T {
-  const lsKey =
-    key === 'changelog' ? LS_CHANGELOG_CACHE : key === 'weaponMeta' ? LS_WEAPON_META_CACHE : LS_NEWS_CACHE;
+  const lsKey = hotCacheKey(key);
   try {
     const raw = localStorage.getItem(lsKey);
     if (raw === null) return fallback;
@@ -373,9 +387,8 @@ export function loadCachedHotJson<T>(key: HotKey, fallback: T, validate = hotVal
   return fallback;
 }
 
-export function saveCachedHotJson<T>(key: 'changelog' | 'weaponMeta' | 'news', value: T): void {
-  const lsKey =
-    key === 'changelog' ? LS_CHANGELOG_CACHE : key === 'weaponMeta' ? LS_WEAPON_META_CACHE : LS_NEWS_CACHE;
+export function saveCachedHotJson<T>(key: HotKey, value: T): void {
+  const lsKey = hotCacheKey(key);
   try {
     localStorage.setItem(lsKey, JSON.stringify(value));
   } catch {

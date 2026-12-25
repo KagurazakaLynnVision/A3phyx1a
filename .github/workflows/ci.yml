@@ -30,7 +30,7 @@ jobs:
           done
       - run: python3 -m py_compile scripts/*.py
       - run: node --check worker/als-proxy.js
-      - run: node --experimental-strip-types --test scripts/test_summary.mjs scripts/test_directory.mjs
+      - run: node --experimental-strip-types --test scripts/test_summary.mjs scripts/test_directory.mjs scripts/test_weapon_stats.mjs scripts/test_audio_fp.mjs
 
   windows-check:
     runs-on: windows-latest

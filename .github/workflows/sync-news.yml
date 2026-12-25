@@ -30,4 +30,5 @@ jobs:
             git commit -m "chore(news): sync Apex Legends official news & leaks"
             git push
             curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/news.json" || true
+            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/weapon_ttk.json" || true
           fi

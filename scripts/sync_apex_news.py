@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -70,6 +71,109 @@ APEX_TOPIC_RE = re.compile(
     r"apex|legend|heirloom|season|patch|split|mythic|ranked|algs|respawn|shop|sale|event|buff|nerf|leak|update|crypto|tempest|recolor|winter\s*express",
     re.I,
 )
+
+ZH_RE = re.compile(r"[\u4e00-\u9fff]")
+
+# Keep Apex Legends community terminology natural after machine translation.
+APEX_GLOSSARY: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"Apex\s*传奇|顶点传奇|顶点英雄"), "Apex 英雄"),
+    (re.compile(r"RP\s*退款"), "RP 返分"),
+    (re.compile(r"排位赛?退款|排名退款"), "排位返分"),
+    (re.compile(r"平线|平面线"), "平行步枪"),
+    (re.compile(r"和平卫士|维和者"), "和平捍卫者"),
+    (re.compile(r"翼人|僚机"), "小帮手"),
+    (re.compile(r"双持翼人|双翼人"), "双持小帮手"),
+    (re.compile(r"复仇女神号"), "复仇女神"),
+    (re.compile(r"莫桑比克号"), "莫桑比克"),
+    (re.compile(r"护理包|补给箱"), "空投"),
+    (re.compile(r"加密者|密码者|加密货币"), "密客 (Crypto)"),
+    (re.compile(r"暴风雨新传奇"), "新传奇 Tempest"),
+    (re.compile(r"传承|传家宝武器"), "传家宝"),
+    (re.compile(r"重新着色|重新上色"), "换色"),
+    (re.compile(r"冬季快车"), "冬季快车"),
+]
+
+
+def has_chinese(text: str) -> bool:
+    return bool(ZH_RE.search(text or ""))
+
+
+def apply_apex_glossary(text: str) -> str:
+    out = text
+    for pat, repl in APEX_GLOSSARY:
+        out = pat.sub(repl, out)
+    return re.sub(r"[ \t]{2,}", " ", out).strip()
+
+
+def translate_en_to_zh(text: str) -> str:
+    clean = (text or "").strip()
+    if not clean or has_chinese(clean):
+        return clean
+    query_text = clean[:480]
+
+    # Primary: MyMemory (free, zero API key, reliable across macOS & GitHub Actions).
+    mm_url = (
+        "https://api.mymemory.translated.net/get"
+        f"?q={urllib.parse.quote(query_text)}&langpair=en|zh-CN"
+    )
+    try:
+        req = urllib.request.Request(mm_url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        zh = str(payload.get("responseData", {}).get("translatedText") or "").strip()
+        if zh and "MYMEMORY WARNING" not in zh.upper() and has_chinese(zh):
+            return apply_apex_glossary(zh)
+    except Exception as exc:
+        print(f"[WARN] MyMemory translation failed ({exc})", file=sys.stderr)
+
+    # Fallback: Google Translate gtx endpoint (if MyMemory fails or hits quota).
+    gtx_url = (
+        "https://translate.googleapis.com/translate_a/single"
+        f"?client=gtx&sl=en&tl=zh-CN&dt=t&q={urllib.parse.quote(query_text)}"
+    )
+    try:
+        req = urllib.request.Request(gtx_url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+        if isinstance(payload, list) and payload and isinstance(payload[0], list):
+            zh = "".join(str(part[0]) for part in payload[0] if part and part[0])
+            zh = apply_apex_glossary(zh)
+            if zh and has_chinese(zh):
+                return zh
+    except Exception as exc:
+        print(f"[WARN] GTX translation skipped ({exc})", file=sys.stderr)
+    return clean
+
+
+def localize_item_to_zh(item: dict) -> bool:
+    """Translate English-only title & summary to Chinese while preserving original English."""
+    changed = False
+    title = str(item.get("title") or "").strip()
+    summary = str(item.get("summary") or "").strip()
+    orig_parts: list[str] = []
+
+    if title and not has_chinese(title):
+        zh_title = translate_en_to_zh(title)
+        if zh_title != title and has_chinese(zh_title):
+            orig_parts.append(title)
+            item["title"] = zh_title
+            changed = True
+
+    if summary and not has_chinese(summary) and summary.lower() != "#shorts":
+        zh_summary = translate_en_to_zh(summary)
+        if zh_summary != summary and has_chinese(zh_summary):
+            orig_parts.append(summary)
+            item["summary"] = zh_summary
+            changed = True
+    elif summary.lower() == "#shorts":
+        item["summary"] = "短视频（Shorts），点击原文观看。"
+        changed = True
+
+    if orig_parts and not item.get("originalText"):
+        item["originalText"] = "\n\n".join(orig_parts)
+    if changed:
+        time.sleep(0.25)
+    return changed
 
 
 def remote_id(prefix: str, url: str) -> str:
@@ -282,6 +386,8 @@ def fetch_youtube_rss(
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--translate-existing", action="store_true")
+    ap.add_argument("--no-translate", action="store_true")
     args = ap.parse_args()
 
     existing_doc: dict = {"updatedAt": "", "note": "", "sources": [], "items": []}
@@ -327,22 +433,33 @@ def main() -> int:
         except Exception as exc:
             print(f"[WARN] Extra YouTube RSS fetch failed: {exc}", file=sys.stderr)
 
-    if not fetched:
+    if not fetched and not args.translate_existing:
         print("[OK] No new remote items fetched; keeping existing presets/news.json untouched.")
         return 0
 
-    merged = merge_items(fetched, existing_items)
+    merged = merge_items(fetched, existing_items) if fetched else existing_items
+
+    translated_count = 0
+    if not args.no_translate:
+        for item in merged:
+            # Always translate newly fetched items; translate existing only if requested or missing Chinese.
+            if not has_chinese(str(item.get("title") or "")) or (
+                args.translate_existing and not has_chinese(str(item.get("summary") or ""))
+            ):
+                if localize_item_to_zh(item):
+                    translated_count += 1
+
     existing_doc["items"] = merged
     existing_doc["updatedAt"] = datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=8))
     ).strftime("%Y-%m-%d")
 
     if args.dry_run:
-        print(f"[DRY-RUN] Would write {len(merged)} items to {NEWS_PATH}")
+        print(f"[DRY-RUN] Would write {len(merged)} items (translated {translated_count}) to {NEWS_PATH}")
         return 0
 
     NEWS_PATH.write_text(json.dumps(existing_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[UPDATED] {NEWS_PATH} ({len(merged)} items)")
+    print(f"[UPDATED] {NEWS_PATH} ({len(merged)} items, translated {translated_count})")
     return 0
 
 
