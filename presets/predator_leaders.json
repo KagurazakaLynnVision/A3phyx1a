@@ -1,5 +1,5 @@
 {
-  "source": "ApexRanked (实时) + 已核验公开记录 (历史)",
+  "source": "ApexRanked (实时 S31+) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点)",
   "sourceUrl": "https://apexranked.com/?platform=PC",
   "updatedAt": "2026-12-25 09:19:31 +08:00",
   "currentSeason": "S31",
@@ -88,15 +88,548 @@
   ],
   "historical": [
     {
-      "season": "S13",
+      "season": "S28",
+      "split": "Split 2",
+      "player": "NyanNyaNyaaa",
+      "aliases": [
+        "nyannyanyaaa"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S28",
+      "split": "Split 1",
+      "player": "BJJS012",
+      "aliases": [
+        "bjjs012",
+        "bjjs_012",
+        "dandanshu"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "蛋蛋鼠的BJ · 来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S27",
+      "split": "Split 2",
+      "player": "Shooby",
+      "aliases": [
+        "shooby"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S27",
+      "split": "Split 1",
+      "player": "kakigoori7",
+      "aliases": [
+        "kakigoori7"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S26",
+      "split": "Split 2",
+      "player": "yo_after",
+      "aliases": [
+        "yo_after"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S26",
+      "split": "Split 1",
+      "player": "Phony",
+      "aliases": [
+        "phony"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S25",
+      "split": "Split 2",
+      "player": "Jukezy",
+      "aliases": [
+        "jukezy"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S25",
+      "split": "Split 1",
+      "player": "MikeJitsu",
+      "aliases": [
+        "mikejitsu"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S24",
+      "split": "Split 2",
+      "player": "Crewsn",
+      "aliases": [
+        "crewsn"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S24",
+      "split": "Split 1",
+      "player": "Effect",
+      "aliases": [
+        "effect"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S23",
+      "split": "Split 2",
+      "player": "TrixX",
+      "aliases": [
+        "trixx"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S23",
+      "split": "Split 1",
+      "player": "Dooplex",
+      "aliases": [
+        "dooplex"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S22",
+      "split": "Split 2",
+      "player": "Shaojie",
+      "aliases": [
+        "shaojie"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S22",
+      "split": "Split 1",
+      "player": "Anaya",
+      "aliases": [
+        "anaya"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S21",
+      "split": "Split 2",
+      "player": "Anaya",
+      "aliases": [
+        "anaya"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S21",
+      "split": "Split 1",
+      "player": "Enoch",
+      "aliases": [
+        "enoch"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S20",
+      "split": "Split 2",
+      "player": "Pite174",
+      "aliases": [
+        "pite",
+        "pite174"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S20",
+      "split": "Split 1",
+      "player": "TTXTR",
+      "aliases": [
+        "ttxtr"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S19",
+      "split": "",
+      "player": "Reptar",
+      "aliases": [
+        "reptar"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S18",
+      "split": "",
+      "player": "Shooby",
+      "aliases": [
+        "shooby"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S17",
+      "split": "",
+      "player": "WeThePeople1",
+      "aliases": [
+        "wethepeople1"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S16",
+      "split": "Split 2",
+      "player": "Noname",
+      "aliases": [
+        "noname"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S16",
+      "split": "Split 1",
+      "player": "ErycYoo",
+      "aliases": [
+        "erycyoo"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S15",
+      "split": "Split 2",
+      "player": "Lykq",
+      "aliases": [
+        "lykq"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S15",
+      "split": "Split 1",
+      "player": "Fuhhnq",
+      "aliases": [
+        "fuhhnq"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S14",
       "split": "Split 2",
       "player": "HisWattson",
       "aliases": [
         "hiswattson"
       ],
       "platform": "PC",
-      "sourceUrl": "https://liquipedia.net/apexlegends/HisWattson",
-      "note": "公开记录：S13 下半赛段 (Split 2) FURIA 期间登顶 PC 世一猎"
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "原表标 *Tasmah 疑似违规/封号，底部小字注实际 #1 为 HisWattson · 来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S14",
+      "split": "Split 1",
+      "player": "Slayers",
+      "aliases": [
+        "slayers"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S13",
+      "split": "Split 2",
+      "player": "Effect",
+      "aliases": [
+        "effect"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S13",
+      "split": "Split 1",
+      "player": "HisWattson",
+      "aliases": [
+        "hiswattson"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S12",
+      "split": "Split 2",
+      "player": "Keon",
+      "aliases": [
+        "keon"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S12",
+      "split": "Split 1",
+      "player": "Messiah",
+      "aliases": [
+        "messiah"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S11",
+      "split": "Split 2",
+      "player": "Skittlecakes",
+      "aliases": [
+        "skittlecakes"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S11",
+      "split": "Split 1",
+      "player": "Gsnkryu",
+      "aliases": [
+        "gsnkryu"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S10",
+      "split": "Split 2",
+      "player": "Dropped",
+      "aliases": [
+        "dropped"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S10",
+      "split": "Split 1",
+      "player": "Keon",
+      "aliases": [
+        "keon"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S9",
+      "split": "Split 2",
+      "player": "Pinky",
+      "aliases": [
+        "pinky"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S9",
+      "split": "Split 1",
+      "player": "Gsnkryu",
+      "aliases": [
+        "gsnkryu"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S8",
+      "split": "Split 2",
+      "player": "Xednim",
+      "aliases": [
+        "xednim"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S8",
+      "split": "Split 1",
+      "player": "Zeroplus",
+      "aliases": [
+        "zeroplus"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S7",
+      "split": "Split 2",
+      "player": "Sweet",
+      "aliases": [
+        "sweet",
+        "sweetdreams"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S7",
+      "split": "Split 1",
+      "player": "Lou",
+      "aliases": [
+        "lou"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S6",
+      "split": "Split 2",
+      "player": "k-chan",
+      "aliases": [
+        "k-chan",
+        "kchan"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "原表标 *Facilitatur 疑似开挂封号，实际 #1 为 k-chan · 来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S6",
+      "split": "Split 1",
+      "player": "Zipeth",
+      "aliases": [
+        "zipeth"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S5",
+      "split": "Split 2",
+      "player": "Apryze",
+      "aliases": [
+        "apryze"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S5",
+      "split": "Split 1",
+      "player": "FunFPS",
+      "aliases": [
+        "funfps"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S4",
+      "split": "Split 2",
+      "player": "Kine",
+      "aliases": [
+        "kine"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S4",
+      "split": "Split 1",
+      "player": "choihyunwoo97",
+      "aliases": [
+        "choihyunwoo97"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S3",
+      "split": "",
+      "player": "Askyy",
+      "aliases": [
+        "askyy"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    },
+    {
+      "season": "S2",
+      "split": "",
+      "player": "Hoony",
+      "aliases": [
+        "hoony"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
+      "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
     }
   ]
 }

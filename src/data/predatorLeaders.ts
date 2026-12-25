@@ -66,14 +66,19 @@ function norm(s: string): string {
 const KNOWN_HANDLE_ALIASES: Record<string, string[]> = {
   lily: ['xlilys', 'lily'],
   hiswattson: ['hiswattson'],
+  dandanshu: ['bjjs012', 'dandanshu'],
+  pite174: ['pite174', 'pite'],
+  sweetdreams: ['sweetdreams', 'sweet'],
+  noname: ['noname'],
 };
 
 function matchesPlayer(targetKeys: Set<string>, candidate: string): boolean {
   const c = norm(candidate);
   if (!c) return false;
   if (targetKeys.has(c)) return true;
+  // Only allow substring matching for longer distinct Twitch-style handles (e.g. twitch.tv/xLily_s -> xlilys)
   for (const key of targetKeys) {
-    if (key.length >= 4 && c.includes(key)) return true;
+    if (key.length >= 6 && c.includes(key)) return true;
   }
   return false;
 }
