@@ -276,9 +276,9 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-card-subtle)]">
               <div
-                className="h-full rounded-full transition-all duration-300"
+                className="h-full origin-left rounded-full transition-transform duration-200 will-change-transform"
                 style={{
-                  width: `${pct}%`,
+                  transform: `scaleX(${Math.max(0, Math.min(1, pct / 100))})`,
                   backgroundColor: data.count >= 400 ? 'var(--warning)' : 'var(--accent)',
                 }}
               />

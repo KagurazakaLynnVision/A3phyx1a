@@ -202,8 +202,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             type="button"
             onClick={() => handleWriteSteam(true)}
             disabled={applying}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <RotateCw className={`h-3.5 w-3.5 ${applying ? 'animate-spin' : ''}`} />
             安全重启 Steam 并写入

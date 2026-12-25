@@ -6,18 +6,43 @@ interface SlidingNumberProps {
   className?: string;
 }
 
-function useGameModeFlag(): boolean {
-  const [gm, setGm] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('game-mode'),
-  );
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
+const gmListeners = new Set<(gm: boolean) => void>();
+let gmObserver: MutationObserver | null = null;
+let gmCached = false;
+
+function readGameMode(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('game-mode');
+}
+
+function subscribeGameMode(fn: (gm: boolean) => void): () => void {
+  if (typeof document === 'undefined') return () => {};
+  if (!gmObserver) {
+    gmCached = readGameMode();
     const root = document.documentElement;
-    const observer = new MutationObserver(() => {
-      setGm(root.classList.contains('game-mode'));
+    gmObserver = new MutationObserver(() => {
+      const next = readGameMode();
+      if (next !== gmCached) {
+        gmCached = next;
+        gmListeners.forEach((cb) => cb(next));
+      }
     });
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
+    gmObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+  gmListeners.add(fn);
+  return () => {
+    gmListeners.delete(fn);
+    if (gmListeners.size === 0 && gmObserver) {
+      gmObserver.disconnect();
+      gmObserver = null;
+    }
+  };
+}
+
+function useGameModeFlag(): boolean {
+  const [gm, setGm] = useState(readGameMode);
+  useEffect(() => {
+    setGm(readGameMode());
+    return subscribeGameMode(setGm);
   }, []);
   return gm;
 }

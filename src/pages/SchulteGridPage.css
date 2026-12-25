@@ -15,6 +15,7 @@
   transition: opacity 180ms;
 }
 .schulte-cell:enabled:hover { border-color: var(--accent); }
+.schulte-cell:enabled:active { scale: 0.94; transition-duration: 50ms; }
 .schulte-cell[data-dim="true"] { opacity: .36; transition-delay: 120ms; }
 .schulte-switch { width: 28px; padding: 2px; border-radius: 18px; background: var(--border-strong); }
 .schulte-switch::after {

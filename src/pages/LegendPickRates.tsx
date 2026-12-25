@@ -52,7 +52,7 @@ export function LegendPickRates() {
                 </div>
                 <div style={{ color: 'var(--text-muted)' }}>{legend.nameEn}</div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-current/10">
-                  <div className="h-full rounded-full transition-all" style={{ background: 'var(--accent)', width: `${100 * rate / max}%` }} />
+                  <div className="h-full origin-left rounded-full transition-transform duration-200" style={{ background: 'var(--accent)', transform: `scaleX(${Math.max(0, Math.min(1, rate / max))})` }} />
                 </div>
                 {rank !== 'overall' && (
                   <div className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>

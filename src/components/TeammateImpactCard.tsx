@@ -510,9 +510,9 @@ export function TeammateImpactCard({ history, store, onChangeStore }: TeammateIm
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
                       <div
-                        className="h-full rounded-full transition-all"
+                        className="h-full origin-left rounded-full transition-transform duration-200"
                         style={{
-                          width: `${widthPct}%`,
+                          transform: `scaleX(${Math.max(0, Math.min(1, widthPct / 100))})`,
                           backgroundColor: positive ? 'var(--success)' : 'var(--danger)',
                         }}
                       />

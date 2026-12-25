@@ -48,7 +48,11 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
   };
 
   useEffect(() => {
-    if (!autoStart || autoStartedRef.current || !direct || busy) return;
+    if (!autoStart) {
+      autoStartedRef.current = false;
+      return;
+    }
+    if (autoStartedRef.current || !direct || busy) return;
     autoStartedRef.current = true;
     onAutoStartConsumed?.();
     void handleInstall();
@@ -144,9 +148,9 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
       {busy && progress && (
         <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
           <div
-            className="h-full rounded-full transition-all duration-200"
+            className="h-full origin-left rounded-full transition-transform duration-150 will-change-transform"
             style={{
-              width: `${Math.max(6, progress.percent ?? 15)}%`,
+              transform: `scaleX(${Math.max(0.06, Math.min(1, (progress.percent ?? 15) / 100))})`,
               backgroundColor: 'var(--accent)',
             }}
           />

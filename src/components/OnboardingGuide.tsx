@@ -65,7 +65,7 @@ export function OnboardingGuide({ onNavigate, onDismiss }: OnboardingGuideProps)
             key={tab}
             type="button"
             onClick={() => onNavigate(tab)}
-            className="group flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3 text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/60"
+            className="group flex cursor-pointer items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/60"
           >
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"

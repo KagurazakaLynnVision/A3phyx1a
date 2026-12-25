@@ -469,8 +469,8 @@ export function ProDatabasePage({
             type="button"
             onClick={() => onRefreshAllDb()}
             disabled={refreshingAllDb}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingAllDb ? 'animate-spin' : ''}`} />
             {refreshingAllDb ? '正在刷新选手库…' : '刷新选手设置'}
@@ -861,7 +861,7 @@ export function ProDatabasePage({
                       )}
                       <span
                         className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
-                        style={{ backgroundColor: 'var(--accent)', color: '#fff' }}
+                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                       >
                         {p.tag}
                       </span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crosshair, History, RotateCcw, Trophy } from 'lucide-react';
 import './SchulteGridPage.css';
 
@@ -36,18 +36,32 @@ const time = (ms: number) => (ms / 1000).toFixed(2).padStart(5, '0') + 's';
 const tier = (ms: number) => ms <= 15000 ? '猎杀级' : ms <= 22000 ? '大师级' : ms <= 30000 ? '钻石级' : '热身中';
 
 function Timer({ start, final }: { start: number | null; final?: number }) {
-  const [elapsed, setElapsed] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (start === null || final !== undefined) return;
-    let frame: number;
-    function tick() {
-      setElapsed(performance.now() - start!);
-      frame = requestAnimationFrame(tick);
+    const el = ref.current;
+    if (!el) return;
+    if (final !== undefined) {
+      el.textContent = time(final);
+      return;
     }
+    if (start === null) {
+      el.textContent = time(0);
+      return;
+    }
+    let frame = 0;
+    let lastDraw = 0;
+    const tick = (now: number) => {
+      // Update DOM directly (~30fps) so 480Hz monitors never burn React renders during drills.
+      if (now - lastDraw >= 32) {
+        lastDraw = now;
+        el.textContent = time(performance.now() - start);
+      }
+      frame = requestAnimationFrame(tick);
+    };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [start, final]);
-  return <>{time(final ?? (start === null ? 0 : elapsed))}</>;
+  return <span ref={ref}>{time(final ?? 0)}</span>;
 }
 
 function newRound(size: number) {
@@ -119,7 +133,7 @@ export function SchulteGridPage() {
     <section className="schulte mx-auto max-w-5xl space-y-4 text-sm tabular-nums">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <Crosshair className="text-[var(--green)]" size={28} />
+          <Crosshair style={{ color: 'var(--success)' }} size={28} />
           <div><h1 className="text-xl font-bold">舒尔特方格</h1><p>赛前视域与手眼热身</p></div>
         </div>
         <button className="liquid-glass-btn flex items-center gap-2 rounded-full px-4 py-2" onClick={() => setRound(newRound(size))}>
@@ -154,11 +168,20 @@ export function SchulteGridPage() {
                 className="schulte-cell font-semibold"
                 data-dim={settings.fade && (reverse ? value > target : value < target)}
                 style={{ backgroundColor: settings.color ? `hsl(${value * 137.5} 82% 60% / 19%)` : undefined }}
-                onClick={event => pick(value, event.currentTarget)}>{value}</button>
+                onPointerDown={event => {
+                  if (event.button !== 0 || result) return;
+                  event.preventDefault();
+                  pick(value, event.currentTarget);
+                }}
+                onClick={event => {
+                  // Only keyboard activation (Enter/Space) falls through here; mouse/touch fires on pointerdown for zero release lag.
+                  if (event.detail !== 0) return;
+                  pick(value, event.currentTarget);
+                }}>{value}</button>
             ))}
             {settings.center && !result && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/80 ring-2 ring-white/60" />}
             {result && <div role="status" className="gemini-surface absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl !bg-[var(--bg-card)]">
-              <div className="flex items-center gap-2 font-bold text-[var(--green)]">
+              <div className="flex items-center gap-2 font-bold" style={{ color: 'var(--success)' }}>
                 <Trophy size={19} />{size === 5 ? tier(result.ms) : '热身完成'}{result.pb && ' · 新纪录'}
               </div>
               <strong className="text-4xl">{time(result.ms)}</strong>
@@ -177,7 +200,7 @@ export function SchulteGridPage() {
         </div>
         <aside className="space-y-4">
           <dl className="gemini-surface grid grid-cols-2 gap-y-4 rounded-3xl p-5">
-            <div><dt>当前目标</dt><dd className="text-[var(--green)]">{result ? '完成' : target}</dd></div>
+            <div><dt>当前目标</dt><dd style={{ color: 'var(--success)' }}>{result ? '完成' : target}</dd></div>
             <div><dt>实时用时</dt><dd><Timer start={start} final={result?.ms} /></dd></div>
             <div><dt>误点次数</dt><dd>{misses}</dd></div>
             <div><dt>当前模式 PB</dt><dd>{best === undefined ? '—' : time(best)}</dd></div>

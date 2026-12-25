@@ -549,7 +549,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setState((prev) => ({ ...prev, modeId: p.id }))}
-                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-all ${
+                  className={`cursor-pointer rounded-2xl border p-3 text-left transition-colors ${
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] hover:border-[var(--border-strong)]'

@@ -552,9 +552,9 @@ export function DecibelMeterCard({
         <div className="mt-4 rounded-2xl border p-3" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
           <div className="relative h-3 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card)' }}>
             <div
-              className="h-full rounded-full transition-all duration-75"
+              className="h-full origin-left rounded-full transition-transform duration-75 will-change-transform"
               style={{
-                width: `${meterPct}%`,
+                transform: `scaleX(${Math.max(0, Math.min(1, meterPct / 100))})`,
                 background:
                   rmsDb >= -3
                     ? '#ef4444'
@@ -564,7 +564,7 @@ export function DecibelMeterCard({
               }}
             />
             <div
-              className="absolute top-0 h-full w-0.5 transition-all duration-75"
+              className="absolute top-0 h-full w-0.5 transition-[opacity] duration-75 will-change-transform"
               style={{
                 left: `${peakPct}%`,
                 backgroundColor: peakDb >= -1 ? '#ef4444' : 'var(--text-primary)',

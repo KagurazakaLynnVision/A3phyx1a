@@ -58,6 +58,23 @@ import {
   saveCustomPlayerPresets,
 } from './data/playerPresets';
 
+const VIEW_PRELOADERS: Partial<Record<NavTab, () => Promise<void>>> = {
+  keybinds: KeybindsPage.preload,
+  prodb: ProDatabasePage.preload,
+  matches: MatchesPage.preload,
+  news: NewsMetaPage.preload,
+  r5: R5CommunityPage.preload,
+  tools: MysteryToolsPage.preload,
+  warmup: MysteryToolsPage.preload,
+  maps: MapServerPage.preload,
+  stats: StatsTrackerPage.preload,
+  system: SystemTweaksPage.preload,
+};
+
+function preloadTab(tab: NavTab) {
+  void VIEW_PRELOADERS[tab]?.();
+}
+
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
   const [section, setSection] = useState<GraphicsSection>('cfg');
@@ -97,10 +114,14 @@ export function App() {
 
   useEffect(() => {
     const key = 'apex-studio-last-seen-version';
-    const seen = localStorage.getItem(key);
-    if (seen !== APP_VERSION) {
-      setChangelogOpen(true);
-      localStorage.setItem(key, APP_VERSION);
+    try {
+      const seen = localStorage.getItem(key);
+      if (seen !== APP_VERSION) {
+        setChangelogOpen(true);
+        localStorage.setItem(key, APP_VERSION);
+      }
+    } catch {
+      /* ignore restricted storage */
     }
   }, []);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
@@ -264,6 +285,25 @@ export function App() {
     initDeathDouyinGlobal();
   }, []);
 
+  // Warm lazy route chunks during idle time so first tab switches feel instant (skipped in game mode).
+  useEffect(() => {
+    if (isGameMode) return;
+    const warm = () => {
+      if (document.documentElement.classList.contains('game-mode')) return;
+      Object.values(VIEW_PRELOADERS).forEach((fn) => void fn?.());
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(warm, { timeout: 2500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warm, 1400);
+    return () => window.clearTimeout(timer);
+  }, [isGameMode]);
+
   const handleSelectPlayer = (id: string) => {
     setActivePlayerId(id);
     saveActivePlayerId(id);
@@ -366,6 +406,7 @@ export function App() {
       <Sidebar
         active={activeTab}
         onSelect={navigate}
+        onPreload={preloadTab}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenGuide={() => setShowGuide(true)}
@@ -520,6 +561,7 @@ export function App() {
       <LiquidGlassDock
         active={activeTab}
         onSelect={navigate}
+        onPreload={preloadTab}
         resolvedTheme={resolvedTheme}
         onToggleTheme={cycleQuick}
         onOpenSettings={() => setSettingsOpen(true)}

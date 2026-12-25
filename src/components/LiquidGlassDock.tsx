@@ -6,6 +6,7 @@ import { NAV_GROUPS, type NavTab } from './Sidebar';
 interface LiquidGlassDockProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
+  onPreload?: (tab: NavTab) => void;
   resolvedTheme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenSettings: () => void;
@@ -15,6 +16,7 @@ interface LiquidGlassDockProps {
 export function LiquidGlassDock({
   active,
   onSelect,
+  onPreload,
   resolvedTheme,
   onToggleTheme,
   onOpenSettings,
@@ -38,6 +40,8 @@ export function LiquidGlassDock({
                 <button
                   key={item.id}
                   type="button"
+                  onPointerEnter={() => onPreload?.(item.id)}
+                  onFocus={() => onPreload?.(item.id)}
                   onClick={() => onSelect(item.id)}
                   title={item.label}
                   className="group relative flex h-10 min-w-0 flex-1 sm:flex-none cursor-pointer items-center justify-center rounded-full px-0.5 transition-colors sm:px-2 md:px-3"

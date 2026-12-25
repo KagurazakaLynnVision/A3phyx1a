@@ -18,25 +18,41 @@ function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
 
 export function useTheme() {
   const [mode, setModeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-    return saved && ['auto', 'system', 'light', 'dark'].includes(saved) ? saved : 'auto';
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
+      return saved && ['auto', 'system', 'light', 'dark'].includes(saved) ? saved : 'auto';
+    } catch {
+      return 'auto';
+    }
   });
 
   const [accent, setAccent] = useState<AccentTheme>(() => {
-    const saved = localStorage.getItem(ACCENT_KEY) as AccentTheme | null;
-    return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue'].includes(saved) ? saved : 'mono';
+    try {
+      const saved = localStorage.getItem(ACCENT_KEY) as AccentTheme | null;
+      return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue'].includes(saved) ? saved : 'mono';
+    } catch {
+      return 'mono';
+    }
   });
 
   useEffect(() => {
     document.documentElement.dataset.accent = accent;
-    localStorage.setItem(ACCENT_KEY, accent);
+    try {
+      localStorage.setItem(ACCENT_KEY, accent);
+    } catch {
+      /* ignore restricted storage */
+    }
   }, [accent]);
 
   const [resolved, setResolved] = useState<'light' | 'dark'>(() => resolveTheme(mode));
 
   const setMode = (next: ThemeMode) => {
     setModeState(next);
-    localStorage.setItem(STORAGE_KEY, next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* ignore restricted storage */
+    }
   };
 
   useEffect(() => {

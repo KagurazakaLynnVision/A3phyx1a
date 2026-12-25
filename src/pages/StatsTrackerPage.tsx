@@ -229,7 +229,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
   }, [historyPlatform, historyUid]);
 
   useEffect(() => {
-    bridge.getGameProcessStatus().then(setGameStatus);
+    bridge.getGameProcessStatus().then(setGameStatus).catch(() => {});
     bridge.getTrackerStatus().then((st) => {
       setTrackerStatus(st);
       lastSeenRpRef.current = st.lastRp;
@@ -241,7 +241,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (document.hidden) return;
-      bridge.getGameProcessStatus().then(setGameStatus);
+      bridge.getGameProcessStatus().then(setGameStatus).catch(() => {});
       bridge.getTrackerStatus().then((st) => {
         setTrackerStatus(st);
         if (st.uid === historyUid && st.platform === historyPlatform && st.lastRp !== null && st.lastRp !== lastSeenRpRef.current) {
@@ -614,8 +614,8 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
           <button
             type="button"
             onClick={() => bridge.openExternalUrl('https://apexlegendsstatus.com/stats/')}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             前往 ALS 官网 Steam 登录查 UID
             <ExternalLink className="h-3.5 w-3.5" />

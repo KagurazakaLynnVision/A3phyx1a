@@ -24,12 +24,10 @@ export function Switch({ checked, onChange, disabled = false, label }: SwitchPro
       }}
     >
       <motion.span
-        layout
-        transition={{ type: 'spring', stiffness: 520, damping: 32 }}
-        className="block h-5 w-5 rounded-full bg-white shadow-sm"
-        style={{
-          marginLeft: checked ? 'auto' : 0,
-        }}
+        initial={false}
+        animate={{ x: checked ? 20 : 0 }}
+        transition={{ type: 'spring', stiffness: 640, damping: 36 }}
+        className="block h-5 w-5 rounded-full bg-white shadow-sm will-change-transform"
       />
     </button>
   );

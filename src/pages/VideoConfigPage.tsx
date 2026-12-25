@@ -321,7 +321,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
                     style={{
                       borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
                       backgroundColor: active ? 'var(--accent)' : 'transparent',
-                      color: '#fff',
+                      color: 'var(--accent-fg)',
                     }}
                   >
                     {active && <Check className="h-3.5 w-3.5" />}

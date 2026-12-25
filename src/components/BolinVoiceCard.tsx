@@ -476,7 +476,7 @@ export function BolinVoiceCard({
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="cursor-pointer rounded-2xl border p-3 text-left transition-all"
+                className="cursor-pointer rounded-2xl border p-3 text-left transition-colors"
                 style={{
                   borderColor: selected ? 'var(--accent)' : 'var(--border-subtle)',
                   backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
@@ -512,9 +512,9 @@ export function BolinVoiceCard({
           <canvas ref={canvasRef} width={760} height={110} className="h-[96px] w-full rounded-xl" />
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card)' }}>
             <div
-              className="h-full rounded-full transition-all duration-75"
+              className="h-full origin-left rounded-full transition-transform duration-75 will-change-transform"
               style={{
-                width: `${peakPct}%`,
+                transform: `scaleX(${Math.max(0, Math.min(1, peakPct / 100))})`,
                 backgroundColor: peakPct >= 86 ? '#ef4444' : 'var(--accent)',
               }}
             />

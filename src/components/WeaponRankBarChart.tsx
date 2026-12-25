@@ -67,8 +67,8 @@ export function WeaponRankBarChart({ catFilter, renderWeaponIcon, onSelectWeapon
                   )}
                 </span>
                 <span aria-hidden="true" className="col-span-2 col-start-2 row-start-2 h-2 overflow-hidden rounded-full bg-[var(--border-subtle)] lg:col-auto lg:row-auto">
-                  <span className="block h-full rounded-full transition-all duration-300 motion-reduce:transition-none"
-                    style={{ width: `${ratio * 100}%`, backgroundColor: top ? 'var(--accent)' : 'var(--accent-soft)' }} />
+                  <span className="block h-full origin-left rounded-full transition-transform duration-200 motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, ratio))})`, backgroundColor: top ? 'var(--accent)' : 'var(--accent-soft)' }} />
                 </span>
                 <span className="text-right font-semibold tabular-nums">
                   {value === null ? '—' : metric === 'dps' ? `${value} DPS` : `${value.toFixed(2)}s`}

@@ -1,11 +1,27 @@
 import { useEffect, useState, type ComponentType } from 'react';
 
+export type PreloadableView<P extends object> = ((props: P) => React.ReactElement) & {
+  preload: () => Promise<void>;
+};
+
 // Commit a locally bundled view when its module resolves. A late import belongs
 // to its original mount and must not replace a newer navigation.
-export function loadView<P extends object>(load: () => Promise<ComponentType<P>>) {
+export function loadView<P extends object>(load: () => Promise<ComponentType<P>>): PreloadableView<P> {
   let ready: ComponentType<P> | undefined;
   let loading: Promise<ComponentType<P>> | undefined;
-  return function View(props: P) {
+  const preload = () => {
+    if (ready) return Promise.resolve();
+    loading ??= load();
+    return loading.then(
+      (view) => {
+        ready = view;
+      },
+      () => {
+        loading = undefined;
+      },
+    );
+  };
+  function View(props: P) {
     const [Component, setComponent] = useState(() => ready);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
@@ -26,5 +42,6 @@ export function loadView<P extends object>(load: () => Promise<ComponentType<P>>
       模块加载失败。<button className="underline" onClick={() => setFailed(false)}>重试</button>
     </div>;
     return <div className="view-loading h-48 p-5 text-sm text-[var(--text-muted)]" role="status">正在加载模块…</div>;
-  };
+  }
+  return Object.assign(View, { preload });
 }

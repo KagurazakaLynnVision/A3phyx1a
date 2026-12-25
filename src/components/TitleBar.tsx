@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import { isTauri } from '../lib/tauriBridge';
 
+let cachedWinPromise: Promise<ReturnType<typeof import('@tauri-apps/api/window')['getCurrentWindow']>> | null = null;
+function getTauriWindow() {
+  if (!cachedWinPromise) {
+    cachedWinPromise = import('@tauri-apps/api/window').then((m) => m.getCurrentWindow());
+  }
+  return cachedWinPromise;
+}
+
 export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: boolean) => void }) {
   const [maximized, setMaximized] = useState(false);
 
@@ -16,8 +24,7 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
     };
     void (async () => {
       try {
-        const { getCurrentWindow } = await import('@tauri-apps/api/window');
-        const win = getCurrentWindow();
+        const win = await getTauriWindow();
         sync(await win.isMaximized());
         unlisten = await win.onResized(async () => {
           sync(await win.isMaximized());
@@ -37,8 +44,7 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
   const runWindowAction = (action: 'minimize' | 'toggleMaximize' | 'close') => {
     void (async () => {
       try {
-        const { getCurrentWindow } = await import('@tauri-apps/api/window');
-        const win = getCurrentWindow();
+        const win = await getTauriWindow();
         if (action === 'minimize') await win.minimize();
         else if (action === 'toggleMaximize') await win.toggleMaximize();
         else await win.close();
@@ -59,7 +65,11 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
         <span data-tauri-drag-region>小水怪实验室</span>
       </div>
 
-      <div className="flex items-center gap-1" onMouseDown={(e) => e.stopPropagation()}>
+      <div
+        className="flex items-center gap-1"
+        onMouseDown={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={() => runWindowAction('minimize')}

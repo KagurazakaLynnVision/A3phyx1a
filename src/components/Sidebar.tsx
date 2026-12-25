@@ -33,6 +33,7 @@ export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'ne
 interface SidebarProps {
   active: NavTab;
   onSelect: (tab: NavTab) => void;
+  onPreload?: (tab: NavTab) => void;
   onOpenSettings: () => void;
   onOpenChangelog: () => void;
   onOpenGuide?: () => void;
@@ -80,6 +81,7 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
 export function Sidebar({
   active,
   onSelect,
+  onPreload,
   onOpenSettings,
   onOpenChangelog,
   onOpenGuide,
@@ -169,7 +171,7 @@ export function Sidebar({
           type="button"
           onClick={onApplyVisuals}
           disabled={applyingVisuals}
-          className="gemini-pill-gradient flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-65"
+          className="gemini-pill-gradient flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-white shadow-sm transition-[opacity,box-shadow,scale] hover:opacity-95 disabled:opacity-65"
         >
           <Sparkles className={`h-4 w-4 shrink-0 ${applyingVisuals ? 'animate-spin' : ''}`} />
           <div className="min-w-0">
@@ -225,6 +227,8 @@ export function Sidebar({
                 <button
                   key={item.id}
                   type="button"
+                  onPointerEnter={() => onPreload?.(item.id)}
+                  onFocus={() => onPreload?.(item.id)}
                   onClick={() => navigate(item.id)}
                   className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors"
                   style={{

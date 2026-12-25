@@ -268,7 +268,7 @@ export function SettingsModal({
                       key={opt.id}
                       type="button"
                       onClick={() => onChangeThemeMode(opt.id)}
-                      className="flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-left transition-all"
+                      className="flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-left transition-colors"
                       style={{
                         borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                         backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',

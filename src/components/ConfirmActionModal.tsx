@@ -131,8 +131,8 @@ export function ConfirmActionModal({
                 type="button"
                 disabled={loading}
                 onClick={onConfirm}
-                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
-                style={{ backgroundColor: 'var(--accent)' }}
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 {loading ? '正在备份并应用…' : confirmLabel}
               </button>

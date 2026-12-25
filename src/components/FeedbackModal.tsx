@@ -30,6 +30,20 @@ export function FeedbackModal({ open, onClose, activeTab, resolvedTheme, onToast
     try {
       await navigator.clipboard.writeText(text);
       onToast(`已复制${label}`, 'success');
+      return;
+    } catch {
+      // Fallback for WebView2 environments where Clipboard API rejects.
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      onToast(ok ? `已复制${label}` : `复制失败，请手动复制：${text}`, ok ? 'success' : 'warning');
     } catch {
       onToast(`复制失败，请手动复制：${text}`, 'warning');
     }

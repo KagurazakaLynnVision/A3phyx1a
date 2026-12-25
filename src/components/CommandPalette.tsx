@@ -74,9 +74,13 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         onOpenChange(!open);
+      } else if (open && e.key === 'Escape') {
+        e.preventDefault();
+        onOpenChange(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -111,9 +115,6 @@ export function CommandPalette({
             <Command
               label="全局快速搜索与命令"
               loop
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') onOpenChange(false);
-              }}
             >
               <div
                 className="flex items-center gap-2.5 border-b px-4 py-3"

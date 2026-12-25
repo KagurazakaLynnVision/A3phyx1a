@@ -41,6 +41,7 @@ type Listener = (state: SummarySessionState) => void;
 
 const listeners = new Set<Listener>();
 let generation = 0;
+let starting = false;
 let state: SummarySessionState = {
   active: false,
   stopping: false,
@@ -120,6 +121,8 @@ export async function startSummarySession(opts: {
   slot: number;
   automatic: boolean;
 }): Promise<void> {
+  if (starting || state.active) return;
+  starting = true;
   const id = ++generation;
   state = {
     ...state,
@@ -141,7 +144,10 @@ export async function startSummarySession(opts: {
           ...state,
           active: false,
           stopping: false,
-          status: state.status.startsWith('已停止') ? state.status : '识别已结束 · ' + state.status,
+          status:
+            state.status.startsWith('已停止') || state.status.startsWith('识别已结束')
+              ? state.status
+              : '识别已结束 · ' + state.status,
         };
         emit();
       } else if (e.error) {
@@ -264,6 +270,8 @@ export async function startSummarySession(opts: {
     }
     state = { ...state, active: false, status: msg };
     emit();
+  } finally {
+    starting = false;
   }
 }
 

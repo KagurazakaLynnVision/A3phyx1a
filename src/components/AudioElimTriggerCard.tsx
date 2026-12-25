@@ -401,7 +401,7 @@ export function AudioElimTriggerCard({
               type="button"
               onClick={() => void stopListen()}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white"
-              style={{ backgroundColor: 'var(--danger)' }}
+              style={{ backgroundColor: '#dc2626' }}
             >
               <Square className="h-3 w-3" />
               停止监听 ({listenMode === 'system' ? '系统' : '麦'})
@@ -414,9 +414,9 @@ export function AudioElimTriggerCard({
           <div className="space-y-1">
             <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card)' }}>
               <div
-                className="h-full rounded-full transition-all duration-75"
+                className="h-full origin-left rounded-full transition-transform duration-75 will-change-transform"
                 style={{
-                  width: `${liveScore}%`,
+                  transform: `scaleX(${Math.max(0, Math.min(1, liveScore / 100))})`,
                   backgroundColor: liveScore >= threshold ? 'var(--success)' : 'var(--accent)',
                 }}
               />
