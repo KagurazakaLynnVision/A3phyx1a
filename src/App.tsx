@@ -28,6 +28,7 @@ import type { CalcSourcePlayer } from './components/SensitivityCalculator';
 import type { MysteryToolTab } from './pages/MysteryToolsPage';
 import { initDeathDouyinGlobal } from './lib/deathDouyin';
 import { getSummarySessionState, subscribeSummarySession } from './lib/summarySession';
+import { getBolinSessionState, subscribeBolinSession } from './lib/bolinSession';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
@@ -151,10 +152,12 @@ export function App() {
   const [gameRunning, setGameRunning] = useState(false);
   const [manualGameMode, setManualGameMode] = useState(false);
   const [ocrActive, setOcrActive] = useState(() => getSummarySessionState().active);
+  const [bolinActive, setBolinActive] = useState(() => getBolinSessionState().active);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
   const isGameMode = gameRunning || manualGameMode;
 
   useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
+  useEffect(() => subscribeBolinSession((s) => setBolinActive(s.active)), []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('game-mode', isGameMode);
@@ -448,6 +451,25 @@ export function App() {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              {bolinActive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToolSection('bolin');
+                    navigate('tools');
+                  }}
+                  className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                  style={{
+                    borderColor: 'rgba(239,68,68,0.55)',
+                    backgroundColor: 'rgba(239,68,68,0.12)',
+                    color: '#ef4444',
+                  }}
+                  title="bolin之声 正在后台运行（切页不中断），点击返回控制或急停"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                  bolin之声 运行中
+                </button>
+              )}
               {ocrActive && (
                 <button
                   type="button"

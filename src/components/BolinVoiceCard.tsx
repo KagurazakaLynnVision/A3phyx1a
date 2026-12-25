@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Megaphone,
   Mic,
+  Radio,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
@@ -12,135 +13,50 @@ import {
   Volume2,
 } from 'lucide-react';
 import { type MicStatus, bridge, isTauri } from '../lib/tauriBridge';
-
-const VIRTUAL_CABLE_RE = /cable input|vb-audio|voicemeeter|blackhole|virtual audio|soundflower/i;
-const VB_CABLE_URL = 'https://vb-audio.com/Cable/';
-
-interface BolinPreset {
-  id: 'mild' | 'bolin' | 'nuke';
-  label: string;
-  desc: string;
-  gainDb: number;
-  drive: number;
-  bassDb: number;
-  screamDb: number;
-}
-
-const BOLIN_PRESETS: BolinPreset[] = [
-  { id: 'mild', label: '轻度破音', desc: '微炸 · 还能听清报点', gainDb: 18, drive: 40, bassDb: 8, screamDb: 4 },
-  { id: 'bolin', label: '标准 bolin', desc: '经典炸麦 · 压迫感拉满', gainDb: 30, drive: 78, bassDb: 16, screamDb: 10 },
-  { id: 'nuke', label: '核爆警告', desc: '方波硬削波 · 慎开试听', gainDb: 44, drive: 100, bassDb: 24, screamDb: 16 },
-];
-
-function makeDistortionCurve(amount: number) {
-  const samples = 4096;
-  const curve = new Float32Array(samples);
-  const k = Math.max(1, amount * 2.5);
-  for (let i = 0; i < samples; i++) {
-    const x = (i * 2) / samples - 1;
-    // Steep tanh hard-clipping curve for authentic ear-splitting fuzz.
-    const raw = ((3 + k) * x * 12 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
-    curve[i] = Math.max(-0.98, Math.min(0.98, raw * (1 + amount / 45)));
-  }
-  return curve;
-}
-
-function dbToGain(db: number) {
-  return Math.pow(10, db / 20);
-}
+import {
+  BOLIN_PRESETS,
+  VB_CABLE_URL,
+  VIRTUAL_CABLE_RE,
+  applyBolinPreset,
+  getBolinAnalyser,
+  getBolinSessionState,
+  playBolinTestTone,
+  recordBolin3s,
+  refreshBolinDevices,
+  setBolinBypassed,
+  startBolinEngine,
+  stopBolinEngine,
+  subscribeBolinSession,
+  updateBolinConfig,
+  type BolinSessionState,
+} from '../lib/bolinSession';
 
 export function BolinVoiceCard({
   onToast,
 }: {
   onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }) {
-  const [presetId, setPresetId] = useState<BolinPreset['id']>('bolin');
-  const [gainDb, setGainDb] = useState(30);
-  const [drive, setDrive] = useState(78);
-  const [bassDb, setBassDb] = useState(16);
-  const [screamDb, setScreamDb] = useState(10);
-  const [monitorOut, setMonitorOut] = useState(false);
-  const [safeLimiter, setSafeLimiter] = useState(true);
-  const [active, setActive] = useState(false);
-  const [recording, setRecording] = useState(false);
+  const [session, setSession] = useState<BolinSessionState>(() => getBolinSessionState());
   const [peakPct, setPeakPct] = useState(0);
   const [peakDb, setPeakDb] = useState(-60);
   const [micStatus, setMicStatus] = useState<MicStatus | null>(null);
   const [sysBusy, setSysBusy] = useState(false);
-  const [inputDevices, setInputDevices] = useState<MediaDeviceInfo[]>([]);
-  const [outputDevices, setOutputDevices] = useState<MediaDeviceInfo[]>([]);
-  const [inputId, setInputId] = useState('');
-  const [outputId, setOutputId] = useState('');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const preGainRef = useRef<GainNode | null>(null);
-  const shaperRef = useRef<WaveShaperNode | null>(null);
-  const bassRef = useRef<BiquadFilterNode | null>(null);
-  const screamRef = useRef<BiquadFilterNode | null>(null);
-  const monitorGainRef = useRef<GainNode | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
   const rafRef = useRef<number>(0);
   const lastPeakPushRef = useRef<number>(0);
-  const recordTimerRef = useRef<number>(0);
-  const recorderRef = useRef<MediaRecorder | null>(null);
 
+  const { config, active, bypassed, gateOpen, recording, testingTone, inputDevices, outputDevices, sendingToVirtual } = session;
   const virtualCable = outputDevices.find((d) => VIRTUAL_CABLE_RE.test(d.label));
-  const selectedOutput = outputDevices.find((d) => d.deviceId === outputId);
-  const sendingToVirtual = Boolean(outputId && selectedOutput && VIRTUAL_CABLE_RE.test(selectedOutput.label));
-
-  const refreshDevices = async () => {
-    try {
-      const list = await navigator.mediaDevices.enumerateDevices();
-      const outs = list.filter((d) => d.kind === 'audiooutput');
-      setInputDevices(list.filter((d) => d.kind === 'audioinput'));
-      setOutputDevices(outs);
-      // Auto-select virtual cable if present and user hasn't picked a device yet.
-      if (!outputId) {
-        const found = outs.find((d) => VIRTUAL_CABLE_RE.test(d.label));
-        if (found) setOutputId(found.deviceId);
-      }
-    } catch {
-      // ignore permission errors before start
-    }
-  };
 
   useEffect(() => {
+    const unsub = subscribeBolinSession(setSession);
     bridge.getMicStatus().then(setMicStatus).catch(() => {});
-    void refreshDevices();
+    void refreshBolinDevices();
     return () => {
-      void stopEngine();
+      unsub();
     };
   }, []);
-
-  // Update live DSP parameters immediately without restarting audio stream.
-  // Crucial fix: when routing to a virtual cable (VB-Cable/VoiceMeeter), ALWAYS output full-strength
-  // clipped audio (1.0) even when headphone monitorOut is unchecked — otherwise teammates hear silence!
-  useEffect(() => {
-    if (preGainRef.current) preGainRef.current.gain.value = dbToGain(gainDb);
-    if (shaperRef.current) shaperRef.current.curve = makeDistortionCurve(drive);
-    if (bassRef.current) bassRef.current.gain.value = bassDb;
-    if (screamRef.current) screamRef.current.gain.value = screamDb;
-    if (monitorGainRef.current) {
-      monitorGainRef.current.gain.value = sendingToVirtual
-        ? 1.0
-        : monitorOut
-          ? (safeLimiter ? 0.32 : 0.88)
-          : 0;
-    }
-  }, [gainDb, drive, bassDb, screamDb, monitorOut, safeLimiter, sendingToVirtual]);
-
-  // Allow hot-switching output device (e.g. VB-Cable) while running.
-  useEffect(() => {
-    const ctx = ctxRef.current;
-    if (!active || !ctx || !outputId || !('setSinkId' in ctx)) return;
-    (ctx as AudioContext & { setSinkId: (id: string) => Promise<void> })
-      .setSinkId(outputId)
-      .catch(() => {
-        onToast?.('当前环境无法热切换输出设备，停止后重开试试', 'info');
-      });
-  }, [active, outputId]);
 
   // Panic-stop shortcut: press Esc to cut mic processing immediately.
   useEffect(() => {
@@ -148,203 +64,116 @@ export function BolinVoiceCard({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.repeat) return;
       if (document.querySelector('[role="dialog"]')) return;
-      void stopEngine();
+      void stopBolinEngine();
       onToast?.('已按 Esc 急停 bolin之声', 'info');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active]);
+  }, [active, onToast]);
 
-  const drawLoop = () => {
-    const canvas = canvasRef.current;
-    const analyser = analyserRef.current;
-    if (!canvas || !analyser) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    const targetW = Math.max(300, Math.round(rect.width * dpr));
-    const targetH = Math.max(80, Math.round(rect.height * dpr));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
+  // Attach/detach oscilloscope canvas while session runs (never kills the audio engine on unmount).
+  useEffect(() => {
+    if (!active) {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      setPeakPct(0);
+      setPeakDb(-60);
+      return;
     }
 
-    const buf = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteTimeDomainData(buf);
+    const drawLoop = () => {
+      const canvas = canvasRef.current;
+      const analyser = getBolinAnalyser();
+      if (!canvas || !analyser) {
+        rafRef.current = window.requestAnimationFrame(drawLoop);
+        return;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    let maxDev = 0;
-    for (let i = 0; i < buf.length; i++) {
-      const v = Math.abs(buf[i] - 128) / 128;
-      if (v > maxDev) maxDev = v;
-    }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const targetW = Math.max(300, Math.round(rect.width * dpr));
+      const targetH = Math.max(80, Math.round(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
 
-    // Throttle React state updates to ~15fps while keeping canvas at 60fps.
-    const now = performance.now();
-    if (now - lastPeakPushRef.current >= 66) {
-      lastPeakPushRef.current = now;
-      setPeakPct(Math.min(100, Math.round(maxDev * 100)));
-      const db = maxDev > 0.001 ? Math.max(-60, Math.min(0, Math.round(20 * Math.log10(maxDev) * 10) / 10)) : -60;
-      setPeakDb(db);
-    }
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteTimeDomainData(buf);
 
-    const w = canvas.width;
-    const h = canvas.height;
-    const dark = document.documentElement.classList.contains('dark');
-    ctx.clearRect(0, 0, w, h);
+      let maxDev = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = Math.abs(buf[i] - 128) / 128;
+        if (v > maxDev) maxDev = v;
+      }
 
-    // Subtle baseline & clipping guide lines (±86%)
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
-    ctx.lineWidth = Math.max(1, dpr * 0.75);
-    ctx.beginPath();
-    ctx.moveTo(0, h / 2);
-    ctx.lineTo(w, h / 2);
-    ctx.stroke();
+      const now = performance.now();
+      if (now - lastPeakPushRef.current >= 66) {
+        lastPeakPushRef.current = now;
+        setPeakPct(Math.min(100, Math.round(maxDev * 100)));
+        const db = maxDev > 0.001 ? Math.max(-60, Math.min(0, Math.round(20 * Math.log10(maxDev) * 10) / 10)) : -60;
+        setPeakDb(db);
+      }
 
-    ctx.save();
-    ctx.setLineDash([4 * dpr, 4 * dpr]);
-    ctx.strokeStyle = 'rgba(239,68,68,0.28)';
-    const upperClipY = h * (0.5 - 0.86 * 0.5);
-    const lowerClipY = h * (0.5 + 0.86 * 0.5);
-    ctx.beginPath();
-    ctx.moveTo(0, upperClipY);
-    ctx.lineTo(w, upperClipY);
-    ctx.moveTo(0, lowerClipY);
-    ctx.lineTo(w, lowerClipY);
-    ctx.stroke();
-    ctx.restore();
+      const w = canvas.width;
+      const h = canvas.height;
+      const dark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
 
-    // Waveform
-    const clipping = maxDev >= 0.86;
-    ctx.strokeStyle = clipping ? '#ef4444' : dark ? '#f5f5f7' : '#1d1d1f';
-    ctx.lineWidth = (clipping ? 2.6 : 1.9) * dpr;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    const slice = w / (buf.length - 1);
-    for (let i = 0; i < buf.length; i++) {
-      const y = (buf[i] / 255) * h;
-      const x = i * slice;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)';
+      ctx.lineWidth = Math.max(1, dpr * 0.75);
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.strokeStyle = 'rgba(239,68,68,0.28)';
+      const upperClipY = h * (0.5 - 0.86 * 0.5);
+      const lowerClipY = h * (0.5 + 0.86 * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(0, upperClipY);
+      ctx.lineTo(w, upperClipY);
+      ctx.moveTo(0, lowerClipY);
+      ctx.lineTo(w, lowerClipY);
+      ctx.stroke();
+      ctx.restore();
+
+      const clipping = maxDev >= 0.86;
+      ctx.strokeStyle = clipping ? '#ef4444' : dark ? '#f5f5f7' : '#1d1d1f';
+      ctx.lineWidth = (clipping ? 2.6 : 1.9) * dpr;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const slice = w / (buf.length - 1);
+      for (let i = 0; i < buf.length; i++) {
+        const y = (buf[i] / 255) * h;
+        const x = i * slice;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      rafRef.current = window.requestAnimationFrame(drawLoop);
+    };
 
     rafRef.current = window.requestAnimationFrame(drawLoop);
-  };
-
-  const stopEngine = async () => {
-    if (recordTimerRef.current) {
-      window.clearTimeout(recordTimerRef.current);
-      recordTimerRef.current = 0;
-    }
-    if (recorderRef.current && recorderRef.current.state === 'recording') {
-      try {
-        recorderRef.current.stop();
-      } catch {
-        // ignore stop errors
+    return () => {
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
       }
-    }
-    recorderRef.current = null;
-    if (rafRef.current) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    if (ctxRef.current) {
-      try {
-        await ctxRef.current.close();
-      } catch {
-        // ignore close errors
-      }
-      ctxRef.current = null;
-    }
-    preGainRef.current = null;
-    shaperRef.current = null;
-    bassRef.current = null;
-    screamRef.current = null;
-    monitorGainRef.current = null;
-    analyserRef.current = null;
-    setActive(false);
-    setRecording(false);
-    setPeakPct(0);
-    setPeakDb(-60);
-  };
+    };
+  }, [active]);
 
-  const startEngine = async () => {
+  const handleStart = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          deviceId: inputId ? { exact: inputId } : undefined,
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      if (outputId && 'setSinkId' in audioCtx) {
-        try {
-          await (audioCtx as AudioContext & { setSinkId: (id: string) => Promise<void> }).setSinkId(outputId);
-        } catch {
-          onToast?.('当前环境无法切换输出设备，将使用系统默认输出', 'info');
-        }
-      }
-
-      const source = audioCtx.createMediaStreamSource(stream);
-      const preGain = audioCtx.createGain();
-      preGain.gain.value = dbToGain(gainDb);
-
-      const bass = audioCtx.createBiquadFilter();
-      bass.type = 'lowshelf';
-      bass.frequency.value = 120;
-      bass.gain.value = bassDb;
-
-      const scream = audioCtx.createBiquadFilter();
-      scream.type = 'peaking';
-      scream.frequency.value = 2800;
-      scream.Q.value = 1.4;
-      scream.gain.value = screamDb;
-
-      const shaper = audioCtx.createWaveShaper();
-      shaper.curve = makeDistortionCurve(drive);
-      shaper.oversample = '4x';
-
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 512;
-
-      const monitorGain = audioCtx.createGain();
-      const targetIsVirtual = Boolean(
-        outputId && outputDevices.some((d) => d.deviceId === outputId && VIRTUAL_CABLE_RE.test(d.label)),
-      );
-      monitorGain.gain.value = targetIsVirtual
-        ? 1.0
-        : monitorOut
-          ? (safeLimiter ? 0.32 : 0.88)
-          : 0;
-
-      source.connect(preGain);
-      preGain.connect(bass);
-      bass.connect(scream);
-      scream.connect(shaper);
-      shaper.connect(analyser);
-      analyser.connect(monitorGain);
-      monitorGain.connect(audioCtx.destination);
-
-      streamRef.current = stream;
-      ctxRef.current = audioCtx;
-      preGainRef.current = preGain;
-      bassRef.current = bass;
-      screamRef.current = scream;
-      shaperRef.current = shaper;
-      analyserRef.current = analyser;
-      monitorGainRef.current = monitorGain;
-
-      setActive(true);
-      await refreshDevices();
-      rafRef.current = window.requestAnimationFrame(drawLoop);
-      onToast?.('bolin之声 已启动！注意耳膜与队友情绪', 'success');
+      await startBolinEngine();
+      onToast?.('bolin之声 已启动（切页不中断），注意耳膜与队友情绪', 'success');
     } catch (e) {
       onToast?.(`无法访问麦克风：${String(e)}`, 'warning');
     }
@@ -357,8 +186,8 @@ export function BolinVoiceCard({
       setMicStatus(next);
       onToast?.(
         enable
-          ? '已将系统默认麦克风拉满 100% 并取消静音（关闭/退出自动恢复）'
-          : '已恢复系统麦克风原始音量与静音状态',
+          ? '已将默认与通信麦克风拉满 100% 并取消静音（关闭/退出各自恢复原音量）'
+          : '已分别恢复默认与通信麦克风的原始音量与静音状态',
         'success',
       );
     } catch (e) {
@@ -368,50 +197,18 @@ export function BolinVoiceCard({
     }
   };
 
-  const handleRecord3s = async () => {
-    if (!active || !analyserRef.current || !ctxRef.current) {
-      onToast?.('请先点「开启 bolin之声」后再录制试音', 'warning');
-      return;
-    }
+  const handleTestTone = async () => {
     try {
-      const dest = ctxRef.current.createMediaStreamDestination();
-      analyserRef.current.connect(dest);
-      const recorder = new MediaRecorder(dest.stream);
-      const chunks: BlobPart[] = [];
-      recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunks.push(ev.data);
-      };
-      recorder.onstop = () => {
-        analyserRef.current?.disconnect(dest);
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bolin之声_${presetId}_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}.webm`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setRecording(false);
-        onToast?.('已下载 3 秒炸麦试音文件（小声播放保重耳膜）', 'success');
-      };
-      setRecording(true);
-      recorderRef.current = recorder;
-      recorder.start();
-      recordTimerRef.current = window.setTimeout(() => {
-        recordTimerRef.current = 0;
-        if (recorder.state === 'recording') recorder.stop();
-      }, 3000);
+      await playBolinTestTone();
+      onToast?.(
+        sendingToVirtual
+          ? '已向虚拟声卡发送 0.5 秒测试音，请看 OOPZ / Apex 输入条是否有波动'
+          : '已向当前输出设备发送 0.5 秒测试音',
+        'info',
+      );
     } catch (e) {
-      setRecording(false);
-      onToast?.(`录制失败：${String(e)}`, 'warning');
+      onToast?.(`测试音发送失败：${String(e)}`, 'warning');
     }
-  };
-
-  const applyPreset = (p: BolinPreset) => {
-    setPresetId(p.id);
-    setGainDb(p.gainDb);
-    setDrive(p.drive);
-    setBassDb(p.bassDb);
-    setScreamDb(p.screamDb);
   };
 
   const isWinDesktop = isTauri() && navigator.userAgent.includes('Windows');
@@ -438,26 +235,66 @@ export function BolinVoiceCard({
                 <span
                   className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
                   style={{
-                    backgroundColor: active ? 'rgba(239,68,68,0.16)' : 'var(--bg-card-subtle)',
-                    color: active ? '#ef4444' : 'var(--text-muted)',
+                    backgroundColor: active
+                      ? bypassed
+                        ? 'var(--warning-soft)'
+                        : 'rgba(239,68,68,0.16)'
+                      : 'var(--bg-card-subtle)',
+                    color: active
+                      ? bypassed
+                        ? 'var(--warning)'
+                        : '#ef4444'
+                      : 'var(--text-muted)',
                   }}
                 >
-                  {active ? `削波轰炸中 · 峰值 ${peakPct}%` : '待机'}
+                  {active
+                    ? bypassed
+                      ? '原声旁路中（未炸麦）'
+                      : `${config.russianMode ? '俄罗斯炸麦中' : '削波轰炸中'} · 峰值 ${peakPct}%`
+                    : '待机'}
                 </span>
+                {active && config.gateEnabled && !bypassed && (
+                  <span
+                    className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: gateOpen ? 'var(--success-soft)' : 'var(--bg-card-subtle)',
+                      color: gateOpen ? 'var(--success)' : 'var(--text-muted)',
+                    }}
+                  >
+                    {gateOpen ? '门限已开' : '静音待触发'}
+                  </span>
+                )}
               </div>
               <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                零驱动 Web Audio 实时硬削波失真 + 低音轰炸 + 一键拉满系统麦克风音量。关闭或退出软件自动还原原始音量。
+                全局单例 Web Audio 引擎（切页不中断），支持经典俄罗斯炸麦、噪声门、干湿比与零延迟原声旁路；参数自动记住。
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {active && (
+              <button
+                type="button"
+                aria-pressed={bypassed}
+                onClick={() => setBolinBypassed(!bypassed)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold transition-colors"
+                style={{
+                  borderColor: bypassed ? 'var(--warning)' : 'var(--border-subtle)',
+                  backgroundColor: bypassed ? 'var(--warning-soft)' : 'var(--bg-card)',
+                  color: bypassed ? 'var(--warning)' : 'var(--text-primary)',
+                }}
+                title="不销毁音频流，0 延迟在正常人声和炸麦效果间切换"
+              >
+                <Radio className="h-3.5 w-3.5" />
+                {bypassed ? '切回炸麦' : '切回原声'}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => (active ? void stopEngine() : void startEngine())}
+              onClick={() => (active ? void stopBolinEngine() : void handleStart())}
               className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: active ? 'var(--danger)' : 'var(--accent)',
+                backgroundColor: active ? '#dc2626' : 'var(--accent)',
                 color: active ? '#fff' : 'var(--accent-fg)',
               }}
             >
@@ -468,21 +305,21 @@ export function BolinVoiceCard({
         </div>
 
         {/* Preset tiers */}
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {BOLIN_PRESETS.map((p) => {
-            const selected = presetId === p.id;
+            const selected = config.presetId === p.id;
             return (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => applyPreset(p)}
+                onClick={() => applyBolinPreset(p)}
                 className="cursor-pointer rounded-2xl border p-3 text-left transition-colors"
                 style={{
                   borderColor: selected ? 'var(--accent)' : 'var(--border-subtle)',
                   backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
                 }}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <span className="text-xs font-semibold" style={{ color: selected ? 'var(--accent-text)' : 'var(--text-primary)' }}>
                     {p.label}
                   </span>
@@ -522,12 +359,14 @@ export function BolinVoiceCard({
         </div>
 
         {/* Sliders */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: '前置增益 (Gain)', val: gainDb, set: setGainDb, min: 6, max: 48, unit: 'dB' },
-            { label: '硬削波失真 (Fuzz)', val: drive, set: setDrive, min: 0, max: 100, unit: '%' },
-            { label: '低音轰炸 (120Hz)', val: bassDb, set: setBassDb, min: 0, max: 24, unit: 'dB' },
-            { label: '高频尖啸 (2.8kHz)', val: screamDb, set: setScreamDb, min: 0, max: 18, unit: 'dB' },
+            { label: '前置增益 (Gain)', val: config.gainDb, set: (v: number) => updateBolinConfig({ gainDb: v }), min: 6, max: 48, unit: 'dB' },
+            { label: '硬削波失真 (Fuzz)', val: config.drive, set: (v: number) => updateBolinConfig({ drive: v }), min: 0, max: 100, unit: '%' },
+            { label: '低音轰炸 (120Hz)', val: config.bassDb, set: (v: number) => updateBolinConfig({ bassDb: v }), min: 0, max: 24, unit: 'dB' },
+            { label: '高频尖啸 (2.8kHz)', val: config.screamDb, set: (v: number) => updateBolinConfig({ screamDb: v }), min: 0, max: 18, unit: 'dB' },
+            { label: '干湿混合 (Wet)', val: config.wetMix, set: (v: number) => updateBolinConfig({ wetMix: v }), min: 0, max: 100, unit: '%' },
+            { label: '噪声门阈值 (开口才炸)', val: config.gateThresholdDb, set: (v: number) => updateBolinConfig({ gateThresholdDb: v }), min: -60, max: -10, unit: 'dBFS' },
           ].map((s) => (
             <label key={s.label} className="rounded-2xl p-3 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
               <div className="mb-1.5 flex items-center justify-between">
@@ -548,12 +387,12 @@ export function BolinVoiceCard({
           ))}
         </div>
 
-        {/* Actions */}
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        {/* Mode toggles & actions */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={recording || !active}
-            onClick={() => void handleRecord3s()}
+            onClick={() => recordBolin3s((msg, tone) => onToast?.(msg, tone))}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-55"
             style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
           >
@@ -561,11 +400,31 @@ export function BolinVoiceCard({
             {recording ? '正在录制 3 秒…' : '录制 3 秒试音 (.webm)'}
           </button>
 
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs" style={{ borderColor: config.russianMode ? 'var(--accent)' : 'var(--border-subtle)', backgroundColor: config.russianMode ? 'var(--accent-soft)' : 'var(--bg-card)', color: config.russianMode ? 'var(--accent-text)' : 'var(--text-secondary)' }}>
+            <input
+              type="checkbox"
+              checked={config.russianMode}
+              onChange={(e) => updateBolinConfig({ russianMode: e.target.checked })}
+              className="h-3.5 w-3.5 accent-[var(--accent)]"
+            />
+            经典俄罗斯炸麦（窄带糊麦 + 量化削波）
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs" style={{ borderColor: config.gateEnabled ? 'var(--success)' : 'var(--border-subtle)', backgroundColor: config.gateEnabled ? 'var(--success-soft)' : 'var(--bg-card)', color: config.gateEnabled ? 'var(--success)' : 'var(--text-secondary)' }}>
+            <input
+              type="checkbox"
+              checked={config.gateEnabled}
+              onChange={(e) => updateBolinConfig({ gateEnabled: e.target.checked })}
+              className="h-3.5 w-3.5 accent-[var(--accent)]"
+            />
+            启用噪声门（防平时底噪）
+          </label>
+
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
             <input
               type="checkbox"
-              checked={monitorOut}
-              onChange={(e) => setMonitorOut(e.target.checked)}
+              checked={config.monitorOut}
+              onChange={(e) => updateBolinConfig({ monitorOut: e.target.checked })}
               className="h-3.5 w-3.5 accent-[var(--accent)]"
             />
             本机试听（小心啸叫）
@@ -574,8 +433,8 @@ export function BolinVoiceCard({
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
             <input
               type="checkbox"
-              checked={safeLimiter}
-              onChange={(e) => setSafeLimiter(e.target.checked)}
+              checked={config.safeLimiter}
+              onChange={(e) => updateBolinConfig({ safeLimiter: e.target.checked })}
               className="h-3.5 w-3.5 accent-[var(--accent)]"
             />
             试听护耳限幅
@@ -601,7 +460,7 @@ export function BolinVoiceCard({
             </span>
           </div>
           <p className="leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（OOPZ / Discord / Apex 语音全部生效；退出自动还原）。无需安装任何驱动，队友立刻能听到！
+            同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（退出自动各自恢复原音量）。无需任何驱动，队友立刻能听到。
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -646,24 +505,35 @@ export function BolinVoiceCard({
         </div>
 
         <div className="gemini-surface space-y-3 rounded-[28px] p-5 text-xs">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              进游戏 / OOPZ 路由（让队友听到 DSP 核爆）
+              进游戏 / OOPZ 路由（让队友听到 DSP 效果）
             </h3>
-            <button
-              type="button"
-              onClick={() => {
-                void refreshDevices().then(() => onToast?.('已刷新音频设备列表', 'info'));
-              }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
-              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-            >
-              <RefreshCw className="h-3 w-3" />
-              刷新设备
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={testingTone}
+                onClick={() => void handleTestTone()}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:opacity-55"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
+              >
+                <Volume2 className="h-3 w-3" />
+                {testingTone ? '发声中…' : '发 0.5s 测试音'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void refreshBolinDevices().then(() => onToast?.('已刷新音频设备列表', 'info'));
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+              >
+                <RefreshCw className="h-3 w-3" />
+                刷新设备
+              </button>
+            </div>
           </div>
 
-          {/* Honest routing banner so users immediately know why teammates can/cannot hear DSP */}
           {virtualCable ? (
             <div
               className="rounded-xl border px-3 py-2 text-[11px] leading-relaxed"
@@ -675,7 +545,7 @@ export function BolinVoiceCard({
             >
               <strong>已检测到虚拟声卡：{virtualCable.label}</strong>
               {sendingToVirtual
-                ? ' · 已全功率输出（100% 不受试听开关影响）。现在只需把 OOPZ / Apex 的麦克风输入改为「CABLE Output」，队友立刻听到核爆炸麦！'
+                ? ' · 已全功率输出（100% 不受试听开关影响）。点击上方「发 0.5s 测试音」确认 OOPZ / Apex 输入条有波动即可！'
                 : ' · 请在下方「输出设备」中选中它，即可全功率直灌 OOPZ / Apex。'}
             </div>
           ) : (
@@ -689,10 +559,14 @@ export function BolinVoiceCard({
             >
               <div>
                 <strong style={{ color: 'var(--text-primary)' }}>未检测到 VB-Cable 等虚拟声卡</strong>
-                ：上方 DSP 失真效果默认不会进入 OOPZ / Apex，所以队友现在听不到失真。
+                ：DSP 失真效果默认不会进入 OOPZ / Apex。按以下 3 步连接即可：
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <span style={{ color: 'var(--text-muted)' }}>想用 DSP 核爆？装完免费虚拟声卡后点「刷新设备」：</span>
+              <ol className="list-decimal space-y-0.5 pl-4 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                <li>下载并安装免费 VB-Cable（已支持热插拔自动识别）。</li>
+                <li>在下方「输出设备」选中 <span className="font-mono">CABLE Input</span>，点「发 0.5s 测试音」验证。</li>
+                <li>打开 OOPZ / Apex 语音设置，把麦克风输入改成 <span className="font-mono">CABLE Output</span>。</li>
+              </ol>
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={() => void bridge.openExternalUrl(VB_CABLE_URL)}
@@ -705,12 +579,13 @@ export function BolinVoiceCard({
               </div>
             </div>
           )}
+
           <div className="grid gap-2">
             <label className="space-y-1">
               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输入麦克风</span>
               <select
-                value={inputId}
-                onChange={(e) => setInputId(e.target.value)}
+                value={config.inputId}
+                onChange={(e) => updateBolinConfig({ inputId: e.target.value })}
                 className="w-full rounded-xl border px-2.5 py-1.5 outline-none"
                 style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
               >
@@ -721,10 +596,10 @@ export function BolinVoiceCard({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输出设备（选 VB-Cable 可直灌游戏/OOPZ）</span>
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输出设备（选 CABLE Input 直灌游戏/OOPZ）</span>
               <select
-                value={outputId}
-                onChange={(e) => setOutputId(e.target.value)}
+                value={config.outputId}
+                onChange={(e) => updateBolinConfig({ outputId: e.target.value })}
                 className="w-full rounded-xl border px-2.5 py-1.5 outline-none"
                 style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
               >

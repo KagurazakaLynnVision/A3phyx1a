@@ -22,12 +22,15 @@ struct Inner {
     boosted: bool,
     original_volume: Option<f32>,
     original_mute: Option<bool>,
+    original_comm_volume: Option<f32>,
+    original_comm_mute: Option<bool>,
     last_error: Option<String>,
 }
 
 #[cfg(windows)]
 const CORE_AUDIO_CS: &str = r#"
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
 
 public static class BolinMic {
@@ -72,12 +75,22 @@ public static class BolinMic {
     return vol;
   }
 
-  public static string ReadState() {
-    var vol = GetMicRole(0);
+  private static string FormatRole(IAudioEndpointVolume vol) {
     float level = 0; bool mute = false;
     Marshal.ThrowExceptionForHR(vol.GetMasterVolumeLevelScalar(out level));
     Marshal.ThrowExceptionForHR(vol.GetMute(out mute));
-    return level.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (mute ? "1" : "0");
+    return level.ToString(CultureInfo.InvariantCulture) + "|" + (mute ? "1" : "0");
+  }
+
+  public static string ReadState() {
+    string c = FormatRole(GetMicRole(0));
+    string comm = "";
+    try {
+      comm = FormatRole(GetMicRole(2));
+    } catch {
+      comm = "";
+    }
+    return c + ";" + comm;
   }
 
   public static void WriteState(float level, bool mute) {
@@ -94,6 +107,26 @@ public static class BolinMic {
       volComm.SetMute(mute, ref empty);
     } catch {
       // ignore if communications endpoint matches console or is unavailable
+    }
+  }
+
+  public static void RestoreState(float level0, bool mute0, bool hasComm, float level2, bool mute2) {
+    if (level0 < 0f) level0 = 0f;
+    if (level0 > 1f) level0 = 1f;
+    Guid empty = Guid.Empty;
+    var volConsole = GetMicRole(0);
+    Marshal.ThrowExceptionForHR(volConsole.SetMasterVolumeLevelScalar(level0, ref empty));
+    Marshal.ThrowExceptionForHR(volConsole.SetMute(mute0, ref empty));
+    if (hasComm) {
+      if (level2 < 0f) level2 = 0f;
+      if (level2 > 1f) level2 = 1f;
+      try {
+        var volComm = GetMicRole(2);
+        volComm.SetMasterVolumeLevelScalar(level2, ref empty);
+        volComm.SetMute(mute2, ref empty);
+      } catch {
+        // ignore if communications endpoint is unavailable
+      }
     }
   }
 }
@@ -119,11 +152,8 @@ fn run_mic_ps(action_script: &str) -> Result<String, String> {
 }
 
 #[cfg(windows)]
-fn parse_mic_pair(text: &str) -> Result<(f32, bool), String> {
+fn parse_role_pair(text: &str) -> Result<(f32, bool), String> {
     let (lvl, mute) = text
-        .lines()
-        .last()
-        .unwrap_or(text)
         .split_once('|')
         .ok_or_else(|| format!("无法解析麦克风状态：{}", text))?;
     let level = lvl
@@ -134,9 +164,22 @@ fn parse_mic_pair(text: &str) -> Result<(f32, bool), String> {
 }
 
 #[cfg(windows)]
-fn read_raw_mic() -> Result<(f32, bool), String> {
+fn parse_mic_roles(text: &str) -> Result<((f32, bool), Option<(f32, bool)>), String> {
+    let line = text.lines().last().unwrap_or(text).trim();
+    let (console_raw, comm_raw) = line.split_once(';').unwrap_or((line, ""));
+    let console = parse_role_pair(console_raw)?;
+    let comm = if comm_raw.trim().is_empty() {
+        None
+    } else {
+        parse_role_pair(comm_raw.trim()).ok()
+    };
+    Ok((console, comm))
+}
+
+#[cfg(windows)]
+fn read_raw_mic_roles() -> Result<((f32, bool), Option<(f32, bool)>), String> {
     let text = run_mic_ps("[BolinMic]::ReadState()")?;
-    parse_mic_pair(&text)
+    parse_mic_roles(&text)
 }
 
 #[cfg(windows)]
@@ -148,16 +191,45 @@ fn write_raw_mic(level: f32, mute: bool) -> Result<(f32, bool), String> {
         if mute { "true" } else { "false" }
     );
     let text = run_mic_ps(&cmd)?;
-    parse_mic_pair(&text)
+    let (console, _) = parse_mic_roles(&text)?;
+    Ok(console)
+}
+
+#[cfg(windows)]
+fn restore_raw_mic(
+    console: (f32, bool),
+    comm: Option<(f32, bool)>,
+) -> Result<(f32, bool), String> {
+    let (lvl0, mute0) = (console.0.clamp(0.0, 1.0), console.1);
+    let (has_comm, lvl2, mute2) = match comm {
+        Some((l, m)) => (true, l.clamp(0.0, 1.0), m),
+        None => (false, lvl0, mute0),
+    };
+    let cmd = format!(
+        "[BolinMic]::RestoreState([single]{:.4}, ${}, ${}, [single]{:.4}, ${}); [BolinMic]::ReadState()",
+        lvl0,
+        if mute0 { "true" } else { "false" },
+        if has_comm { "true" } else { "false" },
+        lvl2,
+        if mute2 { "true" } else { "false" }
+    );
+    let text = run_mic_ps(&cmd)?;
+    let (after, _) = parse_mic_roles(&text)?;
+    Ok(after)
 }
 
 #[cfg(not(windows))]
-fn read_raw_mic() -> Result<(f32, bool), String> {
+fn read_raw_mic_roles() -> Result<((f32, bool), Option<(f32, bool)>), String> {
     Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
 }
 
 #[cfg(not(windows))]
 fn write_raw_mic(_: f32, _: bool) -> Result<(f32, bool), String> {
+    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+}
+
+#[cfg(not(windows))]
+fn restore_raw_mic(_: (f32, bool), _: Option<(f32, bool)>) -> Result<(f32, bool), String> {
     Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
 }
 
@@ -197,7 +269,7 @@ impl MicBoostState {
 
     pub fn get_status(&self) -> MicStatus {
         let vol_pair = if cfg!(windows) {
-            read_raw_mic().ok()
+            read_raw_mic_roles().ok().map(|(c, _)| c)
         } else {
             None
         };
@@ -211,12 +283,14 @@ impl MicBoostState {
         let mut inner = self.0.lock().unwrap();
         let after = if enable {
             if inner.original_volume.is_none() {
-                let (lvl, mute) = read_raw_mic().map_err(|e| {
+                let ((lvl, mute), comm) = read_raw_mic_roles().map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
                 })?;
                 inner.original_volume = Some(lvl);
                 inner.original_mute = Some(mute);
+                inner.original_comm_volume = comm.map(|(l, _)| l);
+                inner.original_comm_mute = comm.map(|(_, m)| m);
             }
             let res = write_raw_mic(1.0, false).map_err(|e| {
                 inner.last_error = Some(e.clone());
@@ -228,12 +302,18 @@ impl MicBoostState {
         } else {
             let res = if let Some(orig) = inner.original_volume.take() {
                 let orig_mute = inner.original_mute.take().unwrap_or(false);
-                Some(write_raw_mic(orig, orig_mute).map_err(|e| {
+                let comm_orig = inner
+                    .original_comm_volume
+                    .take()
+                    .map(|l| (l, inner.original_comm_mute.take().unwrap_or(false)));
+                Some(restore_raw_mic((orig, orig_mute), comm_orig).map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
                 })?)
             } else {
-                read_raw_mic().ok()
+                inner.original_comm_volume = None;
+                inner.original_comm_mute = None;
+                read_raw_mic_roles().ok().map(|(c, _)| c)
             };
             inner.boosted = false;
             inner.last_error = None;
@@ -244,16 +324,24 @@ impl MicBoostState {
     }
 
     pub fn restore_on_exit(&self) {
-        let (orig, mute) = {
+        let (orig, mute, comm) = {
             let mut inner = self.0.lock().unwrap();
             if !inner.boosted {
                 return;
             }
             inner.boosted = false;
-            (inner.original_volume.take(), inner.original_mute.take().unwrap_or(false))
+            let comm = inner
+                .original_comm_volume
+                .take()
+                .map(|l| (l, inner.original_comm_mute.take().unwrap_or(false)));
+            (
+                inner.original_volume.take(),
+                inner.original_mute.take().unwrap_or(false),
+                comm,
+            )
         };
         if let Some(level) = orig {
-            let _ = write_raw_mic(level, mute);
+            let _ = restore_raw_mic((level, mute), comm);
         }
     }
 }
