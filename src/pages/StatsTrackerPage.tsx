@@ -1,5 +1,31 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
 import { copyTextSafe } from '../lib/clipboard';
+
+function LegendThumb({ src, label, sizeClass }: { src?: string | null; label: string; sizeClass: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+  if (src && !failed && /^https:\/\//i.test(src)) {
+    return (
+      <img
+        src={src}
+        alt={label}
+        className={`${sizeClass} shrink-0 object-cover`}
+        style={{ backgroundColor: 'var(--bg-card)' }}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <div
+      className={`${sizeClass} flex shrink-0 items-center justify-center text-xs font-bold`}
+      style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+    >
+      {label.slice(0, 1)}
+    </div>
+  );
+}
 import { AlsApiKeyGuide } from "../components/AlsApiKeyGuide";
 import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -805,15 +831,11 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
             <div className="min-w-0 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  {player.selectedLegendIcon && /^https:\/\//i.test(player.selectedLegendIcon) && (
-                    <img
-                      src={player.selectedLegendIcon}
-                      alt={legendToZh(player.selectedLegend)}
-                      className="h-12 w-12 shrink-0 rounded-2xl border object-cover"
-                      style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  )}
+                  <LegendThumb
+                    src={player.selectedLegendIcon}
+                    label={legendToZh(player.selectedLegend)}
+                    sizeClass="h-12 w-12 rounded-2xl border border-[var(--border-subtle)]"
+                  />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
@@ -929,22 +951,11 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                         className="flex items-center gap-3 rounded-2xl border px-3.5 py-2.5"
                         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
                       >
-                        {lg.icon && /^https:\/\//i.test(lg.icon) ? (
-                          <img
-                            src={lg.icon}
-                            alt={legendToZh(lg.name)}
-                            className="h-10 w-10 shrink-0 rounded-xl object-cover"
-                            style={{ backgroundColor: 'var(--bg-card)' }}
-                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                          />
-                        ) : (
-                          <div
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
-                            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                          >
-                            {legendToZh(lg.name).slice(0, 1)}
-                          </div>
-                        )}
+                        <LegendThumb
+                          src={lg.icon}
+                          label={legendToZh(lg.name)}
+                          sizeClass="h-10 w-10 rounded-xl"
+                        />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {legendToZh(lg.name)}
