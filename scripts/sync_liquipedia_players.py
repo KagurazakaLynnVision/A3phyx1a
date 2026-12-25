@@ -415,11 +415,39 @@ def fetch_hardware_table_titles(max_pages: int = 0) -> list[str]:
     return titles
 
 
-def enrich_hardware(players: list[dict], titles: list[str]) -> int:
+def parse_infobox_meta(wikitext: str) -> dict:
+    """Extract lightweight status/born/input/team/country fields from Infobox player."""
+    def grab(pattern: str) -> str:
+        m = re.search(pattern, wikitext, re.I)
+        if not m:
+            return ""
+        val = re.sub(r"\s+", " ", strip_wiki_markup(m.group(1))).strip()
+        return "" if val in ("–", "-", "—", "?", "N/A") else val
+
+    status = grab(r"\|\s*status\s*=\s*([^\n|]+)")
+    born = grab(r"\|\s*birth_date\s*=\s*([^\n|]+)")
+    # Normalize {{Birth date and age|YYYY|MM|DD}} if unstripped
+    if not born or "birth date" in born.lower():
+        m_b = re.search(r"birth date(?: and age)?\|(\d{4})\|(\d{1,2})\|(\d{1,2})", wikitext, re.I)
+        born = f"{int(m_b.group(1)):04d}-{int(m_b.group(2)):02d}-{int(m_b.group(3)):02d}" if m_b else ""
+    inp = grab(r"\|\s*input\s*=\s*([^\n|]+)")
+    team = grab(r"\|\s*team\s*=\s*([^\n|]+)")
+    country = normalize_country(grab(r"\|\s*country\s*=\s*([^\n|]+)"))
+    return {
+        "status": status,
+        "born": born,
+        "input": inp,
+        "team": team,
+        "country": country,
+    }
+
+
+def enrich_hardware(players: list[dict], titles: list[str], prev_by_title: dict[str, dict]) -> int:
     by_name = {p["name"].lower(): p for p in players}
     by_title = {p["wikiTitle"].lower(): p for p in players}
     enriched = 0
     seen_canonical: set[str] = set()
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
 
     total_batches = (len(titles) + BATCH_SIZE - 1) // BATCH_SIZE
     for i in range(0, len(titles), BATCH_SIZE):
@@ -454,10 +482,9 @@ def enrich_hardware(players: list[dict], titles: list[str]) -> int:
                 continue
             seen_canonical.add(title.lower())
 
-            m_c = re.search(r"\|\s*country\s*=\s*([^\n|]+)", content, re.I)
-            w_country = normalize_country(strip_wiki_markup(m_c.group(1))) if m_c else ""
-            m_t = re.search(r"\|\s*team\s*=\s*([^\n|]+)", content, re.I)
-            w_team = strip_wiki_markup(m_t.group(1)) if m_t else ""
+            meta = parse_infobox_meta(content)
+            w_country = meta["country"]
+            w_team = meta["team"]
 
             target = by_title.get(title.lower()) or by_name.get(title.lower())
             if target is None:
@@ -501,6 +528,27 @@ def enrich_hardware(players: list[dict], titles: list[str]) -> int:
             for key in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution"):
                 if hw.get(key):
                     per[key] = hw[key]
+            # Attach live Infobox bio metadata (status/born/input)
+            bio_extra: dict[str, str] = {}
+            for bk in ("status", "born", "input"):
+                if meta.get(bk):
+                    bio_extra[bk] = meta[bk]
+            if bio_extra:
+                target["bio"] = {**(target.get("bio") or {}), **bio_extra}
+            # Preserve & append gearHistory whenever a peripheral changes from previous sync.
+            prev_row = prev_by_title.get(target["wikiTitle"].lower())
+            history = list((prev_row or {}).get("gearHistory") or [])
+            if prev_row:
+                prev_per = prev_row.get("peripherals") or {}
+                for field in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution"):
+                    old_v = str(prev_per.get(field) or "").strip()
+                    new_v = str(per.get(field) or "").strip()
+                    if old_v and new_v and old_v.lower() != new_v.lower():
+                        entry = {"date": hw.get("hardwareUpdated") or today, "field": field, "from": old_v, "to": new_v}
+                        if not any(h.get("field") == field and h.get("to") == new_v and h.get("from") == old_v for h in history):
+                            history.insert(0, entry)
+            if history:
+                target["gearHistory"] = history[:20]
             if hw.get("hardwareUpdated"):
                 target["hardwareUpdated"] = hw["hardwareUpdated"]
                 if hw["hardwareUpdated"] > (target.get("lastUpdated") or ""):
@@ -563,8 +611,19 @@ def main() -> int:
     hw_titles = fetch_hardware_table_titles(max_pages=args.max_hw_pages)
     print(f"Found {len(hw_titles)} candidate Hardware table pages.")
 
+    prev_by_title: dict[str, dict] = {}
+    if OUTPUT_PATH.exists():
+        try:
+            old_data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+            for row in old_data.get("players") or []:
+                wt = str(row.get("wikiTitle") or "").strip().lower()
+                if wt:
+                    prev_by_title[wt] = row
+        except Exception:
+            prev_by_title = {}
+
     print("Enriching players with full Hardware table peripherals...")
-    enriched = enrich_hardware(players, hw_titles)
+    enriched = enrich_hardware(players, hw_titles, prev_by_title)
     print(f"Enriched {enriched} player pages with hardware data.")
 
     players.sort(

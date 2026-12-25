@@ -52,6 +52,7 @@ import {
   calcCm360,
 } from '../components/SensitivityCalculator';
 import { PlayerAvatar } from '../components/PlayerAvatar';
+import { PlayerCompareModal, getCompareKey } from '../components/PlayerCompareModal';
 import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
 import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
 
@@ -134,6 +135,25 @@ export function ProDatabasePage({
   const [regionFilter, setRegionFilter] = useState<'all' | AlgsRegion>('all');
   const [teamFilter, setTeamFilter] = useState<string>('all');
   const [onlyFullHw, setOnlyFullHw] = useState(false);
+  const [onlyRecent, setOnlyRecent] = useState(false);
+  const [compareItems, setCompareItems] = useState<PlayerDetailTarget[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+
+  const toggleCompare = (target: PlayerDetailTarget) => {
+    const key = getCompareKey(target);
+    setCompareItems((prev) => {
+      if (prev.some((x) => getCompareKey(x) === key)) {
+        return prev.filter((x) => getCompareKey(x) !== key);
+      }
+      if (prev.length >= 3) {
+        onToast('横评对比最多同时选择 3 位选手', 'warning');
+        return prev;
+      }
+      const name = target.kind === 'dynamic' ? target.profile.name : target.entry.name;
+      onToast(`已将「${name}」加入横评对比（${prev.length + 1}/3）`, 'info');
+      return [...prev, target];
+    });
+  };
   const [sortMode, setSortMode] = useState<SortMode>('visits');
   const [visibleCount, setVisibleCount] = useState(30);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
@@ -382,6 +402,11 @@ export function ProDatabasePage({
       if (teamFilter === '__free__' && p.team) return false;
       if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
       if (onlyFullHw && !p.hasFullHardware) return false;
+      if (onlyRecent) {
+        const d = (p.lastUpdated || '').slice(0, 10);
+        const cutoff = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
+        if (!d || d < cutoff) return false;
+      }
       if (!q) return true;
       const cached = wikiText.get(p);
       if (cached !== undefined) return cached.includes(q);
@@ -424,7 +449,7 @@ export function ProDatabasePage({
       return (b.hasFullHardware ? 1 : 0) - (a.hasFullHardware ? 1 : 0);
     });
     return sorted;
-  }, [liquipediaDb, sourceTab, wikiQuery, regionFilter, teamFilter, onlyFullHw, sortMode, visits]);
+  }, [liquipediaDb, sourceTab, wikiQuery, regionFilter, teamFilter, onlyFullHw, onlyRecent, sortMode, visits]);
 
   const visibleWiki = filteredWiki.slice(0, visibleCount);
 
@@ -621,6 +646,21 @@ export function ProDatabasePage({
                 }}
               >
                 仅看含外设详情
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyRecent((v) => !v);
+                  setVisibleCount(30);
+                }}
+                className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
+                style={{
+                  borderColor: onlyRecent ? 'var(--accent)' : 'var(--border-subtle)',
+                  backgroundColor: onlyRecent ? 'var(--accent-soft)' : 'var(--bg-card)',
+                  color: onlyRecent ? 'var(--accent-text)' : 'var(--text-secondary)',
+                }}
+              >
+                只看近一年更新
               </button>
             </>
           )}
@@ -1447,8 +1487,39 @@ export function ProDatabasePage({
         onRefreshSingle={handleRefreshSingle}
         refreshing={refreshingSingle}
         onOpenTeam={openTeamModal}
+        onFilterByGear={(gear) => {
+          setSourceTab('wiki');
+          setRegionFilter('all');
+          setTeamFilter('all');
+          setOnlyFullHw(false);
+          setOnlyRecent(false);
+          setQuery(gear);
+          setVisibleCount(30);
+          onToast(`已筛选使用「${gear}」的选手`, 'info');
+        }}
+        isInCompare={selectedDetail ? compareItems.some((x) => getCompareKey(x) === getCompareKey(selectedDetail)) : false}
+        onToggleCompare={toggleCompare}
         onToast={onToast}
       />
+
+      <PlayerCompareModal
+        open={compareOpen}
+        items={compareItems}
+        onClose={() => setCompareOpen(false)}
+        onRemove={(k) => setCompareItems((prev) => prev.filter((x) => getCompareKey(x) !== k))}
+        onClear={() => setCompareItems([])}
+      />
+
+      {compareItems.length > 0 && !compareOpen && !selectedDetail && (
+        <button
+          type="button"
+          onClick={() => setCompareOpen(true)}
+          className="fixed right-5 bottom-24 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg transition-transform hover:scale-105"
+          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+        >
+          打开横评对比 ({compareItems.length}/3)
+        </button>
+      )}
 
       {selectedTeam && (
         <TeamRosterModal

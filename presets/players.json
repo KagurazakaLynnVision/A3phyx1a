@@ -114,7 +114,16 @@
         "pathHint": "NVIDIA 控制面板 → 调整桌面尺寸和位置",
         "note": "笔记本混合输出可能无此项，软件不强改注册表"
       }
-    ]
+    ],
+    "bio": {
+      "nationality": "China",
+      "status": "Active",
+      "input": "Mouse & Keyboard",
+      "alternateIds": [
+        "iHateTheWorld",
+        "无名"
+      ]
+    }
   },
   {
     "id": "dandanshu",
@@ -203,7 +212,16 @@
         "pathHint": "设置 → 视频 → 视野（FOV）"
       }
     ],
-    "photoUrl": "player_photos/dandanshu.webp"
+    "photoUrl": "player_photos/dandanshu.webp",
+    "controllerSens": {
+      "lookSens": 4,
+      "adsSens": 1,
+      "curve": "classic",
+      "deadzone": "Small (较窄)",
+      "isBugSens": true,
+      "perOpticEnabled": true,
+      "note": "2026-12-16 实拍《43+41Bug设置》：主界面显示视角 4 / 瞄准 1（经典回应曲线），需配合游戏内视镜设定使用；具体倍镜滑杆数值未在原视频展开。"
+    }
   },
   {
     "id": "apex_jr",
@@ -3512,7 +3530,16 @@
       ],
       "team": "Crazy Thieves"
     },
-    "photoUrl": "player_photos/koyful.webp"
+    "photoUrl": "player_photos/koyful.webp",
+    "controllerSens": {
+      "lookSens": 4,
+      "adsSens": 3,
+      "curve": "linear",
+      "deadzone": "None (移动 Small)",
+      "isBugSens": false,
+      "perOpticEnabled": false,
+      "note": "北美顶级手柄 4-3 线性无死区，实拍来自 BV1s7QiBMEUZ (2026-04-14)。"
+    }
   },
   {
     "id": "lily",
@@ -3562,7 +3589,31 @@
         "summary": "简介明确标注：灵敏度 线性 3-3 / 1.1 无死区，分辨率 1920×1440，FOV 116。",
         "note": "具体画面/键位/灵敏度参数请结合原视频查看"
       }
-    ]
+    ],
+    "bio": {
+      "nationality": "Japan",
+      "status": "Active",
+      "input": "Controller"
+    },
+    "controllerSens": {
+      "lookSens": 3,
+      "adsSens": 3,
+      "curve": "linear",
+      "deadzone": "None (无死区)",
+      "isBugSens": false,
+      "perOpticEnabled": true,
+      "perOptic": {
+        "1x": 1.1,
+        "2x": 1.1,
+        "3x": 1.2,
+        "4x": 1.1,
+        "6x": 1.1,
+        "8x": 1.1,
+        "10x": 1.1,
+        "seer": 3.2
+      },
+      "note": "视频简介标注 3-3 线性无死区；倍镜独立 ADS 实拍来自 BV1Z38Q6DErP。"
+    }
   },
   {
     "id": "sacred",
@@ -3972,6 +4023,15 @@
         "sourceUrl": "https://www.bilibili.com/video/BV1VpyWzDEDa",
         "summary": "S31 控制器实拍：4-3 Linear / Look Deadzone None / Movement Small / Vibration Off / Trigger Deadzones None / Per Optic 全 1.0；ALC 页面右侧可见项已记录，左侧 Yaw 被浮窗遮挡。"
       }
-    ]
+    ],
+    "controllerSens": {
+      "lookSens": 4,
+      "adsSens": 3,
+      "curve": "linear",
+      "deadzone": "None (移动 Small)",
+      "isBugSens": false,
+      "perOpticEnabled": false,
+      "note": "S31 实拍 4-3 线性无死区（视频后半段另附 ALC 页面），来自 BV1VpyWzDEDa。"
+    }
   }
 ]

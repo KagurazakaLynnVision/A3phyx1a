@@ -1,5 +1,6 @@
 import builtInPlayers from '../../presets/players.json';
 import { VIDEO_PRESETS, VideoPresetId } from './videoPresets';
+import type { PerOpticValues } from './controllerLayouts';
 
 export type ManualSettingCategory = '游戏内设置' | '鼠标驱动' | 'N卡控制面板' | '卓威显示器 OSD';
 
@@ -162,8 +163,20 @@ export interface PlayerBioInfo {
   input?: string;
 }
 
+export interface PlayerControllerSens {
+  lookSens: number;
+  adsSens: number;
+  curve: 'linear' | 'classic' | 'steady' | 'fine_aim' | 'high_velocity';
+  deadzone?: string;
+  isBugSens?: boolean;
+  perOpticEnabled?: boolean;
+  perOptic?: Partial<PerOpticValues>;
+  note?: string;
+}
+
 export interface PlayerPresetProfile {
   bio?: PlayerBioInfo;
+  controllerSens?: PlayerControllerSens;
   avatarUrl?: string;
   photoUrl?: string;
   honors?: PlayerHonors;

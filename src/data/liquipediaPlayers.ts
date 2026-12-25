@@ -16,8 +16,16 @@ export const REGION_LABELS: Record<AlgsRegion, string> = {
   其他: '其他',
 };
 
+export interface GearChangeEntry {
+  date: string;
+  field: string;
+  from: string;
+  to: string;
+}
+
 export interface LiquipediaPlayerEntry {
   bio?: PlayerBioInfo;
+  gearHistory?: GearChangeEntry[];
   photoUrl?: string;
   former?: boolean;
   id: string;
@@ -88,6 +96,8 @@ function withCatalog(settings: LiquipediaDatabase): LiquipediaDatabase {
       peripherals, hasFullHardware: !!(peripherals.keyboard || peripherals.controller || peripherals.monitor || peripherals.headset),
       hardwareUpdated:[row.hardwareUpdated || '',old?.hardwareUpdated || ''].sort().pop()!,
       lastUpdated:old?.lastUpdated || row.lastUpdated || row.hardwareUpdated || '',
+      bio: (row.bio || old?.bio) ? { ...row.bio, ...old?.bio } : undefined,
+      gearHistory: old?.gearHistory?.length ? old.gearHistory : undefined,
     });
   }
   const players = [...byTitle.values()];
