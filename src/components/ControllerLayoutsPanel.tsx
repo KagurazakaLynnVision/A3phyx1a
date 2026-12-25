@@ -11,6 +11,7 @@ import {
   type PadBrand,
 } from '../data/controllerLayouts';
 import { PadButtonGlyph } from './PadButtonGlyph';
+import { ControllerBugSensPanel } from './ControllerBugSensPanel';
 
 const LS_CUSTOM_KEY = 'apex-studio-controller-custom-v1';
 const CUSTOM_PRESET_ID = 'custom';
@@ -506,6 +507,9 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
           </div>
         </div>
       </section>
+
+      {/* Bug Sensitivity & Per-Optic ADS Comparison Console */}
+      <ControllerBugSensPanel onToast={onToast} />
 
       {/* Pro Screenshot Presets */}
       <section className="gemini-surface rounded-3xl p-4 space-y-3">

@@ -115,6 +115,152 @@ export function formatPadToken(token: string, brand: PadBrand): string {
   return TOKEN_LABELS[token]?.[brand] ?? token;
 }
 
+export interface PerOpticValues {
+  '1x': number;
+  '2x': number;
+  '3x': number;
+  '4x': number;
+  '6x': number;
+  '8x': number;
+  '10x': number;
+  seer: number;
+}
+
+export interface ControllerSensProfile {
+  id: string;
+  name: string;
+  shortLabel: string;
+  sourceNote: string;
+  isBugSens?: boolean;
+  lookSens: number; // 1-8
+  adsSens: number; // 1-8
+  curve: 'linear' | 'classic' | 'steady' | 'fine_aim' | 'high_velocity';
+  crouch: 'hold' | 'toggle';
+  aim: 'hold' | 'toggle';
+  survivalSlot: boolean;
+  triggerDeadzone: 'none' | 'small' | 'default';
+  perOpticEnabled: boolean;
+  perOptic: PerOpticValues;
+  note: string;
+}
+
+export const PER_OPTIC_ROWS: Array<{ key: keyof PerOpticValues; label: string }> = [
+  { key: '1x', label: '1 倍镜瞄准镜' },
+  { key: '2x', label: '2 倍镜瞄准镜' },
+  { key: '3x', label: '3 倍镜瞄准镜' },
+  { key: '4x', label: '4 倍镜瞄准镜' },
+  { key: '6x', label: '6 倍镜瞄准镜' },
+  { key: '8x', label: '8 倍镜瞄准镜' },
+  { key: '10x', label: '10 倍镜瞄准镜' },
+  { key: 'seer', label: '希尔被动技能' },
+];
+
+export const LOOK_SENS_LABELS: Record<number, string> = {
+  1: '很低 (1)',
+  2: '低 (2)',
+  3: '默认 (3)',
+  4: '高 (4)',
+  5: '很高 (5)',
+  6: '极高 (6)',
+  7: '疯狂 (7)',
+  8: '极速 (8)',
+};
+
+export const RESPONSE_CURVE_LABELS: Record<ControllerSensProfile['curve'], string> = {
+  classic: '经典 (Classic)',
+  steady: '稳定 (Steady)',
+  fine_aim: '精瞄 (Fine Aim)',
+  high_velocity: '高速 (High Velocity)',
+  linear: '线性 (Linear)',
+};
+
+export const TRIGGER_DEADZONE_LABELS: Record<ControllerSensProfile['triggerDeadzone'], string> = {
+  none: '无 (None)',
+  small: '窄 (Small)',
+  default: '默认 (Default)',
+};
+
+export const CONTROLLER_SENS_PROFILES: ControllerSensProfile[] = [
+  {
+    id: 'bug_4_1_linear',
+    name: '4-1 线性 Bug（实拍对照）',
+    shortLabel: '4-1 线性 Bug',
+    sourceNote: '根据你提供的游戏内两张设置截图录入（主界面 4-1 线性 + 视镜设定已开启）',
+    isBugSens: true,
+    lookSens: 4,
+    adsSens: 1,
+    curve: 'linear',
+    crouch: 'hold',
+    aim: 'hold',
+    survivalSlot: false,
+    triggerDeadzone: 'none',
+    perOpticEnabled: true,
+    perOptic: {
+      '1x': 2.9,
+      '2x': 3.0,
+      '3x': 3.0,
+      '4x': 3.0,
+      '6x': 3.0,
+      '8x': 3.0,
+      '10x': 3.0,
+      seer: 2.9,
+    },
+    note: '⚠️ 主界面看起来只是很慢的「高(4) / 很低(1) / 线性」，但因为右侧「视镜设定」已开启且倍镜填了 2.9–3.0，实际就是俗称的 4-1 Bug 灵敏度；若不开启视镜设定直接抄 4-1 会慢到完全无法跟枪。',
+  },
+  {
+    id: 'std_4_3_linear',
+    name: '标准 4-3 线性（无 Bug）',
+    shortLabel: '标准 4-3 线性',
+    sourceNote: '主流职业通用基准（如 Koyful / Bubblegum 实拍）',
+    isBugSens: false,
+    lookSens: 4,
+    adsSens: 3,
+    curve: 'linear',
+    crouch: 'hold',
+    aim: 'hold',
+    survivalSlot: false,
+    triggerDeadzone: 'none',
+    perOpticEnabled: false,
+    perOptic: {
+      '1x': 1.0,
+      '2x': 1.0,
+      '3x': 1.0,
+      '4x': 1.0,
+      '6x': 1.0,
+      '8x': 1.0,
+      '10x': 1.0,
+      seer: 1.0,
+    },
+    note: '关闭「视镜设定」时各倍镜统一按基础瞄准灵敏度 3 运行，作为和 Bug 灵敏度对比的常规基准。',
+  },
+  {
+    id: 'lily_3_3_linear',
+    name: 'Lily · 3-3 线性 + 倍镜独立',
+    shortLabel: 'Lily 3-3 独立',
+    sourceNote: '已核验来源：BV1Z38Q6DErP (2026-08-26)',
+    isBugSens: false,
+    lookSens: 3,
+    adsSens: 3,
+    curve: 'linear',
+    crouch: 'hold',
+    aim: 'hold',
+    survivalSlot: false,
+    triggerDeadzone: 'none',
+    perOpticEnabled: true,
+    perOptic: {
+      '1x': 1.1,
+      '2x': 1.1,
+      '3x': 1.2,
+      '4x': 1.1,
+      '6x': 1.1,
+      '8x': 1.1,
+      '10x': 1.1,
+      seer: 3.2,
+    },
+    note: '同样开启了「视镜设定」，但基础 ADS 为 3 且倍镜只做小幅微调（1.1–1.2），属于常规倍镜独立微调而非低 ADS + 高倍率 Bug 灵敏度。',
+  },
+];
+
 export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
   {
     group: 'generic',
