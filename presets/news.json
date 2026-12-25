@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,20 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-bd124d5ce7aa",
+      "title": "《Apex 英雄》为粉丝带来了巨大的惊喜更新",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-25",
+      "summary": "《Apex Legends》为粉丝们带来了巨大的惊喜更新，他们推出了独奏排位赛的新玩法！受到流行的限时隆隆模式的启发，Sol…",
+      "url": "https://www.youtube.com/watch?v=k7N2SQq5WjI",
+      "originalText": "Apex Legends Has A Huge Surprise Update In Store For Fans\n\nApex Legends Has A Huge Surprise Update In Store For Fans as they are introducing a new twist to ranked play with Solo que! Inspired by the popular limited-time Rumble mode, Sol…"
+    },
     {
       "id": "yt-45f75a48c304",
       "title": "第32赛季新闻：新系统👀",
@@ -640,15 +654,6 @@
         "news/s31-cipher-launch_3.webp",
         "news/s31-cipher-launch_4.webp"
       ]
-    },
-    {
-      "id": "algs-2026-s2-playoffs",
-      "title": "ALGS 2026 Split 2 季后赛：Team Liquid 拉斯维加斯夺冠",
-      "source": "Liquipedia 赛事记录",
-      "tag": "排位与赛事",
-      "date": "2026-11-01",
-      "summary": "2026-10-29 至 11-01 于美国拉斯维加斯 Orleans Arena 举行（总奖金 $2,000,000）。Team Liquid（Zer0 / Sikezz / Panic）以 91 分夺冠并赢得 $600,000，Zer0 达成生涯第 100 场 ALGS 胜利里程碑；Team Vision（80 分）、Forged Wolves（76 分）分列二三。",
-      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs"
     }
   ]
 }
