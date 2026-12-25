@@ -14,7 +14,8 @@ import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
 import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
-import { ToastContainer, ToastItem } from './components/ui/Toast';
+import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
+import { CommandPalette } from './components/CommandPalette';
 import { GraphicsHubPage, type GraphicsSection } from './pages/GraphicsHubPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
 
@@ -88,6 +89,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>(() =>
     loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[], isValidChangelog),
@@ -117,7 +119,6 @@ export function App() {
     document.documentElement.classList.remove('tauri-frameless');
   }, [useRoundedFrame]);
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
   const [confirmVisuals, setConfirmVisuals] = useState(false);
   const [visualSyncVersion, setVisualSyncVersion] = useState(0);
@@ -153,12 +154,8 @@ export function App() {
   const { shortName, available, missing, backups } = plan;
   const empty = !available.length;
 
-  const pushToast = useCallback((message: string, tone: ToastItem['tone'] = 'info') => {
-    const id = Date.now() + Math.floor(Math.random() * 1000);
-    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3400);
+  const pushToast = useCallback((message: string, tone: ToastTone = 'info') => {
+    showToast(message, tone);
   }, []);
 
   const handleRefreshAllDb = useCallback(
@@ -373,6 +370,7 @@ export function App() {
         onOpenChangelog={() => setChangelogOpen(true)}
         onOpenGuide={() => setShowGuide(true)}
         onOpenFeedback={() => setFeedbackOpen(true)}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
         onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
         checkingAppUpdate={checkingAppUpdate}
         latestAvailableVersion={appUpdate?.hasUpdate ? appUpdate.latestVersion : null}
@@ -590,7 +588,31 @@ export function App() {
         currentVersion={APP_VERSION}
       />
 
-      <ToastContainer toasts={toasts} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onNavigate={navigate}
+        onNavigateGraphics={(sec) => {
+          setSection(sec);
+          setActiveTab('video');
+        }}
+        onNavigateTool={(tool) => {
+          setToolSection(tool);
+          setActiveTab('tools');
+        }}
+        onCheckUpdate={() => void handleCheckAndDownloadUpdate()}
+        onToggleTheme={cycleQuick}
+        resolvedTheme={resolvedTheme}
+        onToggleGameMode={() => setManualGameMode((v) => !v)}
+        manualGameMode={manualGameMode}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenChangelog={() => setChangelogOpen(true)}
+        onOpenFeedback={() => setFeedbackOpen(true)}
+        playerPresets={playerPresets}
+        onSelectPlayer={handleSelectPlayer}
+      />
+
+      <AppToaster theme={resolvedTheme} />
     </div>
     </MotionConfig>
   );

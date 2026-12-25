@@ -1,32 +1,74 @@
+import { useEffect, useState } from 'react';
+import NumberFlow from '@number-flow/react';
 
 interface SlidingNumberProps {
   value: string | number;
   className?: string;
 }
 
-export function SlidingNumber({ value, className = '' }: SlidingNumberProps) {
-  const chars = String(value).split('');
-  return (
-    <span className={`inline-flex items-baseline tabular-nums overflow-hidden ${className}`}>
-      {chars.map((ch, idx) => {
-        const isDigit = /[0-9]/.test(ch);
-        if (!isDigit) {
-          return (
-            <span key={`sep-${idx}`} className="inline-block">
-              {ch}
-            </span>
-          );
-        }
-        return (
-          <span key={`pos-${idx}`} className="relative inline-block h-[1.15em] w-[0.64em] overflow-hidden align-middle">
-            <span key={ch} className="sliding-digit absolute inset-0 flex items-center justify-center">
-              {ch}
-            </span>
-          </span>
-        );
-      })}
-    </span>
+function useGameModeFlag(): boolean {
+  const [gm, setGm] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('game-mode'),
   );
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setGm(root.classList.contains('game-mode'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+  return gm;
+}
+
+export function SlidingNumber({ value, className = '' }: SlidingNumberProps) {
+  const gameMode = useGameModeFlag();
+  const animated = !gameMode;
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return (
+      <NumberFlow
+        value={value}
+        animated={animated}
+        format={{ useGrouping: false }}
+        className={`inline-flex items-baseline tabular-nums ${className}`}
+      />
+    );
+  }
+
+  const raw = String(value).trim();
+  // Smooth HH:MM:SS or MM:SS rolling clock segments via NumberFlow.
+  if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(raw)) {
+    const parts = raw.split(':').map((p) => Number(p));
+    return (
+      <span className={`inline-flex items-baseline tabular-nums ${className}`}>
+        {parts.map((num, idx) => (
+          <span key={idx} className="inline-flex items-baseline">
+            {idx > 0 && <span className="opacity-70">:</span>}
+            <NumberFlow
+              value={num}
+              animated={animated}
+              format={{ minimumIntegerDigits: 2, useGrouping: false }}
+            />
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  if (/^-?\d+(\.\d+)?$/.test(raw)) {
+    return (
+      <NumberFlow
+        value={Number(raw)}
+        animated={animated}
+        format={{ useGrouping: false }}
+        className={`inline-flex items-baseline tabular-nums ${className}`}
+      />
+    );
+  }
+
+  return <span className={`inline-flex items-baseline tabular-nums ${className}`}>{raw}</span>;
 }
 
 export function formatCountdown(totalSeconds: number): string {

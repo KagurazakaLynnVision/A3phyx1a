@@ -37,6 +37,7 @@ interface SidebarProps {
   onOpenChangelog: () => void;
   onOpenGuide?: () => void;
   onOpenFeedback?: () => void;
+  onOpenCommandPalette?: () => void;
   onCheckAndDownloadUpdate?: () => void;
   checkingAppUpdate?: boolean;
   latestAvailableVersion?: string | null;
@@ -83,6 +84,7 @@ export function Sidebar({
   onOpenChangelog,
   onOpenGuide,
   onOpenFeedback,
+  onOpenCommandPalette,
   onCheckAndDownloadUpdate,
   checkingAppUpdate = false,
   latestAvailableVersion = null,
@@ -191,6 +193,20 @@ export function Sidebar({
               if (e.key === 'Escape') setQuery('');
               if (e.key === 'Enter' && term && groups.length) navigate(groups[0].items[0].id);
             }} />
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenCommandPalette();
+              }}
+              title="打开全局命令面板（Ctrl+K / ⌘K）"
+              className="shrink-0 cursor-pointer rounded-md border px-1.5 py-0.5 font-mono text-[10px] hover:bg-[var(--bg-hover)]"
+              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+            >
+              ⌘K
+            </button>
+          )}
         </label>
       </div>
 

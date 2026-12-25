@@ -1,35 +1,41 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { Toaster, toast } from 'sonner';
 import { CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+
+export type ToastTone = 'success' | 'info' | 'warning';
 
 export interface ToastItem {
   id: number;
   message: string;
-  tone: 'success' | 'info' | 'warning';
+  tone: ToastTone;
 }
 
-export function ToastContainer({ toasts }: { toasts: ToastItem[] }) {
+export function showToast(message: string, tone: ToastTone = 'info') {
+  const iconColor =
+    tone === 'success' ? 'var(--success)' : tone === 'warning' ? 'var(--warning)' : 'var(--accent-text)';
+  const Icon = tone === 'success' ? CheckCircle2 : tone === 'warning' ? AlertTriangle : Info;
+  toast(message, {
+    duration: 3400,
+    icon: <Icon className="h-4 w-4 shrink-0" style={{ color: iconColor }} />,
+  });
+}
+
+export function AppToaster({ theme }: { theme: 'light' | 'dark' }) {
   return (
-    <div className="pointer-events-none fixed bottom-24 right-6 z-50 flex flex-col gap-2">
-      <AnimatePresence>
-        {toasts.map((t) => {
-          const Icon = t.tone === 'success' ? CheckCircle2 : t.tone === 'warning' ? AlertTriangle : Info;
-          const color =
-            t.tone === 'success' ? 'var(--success)' : t.tone === 'warning' ? 'var(--warning)' : 'var(--accent)';
-          return (
-            <motion.div
-              key={t.id}
-              initial={{ opacity: 0, y: 14, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium liquid-glass"
-            >
-              <Icon className="h-4 w-4 shrink-0" style={{ color }} />
-              <span style={{ color: 'var(--text-primary)' }}>{t.message}</span>
-            </motion.div>
-          );
-        })}
-      </AnimatePresence>
-    </div>
+    <Toaster
+      theme={theme}
+      position="bottom-right"
+      offset={{ bottom: 92, right: 24 }}
+      gap={8}
+      visibleToasts={4}
+      toastOptions={{
+        unstyled: true,
+        classNames: {
+          toast:
+            'liquid-glass flex w-[min(360px,calc(100vw-32px))] items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium text-[var(--text-primary)]',
+          title: 'text-[13px] leading-snug',
+          description: 'text-xs text-[var(--text-muted)]',
+        },
+      }}
+    />
   );
 }
