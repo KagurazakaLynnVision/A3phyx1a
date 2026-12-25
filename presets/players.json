@@ -3,7 +3,7 @@
     "id": "noname",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/921f19cbaa4150aa07a2ba15868b3a9cfb448a0e.jpg",
     "name": "无名 · iHateTheWorld",
-    "tag": "置顶 · B站",
+    "tag": "CC · 置顶 · B站",
     "region": "CN",
     "sourceLabel": "置顶动态 1048231075476668425",
     "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
@@ -123,7 +123,8 @@
         "iHateTheWorld",
         "无名"
       ]
-    }
+    },
+    "isCC": true
   },
   {
     "id": "dandanshu",
@@ -1071,7 +1072,7 @@
     "id": "lqdud_laodiao",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/b6237bd059b5f797afc3c21c301b7a798a8e641b.jpg",
     "name": "LqDuD · 老吊QuQ",
-    "tag": "VKG · B站+百科",
+    "tag": "CC · VKG · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (汪轶鹏 · 别名 Ld / LDiao / LdQuQ)",
     "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD",
@@ -1182,7 +1183,8 @@
         }
       ]
     },
-    "photoUrl": "player_photos/lqdud_laodiao.webp"
+    "photoUrl": "player_photos/lqdud_laodiao.webp",
+    "isCC": true
   },
   {
     "id": "kasssa_kasha",
@@ -1457,7 +1459,7 @@
     "id": "3mz",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/0eab46da554f6c42b1b9cfc841830ec40466870c.jpg",
     "name": "3Mz · 三明治",
-    "tag": "手柄 · B站+百科",
+    "tag": "CC · 手柄 · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (王虎 · B站 三明治3Mz)",
     "sourceUrl": "https://liquipedia.net/apexlegends/3Mz",
@@ -1560,12 +1562,13 @@
       ],
       "team": "DreamFire"
     },
-    "photoUrl": "player_photos/3mz.webp"
+    "photoUrl": "player_photos/3mz.webp",
+    "isCC": true
   },
   {
     "id": "xiaokai",
     "name": "XiaoKai · 卡师傅",
-    "tag": "APAC-S · B站+百科",
+    "tag": "CC · APAC-S · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (高源 · DF)",
     "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai",
@@ -1692,7 +1695,8 @@
         }
       ]
     },
-    "photoUrl": "player_photos/xiaokai.webp"
+    "photoUrl": "player_photos/xiaokai.webp",
+    "isCC": true
   },
   {
     "id": "imperialhal",
@@ -1963,7 +1967,7 @@
   {
     "id": "faide",
     "name": "Faide",
-    "tag": "海外身法参考",
+    "tag": "CC · 海外身法参考",
     "region": "NA",
     "sourceLabel": "ProSettings / Twitch 主播公开参数",
     "sourceUrl": "https://prosettings.net/players/faide/",
@@ -2040,7 +2044,8 @@
         }
       ]
     },
-    "photoUrl": "player_photos/faide.webp"
+    "photoUrl": "player_photos/faide.webp",
+    "isCC": true
   },
   {
     "id": "zer0",
@@ -2336,7 +2341,7 @@
   {
     "id": "mande",
     "name": "Mande",
-    "tag": "EMEA · Twitch+百科",
+    "tag": "CC · EMEA · Twitch+百科",
     "region": "EMEA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/mande/",
@@ -2440,12 +2445,13 @@
         }
       ]
     },
-    "photoUrl": "player_photos/mande.webp"
+    "photoUrl": "player_photos/mande.webp",
+    "isCC": true
   },
   {
     "id": "iitztimmy",
     "name": "iiTzTimmy",
-    "tag": "NA · Twitch+百科",
+    "tag": "CC · NA · Twitch+百科",
     "region": "NA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/iitztimmy/",
@@ -2551,7 +2557,8 @@
         }
       ]
     },
-    "photoUrl": "player_photos/iitztimmy.webp"
+    "photoUrl": "player_photos/iitztimmy.webp",
+    "isCC": true
   },
   {
     "id": "albralelie",
@@ -2969,7 +2976,7 @@
   {
     "id": "selly",
     "name": "Selly",
-    "tag": "APAC-N · Twitch+百科",
+    "tag": "CC · APAC-N · Twitch+百科",
     "region": "APAC-N",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/selly/",
@@ -3086,12 +3093,13 @@
         }
       ]
     },
-    "photoUrl": "player_photos/selly.webp"
+    "photoUrl": "player_photos/selly.webp",
+    "isCC": true
   },
   {
     "id": "ras",
     "name": "Ras",
-    "tag": "APAC-N · Twitch+百科",
+    "tag": "CC · APAC-N · Twitch+百科",
     "region": "APAC-N",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/ras/",
@@ -3205,12 +3213,13 @@
         }
       ]
     },
-    "photoUrl": "player_photos/ras.webp"
+    "photoUrl": "player_photos/ras.webp",
+    "isCC": true
   },
   {
     "id": "hiswattson",
     "name": "HisWattson",
-    "tag": "NA · Twitch+百科",
+    "tag": "CC · NA · Twitch+百科",
     "region": "NA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/hiswattson/",
@@ -3298,7 +3307,8 @@
         }
       ]
     },
-    "photoUrl": "player_photos/hiswattson.webp"
+    "photoUrl": "player_photos/hiswattson.webp",
+    "isCC": true
   },
   {
     "id": "reps",

@@ -27,7 +27,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { PLAYER_FOLLOWERS, formatFollowers } from '../data/playerFollowers';
+import { PLAYER_FOLLOWERS, compareByFollowers, formatFollowers, getPlayerFollowerInfo } from '../data/playerFollowers';
 import {
   AlgsRegion,
   LiquipediaPlayerEntry,
@@ -89,7 +89,7 @@ function formatRelativeRefresh(ts: number): string {
 const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
 
 type SourceTab = 'dynamic' | 'wiki' | 'algs';
-type SortMode = 'followers' | 'visits' | 'updated' | 'edpi';
+type SortMode = 'followers_cn' | 'followers_global' | 'visits' | 'updated' | 'edpi';
 
 function getChampionMeta(p: PlayerPresetProfile) {
   const titles = p.honors?.titles ?? [];
@@ -154,7 +154,7 @@ export function ProDatabasePage({
       return [...prev, target];
     });
   };
-  const [sortMode, setSortMode] = useState<SortMode>('visits');
+  const [sortMode, setSortMode] = useState<SortMode>('followers_cn');
   const [visibleCount, setVisibleCount] = useState(30);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
   const [myDpi] = useState<number>(() => {
@@ -201,6 +201,7 @@ export function ProDatabasePage({
   const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
   const [onlyChampions, setOnlyChampions] = useState(false);
+  const [onlyCC, setOnlyCC] = useState(false);
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
   const [checkingLive, setCheckingLive] = useState(false);
 
@@ -330,6 +331,7 @@ export function ProDatabasePage({
         if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
       }
       if (onlyChampions && !getChampionMeta(p)) return false;
+      if (onlyCC && !p.isCC) return false;
       if (!q) return true;
       const hay = [
         p.name,
@@ -353,11 +355,11 @@ export function ProDatabasePage({
         .toLowerCase();
       return hay.includes(q);
     });
-    if (sortMode === 'followers') {
+    if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
+      const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
       return [...filtered].sort((a, b) => {
-        const fa = PLAYER_FOLLOWERS[a.id]?.count ?? -1;
-        const fb = PLAYER_FOLLOWERS[b.id]?.count ?? -1;
-        if (fb !== fa) return fb - fa;
+        const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
+        if (cmp !== 0) return cmp;
         return (visits[b.id] || 0) - (visits[a.id] || 0);
       });
     }
@@ -365,7 +367,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, liveMap]);
+  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyCC, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -434,6 +436,14 @@ export function ProDatabasePage({
     });
 
     const sorted = [...list].sort((a, b) => {
+      if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
+        const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
+        const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
+        if (cmp !== 0) return cmp;
+        const vDiff = (visits[`lp_${b.id}`] || 0) - (visits[`lp_${a.id}`] || 0);
+        if (vDiff !== 0) return vDiff;
+        return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      }
       if (sortMode === 'visits') {
         const diff = (visits[`lp_${b.id}`] || 0) - (visits[`lp_${a.id}`] || 0);
         if (diff !== 0) return diff;
@@ -570,8 +580,9 @@ export function ProDatabasePage({
               color: 'var(--text-primary)',
             }}
           >
+            <option value="followers_cn">按粉丝排序（国内优先）</option>
+            <option value="followers_global">按粉丝排序（全球总榜）</option>
             <option value="visits">按被访问次数（高→低）</option>
-            {sourceTab === 'dynamic' && <option value="followers">按粉丝数（高→低）</option>}
             <option value="updated">按最新更新日期</option>
             {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
           </select>
@@ -766,6 +777,18 @@ export function ProDatabasePage({
               >
                 <Trophy className="mr-1 inline h-3 w-3" />
                 仅看世界冠军
+              </button>
+              <button
+                type="button"
+                onClick={() => setOnlyCC((v) => !v)}
+                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                style={{
+                  borderColor: onlyCC ? 'var(--accent)' : 'var(--border-subtle)',
+                  backgroundColor: onlyCC ? 'var(--accent-soft)' : 'var(--bg-card)',
+                  color: onlyCC ? 'var(--accent-text)' : 'var(--text-secondary)',
+                }}
+              >
+                仅看 CC
               </button>
             </div>
             <button
@@ -1244,6 +1267,20 @@ export function ProDatabasePage({
                               外设详情
                             </span>
                           )}
+                          {(() => {
+                            const f = getPlayerFollowerInfo(p.id, p.name);
+                            if (!f) return null;
+                            return (
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
+                                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                                title={`${f.platform} 公开粉丝数快照（${f.date}）`}
+                              >
+                                <Users className="h-2.5 w-2.5" />
+                                {formatFollowers(f.count)} · {f.platform}
+                              </span>
+                            );
+                          })()}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                           {p.bio?.status && <span>{p.bio.status} · {p.bio.teamHistory?.length ?? 0} 段履历</span>}

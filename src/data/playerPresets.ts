@@ -177,6 +177,7 @@ export interface PlayerControllerSens {
 export interface PlayerPresetProfile {
   bio?: PlayerBioInfo;
   controllerSens?: PlayerControllerSens;
+  isCC?: boolean;
   avatarUrl?: string;
   photoUrl?: string;
   honors?: PlayerHonors;

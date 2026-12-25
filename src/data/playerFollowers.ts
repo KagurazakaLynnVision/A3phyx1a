@@ -47,3 +47,65 @@ export function formatFollowers(count: number): string {
   }
   return count.toLocaleString('en-US');
 }
+
+const NAME_ALIAS_KEYS: Record<string, string> = {
+  '3mz': '3mz',
+  pite: 'pite174',
+  pite174: 'pite174',
+  roieee: 'roieee',
+  lqdud: 'lqdud_laodiao',
+  xiaokai: 'xiaokai',
+  kasssa: 'kasssa_kasha',
+  gugu: 'gugu_gusenpai',
+  bjjs_012: 'dandanshu',
+  hinson: 'hinson_xizhuang',
+  iitztimmy: 'iitztimmy',
+  imperialhal: 'imperialhal',
+  faide: 'faide',
+  sweetdreams: 'sweetdreams',
+  hiswattson: 'hiswattson',
+  mande: 'mande',
+  albralelie: 'albralelie',
+  genburten: 'genburten',
+  verhulst: 'verhulst',
+  selly: 'selly',
+  yukaf: 'yukaf',
+  ras: 'ras',
+  zer0: 'zer0',
+};
+
+export function getPlayerFollowerInfo(id: string, name?: string): PlayerFollowerInfo | undefined {
+  if (PLAYER_FOLLOWERS[id]) return PLAYER_FOLLOWERS[id];
+  const lowerId = id.toLowerCase();
+  if (PLAYER_FOLLOWERS[lowerId]) return PLAYER_FOLLOWERS[lowerId];
+  const aliasFromId = NAME_ALIAS_KEYS[lowerId];
+  if (aliasFromId && PLAYER_FOLLOWERS[aliasFromId]) return PLAYER_FOLLOWERS[aliasFromId];
+  if (name) {
+    const clean = name.split('·')[0].trim().toLowerCase();
+    const aliasFromName = NAME_ALIAS_KEYS[clean];
+    if (aliasFromName && PLAYER_FOLLOWERS[aliasFromName]) return PLAYER_FOLLOWERS[aliasFromName];
+    if (PLAYER_FOLLOWERS[clean]) return PLAYER_FOLLOWERS[clean];
+  }
+  return undefined;
+}
+
+/**
+ * Compare two follower records:
+ * - 'cn': Domestic (Bilibili) first sorted high->low, then global (Twitch) high->low, then unknown.
+ * - 'global': Combined raw count high->low across platforms, then unknown.
+ */
+export function compareByFollowers(
+  a: PlayerFollowerInfo | undefined,
+  b: PlayerFollowerInfo | undefined,
+  scope: 'cn' | 'global',
+): number {
+  if (!a && !b) return 0;
+  if (!a) return 1;
+  if (!b) return -1;
+  if (scope === 'cn') {
+    const aCn = a.platform === 'B站' ? 1 : 0;
+    const bCn = b.platform === 'B站' ? 1 : 0;
+    if (aCn !== bCn) return bCn - aCn;
+  }
+  return b.count - a.count;
+}
