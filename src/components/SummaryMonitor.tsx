@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { bridge, isTauri, type MatchRecord } from '../lib/tauriBridge';
+import { bridge, isTauri, type MatchRecord, type PlayerSnapshot } from '../lib/tauriBridge';
 import { encounters, matchCodePattern, summarize, type Card, type SummaryRecord } from '../lib/summary';
 import {
   getSummarySessionState,
@@ -11,6 +11,7 @@ import {
   type SummarySessionState,
 } from '../lib/summarySession';
 import { AudioElimTriggerCard } from './AudioElimTriggerCard';
+import { MatchSuccessCard } from './MatchSuccessCard';
 
 const field = 'min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1.5';
 const action = field + ' text-[var(--accent-text)] disabled:opacity-50 hover:bg-[var(--bg-hover)]';
@@ -112,8 +113,8 @@ function TeammateDirectory({ records, directory, onSave }: {
   </details>;
 }
 
-export function SummaryMonitor({account, history, attach}: {
-  account: string; history: MatchRecord[]; attach: (row: MatchRecord, file: File) => Promise<void>;
+export function SummaryMonitor({account, player = null, history, attach}: {
+  account: string; player?: PlayerSnapshot | null; history: MatchRecord[]; attach: (row: MatchRecord, file: File) => Promise<void>;
 }) {
   const key = 'apex-summary:v1:' + account;
   const [records, setRecords] = useState<SummaryRecord[]>(() => loadSummaryRecords(account));
@@ -129,6 +130,7 @@ export function SummaryMonitor({account, history, attach}: {
   const [automatic, setAutomatic] = useState(() => session.automatic);
   const [localStatus, setLocalStatus] = useState('');
   const [preview, setPreview] = useState<{ path: string; url: string }>();
+  const [dismissedSuccessPath, setDismissedSuccessPath] = useState<string | null>(null);
 
   const active = session.active;
   const stopping = session.stopping;
@@ -186,9 +188,38 @@ export function SummaryMonitor({account, history, attach}: {
   const totals=summarize(reviewedOnly ? records.filter(r=>r.confirmed) : records);
   const pending=records.filter(r=>!r.confirmed);
   const shown=pendingOnly ? pending : records;
+  const latestSuccess = records.find(r => r.summary && r.path !== dismissedSuccessPath) ?? null;
+  const matchedMatch = latestSuccess
+    ? history.find((m) => {
+        const mt = Date.parse(m.timestamp.replace(' ', 'T'));
+        return Number.isFinite(mt) && Math.abs(mt - latestSuccess.time) <= 20 * 60 * 1000;
+      }) ?? null
+    : null;
+  const latestTeammateLabels = latestSuccess
+    ? latestSuccess.ids
+        .map((uid) => directory[directory[uid]?.primaryUid ?? uid]?.label)
+        .filter((x): x is string => Boolean(x))
+    : [];
   const avg=(n:number,d:number)=>d ? (n/d).toFixed(1) : '—';
   const slotOptions=<><option value={0}>左侧</option><option value={1}>中间</option><option value={2}>右侧</option></>;
   return <section className="gemini-surface space-y-3 rounded-3xl p-4 text-sm">
+    {latestSuccess && (
+      <MatchSuccessCard
+        record={latestSuccess}
+        player={player}
+        matchedMatch={matchedMatch}
+        teammateLabels={latestTeammateLabels}
+        onDismiss={() => setDismissedSuccessPath(latestSuccess.path)}
+        onPreview={async () => {
+          try {
+            setPendingOnly(false);
+            setPreview({ path: latestSuccess.path, url: await bridge.getMatchScreenshot(latestSuccess.path) });
+          } catch (err) {
+            setStatus(String(err));
+          }
+        }}
+      />
+    )}
     <div className="flex flex-wrap items-center gap-3">
       <strong className="text-base">结算页识别</strong>
       <label className="flex items-center gap-2"><input type="checkbox" checked={automatic} disabled={active}

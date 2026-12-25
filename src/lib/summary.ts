@@ -46,11 +46,12 @@ export function encounters(records: SummaryRecord[], resolveUid = (uid: string) 
 }
 
 export type TextBox = {text:string; x:number; y:number};
-export type Card = {combat:string; damage:string; survival:string};
+export type Card = {combat:string; damage:string; survival:string; name?:string};
 
 function cardStats(boxes: TextBox[]) {
   // Use position, not recognition order. A numeric player name is not damage.
   const lines = boxes.map(b => ({...b, text:b.text.replace(/\s/g,'').replace(/：/g,':')}));
+  const rawLines = boxes.map(b => ({...b, text:b.text.trim()}));
   const anchors = lines.filter(b => /^\d{1,2}\/\d{1,2}\/\d{1,2}\/?$/.test(b.text)
     && b.y > 0.2 && b.y < 0.7).sort((a,b)=>a.x-b.x);
   if (anchors.length !== 3 || anchors[1].x-anchors[0].x < 0.14 ||
@@ -62,7 +63,18 @@ function cardStats(boxes: TextBox[]) {
     const damage = label && column.find(b=>b.y>label.y && b.y-label.y<0.039 &&
       /^(?:\d{1,5}|\d{1,2}[,，]\d{3})$/.test(b.text));
     const survival = column.find(b=>/^\d{1,2}:[0-5]\d$/.test(b.text));
-    return {combat:a.text.replace(/\/$/,''), damage:damage?.text.replace(/[,，]/g,'') ?? '',survival:survival?.text ?? ''};
+    // Extract player name sitting directly above the K/A/D anchor (skipping pure numeric levels/tags).
+    const nameCand = rawLines
+      .filter(b => Math.abs(b.x - a.x) < 0.08 && b.y < a.y && a.y - b.y > 0.015 && a.y - b.y < 0.24)
+      .filter(b => b.text.length >= 2 && b.text.length <= 28 && !/^\d+$/.test(b.text))
+      .filter(b => !/^(kills|assists|knockdowns|击杀|助攻|击倒|champion|champions|冠军|match summary|squad placed)/i.test(b.text))
+      .sort((l, r) => r.y - l.y)[0];
+    return {
+      combat:a.text.replace(/\/$/,''),
+      damage:damage?.text.replace(/[,，]/g,'') ?? '',
+      survival:survival?.text ?? '',
+      ...(nameCand ? { name: nameCand.text } : {}),
+    };
   });
 }
 
@@ -73,7 +85,7 @@ export function recognizeCards(boxes:TextBox[], retry:TextBox[] = []):Card[] {
   return first.map((card,i)=>{
     const alt=second[i];
     if (!alt || alt.combat!==card.combat) return card;
-    return {...card,damage:card.damage || alt.damage,survival:card.survival || alt.survival};
+    return {...card,damage:card.damage || alt.damage,survival:card.survival || alt.survival, name:card.name || alt.name};
   });
 }
 

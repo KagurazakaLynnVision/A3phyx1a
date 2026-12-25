@@ -1175,7 +1175,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
       </div>
 
       {/* Settlement OCR Companion Tool */}
-      <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} history={history} attach={attach} />
+      <SummaryMonitor key={historyPlatform + ":" + historyUid} account={historyUid ? historyPlatform + ":" + historyUid : ""} player={player} history={history} attach={attach} />
     </div>
   );
 }
