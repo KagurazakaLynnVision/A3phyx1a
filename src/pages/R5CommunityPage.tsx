@@ -624,9 +624,14 @@ export function R5CommunityPage({ onToast }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-[var(--text-muted)]">
-          注：<code>r5r.org/servers</code> 公开列表隐藏了单服 IP 以防 DDoS，上方实时延迟仅对主站、官网及你手动填写的社区服地址实测，不伪造单服 ping。
-        </p>
+        <div className="space-y-1 text-[11px] text-[var(--text-muted)]">
+          <p>
+            注：<code>r5r.org/servers</code> 公开列表隐藏了单服 IP 以防 DDoS，上方实时延迟仅对主站、官网及你手动填写的社区服地址实测，不伪造单服 ping。
+          </p>
+          <p>
+            提示：进美服时若提示「该账号被封禁」，通常实际封的是 IP 而非账号，挂加速器切到美国节点重试即可。
+          </p>
+        </div>
       </section>
 
       <section className={panel}>
