@@ -1,4 +1,19 @@
 import rawPredatorData from '../../presets/predator_leaders.json';
+import type { PlayerPresetProfile } from './playerPresets';
+import type { LiquipediaPlayerEntry } from './liquipediaPlayers';
+
+export interface PredatorTapePoint {
+  time: string;
+  delta: number;
+  rp: number;
+}
+
+export interface PredatorSplitFinish {
+  season: string;
+  split: string;
+  rp: number;
+  rank: string;
+}
 
 export interface PredatorLiveEntry {
   rank: number;
@@ -7,6 +22,20 @@ export interface PredatorLiveEntry {
   legend?: string;
   platform: string;
   url: string;
+  twitchUrl?: string;
+  delta24h?: number;
+  games7d?: number;
+  netRp7d?: number;
+  avgRp7d?: number;
+  bestGame7d?: number;
+  worstGame7d?: number;
+  posRate7d?: number;
+  posGames7d?: number;
+  negGames7d?: number;
+  level?: number;
+  lastObserved?: string;
+  recentTape?: PredatorTapePoint[];
+  splitFinishes?: PredatorSplitFinish[];
 }
 
 export interface PredatorHistoricalEntry {
@@ -20,14 +49,25 @@ export interface PredatorHistoricalEntry {
   note?: string;
 }
 
+export interface PredatorSplitCutoff {
+  season: string;
+  split: string;
+  cutoffRp: number;
+  approximate?: boolean;
+  endedAt?: string;
+  sourceUrl: string;
+}
+
 export interface PredatorDataset {
   source: string;
   sourceUrl: string;
   updatedAt: string;
   currentSeason: string;
   currentSplit?: string;
+  cutoffRp?: number;
   liveTop: PredatorLiveEntry[];
   historical: PredatorHistoricalEntry[];
+  splitCutoffs?: PredatorSplitCutoff[];
 }
 
 export function formatSplitZh(split?: string): string {
@@ -56,6 +96,17 @@ export interface PlayerPredatorMeta {
   shortLabel: string;
 }
 
+export interface ResolvedPredatorProfile {
+  localMatch?:
+    | { kind: 'dynamic'; profile: PlayerPresetProfile; label: string }
+    | { kind: 'wiki'; entry: LiquipediaPlayerEntry; label: string };
+  externalLinks: {
+    label: string;
+    url: string;
+    kind: 'apexranked' | 'liquipedia' | 'twitch' | 'bilibili' | 'source';
+  }[];
+}
+
 function norm(s: string): string {
   return s
     .toLowerCase()
@@ -71,6 +122,16 @@ const KNOWN_HANDLE_ALIASES: Record<string, string[]> = {
   sweetdreams: ['sweetdreams', 'sweet'],
   noname: ['noname'],
 };
+
+const REVERSE_ALIAS_TO_LOCAL: Record<string, string> = Object.entries(KNOWN_HANDLE_ALIASES).reduce<
+  Record<string, string>
+>((acc, [localId, aliases]) => {
+  for (const a of aliases) {
+    acc[norm(a)] = localId;
+  }
+  acc[norm(localId)] = localId;
+  return acc;
+}, {});
 
 function matchesPlayer(targetKeys: Set<string>, candidate: string): boolean {
   const c = norm(candidate);
@@ -154,4 +215,114 @@ export function getPredatorMeta(
     badgeLabel,
     shortLabel,
   };
+}
+
+export function extractTwitchUrlFromName(name: string): string | null {
+  const m = name.match(/(?:twitch\.tv\/|twitch\s+)([a-zA-Z0-9_]{3,32})/i);
+  if (!m) return null;
+  const handle = m[1].trim();
+  if (!handle || /^(tv|live)$/i.test(handle)) return null;
+  return `https://www.twitch.tv/${handle}`;
+}
+
+export function resolvePredatorProfile(
+  playerName: string,
+  aliases: string[] | undefined,
+  extraUrls: { apexranked?: string; twitch?: string; source?: string },
+  localPlayers: PlayerPresetProfile[],
+  wikiPlayers: LiquipediaPlayerEntry[],
+): ResolvedPredatorProfile {
+  const keys = new Set<string>();
+  const addKey = (val?: string) => {
+    const n = norm(val || '');
+    if (n) keys.add(n);
+  };
+  addKey(playerName);
+  for (const a of aliases ?? []) addKey(a);
+
+  let localMatch: ResolvedPredatorProfile['localMatch'];
+
+  // 1) Check dynamic/curated players first (richest in-app profile)
+  for (const k of keys) {
+    const mappedId = REVERSE_ALIAS_TO_LOCAL[k];
+    if (mappedId) {
+      const hit = localPlayers.find((p) => p.id.toLowerCase() === mappedId.toLowerCase());
+      if (hit) {
+        localMatch = { kind: 'dynamic', profile: hit, label: hit.name.split('·')[0].trim() };
+        break;
+      }
+    }
+  }
+  if (!localMatch) {
+    const dyn = localPlayers.find((p) => {
+      const pKeys = new Set<string>();
+      const addP = (v?: string) => {
+        const n = norm(v || '');
+        if (n) pKeys.add(n);
+      };
+      addP(p.id);
+      addP(p.name.split('·')[0]);
+      if (p.links?.twitch) {
+        const m = p.links.twitch.match(/twitch\.tv\/([^/?#]+)/i);
+        if (m) addP(m[1]);
+      }
+      for (const a of KNOWN_HANDLE_ALIASES[p.id.toLowerCase()] ?? []) addP(a);
+      for (const k of keys) {
+        if (pKeys.has(k)) return true;
+        for (const pk of pKeys) {
+          if (pk.length >= 6 && k.includes(pk)) return true;
+          if (k.length >= 6 && pk.includes(k)) return true;
+        }
+      }
+      return false;
+    });
+    if (dyn) {
+      localMatch = { kind: 'dynamic', profile: dyn, label: dyn.name.split('·')[0].trim() };
+    }
+  }
+
+  // 2) Fallback to Liquipedia 727-player DB
+  const wiki = wikiPlayers.find((w) => keys.has(norm(w.name)) || keys.has(norm(w.id)));
+  if (!localMatch && wiki) {
+    localMatch = { kind: 'wiki', entry: wiki, label: wiki.name };
+  }
+
+  const externalLinks: ResolvedPredatorProfile['externalLinks'] = [];
+  const seen = new Set<string>();
+  const pushLink = (
+    label: string,
+    url: string | undefined | null,
+    kind: ResolvedPredatorProfile['externalLinks'][number]['kind'],
+  ) => {
+    if (!url || !/^https?:\/\//i.test(url) || seen.has(url)) return;
+    seen.add(url);
+    externalLinks.push({ label, url, kind });
+  };
+
+  pushLink('ApexRanked', extraUrls.apexranked, 'apexranked');
+  pushLink(
+    'Twitch',
+    extraUrls.twitch ||
+      (localMatch?.kind === 'dynamic' ? localMatch.profile.links?.twitch : undefined) ||
+      extractTwitchUrlFromName(playerName),
+    'twitch',
+  );
+  pushLink(
+    'B站',
+    localMatch?.kind === 'dynamic' ? localMatch.profile.links?.bilibili : undefined,
+    'bilibili',
+  );
+  pushLink('Liquipedia', wiki?.sourceUrl, 'liquipedia');
+  if (extraUrls.source) {
+    const isBili = /bilibili\.com/i.test(extraUrls.source);
+    const isAr = /apexranked\.com/i.test(extraUrls.source);
+    const isLp = /liquipedia\.net/i.test(extraUrls.source);
+    pushLink(
+      isBili ? '来源视频' : isAr ? 'ApexRanked' : isLp ? 'Liquipedia' : '来源',
+      extraUrls.source,
+      isBili ? 'bilibili' : isAr ? 'apexranked' : isLp ? 'liquipedia' : 'source',
+    );
+  }
+
+  return { localMatch, externalLinks };
 }

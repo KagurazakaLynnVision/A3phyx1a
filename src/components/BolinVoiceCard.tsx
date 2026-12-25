@@ -305,7 +305,7 @@ export function BolinVoiceCard({
         </div>
 
         {/* Preset tiers */}
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {BOLIN_PRESETS.map((p) => {
             const selected = config.presetId === p.id;
             return (

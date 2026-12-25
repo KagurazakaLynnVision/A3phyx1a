@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Fragment } from 'react';
 import { Sun, Moon, Settings } from 'lucide-react';
 import { NAV_GROUPS, type NavTab } from './Sidebar';
+import { MOTION_SPRINGS } from '../lib/motion';
 
 interface LiquidGlassDockProps {
   active: NavTab;
@@ -26,7 +27,7 @@ export function LiquidGlassDock({
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-74">
       <nav
         aria-label="液态玻璃快捷导航"
-        className="liquid-glass-pill pointer-events-auto flex w-full max-w-full sm:w-auto items-center gap-0 rounded-full px-2 sm:gap-1 py-1.5"
+        className="liquid-glass-pill pointer-events-auto flex w-full max-w-full sm:w-auto items-center gap-0 rounded-full px-2 sm:gap-1.5 md:gap-2 py-1.5"
       >
         {NAV_GROUPS.map(({ title, items }, index) => (
           <Fragment key={title}>
@@ -52,7 +53,13 @@ export function LiquidGlassDock({
                   {isActive && (
                     <motion.div
                       layoutId="liquid-dock-lens"
-                      transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                      transition={{
+                        ...MOTION_SPRINGS.slide,
+                        scaleX: MOTION_SPRINGS.liquidHoverX,
+                        scaleY: MOTION_SPRINGS.liquidHoverY,
+                      }}
+                      whileHover={{ scaleX: 1.045, scaleY: 1.035 }}
+                      whileTap={{ scale: 0.96, transition: MOTION_SPRINGS.press }}
                       className="liquid-glass-lens absolute inset-0 rounded-full"
                     />
                   )}

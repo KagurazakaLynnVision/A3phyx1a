@@ -99,7 +99,7 @@ def fetch_recent_dynamics(uid: str) -> list[dict] | None:
 def fetch_pinned_opus(opus_id: str) -> str | None:
     try:
         data = fetch_json(
-            f"https://api.bilibili.com/x/polymer/web-dynamic/v1/detail?id={opus_id}",
+            f"https://api.bilibili.com/x/polymer/web-dynamic/v1/detail?id={opus_id}&features=itemOpusStyle",
             referer=f"https://www.bilibili.com/opus/{opus_id}",
         )
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:

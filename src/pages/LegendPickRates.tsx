@@ -3,6 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Sparkles, X } from 'lucide-react';
 import data from '../../presets/legend_meta.json';
 import perksRaw from '../../presets/legend_perks.json';
+import alsCompetitiveRaw from '../../presets/als_competitive_meta.json';
+import { AlgsCompetitiveMetaPanel } from '../components/AlgsCompetitiveMetaPanel';
+
+const alsUpgradesByLegend: Record<string, { legend: string; upgrade: string; level: number; count: number; pickRatePct: number }[]> =
+  (alsCompetitiveRaw as { upgradesByLegend?: Record<string, { legend: string; upgrade: string; level: number; count: number; pickRatePct: number }[]> }).upgradesByLegend ?? {};
 
 type Rank = keyof typeof data.legends[number]['pickRates'];
 type ClassFilter = 'ALL' | '突击' | '游击' | '侦察' | '支援' | '控制';
@@ -319,6 +324,8 @@ export function LegendPickRates() {
         {!matches.length && <p role="status">未找到匹配的传奇</p>}
       </div>
 
+      <AlgsCompetitiveMetaPanel onSelectLegend={setSelectedId} />
+
       <footer
         id="legend-ref-1"
         className="space-y-1 rounded-2xl border px-4 py-3 text-[11px] leading-relaxed"
@@ -399,6 +406,51 @@ export function LegendPickRates() {
 
               {activePerk ? (
                 <div className="space-y-4">
+                  {(() => {
+                    const proUpgrades = alsUpgradesByLegend[activeLegend.nameEn.trim().toLowerCase()] ?? [];
+                    if (!proUpgrades.length) return null;
+                    const l1 = proUpgrades.filter((u) => u.level === 1);
+                    const l2 = proUpgrades.filter((u) => u.level === 2);
+                    return (
+                      <div
+                        className="space-y-2 rounded-2xl border p-3.5"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                          <span>ALGS 职业赛场实际选择率</span>
+                          <a
+                            href="https://apexlegendsstatus.com/algs/competitive-meta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10.5px] font-normal hover:underline"
+                            style={{ color: 'var(--accent-text)' }}
+                          >
+                            ALS 数据源 [来源]
+                          </a>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {[
+                            { title: '蓝甲 (L1)', color: '#38bdf8', rows: l1 },
+                            { title: '紫甲 (L2)', color: '#c084fc', rows: l2 },
+                          ].map((tier) => (
+                            <div key={tier.title} className="space-y-1 rounded-xl bg-[var(--bg-card)] p-2.5 text-[11px]">
+                              <div className="text-[10px] font-bold" style={{ color: tier.color }}>{tier.title}</div>
+                              {tier.rows.length ? tier.rows.map((u) => (
+                                <div key={`${u.level}-${u.upgrade}`} className="flex items-center justify-between gap-2">
+                                  <span className="truncate text-[var(--text-primary)]">{u.upgrade}</span>
+                                  <span className="shrink-0 font-mono font-semibold tabular-nums text-[var(--text-secondary)]">
+                                    {u.pickRatePct.toFixed(1)}% ({u.count})
+                                  </span>
+                                </div>
+                              )) : (
+                                <div className="text-[10px] text-[var(--text-muted)]">暂无样本</div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <PerkTierBlock
                     title="蓝甲天赋 (Level 2 Upgrades)"
                     badgeColor="#38bdf8"

@@ -625,7 +625,10 @@ async function probeHttpRegion([id, name, regionGroup, category, host]: typeof l
   };
 }
 
-export type DisplayColorProfile = Omit<import('../data/displayColorPresets').DisplayColorParams, 'sharpness' | 'saturation'> & { presetId: string };
+export type DisplayColorProfile = Omit<import('../data/displayColorPresets').DisplayColorParams, 'sharpness'> & {
+  presetId: string;
+  useNvidiaDvc?: boolean;
+};
 
 export interface DisplayFilterStatus {
   activePresetId: string;
@@ -634,11 +637,26 @@ export interface DisplayFilterStatus {
   autoEnabled: boolean;
   gameRunning: boolean;
   lastError: string | null;
+  dvcSupported?: boolean;
+  dvcApplied?: boolean;
+  dvcCurrent?: number | null;
+  dvcLastError?: string | null;
 }
 
 async function displayFilter(command: string, args?: { enabled?: boolean; profile: DisplayColorProfile }): Promise<DisplayFilterStatus> {
   if (isTauri()) return invoke<DisplayFilterStatus>(command, args);
-  return { activePresetId: '', supported: false, applied: false, autoEnabled: false, gameRunning: false, lastError: null };
+  return {
+    activePresetId: '',
+    supported: false,
+    applied: false,
+    autoEnabled: false,
+    gameRunning: false,
+    lastError: null,
+    dvcSupported: false,
+    dvcApplied: false,
+    dvcCurrent: null,
+    dvcLastError: null,
+  };
 }
 
 export const bridge = {

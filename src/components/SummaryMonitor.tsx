@@ -183,6 +183,7 @@ export function SummaryMonitor({account, player = null, history, attach}: {
     try {
       localStorage.setItem(aliasKey, JSON.stringify(next));
       setDirectory(next);
+      window.dispatchEvent(new CustomEvent('apex-teammate-aliases-updated'));
     } catch { setStatus('无法保存队友备注，请检查本机存储'); }
   }
   const totals=summarize(reviewedOnly ? records.filter(r=>r.confirmed) : records);

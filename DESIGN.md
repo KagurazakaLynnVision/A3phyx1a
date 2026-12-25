@@ -32,3 +32,18 @@ $$\text{外圆角} = \text{内圆角} + \text{内边距/间距}$$
 - **全局消息弹窗**：`src/components/ui/Toast.tsx`（基于 `sonner`）
 - **数字滚动 / 倒计时**：`src/components/ui/SlidingNumber.tsx`（基于 `@number-flow/react`）
 - **全局命令面板**：`src/components/CommandPalette.tsx`（基于 `cmdk`，`Ctrl+K` / `⌘K`）
+- **量化弹簧与尺寸常量**：`src/lib/motion.ts`（`MOTION_SPRINGS` / `CONTROL_HEIGHTS` / `GLASS_MIN_GAP_PX`）
+
+## 7. Liquid Glass 动效与「不要清单」（量化规范）
+参考 Apple Liquid Glass 动效拆解与 `@VaneAILab` 5 步法（**给参考 → 写成数字 → 说不要什么 → 先截帧检查 → 短反馈迭代**）：
+
+- **纯白基准参考色**：浅色对照基准为 `#FFFFFF` 与 `#EFEFF4` 交替、正文 `#1D1D1F`、可选强调蓝 `#3291FF`（本项目默认保持 `mono` 并兼容 6 强调色与深色模式）。
+- **控件三档高度与最小间距**：高度 `32 / 40 / 48 px`；相邻玻璃按钮 / 胶囊间距 **≥ `8px`**（避免 `< 6px` 视觉粘连）。
+- **量化弹簧参数（`mass = 1`；`k = ω²`, `c = 2ζω`）**：
+  - 按压反馈：`ω = 16, ζ = 0.60` → `stiffness: 256, damping: 19.2`（`MOTION_SPRINGS.press`）
+  - 液态悬停异频双轴：X 轴 `ω = 17, ζ = 0.42`（`k=289, c=14.3`）/ Y 轴 `ω = 12, ζ = 0.34`（`k=144, c=8.2`）——错拍更像液体而非硬橡皮
+  - 分段滑块 / 导航透镜：`ω = 21, ζ = 0.76` → `stiffness: 441, damping: 32`（`MOTION_SPRINGS.slide`）
+  - 开关翻动：`ω = 25, ζ = 0.72` → `stiffness: 625, damping: 36`（`MOTION_SPRINGS.switchFlip`）
+  - 搜索清除捏出：`ω = 22, ζ = 0.68` → `stiffness: 484, damping: 30`（`MOTION_SPRINGS.pinch`）
+- **单组件单动词原则**：按钮（按下去）、分段选项卡（滑过去）、开关（翻过去）、滑块（按住放大成透镜）、搜索框（有字时捏出 `×` 清除）。
+- **不要清单（Anti-Clutter）**：禁止无意义的深黑霓虹光晕、装饰性背景网格线、四角十字准星、角落虚构技术读数、强塞彩色折射条纹与多余说明文字；改动动效后先看关键帧再提交。

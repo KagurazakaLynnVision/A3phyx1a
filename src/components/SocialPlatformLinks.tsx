@@ -188,7 +188,7 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
             e.stopPropagation();
             onVisit?.();
           }}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-all hover:-translate-y-0.5 ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 ${
             isChamp
               ? 'border-white/15 bg-black/40 text-white/95 backdrop-blur-md hover:border-amber-300/50 hover:bg-black/60'
               : 'hover:bg-[var(--bg-hover)]'

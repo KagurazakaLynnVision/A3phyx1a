@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
+import { GlassMarkdown } from './ui/GlassMarkdown';
 
 function fmtMb(bytes?: number) {
   if (!bytes || bytes <= 0) return '';
@@ -98,9 +99,9 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
             )}
           </div>
           {update.notes && !busy && (
-            <p className="line-clamp-1 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
-              {update.notes}
-            </p>
+            <div className="line-clamp-2 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+              <GlassMarkdown inline>{update.notes}</GlassMarkdown>
+            </div>
           )}
           {phaseText && (
             <p className="text-[11.5px] font-medium" style={{ color: 'var(--accent-text)' }}>

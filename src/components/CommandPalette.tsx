@@ -16,6 +16,8 @@ import {
   Settings,
   Smartphone,
   Sun,
+  MousePointerClick,
+  Music,
   Users,
   Zap,
 } from 'lucide-react';
@@ -46,8 +48,10 @@ const TOOL_ITEMS: { id: MysteryToolTab; label: string; keywords: string; icon: t
   { id: 'heirloom', label: '神秘小工具 · 传家宝 500 箱保底', keywords: '开箱 出金 出红 保底 pack heirloom', icon: Gift },
   { id: 'metals', label: '神秘小工具 · 金属与活动计算器', keywords: '充钱 制造金属 金币 里程碑 metals', icon: Calculator },
   { id: 'death', label: '神秘小工具 · 死后自动刷抖音', keywords: '淘汰 抖音 摸鱼 douyin', icon: Smartphone },
+  { id: 'soundboard', label: '神秘小工具 · 事件触发放歌 / 音效', keywords: '音效 放歌 bgm 击杀 阵亡 出红 出金 sound', icon: Music },
   { id: 'bolin', label: '神秘小工具 · bolin之声炸麦', keywords: '炸麦 麦克风 变声 失真 vb-cable', icon: Megaphone },
   { id: 'decibel', label: '神秘小工具 · 音量分贝检测', keywords: '分贝 噪音 底噪 峰值 dbfs spl', icon: Gauge },
+  { id: 'mouse', label: '神秘小工具 · 鼠标断触 / 丢帧测试', keywords: '鼠标 断触 断点 丢帧 回报率 hz 双击 mouse', icon: MousePointerClick },
   { id: 'sensitivity', label: '神秘小工具 · 灵敏度换算', keywords: 'dpi sens edpi cm360', icon: Crosshair },
   { id: 'schulte', label: '神秘小工具 · 舒尔特方格热身', keywords: '热身 反应 注意力 schulte', icon: Grid3X3 },
 ];
@@ -100,15 +104,15 @@ export function CommandPalette({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.08 }}
             onClick={() => onOpenChange(false)}
             className="absolute inset-0 bg-black/35 backdrop-blur-md"
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.09, ease: [0.22, 1, 0.36, 1] }}
             className="liquid-glass relative z-10 w-full max-w-xl overflow-hidden rounded-[24px] border shadow-2xl"
             style={{ borderColor: 'var(--border-strong)' }}
           >

@@ -174,10 +174,64 @@ export interface PlayerControllerSens {
   note?: string;
 }
 
+export type ApexSettingsTabKey = 'gameplay' | 'mnk' | 'controller' | 'video' | 'audio';
+
+export interface ApexSettingItem {
+  label: string;
+  value: string;
+  /** Marked true when not shown, unreadable, or scrolled past in source */
+  missing?: boolean;
+  /** Previous value shown when the player toggled/adjusted during capture */
+  changedFrom?: string;
+  /** Exact timestamp of the final visible frame before leaving/canceling */
+  finalFrame?: string;
+  note?: string;
+}
+
+export interface ApexSettingsGroup {
+  title: string;
+  items: ApexSettingItem[];
+}
+
+export interface ApexSettingsTabData {
+  key: ApexSettingsTabKey;
+  label: string;
+  lastFrame?: string;
+  groups: ApexSettingsGroup[];
+}
+
+export interface PlayerInGameSettingsTabs {
+  sourceTitle: string;
+  sourceUrl: string;
+  capturedDate: string;
+  note?: string;
+  tabs: ApexSettingsTabData[];
+}
+
+export interface CcHistoryEntry {
+  kind: 'CC' | 'PLQ';
+  event: string;
+  region: string;
+  split: string;
+  team: string;
+  placement?: string;
+  sourceUrl: string;
+}
+
 export interface PlayerPresetProfile {
   bio?: PlayerBioInfo;
   controllerSens?: PlayerControllerSens;
+  inGameSettingsTabs?: PlayerInGameSettingsTabs;
+  /** Explicit current ALGS Pro League / signed PL roster status (including substitutes) */
+  isPro?: boolean;
+  /** Verified current ALGS Challenger Circuit (挑战者赛) status — distinct from Content Creator / 主播 and past CC history */
   isCC?: boolean;
+  /** Content creator / streamer (主播), can coexist with isCC or retired PRO */
+  isCreator?: boolean;
+  /** Exact competition handles used on Liquipedia / Battlefy for strict CC verification */
+  algsAliases?: string[];
+  ccHistory?: CcHistoryEntry[];
+  ccVerifiedBy?: 'liquipedia' | 'battlefy' | 'manual_evidence';
   avatarUrl?: string;
   photoUrl?: string;
   honors?: PlayerHonors;
@@ -206,13 +260,30 @@ export interface PlayerPresetProfile {
 }
 
 const LS_CUSTOM_PLAYERS = 'apex-studio-custom-player-presets';
-const LS_BUILTIN_CACHE = 'apex-studio-builtin-players-cache';
+const LS_BUILTIN_CACHE = 'apex-studio-builtin-players-cache-v2';
 const LS_ACTIVE_PLAYER = 'apex-studio-active-player-id';
 
 export const BUILTIN_PLAYER_PRESETS: PlayerPresetProfile[] = builtInPlayers as PlayerPresetProfile[];
 
 export function getBuiltinAvatarUrl(id: string) {
   return BUILTIN_PLAYER_PRESETS.find((player) => player.id === id)?.avatarUrl;
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidPlayerPreset(p: unknown): p is PlayerPresetProfile {
+  if (!p || typeof p !== 'object') return false;
+  const r = p as Record<string, unknown>;
+  const auto = r.autoApply as Record<string, unknown> | undefined;
+  return (
+    typeof r.id === 'string' &&
+    typeof r.name === 'string' &&
+    !!auto &&
+    typeof auto.launchOptions === 'string' &&
+    typeof auto.resolutionLabel === 'string' &&
+    Number.isFinite(auto.fov) &&
+    Array.isArray(r.manualInGame)
+  );
 }
 
 export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
@@ -223,9 +294,19 @@ export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
     if (Array.isArray(arr) && arr.length > 0) {
       const merged = new Map<string, PlayerPresetProfile>();
       for (const p of BUILTIN_PLAYER_PRESETS) merged.set(p.id, p);
-      for (const p of arr as PlayerPresetProfile[]) {
-        if (p && typeof p.id === 'string' && typeof p.name === 'string') {
+      for (const p of arr) {
+        if (!isValidPlayerPreset(p)) continue;
+        const bundled = merged.get(p.id);
+        if (!bundled) {
           merged.set(p.id, p);
+        } else {
+          const remoteDate = typeof p.verifiedDate === 'string' ? p.verifiedDate : '';
+          const bundledDate = typeof bundled.verifiedDate === 'string' ? bundled.verifiedDate : '';
+          // Only let remote cache override bundled JSON when remote verifiedDate is a valid
+          // ISO date strictly newer than bundled, preserving bundled optional fields.
+          if (ISO_DATE_RE.test(remoteDate) && ISO_DATE_RE.test(bundledDate) && remoteDate > bundledDate) {
+            merged.set(p.id, { ...bundled, ...p });
+          }
         }
       }
       return Array.from(merged.values());
@@ -237,7 +318,10 @@ export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
 }
 
 export function saveCachedBuiltinPresets(list: PlayerPresetProfile[]): void {
-  localStorage.setItem(LS_BUILTIN_CACHE, JSON.stringify(list));
+  const valid = Array.isArray(list) ? list.filter(isValidPlayerPreset) : [];
+  if (valid.length > 0) {
+    localStorage.setItem(LS_BUILTIN_CACHE, JSON.stringify(valid));
+  }
 }
 
 export function loadCustomPlayerPresets(): PlayerPresetProfile[] {

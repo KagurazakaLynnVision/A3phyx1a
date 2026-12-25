@@ -1,6 +1,7 @@
 import { loadView } from './components/ui/loadView';
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { GlassSurfaceProvider } from './components/liquid-glass';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -27,6 +28,7 @@ const R5CommunityPage = loadView(async () => (await import('./pages/R5CommunityP
 import type { CalcSourcePlayer } from './components/SensitivityCalculator';
 import type { MysteryToolTab } from './pages/MysteryToolsPage';
 import { initDeathDouyinGlobal } from './lib/deathDouyin';
+import { ensureSoundboardListeners } from './lib/eventSoundBoard';
 import { getSummarySessionState, subscribeSummarySession } from './lib/summarySession';
 import { getBolinSessionState, subscribeBolinSession } from './lib/bolinSession';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
@@ -286,6 +288,7 @@ export function App() {
 
   useEffect(() => {
     initDeathDouyinGlobal();
+    ensureSoundboardListeners();
   }, []);
 
   // Warm lazy route chunks during idle time so first tab switches feel instant (skipped in game mode).
@@ -397,6 +400,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
+    <GlassSurfaceProvider surface={isGameMode ? "frosted" : "hybrid"}>
     <div
       className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
         useRoundedFrame && !windowMaximized
@@ -678,6 +682,7 @@ export function App() {
 
       <AppToaster theme={resolvedTheme} />
     </div>
+    </GlassSurfaceProvider>
     </MotionConfig>
   );
 }

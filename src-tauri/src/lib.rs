@@ -5,6 +5,7 @@ mod display_res;
 mod hardware;
 mod keybinds;
 mod mic;
+mod nvapi_dvc;
 mod nvidia;
 mod ping;
 mod r5;
@@ -516,8 +517,11 @@ pub fn run() {
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 let state = app.state::<display_filter::DisplayFilterState>();
-                // Stop the watcher and restore any active ramp before exit.
-                let _ = state.set_auto(false, Default::default());
+                // Stop the watcher and restore any active ramp/DVC before exit.
+                if let Err(e) = state.set_auto(false, Default::default()) {
+                    eprintln!("Display restoration failed on exit: {e}");
+                    let _ = state.set_auto(false, Default::default());
+                }
                 let res_state = app.state::<display_res::DisplayResState>();
                 let _ = res_state.set_auto(false, Default::default());
                 let mic_state = app.state::<mic::MicBoostState>();

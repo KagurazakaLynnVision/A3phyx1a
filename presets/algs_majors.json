@@ -1,0 +1,2895 @@
+{
+  "updatedAt": "2026-12-25",
+  "source": "Liquipedia (CC-BY-SA 3.0)",
+  "years": [
+    2027,
+    2026,
+    2025,
+    2024,
+    2023,
+    2022,
+    2021,
+    2020,
+    2019
+  ],
+  "events": [
+    {
+      "id": "apex-legends-global-series-2027-championship",
+      "year": 2027,
+      "tier": "冠军赛",
+      "title": "ALGS 2027 Championship",
+      "date": "2027-01-28 – 01-31",
+      "sortDate": "2027-01-28",
+      "location": "日本 · Sapporo",
+      "prize": "$2,000,000",
+      "status": "upcoming",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2027/Championship",
+      "standings": [],
+      "note": "赛事尚未开赛，赛果将在 Liquipedia 更新后自动同步。"
+    },
+    {
+      "id": "apex-legends-global-series-2026-split-2-playoffs",
+      "year": 2026,
+      "tier": "季后赛",
+      "title": "ALGS 2026 Split 2 Playoffs",
+      "date": "2026-10-29 – 11-01",
+      "sortDate": "2026-10-29",
+      "location": "美国拉斯维加斯 (Orleans Arena)",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Team Liquid",
+          "detail": "91 分 · $600,000",
+          "roster": [
+            "Zer0",
+            "Sikezz",
+            "Panic"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Vision",
+          "detail": "80 分 · $300,000"
+        },
+        {
+          "rank": 3,
+          "team": "Forged Wolves",
+          "detail": "76 分 · $200,000"
+        },
+        {
+          "rank": 4,
+          "team": "Aurora",
+          "detail": "71 分 · $150,000"
+        },
+        {
+          "rank": 5,
+          "team": "Alliance",
+          "detail": "$125,000"
+        },
+        {
+          "rank": 6,
+          "team": "White Grim Reaper",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "Wolves Esports",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "Ninjas in Pyjamas",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "Crazy Thieves",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "Team WaR",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "RRQ",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 12,
+          "team": "Sentinels",
+          "detail": "$27,000"
+        },
+        {
+          "rank": 13,
+          "team": "Gaimin Gladiators",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 14,
+          "team": "Geekay Esports",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 15,
+          "team": "Shopify Rebellion",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 16,
+          "team": "Team Falcons",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 17,
+          "team": "All Gamers Global",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 18,
+          "team": "PARIVISION",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 19,
+          "team": "KINOTROPE Club",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 20,
+          "team": "REJECT",
+          "detail": "$10,000"
+        }
+      ],
+      "mvp": {
+        "player": "Sikezz",
+        "team": "Team Liquid"
+      },
+      "note": "9 局赛点总决赛；Zer0 达成职业生涯第 100 场 ALGS 胜利里程碑。"
+    },
+    {
+      "id": "apex-legends-global-series-2026-split-1-playoffs",
+      "year": 2026,
+      "tier": "季后赛",
+      "title": "ALGS 2026 Split 1 Playoffs (EWC)",
+      "date": "2026-07-07 – 07-11",
+      "sortDate": "2026-07-07",
+      "location": "法国巴黎",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_1/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Unlimit",
+          "detail": "93 分 · $600,000",
+          "roster": [
+            "Peace",
+            "Yulariman",
+            "Xtsuvi"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Vision",
+          "detail": "87 分 · $300,000"
+        },
+        {
+          "rank": 3,
+          "team": "Sentinels",
+          "detail": "83 分 · $200,000"
+        },
+        {
+          "rank": 4,
+          "team": "ZEDI ESPORTS",
+          "detail": "76 分 · $150,000"
+        },
+        {
+          "rank": 5,
+          "team": "ZETA DIVISION",
+          "detail": "69 分 · $125,000"
+        },
+        {
+          "rank": 6,
+          "team": "All Gamers Global",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "Wolves Esports",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "Team Falcons",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "Team Liquid",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "RRQ",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "REJECT",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 12,
+          "team": "Alliance",
+          "detail": "$27,000"
+        },
+        {
+          "rank": 13,
+          "team": "Elite Esports Europe",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 14,
+          "team": "Team Nemesis",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 15,
+          "team": "Ninjas in Pyjamas",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 16,
+          "team": "S8UL Esports",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 17,
+          "team": "Geekay Esports",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 18,
+          "team": "For Fun Esports",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 19,
+          "team": "Gaimin Gladiators",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 20,
+          "team": "ENTER FORCE.36",
+          "detail": "$10,000"
+        }
+      ],
+      "mvp": {
+        "player": "Peace",
+        "team": "UNLIMIT"
+      },
+      "note": "与 Esports World Cup 联合举办，赛点制 20 队总决赛。"
+    },
+    {
+      "id": "apex-legends-global-series-2026-championship",
+      "year": 2026,
+      "tier": "冠军赛",
+      "title": "ALGS Year 5 Championship (2026)",
+      "date": "2026-01-15 – 01-18",
+      "sortDate": "2026-01-15",
+      "location": "日本札幌 (Daiwa House PREMIST DOME)",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Championship",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Oblivion",
+          "detail": "86 分 · $600,000",
+          "roster": [
+            "Monsoon",
+            "FunFPS",
+            "Blinkzr"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Falcons",
+          "detail": "75 分 · $300,000"
+        },
+        {
+          "rank": 3,
+          "team": "Enter Force.36",
+          "detail": "75 分 · $200,000"
+        },
+        {
+          "rank": 4,
+          "team": "Grow Gaming",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 5,
+          "team": "S8ul Esports",
+          "detail": "$120,000"
+        },
+        {
+          "rank": 6,
+          "team": "Crazy Thieves",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "TSM",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "Ninjas In Pyjamas",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "Fnatic",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "Unlimit",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "Supernova",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 12,
+          "team": "Gonext Esports",
+          "detail": "$28,000"
+        },
+        {
+          "rank": 13,
+          "team": "Hotdog Mafia",
+          "detail": "$26,000"
+        },
+        {
+          "rank": 14,
+          "team": "Alliance",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 15,
+          "team": "Gen.g Esports",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 16,
+          "team": "Legacy (mexican Team)",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 17,
+          "team": "Sbi E-sports",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 18,
+          "team": "Virtus.pro",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 19,
+          "team": "Shopify Rebellion",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 20,
+          "team": "Five Fears",
+          "detail": "$12,000"
+        }
+      ],
+      "mvp": {
+        "player": "Blinkzr",
+        "team": "Oblivion"
+      },
+      "note": "无赞助黑马 Oblivion 从 LCQ 一路突围，9 局赛点总决赛夺冠。"
+    },
+    {
+      "id": "apex-legends-global-series-2025-midseason-playoffs",
+      "year": 2025,
+      "tier": "季后赛",
+      "title": "ALGS 2025 Midseason Playoffs (EWC)",
+      "date": "2025-07-10 – 07-13",
+      "sortDate": "2025-07-10",
+      "location": "沙特利雅得 (Qiddiya Arena)",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Midseason_Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "VK Gaming",
+          "detail": "$600,000",
+          "roster": [
+            "Kasssa",
+            "QQ",
+            "LqDuD"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "ROC Esports",
+          "detail": "$300,000"
+        },
+        {
+          "rank": 3,
+          "team": "Ninjas in Pyjamas",
+          "detail": "$200,000"
+        },
+        {
+          "rank": 4,
+          "team": "Gen.G Esports",
+          "detail": "$150,000"
+        },
+        {
+          "rank": 5,
+          "team": "Wolves Esports",
+          "detail": "$125,000"
+        },
+        {
+          "rank": 6,
+          "team": "Team Falcons",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "100 Thieves",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "Team Nemesis",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "ENTER FORCE.36",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "Fnatic",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "Alliance",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 12,
+          "team": "Sentinels",
+          "detail": "$27,000"
+        },
+        {
+          "rank": 13,
+          "team": "Rival Esports",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 14,
+          "team": "TSM",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 15,
+          "team": "S8UL Esports",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 16,
+          "team": "Team Liquid",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 17,
+          "team": "Natus Vincere",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 18,
+          "team": "Virtus.pro",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 19,
+          "team": "FURIA",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 20,
+          "team": "KINOTROPE gaming",
+          "detail": "$10,000"
+        }
+      ],
+      "mvp": {
+        "player": "QQ",
+        "team": "VK Gaming"
+      },
+      "note": "中国战队 VK Gaming 夺得 EWC 2025 冠军，QQ 斩获赛事 MVP。"
+    },
+    {
+      "id": "apex-legends-global-series-2025-open",
+      "year": 2025,
+      "tier": "公开赛",
+      "title": "ALGS 2025 Open",
+      "date": "2025-05-01 – 05-04",
+      "sortDate": "2025-05-01",
+      "location": "美国新奥尔良",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Open",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Team Falcons",
+          "detail": "$300,000",
+          "roster": [
+            "Zer0",
+            "ImperialHal",
+            "Wxltzy"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Alliance",
+          "detail": "$150,000"
+        },
+        {
+          "rank": 3,
+          "team": "Al Qadsiah",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 4,
+          "team": "100 Thieves",
+          "detail": "$75,000"
+        },
+        {
+          "rank": 5,
+          "team": "Shopify Rebellion",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 6,
+          "team": "Twisted Minds",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 7,
+          "team": "Mpire Gaming",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 8,
+          "team": "envy",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "Green Stego",
+          "detail": "$25,000"
+        },
+        {
+          "rank": 10,
+          "team": "Furia",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 11,
+          "team": "Ghs Booom",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 12,
+          "team": "NRG",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 13,
+          "team": "9lies Esports",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 14,
+          "team": "S8ul Esports",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 15,
+          "team": "cat",
+          "detail": "$11,000"
+        },
+        {
+          "rank": 16,
+          "team": "babo",
+          "detail": "$10,000"
+        },
+        {
+          "rank": 17,
+          "team": "Vk Gaming",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 18,
+          "team": "Virtus.pro",
+          "detail": "$8,000"
+        },
+        {
+          "rank": 19,
+          "team": "Rival Esports",
+          "detail": "$7,000"
+        },
+        {
+          "rank": 20,
+          "team": "Twerkaholics",
+          "detail": "$6,000"
+        }
+      ],
+      "mvp": {
+        "player": "ImperialHal",
+        "team": "Team Falcons"
+      },
+      "note": "160 队大型公开线下赛，Team Falcons 从败者组一路突围夺冠。"
+    },
+    {
+      "id": "apex-legends-global-series-2025-championship",
+      "year": 2025,
+      "tier": "冠军赛",
+      "title": "ALGS Year 4 Championship (2025)",
+      "date": "2025-01-29 – 02-02",
+      "sortDate": "2025-01-29",
+      "location": "日本札幌 (Daiwa House PREMIST DOME)",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Championship",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "GoNext Esports",
+          "detail": "$600,000",
+          "roster": [
+            "Uxako",
+            "Hiarka",
+            "zhidan"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Alliance",
+          "detail": "$320,000"
+        },
+        {
+          "rank": 3,
+          "team": "Team Falcons",
+          "detail": "$210,000"
+        },
+        {
+          "rank": 4,
+          "team": "Shopify Rebellion",
+          "detail": "$170,000"
+        },
+        {
+          "rank": 5,
+          "team": "Virtus.pro",
+          "detail": "$130,000"
+        },
+        {
+          "rank": 6,
+          "team": "Complexity",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "Luminosity Gaming",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "FURIA Esports",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "VK Gaming",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "Fnatic",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "Aurora Gaming",
+          "detail": "$32,000"
+        },
+        {
+          "rank": 12,
+          "team": "Guild Esports",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 13,
+          "team": "TSM",
+          "detail": "$28,000"
+        },
+        {
+          "rank": 14,
+          "team": "Envy",
+          "detail": "$26,000"
+        },
+        {
+          "rank": 15,
+          "team": "ENTER FORCE.36",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 16,
+          "team": "EXO Clan",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 17,
+          "team": "Team Liquid",
+          "detail": "$21,000"
+        },
+        {
+          "rank": 18,
+          "team": "Noctem Esports",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 19,
+          "team": "Team Burger",
+          "detail": "$19,000"
+        },
+        {
+          "rank": 20,
+          "team": "Gaimin Gladiators",
+          "detail": "$18,000"
+        }
+      ],
+      "mvp": {
+        "player": "Effect",
+        "team": "Alliance"
+      },
+      "note": "EMEA 黑马 GoNext Esports 夺冠；亚军 Alliance 的 Effect 获赛事 MVP。"
+    },
+    {
+      "id": "apex-legends-global-series-2024-split-2-playoffs",
+      "year": 2024,
+      "tier": "季后赛",
+      "title": "ALGS 2024 Split 2 Playoffs",
+      "date": "2024-08-29 – 09-01",
+      "sortDate": "2024-08-29",
+      "location": "德国 · Mannheim",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Spacestation Gaming",
+          "detail": "$300,000",
+          "roster": [
+            "Phony",
+            "Xynew",
+            "Koyful"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Gaimin Gladiators",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 3,
+          "team": "Alliance",
+          "detail": "$105,000"
+        },
+        {
+          "rank": 4,
+          "team": "TSM",
+          "detail": "$85,000"
+        },
+        {
+          "rank": 5,
+          "team": "Guild Esports",
+          "detail": "$65,000"
+        },
+        {
+          "rank": 6,
+          "team": "Fnatic",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 7,
+          "team": "BLEED Esports",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 8,
+          "team": "VK Gaming",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "NRG",
+          "detail": "$25,000"
+        },
+        {
+          "rank": 10,
+          "team": "Not Moist",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 11,
+          "team": "Team Liquid",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 12,
+          "team": "Complexity Gaming",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 13,
+          "team": "DreamFire",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 14,
+          "team": "Noctem Esports",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 15,
+          "team": "EXO Clan",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 16,
+          "team": "Mkers",
+          "detail": "$11,000"
+        },
+        {
+          "rank": 17,
+          "team": "Cloud9",
+          "detail": "$10,500"
+        },
+        {
+          "rank": 18,
+          "team": "ENTER FORCE.36",
+          "detail": "$10,000"
+        },
+        {
+          "rank": 19,
+          "team": "FURIA Esports",
+          "detail": "$9,500"
+        },
+        {
+          "rank": 20,
+          "team": "Team Falcons",
+          "detail": "$9,000"
+        }
+      ],
+      "mvp": {
+        "player": "Koyful",
+        "team": "Spacestation Gaming"
+      }
+    },
+    {
+      "id": "esports-world-cup-2024",
+      "year": 2024,
+      "tier": "季后赛",
+      "title": "Esports World Cup 2024",
+      "date": "2024-08-01 – 08-04",
+      "sortDate": "2024-08-01",
+      "location": "沙特利雅得",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Esports_World_Cup/2024",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Alliance",
+          "detail": "$600,000",
+          "roster": [
+            "Hakis",
+            "Effect",
+            "unlucky"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Falcons",
+          "detail": "$375,000"
+        },
+        {
+          "rank": 3,
+          "team": "Luminosity Gaming",
+          "detail": "$200,000"
+        },
+        {
+          "rank": 4,
+          "team": "Gaimin Gladiators",
+          "detail": "$135,000"
+        },
+        {
+          "rank": 5,
+          "team": "dms",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 6,
+          "team": "Aurora Gaming",
+          "detail": "$85,000"
+        },
+        {
+          "rank": 7,
+          "team": "Team Liquid",
+          "detail": "$70,000"
+        },
+        {
+          "rank": 8,
+          "team": "Twisted Minds",
+          "detail": "$55,000"
+        },
+        {
+          "rank": 9,
+          "team": "Guild Esports",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 10,
+          "team": "EXO Clan",
+          "detail": "$30,500"
+        },
+        {
+          "rank": 11,
+          "team": "Elev8 X Bleed Esports",
+          "detail": "$26,500"
+        },
+        {
+          "rank": 12,
+          "team": "Mizuchi",
+          "detail": "$24,500"
+        },
+        {
+          "rank": 13,
+          "team": "Faze Clan",
+          "detail": "$22,500"
+        },
+        {
+          "rank": 14,
+          "team": "Dragons Esports",
+          "detail": "$20,500"
+        },
+        {
+          "rank": 15,
+          "team": "Lgd Gaming",
+          "detail": "$18,500"
+        },
+        {
+          "rank": 16,
+          "team": "E-xolos Lazer",
+          "detail": "$17,000"
+        },
+        {
+          "rank": 17,
+          "team": "Spacestation Gaming",
+          "detail": "$15,500"
+        },
+        {
+          "rank": 18,
+          "team": "Fnatic",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 19,
+          "team": "Ghs Professional",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 20,
+          "team": "Blacklist International",
+          "detail": "$12,000"
+        }
+      ],
+      "mvp": {
+        "player": "Hakis",
+        "team": "Alliance"
+      },
+      "note": "首届电竞世界杯 Apex 项目，Alliance 赛点夺冠，Hakis 获 MVP。"
+    },
+    {
+      "id": "apex-legends-global-series-2024-split-1-playoffs",
+      "year": 2024,
+      "tier": "季后赛",
+      "title": "ALGS 2024 Split 1 Playoffs",
+      "date": "2024-05-02 – 05-05",
+      "sortDate": "2024-05-02",
+      "location": "美国 · Los Angeles",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "REJECT WINNITY",
+          "detail": "$300,000",
+          "roster": [
+            "Obly",
+            "KaronPe",
+            "SangJoon"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "DarkZero Esports",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 3,
+          "team": "FNATIC",
+          "detail": "$105,000"
+        },
+        {
+          "rank": 4,
+          "team": "Not Moist",
+          "detail": "$85,000"
+        },
+        {
+          "rank": 5,
+          "team": "legends Gaming",
+          "detail": "$65,000"
+        },
+        {
+          "rank": 6,
+          "team": "Cloud9",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 7,
+          "team": "Aurora Gaming",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 8,
+          "team": "Disguised",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "Luminosity Gaming",
+          "detail": "$25,000"
+        },
+        {
+          "rank": 10,
+          "team": "omit",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 11,
+          "team": "Serenity",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 12,
+          "team": "Virtus.pro",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 13,
+          "team": "Spacestation Gaming",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 14,
+          "team": "Alliance",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 15,
+          "team": "o7",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 16,
+          "team": "Elev8 Gaming",
+          "detail": "$11,000"
+        },
+        {
+          "rank": 17,
+          "team": "TSM",
+          "detail": "$10,500"
+        },
+        {
+          "rank": 18,
+          "team": "2r1c",
+          "detail": "$10,000"
+        },
+        {
+          "rank": 19,
+          "team": "Team Liquid",
+          "detail": "$9,500"
+        },
+        {
+          "rank": 20,
+          "team": "Kinotrope Gaming",
+          "detail": "$9,000"
+        }
+      ],
+      "mvp": {
+        "player": "SangJoon",
+        "team": "REJECT"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-2023-championship",
+      "year": 2023,
+      "tier": "冠军赛",
+      "title": "ALGS 2023 Championship",
+      "date": "2023-09-06 – 09-10",
+      "sortDate": "2023-09-06",
+      "location": "英国 · Birmingham",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Championship",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "TSM",
+          "detail": "$600,000",
+          "roster": [
+            "ImperialHal",
+            "Reps",
+            "Verhulst"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Optic Gaming",
+          "detail": "$320,000"
+        },
+        {
+          "rank": 3,
+          "team": "Blvkhvnd",
+          "detail": "$210,000"
+        },
+        {
+          "rank": 4,
+          "team": "The Dojo",
+          "detail": "$170,000"
+        },
+        {
+          "rank": 5,
+          "team": "Lg Chivas",
+          "detail": "$130,000"
+        },
+        {
+          "rank": 6,
+          "team": "Faze Clan",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 7,
+          "team": "Dreamfire",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 8,
+          "team": "Pioneers",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "Realize",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 10,
+          "team": "Iron Blood Gaming",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 11,
+          "team": "Acend",
+          "detail": "$32,000"
+        },
+        {
+          "rank": 12,
+          "team": "Moist Esports",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 13,
+          "team": "Element 6",
+          "detail": "$28,000"
+        },
+        {
+          "rank": 14,
+          "team": "Saf Esports",
+          "detail": "$26,000"
+        },
+        {
+          "rank": 15,
+          "team": "NRG",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 16,
+          "team": "Oxygen Esports",
+          "detail": "$22,000"
+        },
+        {
+          "rank": 17,
+          "team": "Pulverex",
+          "detail": "$21,000"
+        },
+        {
+          "rank": 18,
+          "team": "Mdy White",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 19,
+          "team": "Alliance",
+          "detail": "$19,000"
+        },
+        {
+          "rank": 20,
+          "team": "Enter Force.36",
+          "detail": "$18,000"
+        }
+      ],
+      "mvp": {
+        "player": "ImperialHal",
+        "team": "TSM"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-2023-split-2-playoffs",
+      "year": 2023,
+      "tier": "季后赛",
+      "title": "ALGS 2023 Split 2 Playoffs",
+      "date": "2023-07-13 – 07-16",
+      "sortDate": "2023-07-13",
+      "location": "英国 · London",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "DarkZero Esports",
+          "detail": "$300,000",
+          "roster": [
+            "Zer0",
+            "Genburten",
+            "Xynew"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "TSM",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 3,
+          "team": "Oxygen Esports",
+          "detail": "$105,000"
+        },
+        {
+          "rank": 4,
+          "team": "XSET",
+          "detail": "$85,000"
+        },
+        {
+          "rank": 5,
+          "team": "FaZe Clan",
+          "detail": "$65,000"
+        },
+        {
+          "rank": 6,
+          "team": "Pioneers",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 7,
+          "team": "Moist Esports",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 8,
+          "team": "OpTic Gaming",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "Alliance",
+          "detail": "$25,000"
+        },
+        {
+          "rank": 10,
+          "team": "Fnatic",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 11,
+          "team": "NRG",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 12,
+          "team": "LG Chivas",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 13,
+          "team": "FC Destroy",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 14,
+          "team": "100 Thieves",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 15,
+          "team": "Ganbare Otousan",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 16,
+          "team": "PULVEREX",
+          "detail": "$11,000"
+        },
+        {
+          "rank": 17,
+          "team": "Fire Beavers",
+          "detail": "$10,500"
+        },
+        {
+          "rank": 18,
+          "team": "Riddle",
+          "detail": "$10,000"
+        },
+        {
+          "rank": 19,
+          "team": "BLVKHVND",
+          "detail": "$9,500"
+        },
+        {
+          "rank": 20,
+          "team": "Acend",
+          "detail": "$9,000"
+        }
+      ],
+      "mvp": {
+        "player": "Zer0",
+        "team": "DarkZero Esports"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-2023-split-1-playoffs",
+      "year": 2023,
+      "tier": "季后赛",
+      "title": "ALGS 2023 Split 1 Playoffs",
+      "date": "2023-02-02 – 02-05",
+      "sortDate": "2023-02-02",
+      "location": "英国 · London",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_1/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "TSM",
+          "detail": "$300,000",
+          "roster": [
+            "ImperialHal",
+            "Reps",
+            "Verhulst"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "NRG",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 3,
+          "team": "Acend",
+          "detail": "$105,000"
+        },
+        {
+          "rank": 4,
+          "team": "XSET",
+          "detail": "$85,000"
+        },
+        {
+          "rank": 5,
+          "team": "Alliance",
+          "detail": "$65,000"
+        },
+        {
+          "rank": 6,
+          "team": "Moist Esports",
+          "detail": "$50,000"
+        },
+        {
+          "rank": 7,
+          "team": "ONIC Esports",
+          "detail": "$40,000"
+        },
+        {
+          "rank": 8,
+          "team": "Fnatic",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "Element 6",
+          "detail": "$25,000"
+        },
+        {
+          "rank": 10,
+          "team": "Luminosity Gaming",
+          "detail": "$20,000"
+        },
+        {
+          "rank": 11,
+          "team": "Team Singularity",
+          "detail": "$16,000"
+        },
+        {
+          "rank": 12,
+          "team": "Ganbare Otousan",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 13,
+          "team": "DarkZero Esports",
+          "detail": "$14,000"
+        },
+        {
+          "rank": 14,
+          "team": "Fun123",
+          "detail": "$13,000"
+        },
+        {
+          "rank": 15,
+          "team": "Esports Arena",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 16,
+          "team": "Spacestation Gaming",
+          "detail": "$11,000"
+        },
+        {
+          "rank": 17,
+          "team": "The Guard",
+          "detail": "$10,500"
+        },
+        {
+          "rank": 18,
+          "team": "ENTER FORCE.36",
+          "detail": "$10,000"
+        },
+        {
+          "rank": 19,
+          "team": "EXO Clan",
+          "detail": "$9,500"
+        },
+        {
+          "rank": 20,
+          "team": "DreamFire",
+          "detail": "$9,000"
+        }
+      ],
+      "mvp": {
+        "player": "ImperialHal",
+        "team": "TSM"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-2022-championship",
+      "year": 2022,
+      "tier": "冠军赛",
+      "title": "ALGS 2022 Championship",
+      "date": "2022-07-07 – 07-10",
+      "sortDate": "2022-07-07",
+      "location": "美国 · Raleigh",
+      "prize": "$2,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2022/Championship",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "DarkZero Esports",
+          "detail": "$500,000",
+          "roster": [
+            "Zer0",
+            "Genburten",
+            "Sharky"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "FURIA Esports",
+          "detail": "$300,000"
+        },
+        {
+          "rank": 3,
+          "team": "100 Thieves",
+          "detail": "$200,000"
+        },
+        {
+          "rank": 4,
+          "team": "Fnatic",
+          "detail": "$160,000"
+        },
+        {
+          "rank": 5,
+          "team": "GMT Esports",
+          "detail": "$120,000"
+        },
+        {
+          "rank": 6,
+          "team": "Spacestation Gaming",
+          "detail": "$90,000"
+        },
+        {
+          "rank": 7,
+          "team": "TSM",
+          "detail": "$72,000"
+        },
+        {
+          "rank": 8,
+          "team": "Alliance",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 9,
+          "team": "NRG",
+          "detail": "$48,000"
+        },
+        {
+          "rank": 10,
+          "team": "esports team αD",
+          "detail": "$36,000"
+        },
+        {
+          "rank": 11,
+          "team": "SCARZ",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 12,
+          "team": "Team Liquid",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 13,
+          "team": "EXO Clan",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 14,
+          "team": "AYM Esports",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 15,
+          "team": "Cloud9",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 16,
+          "team": "Optic Gaming",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 17,
+          "team": "Team Burger",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 18,
+          "team": "ZETA DIVISION",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 19,
+          "team": "Invictus Gaming International",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 20,
+          "team": "Acend",
+          "detail": "$18,000"
+        }
+      ],
+      "mvp": {
+        "player": "HisWattson",
+        "team": "FURIA Esports"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-2022-split-2-playoffs",
+      "year": 2022,
+      "tier": "季后赛",
+      "title": "ALGS 2022 Split 2 Playoffs",
+      "date": "2022-04-29 – 05-01",
+      "sortDate": "2022-04-29",
+      "location": "瑞典 · Stockholm",
+      "prize": "$1,000,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2022/Split_2/Playoffs",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Reignite",
+          "detail": "$250,000",
+          "roster": [
+            "Zer0",
+            "Sharky",
+            "Jmw"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Liquid",
+          "detail": "$150,000"
+        },
+        {
+          "rank": 3,
+          "team": "Team UNITE",
+          "detail": "$100,000"
+        },
+        {
+          "rank": 4,
+          "team": "OpTic Gaming",
+          "detail": "$80,000"
+        },
+        {
+          "rank": 5,
+          "team": "Luminosity Gaming",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 6,
+          "team": "TSM",
+          "detail": "$45,000"
+        },
+        {
+          "rank": 7,
+          "team": "NRG",
+          "detail": "$36,000"
+        },
+        {
+          "rank": 8,
+          "team": "Team Empire",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 9,
+          "team": "GameWith",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 10,
+          "team": "Cloud9",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 11,
+          "team": "100 Thieves",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 12,
+          "team": "GMT Esports",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 13,
+          "team": "αDRaccoon",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 14,
+          "team": "Elevate",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 15,
+          "team": "Team Burger",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 16,
+          "team": "Alliance",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 17,
+          "team": "Sutoraiku",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 18,
+          "team": "Spacestation Gaming",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 19,
+          "team": "FOR7",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 20,
+          "team": "V3 VEGA",
+          "detail": "$9,000"
+        }
+      ],
+      "mvp": {
+        "player": "Zer0",
+        "team": "Reignite"
+      }
+    },
+    {
+      "id": "apex-legends-global-series-championship-north-america-2021",
+      "year": 2021,
+      "tier": "线上总决赛",
+      "title": "ALGS Championship 2021 - North America",
+      "date": "2021-06-02 – 06-13",
+      "sortDate": "2021-06-02",
+      "location": "North America",
+      "prize": "$26,790,015,805,900,267,400",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/North_America/2021",
+      "standings": [
+        {
+          "rank": 21,
+          "team": "AMV",
+          "detail": "$0"
+        },
+        {
+          "rank": 22,
+          "team": "Complexity Gaming",
+          "detail": "$0"
+        },
+        {
+          "rank": 23,
+          "team": "Kanaka's Pets",
+          "detail": "$0"
+        },
+        {
+          "rank": 24,
+          "team": "XSET",
+          "detail": "$0"
+        },
+        {
+          "rank": 25,
+          "team": "TSS",
+          "detail": "$0"
+        },
+        {
+          "rank": 26,
+          "team": "2 Brains 1 Controller",
+          "detail": "$0"
+        },
+        {
+          "rank": 27,
+          "team": "Lonely Fans",
+          "detail": "$0"
+        },
+        {
+          "rank": 28,
+          "team": "ESA Green",
+          "detail": "$0"
+        },
+        {
+          "rank": 29,
+          "team": "Ranked Is Harder",
+          "detail": "$0"
+        },
+        {
+          "rank": 30,
+          "team": "Smile",
+          "detail": "$0"
+        },
+        {
+          "rank": 31,
+          "team": "eRa Eternity",
+          "detail": "$0"
+        },
+        {
+          "rank": 32,
+          "team": "We Want LAN",
+          "detail": "$0"
+        },
+        {
+          "rank": 33,
+          "team": "Content",
+          "detail": "$0"
+        },
+        {
+          "rank": 34,
+          "team": "Dudes Night Out",
+          "detail": "$0"
+        },
+        {
+          "rank": 35,
+          "team": "Lazarus",
+          "detail": "$0"
+        },
+        {
+          "rank": 36,
+          "team": "KSB",
+          "detail": "$0"
+        },
+        {
+          "rank": 37,
+          "team": "Team xD",
+          "detail": "$0"
+        },
+        {
+          "rank": 38,
+          "team": "Absolute Monarchy",
+          "detail": "$0"
+        },
+        {
+          "rank": 39,
+          "team": "Flash Point",
+          "detail": "$0"
+        },
+        {
+          "rank": 40,
+          "team": "Pubstars",
+          "detail": "$0"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-championship-emea-2021",
+      "year": 2021,
+      "tier": "线上总决赛",
+      "title": "ALGS Championship 2021 - EMEA",
+      "date": "2021-06-01 – 06-12",
+      "sortDate": "2021-06-01",
+      "location": "Europe",
+      "prize": "$26,790,015,805,900,267,400",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/EMEA/2021",
+      "standings": [
+        {
+          "rank": 21,
+          "team": "Succubus",
+          "detail": "$0"
+        },
+        {
+          "rank": 22,
+          "team": "Kungarna",
+          "detail": "$0"
+        },
+        {
+          "rank": 23,
+          "team": "789",
+          "detail": "$0"
+        },
+        {
+          "rank": 24,
+          "team": "Myztro Gaming",
+          "detail": "$0"
+        },
+        {
+          "rank": 25,
+          "team": "Majorpushers",
+          "detail": "$0"
+        },
+        {
+          "rank": 26,
+          "team": "k1ck",
+          "detail": "$0"
+        },
+        {
+          "rank": 27,
+          "team": "ncd",
+          "detail": "$0"
+        },
+        {
+          "rank": 28,
+          "team": "Game Of Drones",
+          "detail": "$0"
+        },
+        {
+          "rank": 29,
+          "team": "Disco Boys",
+          "detail": "$0"
+        },
+        {
+          "rank": 30,
+          "team": "Dead Inside",
+          "detail": "$0"
+        },
+        {
+          "rank": 31,
+          "team": "Morning Stars",
+          "detail": "$0"
+        },
+        {
+          "rank": 32,
+          "team": "atk",
+          "detail": "$0"
+        },
+        {
+          "rank": 33,
+          "team": "Team Legion",
+          "detail": "$0"
+        },
+        {
+          "rank": 34,
+          "team": "Welikethatmate",
+          "detail": "$0"
+        },
+        {
+          "rank": 35,
+          "team": "1907",
+          "detail": "$0"
+        },
+        {
+          "rank": 36,
+          "team": "Flying Camels",
+          "detail": "$0"
+        },
+        {
+          "rank": 37,
+          "team": "Shexwillandy",
+          "detail": "$0"
+        },
+        {
+          "rank": 38,
+          "team": "Dnmk Esports",
+          "detail": "$0"
+        },
+        {
+          "rank": 39,
+          "team": "Team Hldc",
+          "detail": "$0"
+        },
+        {
+          "rank": 40,
+          "team": "Insiders",
+          "detail": "$0"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-championship-apac-north-2021",
+      "year": 2021,
+      "tier": "线上总决赛",
+      "title": "ALGS Championship 2021 - APAC North",
+      "date": "2021-05-22 – 06-06",
+      "sortDate": "2021-05-22",
+      "location": "日本",
+      "prize": "$1,764,001,580,590,018,350",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/APAC_North/2021",
+      "standings": [
+        {
+          "rank": 21,
+          "team": "GTS Black",
+          "detail": "$0"
+        },
+        {
+          "rank": 22,
+          "team": "Wararabe Choja",
+          "detail": "$0"
+        },
+        {
+          "rank": 23,
+          "team": "Aile9 Clan",
+          "detail": "$0"
+        },
+        {
+          "rank": 24,
+          "team": "Lag Gaming",
+          "detail": "$0"
+        },
+        {
+          "rank": 25,
+          "team": "C-VA KAGOSHIMA",
+          "detail": "$0"
+        },
+        {
+          "rank": 26,
+          "team": "GTS Art",
+          "detail": "$0"
+        },
+        {
+          "rank": 27,
+          "team": "USG Cruller",
+          "detail": "$0"
+        },
+        {
+          "rank": 28,
+          "team": "USG IXiA",
+          "detail": "$0"
+        },
+        {
+          "rank": 29,
+          "team": "OneSelf",
+          "detail": "$0"
+        },
+        {
+          "rank": 30,
+          "team": "Connect Gaming",
+          "detail": "$0"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-championship-apac-south-2021",
+      "year": 2021,
+      "tier": "线上总决赛",
+      "title": "ALGS Championship 2021 - APAC South",
+      "date": "2021-05-22 – 06-05",
+      "sortDate": "2021-05-22",
+      "location": "Southeast Asia",
+      "prize": "$1,764,001,580,590,018,350",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/APAC_South/2021",
+      "standings": [
+        {
+          "rank": 21,
+          "team": "Sweet Assist",
+          "detail": "$0"
+        },
+        {
+          "rank": 22,
+          "team": "Kindergarten",
+          "detail": "$0"
+        },
+        {
+          "rank": 23,
+          "team": "Perihelion",
+          "detail": "$0"
+        },
+        {
+          "rank": 24,
+          "team": "Perangai Gaming 2",
+          "detail": "$0"
+        },
+        {
+          "rank": 25,
+          "team": "Roti Sai Mai",
+          "detail": "$0"
+        },
+        {
+          "rank": 26,
+          "team": "Dynasty esports club",
+          "detail": "$0"
+        },
+        {
+          "rank": 27,
+          "team": "LNS",
+          "detail": "$0"
+        },
+        {
+          "rank": 28,
+          "team": "StrawVanChoc",
+          "detail": "$0"
+        },
+        {
+          "rank": 29,
+          "team": "LCQ Only",
+          "detail": "$0"
+        },
+        {
+          "rank": 30,
+          "team": "BIOS ESPORTS",
+          "detail": "$0"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-championship-south-america-2021",
+      "year": 2021,
+      "tier": "线上总决赛",
+      "title": "ALGS Championship 2021 - South America",
+      "date": "2021-05-22 – 06-05",
+      "sortDate": "2021-05-22",
+      "location": "South America",
+      "prize": "$17,640,015,805,900,102,660",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/South_America/2021",
+      "standings": [
+        {
+          "rank": 21,
+          "team": "Leavenowitness 2",
+          "detail": "$0"
+        },
+        {
+          "rank": 22,
+          "team": "Fenix Ii",
+          "detail": "$0"
+        },
+        {
+          "rank": 23,
+          "team": "Lotús Branca",
+          "detail": "$0"
+        },
+        {
+          "rank": 24,
+          "team": "Insomnia",
+          "detail": "$0"
+        },
+        {
+          "rank": 25,
+          "team": "Noorg Sa",
+          "detail": "$0"
+        },
+        {
+          "rank": 26,
+          "team": "Always Up Team",
+          "detail": "$0"
+        },
+        {
+          "rank": 27,
+          "team": "Without Name",
+          "detail": "$0"
+        },
+        {
+          "rank": 28,
+          "team": "Keep Moving Forward",
+          "detail": "$0"
+        },
+        {
+          "rank": 29,
+          "team": "Balaligth",
+          "detail": "$0"
+        },
+        {
+          "rank": 30,
+          "team": "Tempest E-sports",
+          "detail": "$0"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-summer-circuit-playoffs-apac-south",
+      "year": 2020,
+      "tier": "线上季后赛",
+      "title": "ALGS Summer Circuit Playoffs - APAC South",
+      "date": "2020-09-13",
+      "sortDate": "2020-09-13",
+      "location": "Southeast Asia",
+      "prize": "$54,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Summer_Circuit_Playoffs/APAC_South",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Lynx Th",
+          "detail": "$15,000",
+          "roster": [
+            "SaiyajinGOD",
+            "G0PGAP",
+            "Lalab4ng"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Dreamfire",
+          "detail": "$10,200"
+        },
+        {
+          "rank": 3,
+          "team": "Mith Team 2",
+          "detail": "$6,750"
+        },
+        {
+          "rank": 4,
+          "team": "Invictus Gaming",
+          "detail": "$4,725"
+        },
+        {
+          "rank": 5,
+          "team": "EXO Clan",
+          "detail": "$3,480"
+        },
+        {
+          "rank": 6,
+          "team": "Mith Team 1",
+          "detail": "$2,700"
+        },
+        {
+          "rank": 7,
+          "team": "Thonburi Esport",
+          "detail": "$2,025"
+        },
+        {
+          "rank": 8,
+          "team": "Xavier Esports",
+          "detail": "$1,350"
+        },
+        {
+          "rank": 9,
+          "team": "Athaim",
+          "detail": "$1,110"
+        },
+        {
+          "rank": 10,
+          "team": "Jester",
+          "detail": "$960"
+        },
+        {
+          "rank": 11,
+          "team": "Morph Team",
+          "detail": "$840"
+        },
+        {
+          "rank": 12,
+          "team": "Redsea Perangai Gaming",
+          "detail": "$780"
+        },
+        {
+          "rank": 13,
+          "team": "Armory Gaming",
+          "detail": "$720"
+        },
+        {
+          "rank": 14,
+          "team": "Hektiik",
+          "detail": "$660"
+        },
+        {
+          "rank": 15,
+          "team": "Wolfpack Alpha",
+          "detail": "$600"
+        },
+        {
+          "rank": 16,
+          "team": "Wolfpack Arctic",
+          "detail": "$540"
+        },
+        {
+          "rank": 17,
+          "team": "Wtfrangers",
+          "detail": "$480"
+        },
+        {
+          "rank": 18,
+          "team": "Griefing Apes",
+          "detail": "$420"
+        },
+        {
+          "rank": 19,
+          "team": "1nl",
+          "detail": "$360"
+        },
+        {
+          "rank": 20,
+          "team": "Af Hexa",
+          "detail": "$300"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-summer-circuit-playoffs-emea",
+      "year": 2020,
+      "tier": "线上季后赛",
+      "title": "ALGS Summer Circuit Playoffs - EMEA",
+      "date": "2020-09-13",
+      "sortDate": "2020-09-13",
+      "location": "Europe",
+      "prize": "$140,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Summer_Circuit_Playoffs/EMEA",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Gnaskestrafedel",
+          "detail": "$36,000",
+          "roster": [
+            "SirDel",
+            "Gnaske",
+            "Max-Strafe"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "North",
+          "detail": "$25,250"
+        },
+        {
+          "rank": 3,
+          "team": "k1ck",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 4,
+          "team": "Nessy",
+          "detail": "$12,600"
+        },
+        {
+          "rank": 5,
+          "team": "Third Impact",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 6,
+          "team": "Luminosity Gaming",
+          "detail": "$7,200"
+        },
+        {
+          "rank": 7,
+          "team": "Gambit Esports",
+          "detail": "$5,400"
+        },
+        {
+          "rank": 8,
+          "team": "Alliance",
+          "detail": "$3,600"
+        },
+        {
+          "rank": 9,
+          "team": "Majorpushers",
+          "detail": "$3,150"
+        },
+        {
+          "rank": 10,
+          "team": "Flavorofthemonth",
+          "detail": "$2,700"
+        },
+        {
+          "rank": 11,
+          "team": "Lazarus",
+          "detail": "$2,520"
+        },
+        {
+          "rank": 12,
+          "team": "Les Cités De France",
+          "detail": "$2,340"
+        },
+        {
+          "rank": 13,
+          "team": "Varazze",
+          "detail": "$2,160"
+        },
+        {
+          "rank": 14,
+          "team": "Outsiders",
+          "detail": "$1,980"
+        },
+        {
+          "rank": 15,
+          "team": "Ad Hoc Gaming",
+          "detail": "$1,800"
+        },
+        {
+          "rank": 16,
+          "team": "Exorcism",
+          "detail": "$1,620"
+        },
+        {
+          "rank": 17,
+          "team": "1907 Fenerbahçe Esports",
+          "detail": "$1,440"
+        },
+        {
+          "rank": 18,
+          "team": "25 Esports",
+          "detail": "$1,260"
+        },
+        {
+          "rank": 19,
+          "team": "Gamersorigin",
+          "detail": "$1,080"
+        },
+        {
+          "rank": 20,
+          "team": "Lava City Boys",
+          "detail": "$900"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-summer-circuit-playoffs-apac-north",
+      "year": 2020,
+      "tier": "线上季后赛",
+      "title": "ALGS Summer Circuit Playoffs - APAC North",
+      "date": "2020-09-12",
+      "sortDate": "2020-09-12",
+      "location": "日本",
+      "prize": "$54,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Summer_Circuit_Playoffs/APAC_North",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "BlackBird Ventus",
+          "detail": "$15,000",
+          "roster": [
+            "uruca",
+            "DizzyMizLizy",
+            "sano"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "t1",
+          "detail": "$10,200"
+        },
+        {
+          "rank": 3,
+          "team": "Op.gg Sports",
+          "detail": "$6,750"
+        },
+        {
+          "rank": 4,
+          "team": "Jupiter Vega",
+          "detail": "$4,725"
+        },
+        {
+          "rank": 5,
+          "team": "Sunsister God",
+          "detail": "$3,480"
+        },
+        {
+          "rank": 6,
+          "team": "Crazy Raccoon",
+          "detail": "$2,700"
+        },
+        {
+          "rank": 7,
+          "team": "Way Myriad",
+          "detail": "$2,025"
+        },
+        {
+          "rank": 8,
+          "team": "Musclekingdom",
+          "detail": "$1,350"
+        },
+        {
+          "rank": 9,
+          "team": "Jupiter Xena",
+          "detail": "$1,110"
+        },
+        {
+          "rank": 10,
+          "team": "Hybrid Eclipse Arise",
+          "detail": "$960"
+        },
+        {
+          "rank": 11,
+          "team": "Gts Temporary",
+          "detail": "$840"
+        },
+        {
+          "rank": 12,
+          "team": "Connect Gaming",
+          "detail": "$780"
+        },
+        {
+          "rank": 13,
+          "team": "REJECT",
+          "detail": "$720"
+        },
+        {
+          "rank": 14,
+          "team": "Lft (shoh's Team)",
+          "detail": "$660"
+        },
+        {
+          "rank": 15,
+          "team": "Luster7",
+          "detail": "$600"
+        },
+        {
+          "rank": 16,
+          "team": "Zero Doragon",
+          "detail": "$540"
+        },
+        {
+          "rank": 17,
+          "team": "Scarz Black",
+          "detail": "$480"
+        },
+        {
+          "rank": 18,
+          "team": "Crest Gaming",
+          "detail": "$420"
+        },
+        {
+          "rank": 19,
+          "team": "Scarz White",
+          "detail": "$360"
+        },
+        {
+          "rank": 20,
+          "team": "Crazycatscosmo Ixia",
+          "detail": "$300"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-global-series-summer-circuit-playoffs-americas",
+      "year": 2020,
+      "tier": "线上季后赛",
+      "title": "ALGS Summer Circuit Playoffs - Americas",
+      "date": "2020-09-12",
+      "sortDate": "2020-09-12",
+      "location": "North America",
+      "prize": "$140,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Summer_Circuit_Playoffs/Americas",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "Counter Logic Gaming",
+          "detail": "$36,000",
+          "roster": [
+            "ImMadness",
+            "PowPow",
+            "Vaxlon"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Complexity Gaming",
+          "detail": "$25,250"
+        },
+        {
+          "rank": 3,
+          "team": "Flying Drone",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 4,
+          "team": "NRG",
+          "detail": "$12,600"
+        },
+        {
+          "rank": 5,
+          "team": "Aimassist",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 6,
+          "team": "TSM",
+          "detail": "$7,200"
+        },
+        {
+          "rank": 7,
+          "team": "Sentinels",
+          "detail": "$5,400"
+        },
+        {
+          "rank": 8,
+          "team": "303 Esports",
+          "detail": "$3,600"
+        },
+        {
+          "rank": 9,
+          "team": "Team Liquid",
+          "detail": "$3,150"
+        },
+        {
+          "rank": 10,
+          "team": "Rogue",
+          "detail": "$2,700"
+        },
+        {
+          "rank": 11,
+          "team": "hrn",
+          "detail": "$2,520"
+        },
+        {
+          "rank": 12,
+          "team": "Da Squaaad",
+          "detail": "$2,340"
+        },
+        {
+          "rank": 13,
+          "team": "Team Superior",
+          "detail": "$2,160"
+        },
+        {
+          "rank": 14,
+          "team": "Cptl Esports",
+          "detail": "$1,980"
+        },
+        {
+          "rank": 15,
+          "team": "Brazucas",
+          "detail": "$1,800"
+        },
+        {
+          "rank": 16,
+          "team": "Sola Fide",
+          "detail": "$1,620"
+        },
+        {
+          "rank": 17,
+          "team": "Smile",
+          "detail": "$1,440"
+        },
+        {
+          "rank": 18,
+          "team": "Millions Gaming",
+          "detail": "$1,260"
+        },
+        {
+          "rank": 19,
+          "team": "Yeet Squad",
+          "detail": "$1,080"
+        },
+        {
+          "rank": 20,
+          "team": "Godsent",
+          "detail": "$900"
+        }
+      ]
+    },
+    {
+      "id": "apex-legends-invitational-preseason",
+      "year": 2019,
+      "tier": "邀请赛",
+      "title": "Apex Legends Preseason Invitational",
+      "date": "2019-09-13 – 09-15",
+      "sortDate": "2019-09-13",
+      "location": "波兰克拉科夫",
+      "prize": "$500,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Invitational/Preseason",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "TSM",
+          "detail": "$105,000",
+          "roster": [
+            "Albralelie",
+            "Reps",
+            "ImperialHal"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Natus Vincere",
+          "detail": "$75,000"
+        },
+        {
+          "rank": 3,
+          "team": "Wyvern",
+          "detail": "$60,000"
+        },
+        {
+          "rank": 4,
+          "team": "Gamersorigin",
+          "detail": "$48,000"
+        },
+        {
+          "rank": 5,
+          "team": "789",
+          "detail": "$39,000"
+        },
+        {
+          "rank": 6,
+          "team": "Sentinels",
+          "detail": "$30,000"
+        },
+        {
+          "rank": 7,
+          "team": "G2 Esports",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 8,
+          "team": "Penta",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 9,
+          "team": "mvp",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 10,
+          "team": "Rogue",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 11,
+          "team": "Gambit Esports",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 12,
+          "team": "NRG",
+          "detail": "$8,400"
+        },
+        {
+          "rank": 13,
+          "team": "Third Impact",
+          "detail": "$7,800"
+        },
+        {
+          "rank": 14,
+          "team": "Virtus.pro",
+          "detail": "$7,200"
+        },
+        {
+          "rank": 15,
+          "team": "soar",
+          "detail": "$6,600"
+        },
+        {
+          "rank": 16,
+          "team": "Counter Logic Gaming",
+          "detail": "$6,000"
+        },
+        {
+          "rank": 17,
+          "team": "Flyquest",
+          "detail": "$5,700"
+        },
+        {
+          "rank": 18,
+          "team": "k1ck",
+          "detail": "$5,400"
+        },
+        {
+          "rank": 19,
+          "team": "Succubus",
+          "detail": "$5,100"
+        },
+        {
+          "rank": 20,
+          "team": "Misfits",
+          "detail": "$4,800"
+        }
+      ],
+      "note": "Apex 历史上首届官方大型国际线下邀请赛，TSM 11 局赛点夺冠。"
+    },
+    {
+      "id": "exp-invitational-apex-legends-at-x-games-minneapolis",
+      "year": 2019,
+      "tier": "邀请赛",
+      "title": "EXP Invitational – Apex Legends at X Games Minneapolis",
+      "date": "2019-08-02 – 08-03",
+      "sortDate": "2019-08-02",
+      "location": "美国 · Minneapolis",
+      "prize": "$150,000",
+      "status": "completed",
+      "url": "https://liquipedia.net/apexlegends/EXP/Invitational/Apex_Legends_at_X_Games_Minneapolis",
+      "standings": [
+        {
+          "rank": 1,
+          "team": "TSM",
+          "detail": "$30,000",
+          "roster": [
+            "Albralelie",
+            "Reps",
+            "ImperialHal"
+          ]
+        },
+        {
+          "rank": 2,
+          "team": "Team Reciprocity",
+          "detail": "$24,000"
+        },
+        {
+          "rank": 3,
+          "team": "Sentinels",
+          "detail": "$21,000"
+        },
+        {
+          "rank": 4,
+          "team": "Fnatic Na",
+          "detail": "$18,000"
+        },
+        {
+          "rank": 5,
+          "team": "Tempo Storm",
+          "detail": "$15,000"
+        },
+        {
+          "rank": 6,
+          "team": "Misfits",
+          "detail": "$12,000"
+        },
+        {
+          "rank": 7,
+          "team": "Rogue",
+          "detail": "$9,000"
+        },
+        {
+          "rank": 8,
+          "team": "t1",
+          "detail": "$7,500"
+        },
+        {
+          "rank": 9,
+          "team": "Liquid",
+          "detail": "$6,000"
+        },
+        {
+          "rank": 10,
+          "team": "Lazarus Eu",
+          "detail": "$4,500"
+        },
+        {
+          "rank": 11,
+          "team": "Alliance",
+          "detail": "$0"
+        },
+        {
+          "rank": 12,
+          "team": "Nagano1998",
+          "detail": "$0"
+        },
+        {
+          "rank": 13,
+          "team": "NRG",
+          "detail": "$0"
+        },
+        {
+          "rank": 14,
+          "team": "Luminosity",
+          "detail": "$0"
+        },
+        {
+          "rank": 15,
+          "team": "Cloud9",
+          "detail": "$0"
+        },
+        {
+          "rank": 16,
+          "team": "Athletico",
+          "detail": "$0"
+        },
+        {
+          "rank": 17,
+          "team": "clg",
+          "detail": "$0"
+        },
+        {
+          "rank": 18,
+          "team": "Complexity Gaming",
+          "detail": "$0"
+        },
+        {
+          "rank": 19,
+          "team": "geng",
+          "detail": "$0"
+        },
+        {
+          "rank": 20,
+          "team": "ssg",
+          "detail": "$0"
+        }
+      ]
+    }
+  ]
+}

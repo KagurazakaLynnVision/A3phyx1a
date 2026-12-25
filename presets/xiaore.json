@@ -1,0 +1,34 @@
+{
+  "version": "2026-03-27",
+  "source": {
+    "author": "小惹 · Return",
+    "uid": "339113283",
+    "opusId": "1184470423158390803",
+    "url": "https://www.bilibili.com/opus/1184470423158390803",
+    "publishedDate": "2026-03-27",
+    "checkedAt": "2026-12-25T15:48:10+08:00"
+  },
+  "mouse": "Finalmouse Ulx Aceu",
+  "keyboard": "wooting60he",
+  "headset": "水月雨 Blessing3/无线阿尔法",
+  "monitor": "XL2566X",
+  "mousepad": "kirisame雾雨/WALLHACK",
+  "sleeve": "WALLHACK/kirisame雾雨",
+  "skates": "kirisame雾雨",
+  "sensitivity": {
+    "dpi": 800,
+    "ingame": 2.8,
+    "edpi": 2240
+  },
+  "adsRaw": "1.0 2x1.2 1.2 1.3 1.3 1.4 1.4",
+  "ads": "1x 1.0 / 2x 1.2 / 3x 1.2 / 4x 1.3 / 6x 1.3 / 8x 1.4 / 10x 1.4",
+  "resolution": {
+    "width": 1920,
+    "height": 1440,
+    "aspect": "4:3",
+    "label": "1920×1440 (4:3)"
+  },
+  "fov": 120,
+  "brightness": 70,
+  "playlist": "RETURN0422"
+}

@@ -1,5 +1,21 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
 import { copyTextSafe } from '../lib/clipboard';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  horizontalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { MatchDatePickerPopover } from '../components/ui/MatchDatePickerPopover';
 
 function LegendThumb({ src, label, sizeClass }: { src?: string | null; label: string; sizeClass: string }) {
   const [failed, setFailed] = useState(false);
@@ -33,6 +49,7 @@ import MatchActivityHeatmap, { parseMatchDateKey } from '../components/MatchActi
 import { lazy, Suspense } from 'react';
 import {
   Camera,
+  GripVertical,
   Search,
   UserPlus,
   Trash2,
@@ -75,6 +92,53 @@ import { SlidingNumber } from '../components/ui/SlidingNumber';
 
 const RankingChart = lazy(() => import('../components/RankingChart'));
 
+function SortableSavedChip({
+  sp,
+  onPick,
+  onRemove,
+}: {
+  sp: SavedPlayer;
+  onPick: (sp: SavedPlayer) => void;
+  onRemove: (uid: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: sp.uid });
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.65 : 1,
+        backgroundColor: 'var(--bg-card-subtle)',
+        borderColor: isDragging ? 'var(--accent)' : 'var(--border-subtle)',
+        color: 'var(--text-secondary)',
+      }}
+      className="inline-flex items-center gap-1 rounded-full border py-1 pl-2 pr-2.5 text-[11px]"
+    >
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label={`拖拽调整 ${sp.name} 排序`}
+        className="cursor-grab touch-none opacity-45 hover:opacity-90 active:cursor-grabbing"
+      >
+        <GripVertical className="h-3 w-3" />
+      </button>
+      <button type="button" onClick={() => onPick(sp)} className="cursor-pointer font-medium hover:underline">
+        {sp.name} {sp.label ? `(${sp.label})` : ''}
+      </button>
+      <button
+        type="button"
+        onClick={() => onRemove(sp.uid)}
+        className="cursor-pointer opacity-50 hover:opacity-100"
+        title="移除"
+      >
+        <Trash2 className="h-3 w-3" />
+      </button>
+    </div>
+  );
+}
+
 interface StatsTrackerPageProps {
   settings: AppSettings;
   onSaveSettings?: (next: AppSettings) => void;
@@ -92,6 +156,19 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [savedPlayers, setSavedPlayers] = useState<SavedPlayer[]>(() => loadSavedPlayers());
+  const dndSensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const handleSavedDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setSavedPlayers((prev) => {
+      const oldIdx = prev.findIndex((p) => p.uid === active.id);
+      const newIdx = prev.findIndex((p) => p.uid === over.id);
+      if (oldIdx < 0 || newIdx < 0) return prev;
+      const next = arrayMove(prev, oldIdx, newIdx);
+      saveSavedPlayers(next);
+      return next;
+    });
+  };
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [history, setHistory] = useState<MatchRecord[]>([]);
   const [gameStatus, setGameStatus] = useState<{ running: boolean; exeName: string | null }>({ running: false, exeName: null });
@@ -611,37 +688,26 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
           </button>
         </div>
 
-        {/* Saved chips */}
+        {/* Saved chips (draggable via dnd-kit) */}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>已绑定账号：</span>
-          {savedPlayers.map((sp) => (
-            <div
-              key={sp.uid}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px]"
-              style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  const target = /^\d{6,}$/.test(sp.uid) ? sp.uid : sp.name;
-                  setQuery(target);
-                  setPlatform(sp.platform);
-                  handleSearch(target, sp.platform);
-                }}
-                className="cursor-pointer font-medium hover:underline"
-              >
-                {sp.name} {sp.label ? `(${sp.label})` : ''}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRemoveSaved(sp.uid)}
-                className="cursor-pointer opacity-50 hover:opacity-100"
-                title="移除"
-              >
-                <Trash2 className="h-3 w-3" />
-              </button>
-            </div>
-          ))}
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>已绑定账号（可拖拽排序）：</span>
+          <DndContext sensors={dndSensors} collisionDetection={closestCenter} onDragEnd={handleSavedDragEnd}>
+            <SortableContext items={savedPlayers.map((p) => p.uid)} strategy={horizontalListSortingStrategy}>
+              {savedPlayers.map((sp) => (
+                <SortableSavedChip
+                  key={sp.uid}
+                  sp={sp}
+                  onPick={(item) => {
+                    const target = /^\d{6,}$/.test(item.uid) ? item.uid : item.name;
+                    setQuery(target);
+                    setPlatform(item.platform);
+                    handleSearch(target, item.platform);
+                  }}
+                  onRemove={handleRemoveSaved}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
         </div>
       </div>
 
@@ -1065,6 +1131,9 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
         history={history}
         store={squadStore}
         onChangeStore={updateSquadStore}
+        accountKey={accountKey}
+        currentSeason={player?.rankedSeason ?? null}
+        seasonRecords={seasonRecords}
       />
 
       {viewer && (
@@ -1092,13 +1161,18 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
         <div className="border-b px-5 py-3 text-xs font-semibold" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
           <div className="flex flex-wrap items-center gap-3">
             战绩大调查 · 最近对局记录
+            <MatchDatePickerPopover
+              history={history}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+            />
             {selectedDate ? (
               <>
                 <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1 text-[var(--accent-text)]">
-                  已筛选 {selectedDate}（共 {rows.length} 场）
+                  共 {rows.length} 场
                 </span>
-                <button type="button" className="text-[var(--accent-text)] hover:underline" onClick={() => setSelectedDate(null)}>
-                  清除日期筛选
+                <button type="button" className="cursor-pointer text-[var(--accent-text)] hover:underline" onClick={() => setSelectedDate(null)}>
+                  清除筛选
                 </button>
               </>
             ) : history.length > 10 && (

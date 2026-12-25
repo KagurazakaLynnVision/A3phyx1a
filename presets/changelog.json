@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.1.11",
+    "label": "0.1.11-beta",
+    "date": "2026-12-25",
+    "title": "NVAPI 数字振动、统一选手主页与几冠几 MVP、ALGS 官方数据与全站动效精修",
+    "items": [
+      "新增 **NVIDIA NVAPI 数字振动 (DVC)** 零注入调节链路与退出自动还原；重校 S21→S15 **老版本残月** 分色调 1D LUT 并新增原版实拍对比",
+      "彻底统一选手精编档案与 Liquipedia 百科主页，修复 QQ / JR / Hinson / Eastyy / BJJS_012 / Return 等 8 位选手重复拆分问题；自动汇总 2019–2027 全赛事 **几冠 / 几 MVP** 并补齐 Liquipedia 真实总奖金",
+      "接入 **algs.ea.com** 官方转会/更名（555 条更名、600 条近期阵容变动）与赛事武器/传奇击杀榜、**ALS 竞技 Meta**（选取率/吃鸡率/天赋选择率/命中率/倒地占比）；升级 PRO / CC（挑战者赛）/ 主播三分类核验",
+      "接入 **Hinson** 抖音实时直播间滚动字幕（`1600 × 1.4` / `FOV 112` / `2560×1600` / 皓风琦 Nica）、**小惹** 置顶动态同步、**荔枝 lizhi** 档案与 69 张透明外设抠图、透明队标与全平台粉丝/Twitch 流量",
+      "升级全站 UI：接入 **WebGL2 折射液态玻璃**（`bilalgursen/liquid-glass`）、侧边栏「通透玻璃 / 68px 专注模式 / 职业预设玻璃浮层」、TanStack Table v9 可排序表格、Embla 轮播、Vaul 底部抽屉、dnd-kit 账号拖拽、战绩日历筛选、截图拖拽与可调分栏、React Select 搜索下拉、Floating UI 自适应气泡与 Markdown 更新日志",
+      "按 `impeccable` + `apple-design` 审查修复：清除紫靛渐变与渐变字、消除 11 处 `transition-all` / `700ms` 悬停延迟 / 弹性过冲滑块 / 侧栏宽度动画重排，新增 `prefers-reduced-transparency` 与 `prefers-contrast: more` 适配，分辨率预设补全 1K/2K Y 轴推荐与超分提示"
+    ]
+  },
+  {
     "version": "0.1.10",
     "label": "0.1.10-beta",
     "date": "2026-12-23",

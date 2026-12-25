@@ -209,6 +209,9 @@ export function triggerDeathJump(reason: string, force = false) {
     if (Date.now() < runtimeState.lastCooldownUntil) return;
     if (runtimeState.countdownRemaining !== null) return;
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('apex-death-triggered', { detail: { reason, force } }));
+  }
   const wait = configState.countdownSec;
   if (wait <= 0) {
     void executeJumpNow(reason);

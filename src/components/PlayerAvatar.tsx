@@ -4,24 +4,25 @@ interface PlayerAvatarProps {
   name: string;
   region?: string;
   avatarUrl?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  rounded?: 'full' | 'xl' | '2xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  rounded?: 'full' | 'md' | 'xl' | '2xl';
   className?: string;
 }
 
 const sizes = {
+  xs: 'h-5 w-5 text-[9px]',
   sm: 'h-8 w-8 text-xs',
   md: 'h-11 w-11 text-base',
   lg: 'h-16 w-16 text-xl',
   xl: 'h-32 w-32 text-4xl',
 };
-const corners = { full: 'rounded-full', xl: 'rounded-xl', '2xl': 'rounded-2xl' };
+const corners = { full: 'rounded-full', md: 'rounded-md', xl: 'rounded-xl', '2xl': 'rounded-2xl' };
 const accents: Record<string, string> = {
   CN: 'from-rose-700 to-rose-950',
   'APAC-S': 'from-teal-600 to-teal-950',
-  'APAC-N': 'from-indigo-600 to-indigo-950',
-  EMEA: 'from-violet-600 to-violet-950',
-  NA: 'from-sky-600 to-sky-950',
+  'APAC-N': 'from-slate-600 to-slate-900',
+  EMEA: 'from-zinc-600 to-zinc-900',
+  NA: 'from-sky-700 to-slate-900',
 };
 
 function monogram(name: string) {

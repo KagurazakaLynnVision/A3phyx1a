@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { MOTION_SPRINGS } from '../../lib/motion';
 
 interface SwitchProps {
   checked: boolean;
@@ -26,7 +27,8 @@ export function Switch({ checked, onChange, disabled = false, label }: SwitchPro
       <motion.span
         initial={false}
         animate={{ x: checked ? 20 : 0 }}
-        transition={{ type: 'spring', stiffness: 640, damping: 36 }}
+        whileTap={{ scaleX: 1.14, scaleY: 0.9 }}
+        transition={MOTION_SPRINGS.switchFlip}
         className="block h-5 w-5 rounded-full bg-white shadow-sm will-change-transform"
       />
     </button>

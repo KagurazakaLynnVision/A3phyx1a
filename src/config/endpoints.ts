@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.10';
+export const APP_VERSION = '0.1.11';
 export const DEFAULT_GITHUB_REPO = 'KagurazakaLynnVision/A3phyx1a';
 export const DEFAULT_GITHUB_BRANCH = 'main';
 
@@ -13,6 +13,9 @@ export interface ResolvedEndpoints {
   weaponMetaUrl: string;
   weaponTtkUrl: string;
   newsUrl: string;
+  algsMajorsUrl: string;
+  algsTransactionsUrl: string;
+  algsMetaUrl: string;
   releasesPageUrl: string;
 }
 
@@ -38,6 +41,9 @@ export function buildChannelEndpoints(
         weaponMetaUrl: `${cleanWorker}/presets/weapon_meta.json`,
         weaponTtkUrl: `${cleanWorker}/presets/weapon_ttk.json`,
         newsUrl: `${cleanWorker}/presets/news.json`,
+        algsMajorsUrl: `${cleanWorker}/presets/algs_majors.json`,
+        algsTransactionsUrl: `${cleanWorker}/presets/algs_transactions.json`,
+        algsMetaUrl: `${cleanWorker}/presets/algs_meta.json`,
         releasesPageUrl,
       };
     }
@@ -50,6 +56,9 @@ export function buildChannelEndpoints(
       weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
       weaponTtkUrl: `${jsdelivrBase}/presets/weapon_ttk.json`,
       newsUrl: `${jsdelivrBase}/presets/news.json`,
+      algsMajorsUrl: `${jsdelivrBase}/presets/algs_majors.json`,
+      algsTransactionsUrl: `${jsdelivrBase}/presets/algs_transactions.json`,
+      algsMetaUrl: `${jsdelivrBase}/presets/algs_meta.json`,
       releasesPageUrl,
     };
   }
@@ -64,6 +73,9 @@ export function buildChannelEndpoints(
       weaponMetaUrl: `${jsdelivrBase}/presets/weapon_meta.json`,
       weaponTtkUrl: `${jsdelivrBase}/presets/weapon_ttk.json`,
       newsUrl: `${jsdelivrBase}/presets/news.json`,
+      algsMajorsUrl: `${jsdelivrBase}/presets/algs_majors.json`,
+      algsTransactionsUrl: `${jsdelivrBase}/presets/algs_transactions.json`,
+      algsMetaUrl: `${jsdelivrBase}/presets/algs_meta.json`,
       releasesPageUrl,
     };
   }
@@ -77,6 +89,9 @@ export function buildChannelEndpoints(
     weaponMetaUrl: `${githubRawBase}/presets/weapon_meta.json`,
     weaponTtkUrl: `${githubRawBase}/presets/weapon_ttk.json`,
     newsUrl: `${githubRawBase}/presets/news.json`,
+    algsMajorsUrl: `${githubRawBase}/presets/algs_majors.json`,
+    algsTransactionsUrl: `${githubRawBase}/presets/algs_transactions.json`,
+    algsMetaUrl: `${githubRawBase}/presets/algs_meta.json`,
     releasesPageUrl,
   };
 }

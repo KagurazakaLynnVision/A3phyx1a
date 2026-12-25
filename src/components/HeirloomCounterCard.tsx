@@ -351,7 +351,7 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
                   key={r}
                   type="button"
                   onClick={() => setManualRarity(r)}
-                  className="cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-medium transition-all"
+                  className="cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-medium transition-[color,background-color,border-color]"
                   style={{
                     backgroundColor: manualRarity === r ? RARITY_META[r].bg : 'transparent',
                     color: manualRarity === r ? RARITY_META[r].color : 'var(--text-muted)',

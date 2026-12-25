@@ -6,9 +6,11 @@ import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MOTION_SPRINGS } from '../lib/motion';
 import {
   Search,
+  X,
   ExternalLink,
   Calendar,
   Mouse,
@@ -28,7 +30,15 @@ import {
   Flame,
   Users,
 } from 'lucide-react';
-import { PLAYER_FOLLOWERS, compareByFollowers, formatFollowers, getPlayerFollowerInfo } from '../data/playerFollowers';
+import {
+  PLAYER_FOLLOWERS,
+  compareByDailyTraffic,
+  compareByFollowers,
+  formatFollowerBadgeLabel,
+  formatFollowerBreakdown,
+  formatTrafficBadgeLabel,
+  getPlayerFollowerInfo,
+} from '../data/playerFollowers';
 import { PREDATOR_DATA, formatPeriodLabel, getPredatorMeta } from '../data/predatorLeaders';
 import {
   AlgsRegion,
@@ -56,7 +66,20 @@ import {
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import { PlayerCompareModal, getCompareKey } from '../components/PlayerCompareModal';
 import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
+import { GearCatalogPanel } from '../components/GearCatalogPanel';
+import { PeripheralDetailModal } from '../components/PeripheralDetailModal';
+import {
+  PERIPHERAL_CATALOG,
+  PeripheralCatalogItem,
+  PeripheralCategory,
+  getPeripheralImageUrl,
+  matchPeripheralCatalog,
+} from '../data/peripheralCatalog';
 import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
+import { buildTeamDirectory, canonicalPlayerKey, findCuratedPresetForWiki, formatPlayerStatusZh, isNonTeamStatus } from '../data/teamHistoryData';
+import { collectPlayerAliases, resolveUnifiedHonors } from '../data/unifiedPlayer';
+import { TeamsDirectoryPanel } from '../components/TeamsDirectoryPanel';
+import { PredatorLeaderboardPanel } from '../components/PredatorLeaderboardPanel';
 
 declare const __ALGS_COUNT__: number;
 const officialCount = __ALGS_COUNT__;
@@ -90,8 +113,37 @@ function formatRelativeRefresh(ts: number): string {
 
 const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
 
-type SourceTab = 'dynamic' | 'wiki' | 'algs';
-type SortMode = 'followers_cn' | 'followers_global' | 'visits' | 'updated' | 'edpi';
+type SourceTab = 'dynamic' | 'wiki' | 'algs' | 'teams' | 'predator' | 'gear';
+type SortMode = 'followers_cn' | 'followers_global' | 'traffic_30d' | 'visits' | 'updated' | 'edpi';
+
+function getPlayerRoleFlags(p: PlayerPresetProfile): { isPro: boolean; isCC: boolean; isCreator: boolean } {
+  // Current competitive tier: `CC` badge reflects current CC status (`p.isCC`),
+  // while past CC/PLQ runs remain preserved inside `p.ccHistory` in the detail modal.
+  const isCC = Boolean(p.isCC);
+  const status = (p.bio?.status || '').toLowerCase();
+  const hasCurrentTeam = Boolean(p.bio?.team && p.bio.team.trim() && !isNonTeamStatus(p.bio.team));
+  const isSubstitute =
+    status.includes('sub') ||
+    /替补|substitute/i.test(p.tag || '') ||
+    (p.bio?.teamHistory ?? []).some(
+      (h) => /present|now|至今/i.test(h.period || '') && /sub/i.test(h.note || ''),
+    );
+  const isRetired = status.includes('retired');
+  const isPro =
+    p.isPro !== undefined
+      ? Boolean(p.isPro)
+      : isSubstitute
+        ? true
+        : isCC
+          ? false
+          : hasCurrentTeam || /职业|ALGS/.test(p.tag || '') || (status === 'active' && (p.bio?.teamHistory?.length ?? 0) > 0);
+  const isCreator = Boolean(
+    p.isCreator ||
+    /主播|身法参考/.test(p.tag || '') ||
+    (!isPro && !isCC)
+  );
+  return { isPro, isCC, isCreator };
+}
 
 function getChampionMeta(p: PlayerPresetProfile) {
   const titles = p.honors?.titles ?? [];
@@ -156,7 +208,7 @@ export function ProDatabasePage({
       return [...prev, target];
     });
   };
-  const [sortMode, setSortMode] = useState<SortMode>('followers_cn');
+  const [sortMode, setSortMode] = useState<SortMode>('followers_global');
   const [visibleCount, setVisibleCount] = useState(30);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
   const [myDpi] = useState<number>(() => {
@@ -164,8 +216,10 @@ export function ProDatabasePage({
     return saved >= 50 && saved <= 32000 ? saved : 800;
   });
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
+  const teamsCount = useMemo(() => buildTeamDirectory().length, [dbRefreshVersion]);
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
+  const [selectedPeripheral, setSelectedPeripheral] = useState<PeripheralCatalogItem | null>(null);
 
   const openTeamModal = (teamName: string) => {
     updateDetail(null);
@@ -179,18 +233,22 @@ export function ProDatabasePage({
 
   const openPlayerByName = (name: string) => {
     const norm = name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
-    const dyn = customStreamers.find(
-      (p) =>
-        p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm ||
-        p.name.toLowerCase().includes(name.toLowerCase())
-    );
+    const allDyn = [...customStreamers, ...BUILTIN_PLAYER_PRESETS];
+    const dyn =
+      findCuratedPresetForWiki({ name }, customStreamers) ||
+      allDyn.find(
+        (p) =>
+          canonicalPlayerKey(p.name) === canonicalPlayerKey(name) ||
+          p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm ||
+          p.name.toLowerCase().includes(name.toLowerCase()),
+      );
     if (dyn) {
       recordVisit(dyn.id);
       updateDetail({ kind: 'dynamic', profile: dyn });
       return;
     }
     const wiki = liquipediaDb.players.find(
-      (p) => p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm
+      (p) => p.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') === norm || p.wikiTitle.toLowerCase() === name.toLowerCase(),
     );
     if (wiki) {
       recordVisit(`lp_${wiki.id}`);
@@ -200,11 +258,11 @@ export function ProDatabasePage({
     }
   };
   const [refreshingSingle, setRefreshingSingle] = useState(false);
-  const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
+  const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('cn');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
   const [onlyChampions, setOnlyChampions] = useState(false);
   const [onlyPredator, setOnlyPredator] = useState(false);
-  const [onlyCC, setOnlyCC] = useState(false);
+  const [roleFilter, setRoleFilter] = useState<'all' | 'pro' | 'cc' | 'creator'>('all');
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
   const [checkingLive, setCheckingLive] = useState(false);
 
@@ -246,6 +304,7 @@ export function ProDatabasePage({
     const needle = name.toLowerCase();
     const dynList = [...customStreamers, ...BUILTIN_PLAYER_PRESETS];
     const dynMatch =
+      findCuratedPresetForWiki({ name }, customStreamers) ||
       dynList.find((p) => p.id.toLowerCase() === needle || p.name.toLowerCase() === needle ||
         p.name.split(' · ')[0].toLowerCase() === needle);
     if (dynMatch) {
@@ -335,7 +394,12 @@ export function ProDatabasePage({
       }
       if (onlyChampions && !getChampionMeta(p)) return false;
       if (onlyPredator && !getPredatorMeta(p.id, p.name, p.links?.twitch)) return false;
-      if (onlyCC && !p.isCC) return false;
+      if (roleFilter !== 'all') {
+        const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
+        if (roleFilter === 'pro' && !isPro) return false;
+        if (roleFilter === 'cc' && !isCC) return false;
+        if (roleFilter === 'creator' && !isCreator) return false;
+      }
       if (!q) return true;
       const hay = [
         p.name,
@@ -359,9 +423,22 @@ export function ProDatabasePage({
         .toLowerCase();
       return hay.includes(q);
     });
+    if (sortMode === 'traffic_30d') {
+      return [...filtered].sort((a, b) => {
+        const cmp = compareByDailyTraffic(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name));
+        if (cmp !== 0) return cmp;
+        return (visits[b.id] || 0) - (visits[a.id] || 0);
+      });
+    }
     if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
       const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
+      const tierOf = (p: PlayerPresetProfile) => {
+        const f = getPlayerRoleFlags(p);
+        return f.isPro ? 0 : f.isCC ? 1 : 2;
+      };
       return [...filtered].sort((a, b) => {
+        const tDiff = tierOf(a) - tierOf(b);
+        if (tDiff !== 0) return tDiff;
         const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
         if (cmp !== 0) return cmp;
         return (visits[b.id] || 0) - (visits[a.id] || 0);
@@ -371,7 +448,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, onlyCC, liveMap]);
+  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -440,8 +517,26 @@ export function ProDatabasePage({
     });
 
     const sorted = [...list].sort((a, b) => {
+      if (sortMode === 'traffic_30d') {
+        const cmp = compareByDailyTraffic(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name));
+        if (cmp !== 0) return cmp;
+        const vDiff = (visits[`lp_${b.id}`] || 0) - (visits[`lp_${a.id}`] || 0);
+        if (vDiff !== 0) return vDiff;
+        return (b.lastUpdated || '').localeCompare(a.lastUpdated || '');
+      }
       if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
         const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
+        const wikiTier = (w: LiquipediaPlayerEntry) => {
+          const curated = findCuratedPresetForWiki(w);
+          if (curated) {
+            const f = getPlayerRoleFlags(curated);
+            return f.isPro ? 0 : f.isCC ? 1 : 2;
+          }
+          const st = (w.bio?.status || '').toLowerCase();
+          return w.team && st !== 'retired' ? 0 : 2;
+        };
+        const tDiff = wikiTier(a) - wikiTier(b);
+        if (tDiff !== 0) return tDiff;
         const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
         if (cmp !== 0) return cmp;
         const vDiff = (visits[`lp_${b.id}`] || 0) - (visits[`lp_${a.id}`] || 0);
@@ -537,6 +632,9 @@ export function ProDatabasePage({
           {(
             [
               { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
+              { id: 'predator', label: '猎杀榜 / 世一猎', count: PREDATOR_DATA.liveTop.length, icon: Flame },
+              { id: 'teams', label: '战队档案', count: teamsCount, icon: Users },
+              { id: 'gear', label: '外设图鉴', count: PERIPHERAL_CATALOG.length, icon: Mouse },
               { id: 'algs', label: 'ALGS 官方名单', count: officialCount, icon: Database },
               { id: 'wiki', label: '液体百科 (Liquipedia)', count: liquipediaDb.total, icon: BookOpen },
             ] as const
@@ -557,7 +655,7 @@ export function ProDatabasePage({
                 {active && (
                   <motion.span
                     layoutId="prodb-source-tab"
-                    transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                    transition={MOTION_SPRINGS.slide}
                     className="absolute inset-0 rounded-2xl"
                     style={{ backgroundColor: 'var(--accent-soft)' }}
                   />
@@ -570,7 +668,7 @@ export function ProDatabasePage({
           })}
         </div>
 
-        {sourceTab !== 'algs' && <>
+        {sourceTab !== 'algs' && sourceTab !== 'teams' && sourceTab !== 'predator' && sourceTab !== 'gear' && <>
         <div className="flex items-center gap-1.5 pr-2 text-xs" style={{ color: 'var(--text-muted)' }}>
           <ArrowUpDown className="h-3.5 w-3.5" />
           <select
@@ -584,8 +682,9 @@ export function ProDatabasePage({
               color: 'var(--text-primary)',
             }}
           >
-            <option value="followers_cn">按粉丝排序（国内优先）</option>
-            <option value="followers_global">按粉丝排序（全球总榜）</option>
+            <option value="followers_global">按粉丝排序（PRO优先 → CC · 全平台）</option>
+            <option value="followers_cn">按粉丝排序（PRO优先 → CC · 国内优先）</option>
+            <option value="traffic_30d">按近 30 天日均观众（Twitch）</option>
             <option value="visits">按被访问次数（高→低）</option>
             <option value="updated">按最新更新日期</option>
             {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
@@ -596,7 +695,37 @@ export function ProDatabasePage({
 
       {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setQuery} onWiki={name => {
         setQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki'); setVisibleCount(30);
-      }}/> : (
+      }}/> : sourceTab === 'gear' ? (
+        <GearCatalogPanel
+          query={query}
+          setQuery={setQuery}
+          curatedPlayers={customStreamers}
+          wikiPlayers={liquipediaDb.players}
+          onSelectGear={setSelectedPeripheral}
+        />
+      ) : sourceTab === 'teams' ? (
+        <TeamsDirectoryPanel
+          query={query}
+          setQuery={setQuery}
+          onOpenTeam={openTeamModal}
+          onOpenPlayer={openPlayerByName}
+        />
+      ) : sourceTab === 'predator' ? (
+        <PredatorLeaderboardPanel
+          localPlayers={[...BUILTIN_PLAYER_PRESETS, ...customStreamers].filter(
+            (p, idx, arr) => arr.findIndex((x) => x.id === p.id) === idx,
+          )}
+          wikiPlayers={liquipediaDb.players}
+          onOpenDynamic={(profile) => {
+            setSelectedDetail({ kind: 'dynamic', profile });
+            setVisits(incrementPlayerVisitCount(profile.id));
+          }}
+          onOpenWiki={(entry) => {
+            setSelectedDetail({ kind: 'wiki', entry });
+            setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
+          }}
+        />
+      ) : (
       <div className="gemini-surface space-y-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1">
@@ -613,13 +742,34 @@ export function ProDatabasePage({
                   ? '搜索动态/直播间主播、鼠标、键盘、显示器…'
                   : '搜索选手 ID、战队、国家、鼠标、鼠标垫、显示器…'
               }
-              className="w-full rounded-2xl border py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[var(--accent)]"
+              className="w-full rounded-2xl border py-2.5 pl-10 pr-10 text-xs outline-none focus:border-[var(--accent)]"
               style={{
                 backgroundColor: 'var(--bg-input)',
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-primary)',
               }}
             />
+            <AnimatePresence>
+              {query.length > 0 && (
+                <motion.button
+                  key="prodb-search-clear"
+                  type="button"
+                  aria-label="清空搜索"
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  whileTap={{ scale: 0.86 }}
+                  transition={MOTION_SPRINGS.pinch}
+                  onClick={() => {
+                    setQuery('');
+                    setVisibleCount(30);
+                  }}
+                  className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
 
           {sourceTab === 'wiki' && (
@@ -691,7 +841,7 @@ export function ProDatabasePage({
                 setTeamFilter('all');
                 setVisibleCount(30);
               }}
-              className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all"
+              className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
               style={{
                 borderColor: regionFilter === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
                 backgroundColor: regionFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)',
@@ -711,7 +861,7 @@ export function ProDatabasePage({
                     setTeamFilter('all');
                     setVisibleCount(30);
                   }}
-                  className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all"
+                  className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
@@ -735,9 +885,9 @@ export function ProDatabasePage({
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: 'all', label: '全部海内外' },
                   { id: 'cn', label: '国内 / APAC-S' },
-                  { id: 'global', label: '海外 (NA / EMEA / APAC-N)' },
+                  { id: 'global', label: '全球（海外）' },
+                  { id: 'all', label: '全部' },
                 ] as const
               ).map((opt) => {
                 const active = liveScope === opt.id;
@@ -749,11 +899,36 @@ export function ProDatabasePage({
                     className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
                     style={{
                       borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
+                      color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+              <span className="mx-0.5 h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
+              {(
+                [
+                  { id: 'pro', label: 'PRO' },
+                  { id: 'cc', label: 'CC' },
+                  { id: 'creator', label: '主播' },
+                ] as const
+              ).map((opt) => {
+                const active = roleFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setRoleFilter((prev) => (prev === opt.id ? 'all' : opt.id))}
+                    className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors"
+                    style={{
+                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                       backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
                       color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
                     }}
                   >
-                    {opt.label}
+                    仅看 {opt.label}
                   </button>
                 );
               })}
@@ -795,18 +970,6 @@ export function ProDatabasePage({
                 <Flame className="mr-1 inline h-3 w-3" />
                 仅看世一猎/猎杀榜
               </button>
-              <button
-                type="button"
-                onClick={() => setOnlyCC((v) => !v)}
-                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor: onlyCC ? 'var(--accent)' : 'var(--border-subtle)',
-                  backgroundColor: onlyCC ? 'var(--accent-soft)' : 'var(--bg-card)',
-                  color: onlyCC ? 'var(--accent-text)' : 'var(--text-secondary)',
-                }}
-              >
-                仅看 CC
-              </button>
             </div>
             <button
               type="button"
@@ -819,22 +982,24 @@ export function ProDatabasePage({
               {checkingLive ? '检测中…' : '刷新开播状态'}
             </button>
             {PREDATOR_DATA.liveTop[0] && (
-              <a
-                href={PREDATOR_DATA.liveTop[0].url || PREDATOR_DATA.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+              <button
+                type="button"
+                onClick={() => {
+                  setSourceTab('predator');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
                 style={{
                   borderColor: 'rgba(239, 68, 68, 0.45)',
                   backgroundColor: 'rgba(239, 68, 68, 0.12)',
                   color: '#ef4444',
                 }}
-                title={`数据更新：${PREDATOR_DATA.updatedAt}（按赛季上/下半独立记录）`}
+                title={`点击查看实时 Top 10 与历代定榜终榜 · 更新于 ${PREDATOR_DATA.updatedAt}`}
               >
                 <Flame className="h-3 w-3" />
                 实时 {formatPeriodLabel(PREDATOR_DATA.currentSeason, PREDATOR_DATA.currentSplit)} #1：{PREDATOR_DATA.liveTop[0].name}
                 <span className="font-mono opacity-80">{PREDATOR_DATA.liveTop[0].rp.toLocaleString()} RP</span>
-              </a>
+              </button>
             )}
           </div>
 
@@ -903,7 +1068,7 @@ export function ProDatabasePage({
                         src={photoSrc}
                         alt=""
                         loading="lazy"
-                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                       />
                     )}
                     <div
@@ -944,7 +1109,7 @@ export function ProDatabasePage({
                         src={photoSrc}
                         alt=""
                         loading="lazy"
-                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                       />
                       <div
                         className="absolute inset-0"
@@ -1016,9 +1181,62 @@ export function ProDatabasePage({
                           {pred.badgeLabel}
                         </span>
                       )}
+                      {(() => {
+                        const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
+                        return (
+                          <>
+                            {isPro && (
+                              <span
+                                className="rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider"
+                                style={{
+                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.4)' : 'var(--accent)',
+                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.16)' : 'var(--accent)',
+                                  color: isDarkHero ? '#ffffff' : 'var(--accent-fg)',
+                                }}
+                                title="现役职业选手 / 替补 (PRO)"
+                              >
+                                PRO
+                              </span>
+                            )}
+                            {isCC && (
+                              <span
+                                className="rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider"
+                                style={{
+                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.32)' : 'var(--border-strong)',
+                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.1)' : 'var(--bg-card-subtle)',
+                                  color: isDarkHero ? 'rgba(255,255,255,0.9)' : 'var(--text-primary)',
+                                }}
+                                title={
+                                  p.ccHistory?.length
+                                    ? `ALGS 挑战者赛 (CC)：${p.ccHistory[0].event} · ${p.ccHistory[0].team}`
+                                    : 'ALGS 挑战者赛 (Challenger Circuit)'
+                                }
+                              >
+                                CC
+                              </span>
+                            )}
+                            {isCreator && (
+                              <span
+                                className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                                style={{
+                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.24)' : 'var(--border-subtle)',
+                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.08)' : 'var(--bg-card-subtle)',
+                                  color: isDarkHero ? 'rgba(255,255,255,0.8)' : 'var(--text-secondary)',
+                                }}
+                                title="内容创作者 / 主播 (Content Creator)"
+                              >
+                                主播
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
-                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                        className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
+                        style={{
+                          backgroundColor: isDarkHero ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
+                          color: isDarkHero ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)',
+                        }}
                       >
                         {p.tag}
                       </span>
@@ -1099,16 +1317,31 @@ export function ProDatabasePage({
                         <Eye className="h-3 w-3" /> 访问 {vc} 次
                       </span>
                       {PLAYER_FOLLOWERS[p.id] && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                          style={{
-                            backgroundColor: isDarkHero ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
-                            color: isDarkHero ? '#f8fafc' : 'var(--accent-text)',
-                          }}
-                          title={`${PLAYER_FOLLOWERS[p.id].platform} 公开粉丝数快照（${PLAYER_FOLLOWERS[p.id].date}）`}
-                        >
-                          <Users className="h-3 w-3" /> {formatFollowers(PLAYER_FOLLOWERS[p.id].count)} · {PLAYER_FOLLOWERS[p.id].platform}
-                        </span>
+                        <>
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
+                            style={{
+                              backgroundColor: isDarkHero ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
+                              color: isDarkHero ? '#f8fafc' : 'var(--accent-text)',
+                            }}
+                            title={formatFollowerBreakdown(PLAYER_FOLLOWERS[p.id])}
+                          >
+                            <Users className="h-3 w-3" /> {formatFollowerBadgeLabel(PLAYER_FOLLOWERS[p.id])}
+                          </span>
+                          {formatTrafficBadgeLabel(PLAYER_FOLLOWERS[p.id]) && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px]"
+                              style={{
+                                borderColor: isDarkHero ? 'rgba(255,255,255,0.22)' : 'var(--border-subtle)',
+                                backgroundColor: isDarkHero ? 'rgba(255,255,255,0.08)' : 'var(--bg-card-subtle)',
+                                color: isDarkHero ? 'rgba(255,255,255,0.92)' : 'var(--text-secondary)',
+                              }}
+                              title={formatFollowerBreakdown(PLAYER_FOLLOWERS[p.id])}
+                            >
+                              {formatTrafficBadgeLabel(PLAYER_FOLLOWERS[p.id])}
+                            </span>
+                          )}
+                        </>
                       )}
                     </div>
                     {champ && (
@@ -1199,48 +1432,61 @@ export function ProDatabasePage({
 
                 {p.peripherals && (
                   <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                    {p.peripherals.mouse && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Mouse className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">{p.peripherals.mouse}</span>
-                      </div>
-                    )}
-                    {p.peripherals.skates && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">脚贴：{p.peripherals.skates}</span>
-                      </div>
-                    )}
-                    {p.peripherals.keyboard && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Keyboard className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">{p.peripherals.keyboard}</span>
-                      </div>
-                    )}
-                    {p.peripherals.monitor && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Monitor className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">{p.peripherals.monitor}</span>
-                      </div>
-                    )}
-                    {p.peripherals.headset && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2 sm:col-span-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Headphones className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">{p.peripherals.headset}</span>
-                      </div>
-                    )}
-                    {p.peripherals.controller && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <Gamepad2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                        <span className="break-words">{p.peripherals.controller}</span>
-                      </div>
-                    )}
-                    {p.peripherals.mousepad && (
-                      <div className="flex items-center gap-2 rounded-2xl px-3 py-2" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                        <span className="shrink-0 text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
-                        <span className="break-words">{p.peripherals.mousepad}</span>
-                      </div>
-                    )}
+                    {([
+                      ['mouse', p.peripherals.mouse, Mouse, ''],
+                      ['skates', p.peripherals.skates, Sparkles, '脚贴：'],
+                      ['keyboard', p.peripherals.keyboard, Keyboard, ''],
+                      ['monitor', p.peripherals.monitor, Monitor, ''],
+                      ['headset', p.peripherals.headset, Headphones, ''],
+                      ['controller', p.peripherals.controller, Gamepad2, ''],
+                      ['mousepad', p.peripherals.mousepad, Mouse, '垫: '],
+                    ] as Array<[string, string | undefined, typeof Mouse, string]>).map(([field, val, Icon, prefix]) => {
+                      if (!val) return null;
+                      const isCat = field !== 'skates';
+                      const matched = isCat ? matchPeripheralCatalog(val, field as PeripheralCategory) : null;
+                      const spanCls = field === 'headset' ? 'sm:col-span-2' : '';
+                      const content = (
+                        <>
+                          {matched ? (
+                            <img
+                              src={getPeripheralImageUrl(matched)}
+                              alt={matched.name}
+                              loading="lazy"
+                              draggable={false}
+                              className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.2)]"
+                            />
+                          ) : field === 'mousepad' ? (
+                            <span className="shrink-0 text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
+                          ) : (
+                            <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                          )}
+                          <span className="break-words">{field === 'mousepad' && matched ? val : `${prefix}${val}`}</span>
+                        </>
+                      );
+                      return matched ? (
+                        <button
+                          key={field}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedPeripheral(matched);
+                          }}
+                          className={`flex cursor-pointer items-center gap-2 rounded-2xl border border-transparent px-2.5 py-1.5 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] ${spanCls}`}
+                          style={{ backgroundColor: 'var(--bg-card-subtle)' }}
+                          title={`点击查看「${matched.name}」参数、在用选手与驱动`}
+                        >
+                          {content}
+                        </button>
+                      ) : (
+                        <div
+                          key={field}
+                          className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${spanCls}`}
+                          style={{ backgroundColor: 'var(--bg-card-subtle)' }}
+                        >
+                          {content}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -1320,12 +1566,45 @@ export function ProDatabasePage({
               const visitKey = `lp_${p.id}`;
               const vc = visits[visitKey] || 0;
               const isSelected = activePlayerId === visitKey;
+              const curated = findCuratedPresetForWiki(p, customStreamers);
+              const curatedRole = curated ? getPlayerRoleFlags(curated) : null;
+              const wikiHonors = resolveUnifiedHonors(
+                collectPlayerAliases(curated, p),
+                curated?.honors,
+                curated?.links?.liquipedia || p.sourceUrl,
+              );
+              const effDpi = curated?.sensitivityMeta?.dpi ? String(curated.sensitivityMeta.dpi) : p.dpi;
+              const effSens = curated?.sensitivityMeta?.sens ? String(curated.sensitivityMeta.sens) : p.sensitivity;
+              const effEdpi =
+                curated?.sensitivityMeta?.dpi && curated?.sensitivityMeta?.sens
+                  ? String(Math.round(curated.sensitivityMeta.dpi * curated.sensitivityMeta.sens))
+                  : curated?.sensitivityMeta?.edpi
+                    ? String(curated.sensitivityMeta.edpi)
+                    : p.edpi;
+              const effAds = curated?.sensitivityMeta?.ads ? String(curated.sensitivityMeta.ads) : p.ads;
+              const effPoll = curated?.sensitivityMeta?.pollingRate || p.pollingRate;
+              const effPeripherals = {
+                controller: curated?.peripherals?.controller || p.peripherals.controller,
+                mouse: curated?.peripherals?.mouse || p.peripherals.mouse,
+                mousepad: curated?.peripherals?.mousepad || p.peripherals.mousepad,
+                keyboard: curated?.peripherals?.keyboard || p.peripherals.keyboard,
+                monitor: curated?.peripherals?.monitor || p.peripherals.monitor,
+                resolution: curated?.peripherals?.resolution || p.peripherals.resolution,
+                headset: curated?.peripherals?.headset || p.peripherals.headset,
+              };
+              const effUpdated =
+                curated?.verifiedDate && (!p.lastUpdated || curated.verifiedDate > p.lastUpdated)
+                  ? curated.verifiedDate
+                  : p.lastUpdated;
+              const effStatus = formatPlayerStatusZh(curated?.bio?.status || p.bio?.status);
+              const effAvatar = curated?.photoUrl || curated?.avatarUrl || p.photoUrl || getBuiltinAvatarUrl(p.id);
+              const validTeam = p.team && !isNonTeamStatus(p.team) ? p.team : '';
               return (
                 <div
                   key={`${p.id}-${p.name}`}
                   onClick={() => {
                     recordVisit(visitKey);
-                    setSelectedDetail({ kind: 'wiki', entry: p });
+                    setSelectedDetail(curated ? { kind: 'dynamic', profile: curated } : { kind: 'wiki', entry: p });
                   }}
                   className="wiki-card gemini-surface gemini-surface-interactive flex cursor-pointer flex-col justify-between rounded-3xl p-4"
                   style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)' }}
@@ -1334,7 +1613,7 @@ export function ProDatabasePage({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.photoUrl || getBuiltinAvatarUrl(p.id)} size="sm" />
+                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={effAvatar} size="sm" />
                           <span className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {p.name}
                           </span>
@@ -1344,16 +1623,44 @@ export function ProDatabasePage({
                           >
                             {p.region}
                           </span>
-                          {p.team && (
+                          {(curatedRole?.isPro || (!curated && !p.former && (Boolean(validTeam) || (p.bio?.status || '').toLowerCase() === 'active'))) && (
+                            <span
+                              className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-wider"
+                              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                              title="职业选手 / 替补 PRO"
+                            >
+                              PRO
+                            </span>
+                          )}
+                          {curated && (
+                            <span
+                              className="rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold"
+                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                              title="已合并精编个人介绍、设置与外设"
+                            >
+                              精编联动
+                            </span>
+                          )}
+                          {(wikiHonors?.championCount ?? 0) > 0 && (
+                            <span className="rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[9.5px] font-bold text-[#1a1200]">
+                              🏆 {wikiHonors!.championCount}冠
+                            </span>
+                          )}
+                          {(wikiHonors?.mvpCount ?? 0) > 0 && (
+                            <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--warning)]">
+                              {wikiHonors!.mvpCount}MVP
+                            </span>
+                          )}
+                          {validTeam && (
                             <span
                               className="rounded-full px-2 py-0.5 text-[10px] font-medium"
                               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                             >
-                              {p.team}
+                              {validTeam}
                             </span>
                           )}
                           {p.former && <span className="text-[10px] text-[var(--text-muted)]">工作人员分类</span>}
-                          {p.hasFullHardware && (
+                          {(p.hasFullHardware || Boolean(curated?.peripherals?.mouse)) && (
                             <span
                               className="rounded-full px-2 py-0.5 text-[10px] font-medium"
                               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
@@ -1382,22 +1689,38 @@ export function ProDatabasePage({
                           {(() => {
                             const f = getPlayerFollowerInfo(p.id, p.name);
                             if (!f) return null;
+                            const traffic = formatTrafficBadgeLabel(f);
                             return (
-                              <span
-                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
-                                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                                title={`${f.platform} 公开粉丝数快照（${f.date}）`}
-                              >
-                                <Users className="h-2.5 w-2.5" />
-                                {formatFollowers(f.count)} · {f.platform}
-                              </span>
+                              <>
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
+                                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                                  title={formatFollowerBreakdown(f)}
+                                >
+                                  <Users className="h-2.5 w-2.5" />
+                                  {formatFollowerBadgeLabel(f)}
+                                </span>
+                                {traffic && (
+                                  <span
+                                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px]"
+                                    style={{
+                                      borderColor: 'var(--border-subtle)',
+                                      backgroundColor: 'var(--bg-card-subtle)',
+                                      color: 'var(--text-secondary)',
+                                    }}
+                                    title={formatFollowerBreakdown(f)}
+                                  >
+                                    {traffic}
+                                  </span>
+                                )}
+                              </>
                             );
                           })()}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                          {p.bio?.status && <span>{p.bio.status} · {p.bio.teamHistory?.length ?? 0} 段履历</span>}
-                          {p.lastUpdated && (() => {
-                            const fresh = getFreshnessInfo(p.lastUpdated);
+                          {effStatus && <span>{effStatus} · {p.bio?.teamHistory?.length ?? 0} 段履历</span>}
+                          {effUpdated && (() => {
+                            const fresh = getFreshnessInfo(effUpdated);
                             return (
                               <span
                                 className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
@@ -1417,7 +1740,7 @@ export function ProDatabasePage({
                                 }}
                               >
                                 <Calendar className="h-3 w-3" />
-                                {p.lastUpdated || '未标注'}
+                                {effUpdated || '未标注'}
                                 {fresh.tone === 'stale' ? ' · 建议刷新' : ''}
                               </span>
                             );
@@ -1428,6 +1751,11 @@ export function ProDatabasePage({
                           </span>
                           <RegionBadge raw={p.country} compact />
                         </div>
+                        {curated?.sourceLabel && (
+                          <div className="mt-1 line-clamp-1 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+                            {curated.sourceLabel}
+                          </div>
+                        )}
                       </div>
 
                       <a
@@ -1446,38 +1774,38 @@ export function ProDatabasePage({
                       </a>
                     </div>
 
-                    {(p.dpi || p.sensitivity) && (
+                    {(effDpi || effSens) && (
                       <div className="mt-3 space-y-1.5">
                         <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-                          {p.dpi && (
+                          {effDpi && (
                             <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                              DPI {p.dpi}
+                              DPI {effDpi}
                             </span>
                           )}
-                          {p.sensitivity && (
+                          {effSens && (
                             <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                              Sens {p.sensitivity}
+                              Sens {effSens}
                             </span>
                           )}
-                          {p.edpi && (
+                          {effEdpi && (
                             <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                              eDPI {p.edpi}
+                              eDPI {effEdpi}
                             </span>
                           )}
-                          {p.ads && (
+                          {effAds && (
                             <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                              ADS {p.ads}
+                              ADS {effAds}
                             </span>
                           )}
-                          {p.pollingRate && (
+                          {effPoll && (
                             <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
-                              {p.pollingRate}
+                              {effPoll}
                             </span>
                           )}
                         </div>
-                        {Number(p.dpi) > 0 && Number(p.sensitivity) > 0 && (() => {
-                          const pDpi = Number(p.dpi);
-                          const pSens = Number(p.sensitivity);
+                        {Number(effDpi) > 0 && Number(effSens) > 0 && (() => {
+                          const pDpi = Number(effDpi);
+                          const pSens = Number(effSens);
                           const converted = (pDpi * pSens) / Math.max(1, myDpi);
                           const cm = calcCm360(pDpi, pSens);
                           return (
@@ -1501,40 +1829,40 @@ export function ProDatabasePage({
                     )}
 
                     <div className="mt-3 space-y-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      {p.peripherals.controller && (
+                      {effPeripherals.controller && (
                         <div className="flex items-center gap-1.5 truncate">
                           <Gamepad2 className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">手柄：{p.peripherals.controller}</span>
+                          <span className="truncate">手柄：{effPeripherals.controller}</span>
                         </div>
                       )}
-                      {p.peripherals.mouse && (
+                      {effPeripherals.mouse && (
                         <div className="flex items-center gap-1.5 truncate">
                           <Mouse className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">鼠标：{p.peripherals.mouse}</span>
+                          <span className="truncate">鼠标：{effPeripherals.mouse}</span>
                         </div>
                       )}
-                      {p.peripherals.mousepad && (
-                        <div className="truncate pl-4.5 opacity-85">鼠标垫：{p.peripherals.mousepad}</div>
+                      {effPeripherals.mousepad && (
+                        <div className="truncate pl-4.5 opacity-85">鼠标垫：{effPeripherals.mousepad}</div>
                       )}
-                      {p.peripherals.keyboard && (
+                      {effPeripherals.keyboard && (
                         <div className="flex items-center gap-1.5 truncate">
                           <Keyboard className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">键盘：{p.peripherals.keyboard}</span>
+                          <span className="truncate">键盘：{effPeripherals.keyboard}</span>
                         </div>
                       )}
-                      {p.peripherals.monitor && (
+                      {effPeripherals.monitor && (
                         <div className="flex items-center gap-1.5 truncate">
                           <Monitor className="h-3 w-3 shrink-0 opacity-70" />
                           <span className="truncate">
-                            显示器：{p.peripherals.monitor}
-                            {p.peripherals.resolution ? ` (${p.peripherals.resolution})` : ''}
+                            显示器：{effPeripherals.monitor}
+                            {effPeripherals.resolution ? ` (${effPeripherals.resolution})` : ''}
                           </span>
                         </div>
                       )}
-                      {p.peripherals.headset && (
+                      {effPeripherals.headset && (
                         <div className="flex items-center gap-1.5 truncate">
                           <Headphones className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">耳机：{p.peripherals.headset}</span>
+                          <span className="truncate">耳机：{effPeripherals.headset}</span>
                         </div>
                       )}
                     </div>
@@ -1549,7 +1877,7 @@ export function ProDatabasePage({
                       onClick={(e) => {
                         e.stopPropagation();
                         recordVisit(visitKey);
-                        setSelectedDetail({ kind: 'wiki', entry: p });
+                        setSelectedDetail(curated ? { kind: 'dynamic', profile: curated } : { kind: 'wiki', entry: p });
                       }}
                       className="cursor-pointer text-[10.5px] font-medium hover:underline"
                       style={{ color: 'var(--text-muted)' }}
@@ -1603,6 +1931,8 @@ export function ProDatabasePage({
 
       <PlayerDetailModal
         target={selectedDetail}
+        allPresets={[...customStreamers, ...BUILTIN_PLAYER_PRESETS]}
+        wikiPlayers={liquipediaDb.players}
         onClose={() => setSelectedDetail(null)}
         myDpi={myDpi}
         visitCount={
@@ -1636,6 +1966,7 @@ export function ProDatabasePage({
         onRefreshSingle={handleRefreshSingle}
         refreshing={refreshingSingle}
         onOpenTeam={openTeamModal}
+        onOpenPeripheral={setSelectedPeripheral}
         onFilterByGear={(gear) => {
           setSourceTab('wiki');
           setRegionFilter('all');
@@ -1679,6 +2010,31 @@ export function ProDatabasePage({
           onSelectTeam={openTeamModal}
         />
       )}
+
+      <PeripheralDetailModal
+        item={selectedPeripheral}
+        curatedPlayers={customStreamers}
+        wikiPlayers={liquipediaDb.players}
+        onClose={() => setSelectedPeripheral(null)}
+        onOpenCuratedPlayer={(profile) => {
+          setSelectedDetail({ kind: 'dynamic', profile });
+          setVisits(incrementPlayerVisitCount(profile.id));
+        }}
+        onOpenWikiPlayer={(entry) => {
+          setSelectedDetail({ kind: 'wiki', entry });
+          setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
+        }}
+        onFilterByGear={(gear) => {
+          setSourceTab('wiki');
+          setRegionFilter('all');
+          setTeamFilter('all');
+          setOnlyFullHw(false);
+          setOnlyRecent(false);
+          setQuery(gear);
+          setVisibleCount(30);
+          onToast(`已筛选使用「${gear}」的选手`, 'info');
+        }}
+      />
     </div>
   );
 }

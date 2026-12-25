@@ -69,9 +69,17 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            N 卡优化方案
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              N 卡优化方案
+            </h1>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+            >
+              ✓ 改的了 · 支持一键应用 3D 配置
+            </span>
+          </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             仅修改 <strong>Apex Legends 独立 3D 配置文件</strong>（不动全局），无名参数来源：<span className="font-medium">iHateTheWorld</span>（9 月参考）。
           </p>

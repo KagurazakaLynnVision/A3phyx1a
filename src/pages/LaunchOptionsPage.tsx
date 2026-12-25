@@ -159,6 +159,14 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
     }));
   };
 
+  const monitorW = hardware && hardware.monitorWidth > 0 ? hardware.monitorWidth : null;
+  const monitorH = hardware && hardware.monitorHeight > 0 ? hardware.monitorHeight : null;
+  const monitorTier =
+    monitorH === null ? null : monitorH >= 2160 ? '4K' : monitorH >= 1440 ? '2K' : monitorH >= 1080 ? '1K' : `${monitorH}p`;
+  const yMatchedStretched = useMemo(() => {
+    if (!monitorW || !monitorH) return [];
+    return RESOLUTION_PRESETS.filter((r) => r.stretched && r.height === monitorH && r.width <= monitorW);
+  }, [monitorW, monitorH]);
   const monitorCurrentHz = hardware && hardware.refreshRate > 0 ? hardware.refreshRate : null;
   const monitorMaxHz = hardware?.maxRefreshRate && hardware.maxRefreshRate > 0 ? hardware.maxRefreshRate : monitorCurrentHz;
   const showMonitorMarker = monitorMaxHz !== null && monitorMaxHz > 0 && monitorMaxHz <= 300;
@@ -171,9 +179,17 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Steam 启动项与视野联动
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              Steam 启动项与视野联动
+            </h1>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+            >
+              ✓ 改的了 · 支持一键写入 Steam
+            </span>
+          </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             自动定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>
             （AppID <span className="font-mono">1172470</span>），已收录全部常见启动项并逐项标注可信度与使用程度。
@@ -372,7 +388,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 key={stop}
                 type="button"
                 onClick={() => setState((prev) => ({ ...prev, enableFpsMax: true, fpsMax: stop }))}
-                className="cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-all"
+                className="cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-[color,background-color,border-color,box-shadow]"
                 style={{
                   borderColor: isDangerStop
                     ? active ? '#b91c1c' : '#ef444466'
@@ -469,6 +485,52 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </label>
         </div>
 
+        {monitorW && monitorH && (
+          <div
+            className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border px-3.5 py-2.5 text-[11.5px]"
+            style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+          >
+            <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+              {isTauri() ? '已检测主显示器' : '预览模拟显示器'}{' '}
+              <code className="font-mono font-semibold">{monitorW}×{monitorH}</code>
+              {monitorTier ? `（${monitorTier}）` : ''}：
+            </span>
+            {yMatchedStretched.length > 0 ? (
+              <>
+                <span style={{ color: 'var(--text-muted)' }}>
+                  推荐竖向点对点（Y={monitorH}，免超分）：
+                </span>
+                {yMatchedStretched.map((rec) => {
+                  const active = state.resolutionId === rec.id;
+                  return (
+                    <button
+                      key={rec.id}
+                      type="button"
+                      onClick={() => handleSelectResolution(rec.id)}
+                      className="cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium transition-colors"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                        color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {rec.width}×{rec.height} · {rec.aspect}
+                    </button>
+                  );
+                })}
+              </>
+            ) : monitorH > 1440 ? (
+              <span style={{ color: 'var(--text-muted)' }}>
+                当前全部预设均低于原生尺寸，可直接使用，无需超分。
+              </span>
+            ) : (
+              <span style={{ color: 'var(--text-muted)' }}>
+                当前显示器低于 1080p，建议优先选择原生分辨率或 1280×960。
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(['16:9', '16:10', '16:11', '4:3'] as const).map((aspect) => {
             const items = RESOLUTION_PRESETS.filter((r) => r.aspect === aspect);
@@ -489,27 +551,55 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 <div className="grid grid-cols-2 gap-2">
                   {items.map((res) => {
                     const active = state.resolutionId === res.id;
+                    const isNative = Boolean(monitorW && monitorH && res.width === monitorW && res.height === monitorH);
+                    const isRecommended = Boolean(monitorW && monitorH && res.stretched && res.height === monitorH && res.width <= monitorW);
+                    const needsSuperRes = Boolean(monitorW && monitorH && (res.height > monitorH || res.width > monitorW));
+                    const statusPill = isNative
+                      ? { label: '原生', bg: 'var(--success-soft)', fg: 'var(--success)' }
+                      : isRecommended
+                        ? { label: '推荐', bg: 'var(--success-soft)', fg: 'var(--success)' }
+                        : needsSuperRes
+                          ? { label: '需超分', bg: 'var(--warning-soft)', fg: 'var(--warning)' }
+                          : null;
                     return (
                       <button
                         key={res.id}
                         type="button"
                         onClick={() => handleSelectResolution(res.id)}
-                        className="cursor-pointer rounded-xl border px-2.5 py-2 text-left transition-all"
+                        className="cursor-pointer rounded-xl border px-2.5 py-2 text-left transition-[color,background-color,border-color,box-shadow]"
                         style={{
                           borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                           backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
                         }}
                       >
-                        <div className="font-mono text-[11.5px] font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
-                          {res.label}
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="font-mono text-[11.5px] font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
+                            {res.label}
+                          </span>
+                          {statusPill && (
+                            <span
+                              className="shrink-0 rounded-full px-1.5 py-px text-[9.5px] font-semibold leading-tight"
+                              style={{ backgroundColor: statusPill.bg, color: statusPill.fg }}
+                            >
+                              {statusPill.label}
+                            </span>
+                          )}
                         </div>
-                        <div className="mt-0.5 h-3.5 text-[10px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
+                        <div className="mt-0.5 min-h-3.5 text-[10px] leading-tight" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
                           {res.badge ?? (res.stretched ? '拉伸去黑边' : '原生比例')}
                         </div>
                       </button>
                     );
                   })}
                 </div>
+                {aspect === '16:10' && (
+                  <p
+                    className="mt-2.5 rounded-xl border px-2.5 py-2 text-[10.5px] leading-relaxed"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
+                  >
+                    按屏幕竖向（Y 轴）选择更清晰：<code>1728×1080</code> 给 1K 屏用，<code>2304×1440</code> 给 2K 屏用；<code>1920×1200</code>（1K 需超分）与 <code>2560×1600</code>（1K/2K 需超分）超出对应原生高度。
+                  </p>
+                )}
                 {aspect === '16:11' && (
                   <aside
                     className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
@@ -539,6 +629,24 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                       >
                         [1]
                       </a>
+                    </p>
+                  </aside>
+                )}
+                {aspect === '4:3' && (
+                  <aside
+                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                  >
+                    <p>
+                      <strong style={{ color: 'var(--text-primary)' }}>超分与显示器匹配提示</strong>
+                      <br />
+                      <code>1440×1080</code> 为 1K（1080p）显示器原生高度 4:3，无需超分。
+                    </p>
+                    <p>
+                      <code>1920×1440</code> 为 2K（1440p）显示器原生高度 4:3；若使用 1K 显示器，需先在显卡驱动开启 <strong>DSR / DLDSR 超分</strong>（AMD 为 VSR）或创建自定义分辨率后再选择。
+                    </p>
+                    <p>
+                      <code>2560×1920</code> 高度超过 2K（1440p），1K / 2K 显示器均需开启超分或自定义分辨率后才会出现在列表中（4K 显示器原生可用）。
                     </p>
                   </aside>
                 )}
@@ -758,7 +866,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               key={pill.id}
               type="button"
               onClick={() => setFilterMode(pill.id)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-[color,background-color,border-color,box-shadow]"
               style={{
                 borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                 backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',

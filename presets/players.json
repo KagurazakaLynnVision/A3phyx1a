@@ -3,7 +3,7 @@
     "id": "noname",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/921f19cbaa4150aa07a2ba15868b3a9cfb448a0e.jpg",
     "name": "无名 · iHateTheWorld",
-    "tag": "CC · 置顶 · B站",
+    "tag": "PRO · VKG · 置顶 · B站",
     "region": "CN",
     "sourceLabel": "置顶动态 1048231075476668425",
     "sourceUrl": "https://www.bilibili.com/opus/1048231075476668425",
@@ -12,7 +12,8 @@
       "bilibili": "https://space.bilibili.com/2059735707",
       "bilibiliLabel": "iHateTheWorld",
       "bilibiliUid": "2059735707",
-      "liveRoomUrl": "https://live.bilibili.com/1773507572"
+      "liveRoomUrl": "https://live.bilibili.com/1773507572",
+      "liquipedia": "https://liquipedia.net/apexlegends/Noname"
     },
     "sensitivityMeta": {
       "dpi": 1600,
@@ -40,11 +41,32 @@
         "note": "当前最新置顶存档"
       },
       {
+        "date": "2026-11-27",
+        "source": "无名 ULX 搬板 V4P 驱动设置 (BV1MY18zwEjk)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1MY18zwEjk/",
+        "summary": "Razer Synapse Web Beta（毒蝰 V4 专业版白色 / ULX 搬板 V4P）：1600 DPI（单档） / 8000Hz / 旋转关 (0°) / 非对称中止开（离开前最终 抬升 22 / 着陆 21；中途曾试 26/25） / 动态灵敏度开（自定义，曲线贴 Y=0.00，控制点 (50,0)、(98,0)、(100,0)） / 无线节能 5 分钟、低能耗 5%。",
+        "note": "系统时间 2026-11-28；右下角推广贴片含 KIRISAME 雾、ABYSS-空明；最左侧控制点未弹窗精确读数"
+      },
+      {
         "date": "2026-09",
         "source": "B站键位与设置视频 BV1Ch4B6SEA2",
         "sourceUrl": "https://www.bilibili.com/video/BV1Ch4B6SEA2",
         "summary": "1600 DPI / 灵敏度 0.89 / 完整游戏内键位表 / 9 月份 N 卡 14 项 3D 设置",
         "note": "灵敏度后于置顶动态微调为 0.82"
+      },
+      {
+        "date": "2025-08-17",
+        "source": "无名 Finalmouse ULX 原版驱动设置 (BV15rYrzGEnK)",
+        "sourceUrl": "https://www.bilibili.com/video/BV15rYrzGEnK/",
+        "summary": "Finalmouse XPANEL v1.15（非搬板 ULX）：1600 DPI / 回报率 4,000Hz / LOD 1mm / Motion Sync OFF / Tournament Scroll OFF / 固件 v8.0.3 (Mouse·Dongle RF·USB 一致)。",
+        "note": "配合 2025-07-19 游戏内灵敏度 0.83 折算 eDPI = 1328；DPI 多档位与 Windows 鼠标设置未展示"
+      },
+      {
+        "date": "2025-07-19",
+        "source": "狼队无名noname 2025.7.19 游戏内设置实拍 (BV1udbEzfEw9)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1udbEzfEw9/",
+        "summary": "1280×768 (16:10 全屏) / FOV 110 / 灵敏度 0.83 / ADS 1.0 (Per Optic 最终 Off) / Tritanopia / Nvidia Reflex Enabled + Boost / 2GB 纹理全低 / 主音量 100% 音效 72% 对话 4% 音乐 0% 观战 1%。",
+        "note": "2025-08-15 发布；DPI 与准星 RGB 未展示，完整 5 分页见对照卡"
       }
     ],
     "autoApply": {
@@ -121,10 +143,394 @@
       "input": "Mouse & Keyboard",
       "alternateIds": [
         "iHateTheWorld",
-        "无名"
-      ]
+        "无名",
+        "iHtw"
+      ],
+      "romanizedName": "Ma Zihao",
+      "team": "VK Gaming",
+      "teamHistory": [
+        {
+          "period": "2025-05-20 – 2026-07-26",
+          "team": "Wolves Esports"
+        },
+        {
+          "period": "2026-08-02 – Present",
+          "team": "VK Gaming"
+        }
+      ],
+      "approxTotalWinnings": "$97,596"
     },
-    "isCC": true
+    "isCC": false,
+    "inGameSettingsTabs": {
+      "sourceTitle": "狼队无名noname 2025.7.19 游戏内设置实拍 (BV1udbEzfEw9)",
+      "sourceUrl": "https://www.bilibili.com/video/BV1udbEzfEw9/",
+      "capturedDate": "2025-07-19",
+      "note": "历史存档（2025-07-19 录制 / 08-15 发布，英文界面）。按键滚屏极快，已按 24 FPS 采样；未展示或压缩模糊项统一标注为「没找到」，不作臆测。",
+      "tabs": [
+        {
+          "key": "gameplay",
+          "label": "游戏玩法",
+          "lastFrame": "00:04.8",
+          "groups": [
+            {
+              "title": "战斗与移动",
+              "items": [
+                {
+                  "label": "Interact Prompt Style（互动提示）",
+                  "value": "Compact",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Button Hints / Crosshair Damage",
+                  "value": "Off / Off",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Damage Numbers（伤害数字）",
+                  "value": "Stacking",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Incoming Damage Feedback",
+                  "value": "2D/3D (Both)",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Enemy Healthbar / Highlight",
+                  "value": "Enabled / Enabled",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Reticle / Laser Sight RGB",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "仅选为 Customize，未点开色值弹窗"
+                },
+                {
+                  "label": "Always Sprint / Auto-Run",
+                  "value": "Off / Off",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Sprint / Jetpack Control",
+                  "value": "Press / Hold",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Weapon Auto-Cycle / Damage Closes Box",
+                  "value": "Off / Off",
+                  "finalFrame": "00:04.8"
+                }
+              ]
+            },
+            {
+              "title": "HUD / 辅助功能 / 隐私",
+              "items": [
+                {
+                  "label": "Ping Opacity / Minimap Rotation",
+                  "value": "Faded / On",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Obituaries / Performance Display",
+                  "value": "On / On",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Offscreen Portraits / Hop-Up Pop-Up",
+                  "value": "Off / Off",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Arsenals Map + HUD Icons",
+                  "value": "Maximum",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Color Blind Mode（色盲模式）",
+                  "value": "Tritanopia（蓝黄色盲）",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Subtitles（字幕）",
+                  "value": "Off",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Streamer Mode / Anonymous Mode",
+                  "value": "All / Enabled",
+                  "finalFrame": "00:04.8"
+                },
+                {
+                  "label": "Communication Filter / Usage Sharing",
+                  "value": "Everybody / Disabled",
+                  "finalFrame": "00:04.8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mnk",
+          "label": "鼠标/键盘",
+          "lastFrame": "00:07.5",
+          "groups": [
+            {
+              "title": "鼠标灵敏度",
+              "items": [
+                {
+                  "label": "鼠标 DPI（驱动）",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "视频未展示鼠标驱动"
+                },
+                {
+                  "label": "Mouse Sensitivity（游戏内）",
+                  "value": "0.83",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "ADS Multiplier",
+                  "value": "1.0",
+                  "finalFrame": "00:06.0"
+                },
+                {
+                  "label": "Per Optic ADS（分倍镜）",
+                  "value": "Off",
+                  "changedFrom": "On (全 1.0)",
+                  "finalFrame": "00:06.0",
+                  "note": "00:05.75 短暂切到 On 展示均 1.0，离开前切回 Off"
+                },
+                {
+                  "label": "Mouse Acceleration / Invert / Clamp",
+                  "value": "Off / Off / Off",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "Lighting Effects",
+                  "value": "On",
+                  "finalFrame": "00:07.5"
+                }
+              ]
+            },
+            {
+              "title": "按键绑定（24 FPS 采样可见项）",
+              "items": [
+                {
+                  "label": "移动（W/S/A/D）",
+                  "value": "W / S / A / D（前移动另绑滚轮，方向模糊）",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "冲刺 / 跳跃",
+                  "value": "LSHIFT / SPACE（跳跃另绑滚轮，方向模糊）",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "蹲下（切换 / 按住）",
+                  "value": "C / LCTRL",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "战术 / 大招",
+                  "value": "Q / Z",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "互动 / 备用互动 / 背包 / 近战 / 换弹",
+                  "value": "E / N / TAB / V / R",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "武器1 / 武器2 / 收枪 / 手雷 / 生存",
+                  "value": "1 / 2 / 3 / G / CAPS",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "选定医疗品 / 凤凰 / 角色动作 / 检视",
+                  "value": "4 / 9 / H / Y",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "标敌 / 语音 / 队内打字 / 截图",
+                  "value": "F / T / ENTER / F12",
+                  "finalFrame": "00:07.5"
+                },
+                {
+                  "label": "开火 / 开镜 / 地图 / 单项医疗 / 观战小键盘",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "滚屏过快或压缩模糊无法确认"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "controller",
+          "label": "控制器",
+          "lastFrame": "00:07.9",
+          "groups": [
+            {
+              "title": "可见项（未下滑到底）",
+              "items": [
+                {
+                  "label": "Button Layout 子选单",
+                  "value": "没找到",
+                  "missing": true
+                },
+                {
+                  "label": "Stick Layout / Interact",
+                  "value": "Default / Tap to Use and Reload",
+                  "finalFrame": "00:07.9"
+                },
+                {
+                  "label": "Crouch / Aim / Survival Slot",
+                  "value": "Toggle / Hold / On",
+                  "finalFrame": "00:07.9"
+                },
+                {
+                  "label": "Adaptive Triggers / Trigger Deadzones",
+                  "value": "On / Default",
+                  "finalFrame": "00:07.9"
+                },
+                {
+                  "label": "Menu Cursor Speed",
+                  "value": "最左端（无数值）",
+                  "finalFrame": "00:07.9"
+                },
+                {
+                  "label": "Look / ADS / Response Curve",
+                  "value": "Default (3) / (same) / Classic",
+                  "finalFrame": "00:07.9"
+                },
+                {
+                  "label": "死区 / 震动 / Per Optic / ALC",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未下滑展示或未点开"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "video",
+          "label": "影像",
+          "lastFrame": "00:09.75",
+          "groups": [
+            {
+              "title": "基础与进阶画质",
+              "items": [
+                {
+                  "label": "显示模式 / 比例 / 分辨率",
+                  "value": "Full Screen / 16:10 / 1280×768",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Brightness / FOV / Ability Scaling",
+                  "value": "62% / 110 / Disabled",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Sprint View Shake",
+                  "value": "Minimal",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "V-Sync / Nvidia Reflex",
+                  "value": "Disabled / Enabled + Boost",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Adaptive Res FPS / Anti-aliasing",
+                  "value": "0 / None",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Texture Streaming / Filtering",
+                  "value": "Very Low (2GB) / Bilinear",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Ambient Occlusion / Volumetric / Dynamic Spot",
+                  "value": "Disabled / Disabled / Disabled",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Sun Shadow Coverage / Detail",
+                  "value": "Low / Low",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Spot Shadow / Impact Marks",
+                  "value": "Disabled / Disabled",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Model / Map / Effects Detail",
+                  "value": "Low / Low / Low",
+                  "finalFrame": "00:09.75"
+                },
+                {
+                  "label": "Ragdolls（布娃娃）",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未完全滚到底部"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "audio",
+          "label": "音效",
+          "lastFrame": "00:10.6",
+          "groups": [
+            {
+              "title": "主音量 / 语音 / 进阶音效",
+              "items": [
+                {
+                  "label": "Master Volume / Output",
+                  "value": "100% / System Default (Stereo)",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Voice Mode / Threshold / Incoming",
+                  "value": "Push to Talk / 10000(灰) / 52%",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Sound Effects（音效）",
+                  "value": "72%",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Dialogue（对话）",
+                  "value": "4%",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Music / Lobby Music",
+                  "value": "0% / 0%",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Gameplay when Spectating",
+                  "value": "1%",
+                  "finalFrame": "00:10.6"
+                },
+                {
+                  "label": "Emote Preview / Sound in Background",
+                  "value": "On / On",
+                  "finalFrame": "00:10.6"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "dandanshu",
@@ -159,7 +565,7 @@
     "region": "APAC-S",
     "sourceLabel": "B站直播间 (1882958350) / 公开社区整理（以直播间最新为准）",
     "sourceUrl": "https://liquipedia.net/apexlegends/BJJS_012",
-    "verifiedDate": "2026-12-22",
+    "verifiedDate": "2026-12-16",
     "links": {
       "bilibili": "https://space.bilibili.com/1230315976",
       "bilibiliUid": "1230315976",
@@ -173,21 +579,49 @@
         "date": "2026-12-22",
         "source": "B站直播间 + 社区整理",
         "sourceUrl": "https://live.bilibili.com/1882958350",
-        "summary": "主号 蛋蛋鼠的BJ (UID 1230315976)，副号 BJ的蛋蛋鼠 (471173378)；当日直播标题：鍵鼠單排大師------>手把獵排。常规手柄参考为线性 4-3（小死区/无死区），以最新直播间展示为准。",
-        "note": "已纠偏错误标注"
+        "summary": "主号 蛋蛋鼠的BJ (UID 1230315976)，副号 BJ的蛋蛋鼠 (471173378)；当日直播标题：鍵鼠單排大師------>手把獵排。",
+        "note": "以最新直播间展示为准"
       },
       {
         "date": "2026-12-16",
         "source": "鼠哥 12.16 日 43+41 Bug 设置与游戏设置 (BV1JfUuzeEDH)",
-        "sourceUrl": "https://www.bilibili.com/video/BV1JfUuzeEDH",
-        "summary": "79秒视频记录 2026-12-16 当日 43+41 Bug 设置与游戏设置（简介确认直播号 1882958350、大号 471173378）。具体各项数值请结合原视频查看。",
-        "note": "具体画面/键位/灵敏度参数请结合原视频查看"
+        "sourceUrl": "https://www.bilibili.com/video/BV1JfUuzeEDH/",
+        "summary": "5 分页逐帧核对（均取离开前最终帧）：4-3 线性无死区（ALC 于 01:02 切回关；ALC 内层视镜 1x/2x:1.0, 3x–10x/席尔:3.0；外层视镜 1x/2x:3, 3x–10x:1, 席尔:5）；2560×1440 全屏 FOV 104 亮度 42% Reflex 关 全低；主音量 74% 专注 对话 22%；键鼠 1.21。",
+        "note": "完整 5 分页见上方对照卡"
+      },
+      {
+        "date": "2026-10-12",
+        "source": "鼠哥 10.12 日小鸡九尾狐 8K 驱动设置 (BV1G7pf6LENK)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1G7pf6LENK/",
+        "summary": "GameSir Connect（配置2，TARANTULA ACE 橙壳）：回报率 8000Hz；左右摇杆死区左端 0.0 / 反死区满幅 / 线性曲线 / 纯圆轨迹 / >12bit；LT/RT 快速扳机关；体感关；灯光单色红/橙。",
+        "note": "驱动实拍逐帧核对；扩展键 T1 为特殊图标未显文字"
+      },
+      {
+        "date": "2026-07-15",
+        "source": "鼠哥 26 年 7 月 15 日画面与手柄设置 (BV1iNNe6vEVL)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1iNNe6vEVL/",
+        "summary": "2560×1440 全屏 FOV 104 亮度 60% 技能缩放开 Reflex 禁用 全低；4-3 线性无死区（移动死角小、菜单指针约 25%、自适应扳机开、高级振动）；Xbox 键位跳 RB/蹲 LB/战术 R3/标记 B/大招 R3+B；主音量 100% 专注 对话 19% 观战 25%。",
+        "note": "实机逐帧核对；视镜设定与 ALC 未打开"
+      },
+      {
+        "date": "2026-06-17",
+        "source": "GameSir 盖世小鸡官方 · 蛋蛋鼠同款参数 (BV1JSLQ6REkH)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1JSLQ6REkH/",
+        "summary": "品牌推荐官参数（V1.11.9，配置1）：8000Hz、0 死区纯圆 12bit、T1→R3、幻彩灯光、C手；Apex 4-3 线性无死区、自适应扳机关、指针 1/3、视镜设定开（1x–10x 全 3、席尔被动 5）。",
+        "note": "官方图文+驱动录屏，与 07-15 差异：自适应扳机(关 vs 开)、指针(1/3 vs 1/4)"
+      },
+      {
+        "date": "2026-03-13",
+        "source": "世一猎蛋蛋鼠手柄设置 / 握法 / 外设型号 (BV1YBcUzyE9R)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1YBcUzyE9R/",
+        "summary": "DualSense Edge (DSE) 原装无改装/无摇杆帽/不用背键/扳机键程最小；显示器 ROG PG27AQDP 超梦27 480Hz；耳机赛睿 Nova Pro；六指双C手（右手开枪瞄准时不C）；4-3 线性无死区、视镜 1x–6x:3 / 8x·10x·席尔:4；PS 键位跳 R1/蹲 L1/战术 R3/标记 ○/大招 R3+○。",
+        "note": "实拍外设确认；鼠标/键盘未标具体型号文字"
       }
     ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
-      "resolutionLabel": "1920×1080 / 1920×1200（常见参考）",
-      "fov": 110,
+      "resolutionLabel": "2560×1440 (原生 16:9)",
+      "fov": 104,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -195,33 +629,768 @@
     },
     "manualInGame": [
       {
-        "category": "输入设备",
-        "label": "主力操作设备",
-        "value": "手柄（Controller）",
-        "pathHint": "设置 → 控制器（注：直播间偶尔整活键鼠冲分）"
+        "category": "游戏内设置",
+        "label": "分辨率 / 显示模式 / FOV",
+        "value": "2560×1440 原生全屏 · FOV 104 · 亮度 42%",
+        "pathHint": "设置 → 影像",
+        "note": "2026-12-16 (BV1JfUuzeEDH)：从 FOV 90 调整至 104 并点击套用"
       },
       {
-        "category": "手柄灵敏度",
-        "label": "常规参考（社区整理）",
-        "value": "线性 4-3（视角 4 / 开镜 3），小死区或无死区",
-        "pathHint": "设置 → 控制器 → 视角灵敏度 / 响应曲线"
+        "category": "游戏内设置",
+        "label": "手柄主灵敏度（离开前最终）",
+        "value": "4-3 线性 · 看向死角无 / 移动死角较窄（ALC 关）",
+        "pathHint": "设置 → 控制器 → 动作/瞄准",
+        "note": "2026-12-16 (BV1JfUuzeEDH 01:05.5)；07-15 / 06-17 / 03-13 也均为 4-3 线性无死区"
       },
       {
-        "category": "FOV 视野",
-        "label": "常见参考",
-        "value": "104 或 110",
-        "pathHint": "设置 → 视频 → 视野（FOV）"
+        "category": "游戏内设置",
+        "label": "握法与自定义手柄键位",
+        "value": "六指双C手（右手开枪瞄准时不C）· 跳 R1/RB · 蹲 L1/LB · 战术 R3(T1映射) · 标记 ○/B · 大招 R3+○/B",
+        "pathHint": "设置 → 控制器 → 按键配置",
+        "note": "综合 2026-03-13 (BV1YBcUzyE9R)、06-17 (BV1JSLQ6REkH)、07-15 (BV1iNNe6vEVL) 实拍核对；12-16 视频未点开按键配置"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "小鸡九尾狐 8K 驱动设置",
+        "value": "8000Hz · 左右摇杆死区 0 / 线性 / 纯圆 / >12bit · 快速扳机关 · 体感关 · T1→R3",
+        "pathHint": "GameSir Connect 驱动 → 配置2",
+        "note": "2026-10-12 (BV1G7pf6LENK) 实拍；06-17 官方 (BV1JSLQ6REkH) 为幻彩灯、12bit、T1→R3"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "鼠标灵敏度（副设备）",
+        "value": "1.21（加速/反转均关）",
+        "pathHint": "设置 → 鼠标/键盘",
+        "note": "2026-12-16 (BV1JfUuzeEDH 01:06.25) 仅前 8 行按键可见"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "音频与对话",
+        "value": "主音量 74% · 专注混合 · 音效 100% · 对话 22% · 音乐 0%",
+        "pathHint": "设置 → 音效",
+        "note": "2026-12-16 (BV1JfUuzeEDH 00:03.6) 对话从 100%→28%→22%"
       }
     ],
     "photoUrl": "player_photos/dandanshu.webp",
     "controllerSens": {
       "lookSens": 4,
-      "adsSens": 1,
-      "curve": "classic",
-      "deadzone": "Small (较窄)",
+      "adsSens": 3,
+      "curve": "linear",
+      "deadzone": "无（看向）/ 较窄（移动）",
       "isBugSens": true,
       "perOpticEnabled": true,
-      "note": "2026-12-16 实拍《43+41Bug设置》：主界面显示视角 4 / 瞄准 1（经典回应曲线），需配合游戏内视镜设定使用；具体倍镜滑杆数值未在原视频展开。"
+      "perOptic": {
+        "1x": 1.0,
+        "2x": 1.0,
+        "3x": 3.0,
+        "4x": 3.0,
+        "6x": 3.0,
+        "8x": 3.0,
+        "10x": 3.0,
+        "seer": 3.0
+      },
+      "note": "2026-12-16 实拍 BV1JfUuzeEDH 离开前最终帧（01:05.500）：主界面视角 4 / 瞄准 3 / 线性 / 看向死角无 / ALC 已于 01:02 切回关闭；ALC 内层视镜设定（00:57.000）最终为 1x-2x: 1.0、3x-10x 与席尔被动: 3.0；外层一般视镜设定（00:22.400）为 1x-2x: 默认(3)、3x-10x: 很低(1)、席尔被动: 很高(5)。"
+    },
+    "inGameSettingsTabs": {
+      "sourceTitle": "【APEX/蛋蛋鼠】鼠哥12.16日 43+41Bug设置 游戏设置 (BV1JfUuzeEDH)",
+      "sourceUrl": "https://www.bilibili.com/video/BV1JfUuzeEDH/",
+      "capturedDate": "2026-12-16",
+      "note": "严格按离开画面/取消调整前最后一帧取值；未展开、未滚动到或模糊不清的选项统一标注为「没找到」，不作臆测。",
+      "tabs": [
+        {
+          "key": "gameplay",
+          "label": "游戏玩法",
+          "lastFrame": "01:17.8",
+          "groups": [
+            {
+              "title": "战斗",
+              "items": [
+                {
+                  "label": "受到伤害反应",
+                  "value": "3D",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "准心伤害反应",
+                  "value": "X 与盾牌图示",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "伤害数值",
+                  "value": "叠加",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "准星配色",
+                  "value": "预设（客制化 RGB 没找到）",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "雷射瞄准镜配色",
+                  "value": "预设（客制化色值 没找到）",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "敌方生命值条",
+                  "value": "开",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "敌人标示",
+                  "value": "开",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "武器弹药耗尽自动循环",
+                  "value": "关",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "受伤害关闭死亡盒/合成选单",
+                  "value": "关",
+                  "finalFrame": "01:11"
+                },
+                {
+                  "label": "连锁治疗",
+                  "value": "关",
+                  "changedFrom": "单次",
+                  "finalFrame": "01:13"
+                }
+              ]
+            },
+            {
+              "title": "移动",
+              "items": [
+                {
+                  "label": "保持冲刺",
+                  "value": "开",
+                  "changedFrom": "关",
+                  "finalFrame": "01:14.6"
+                },
+                {
+                  "label": "冲刺控制",
+                  "value": "按下",
+                  "finalFrame": "01:14.6",
+                  "note": "因开启保持冲刺而反灰"
+                },
+                {
+                  "label": "自动奔跑",
+                  "value": "关",
+                  "finalFrame": "01:14.6"
+                },
+                {
+                  "label": "喷射背包/滑翔控制",
+                  "value": "切换",
+                  "finalFrame": "01:14.6"
+                },
+                {
+                  "label": "上举加速启动",
+                  "value": "蹲下",
+                  "changedFrom": "跳跃",
+                  "finalFrame": "01:14.6"
+                },
+                {
+                  "label": "上举加速介面",
+                  "value": "完整",
+                  "finalFrame": "01:14.6"
+                }
+              ]
+            },
+            {
+              "title": "抬头显示介面 (HUD)",
+              "items": [
+                {
+                  "label": "互动提示风格",
+                  "value": "预设",
+                  "finalFrame": "01:14.6",
+                  "note": "游标仅停在「精简」旁未点击"
+                },
+                {
+                  "label": "教学系统",
+                  "value": "开",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "按键提示",
+                  "value": "开",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "能量弹药显示",
+                  "value": "百分比",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "生命值与弹药弹出视窗",
+                  "value": "开",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "辅助器弹出",
+                  "value": "开",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "死亡宣告",
+                  "value": "开",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "小地图旋转",
+                  "value": "关",
+                  "finalFrame": "01:15"
+                },
+                {
+                  "label": "军火库地图+HUD 图标",
+                  "value": "最多",
+                  "finalFrame": "01:16"
+                },
+                {
+                  "label": "警示不透明度",
+                  "value": "预设",
+                  "finalFrame": "01:16"
+                },
+                {
+                  "label": "屏幕外肖像",
+                  "value": "开",
+                  "finalFrame": "01:16"
+                },
+                {
+                  "label": "效能显示",
+                  "value": "关",
+                  "finalFrame": "01:17.8"
+                }
+              ]
+            },
+            {
+              "title": "辅助功能与隐私",
+              "items": [
+                {
+                  "label": "色盲模式",
+                  "value": "关",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "生命值与弹药语音",
+                  "value": "开",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "字幕",
+                  "value": "开",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "字幕大小",
+                  "value": "普通",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "自动静音通讯",
+                  "value": "禁止所有人",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "直播模式",
+                  "value": "全部",
+                  "changedFrom": "关",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "匿名模式",
+                  "value": "开",
+                  "changedFrom": "关",
+                  "finalFrame": "01:17.8"
+                },
+                {
+                  "label": "使用资讯分享",
+                  "value": "开",
+                  "finalFrame": "01:17.8"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mnk",
+          "label": "鼠标/键盘",
+          "lastFrame": "01:06.25",
+          "groups": [
+            {
+              "title": "鼠标参数",
+              "items": [
+                {
+                  "label": "鼠标灵敏度",
+                  "value": "1.21",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "瞄准鼠标灵敏度（子选单）",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未点开"
+                },
+                {
+                  "label": "鼠标加速",
+                  "value": "关",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "鼠标反转",
+                  "value": "关",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "将鼠标游标移至游戏视窗",
+                  "value": "关",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "灯光效果",
+                  "value": "关",
+                  "finalFrame": "01:06.25"
+                }
+              ]
+            },
+            {
+              "title": "按键绑定（仅顶部 8 行可见）",
+              "items": [
+                {
+                  "label": "前移动",
+                  "value": "W / 鼠标上滚轮",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "后 / 左 / 右移动",
+                  "value": "S / A / D",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "奔跑 / 切换缩放",
+                  "value": "LCTRL",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "跳跃",
+                  "value": "SPACE / 鼠标下滚轮",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "蹲下（切换）",
+                  "value": "C",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "蹲下（按住）",
+                  "value": "LSHIFT / V",
+                  "finalFrame": "01:06.25"
+                },
+                {
+                  "label": "其余按键（蹲下按住以下）",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "仅停留 0.5 秒未向下滚动"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "controller",
+          "label": "控制器",
+          "lastFrame": "01:05.5",
+          "groups": [
+            {
+              "title": "主分页",
+              "items": [
+                {
+                  "label": "按键配置（子选单）",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未点开具体键位"
+                },
+                {
+                  "label": "摇杆配置",
+                  "value": "预设",
+                  "finalFrame": "00:09.5"
+                },
+                {
+                  "label": "互动/装填按键",
+                  "value": "轻按来使用与填装",
+                  "finalFrame": "00:09.5"
+                },
+                {
+                  "label": "蹲下按键",
+                  "value": "按住",
+                  "finalFrame": "00:09.5"
+                },
+                {
+                  "label": "瞄准按键",
+                  "value": "按住",
+                  "finalFrame": "00:09.5"
+                },
+                {
+                  "label": "生存栏位按键",
+                  "value": "开",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "震动",
+                  "value": "进阶",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "自适应扳机",
+                  "value": "开",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "LT/RT 扳机死角",
+                  "value": "预设",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "选单游标速度",
+                  "value": "约 18–20% 位置",
+                  "changedFrom": "最左 0%",
+                  "finalFrame": "01:05.5",
+                  "note": "游戏内无数值刻度，按滑杆目测"
+                }
+              ]
+            },
+            {
+              "title": "动作 / 瞄准（离开前最终帧）",
+              "items": [
+                {
+                  "label": "视角灵敏度",
+                  "value": "高 (4)",
+                  "changedFrom": "预设 (3)",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "视角灵敏度（瞄准）",
+                  "value": "预设 (3)",
+                  "changedFrom": "低 (2)",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "回应曲线",
+                  "value": "线性",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "看向死角",
+                  "value": "无",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "移动死角",
+                  "value": "较窄",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "反转视角",
+                  "value": "关",
+                  "finalFrame": "01:05.5"
+                },
+                {
+                  "label": "进阶视角控制 (ALC)",
+                  "value": "关",
+                  "changedFrom": "开",
+                  "finalFrame": "01:03",
+                  "note": "01:02 进入 ALC 切回关，01:03 主页已无 (ALC 启动) 标记"
+                }
+              ]
+            },
+            {
+              "title": "一般视镜设定（非 ALC，00:22.4 离开前）",
+              "items": [
+                {
+                  "label": "各视镜瞄准灵敏度",
+                  "value": "开",
+                  "finalFrame": "00:22.4"
+                },
+                {
+                  "label": "1x / 2x 视镜",
+                  "value": "预设 (3) / 预设 (3)",
+                  "finalFrame": "00:22.4"
+                },
+                {
+                  "label": "3x / 4x / 6x / 8x / 10x",
+                  "value": "很低 (1)",
+                  "finalFrame": "00:22.4"
+                },
+                {
+                  "label": "席尔被动技能",
+                  "value": "很高 (5)",
+                  "changedFrom": "高 (4)",
+                  "finalFrame": "00:22.4",
+                  "note": "退出 ALC 后未再次点开确认"
+                }
+              ]
+            },
+            {
+              "title": "ALC 参数与内层视镜设定（关闭前最后一帧）",
+              "items": [
+                {
+                  "label": "死角 / 外部阈值 / 回应曲线",
+                  "value": "15% / 2% / 10",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "左右 / 上下移动速度",
+                  "value": "160 / 120",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "左右 / 上下转向额外移动",
+                  "value": "220 / 0",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "转向启动时间 / 延迟",
+                  "value": "33% / 0%",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "ADS 左右 / 上下移动速度",
+                  "value": "110 / 75",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "ADS 左右 / 上下转向额外移动",
+                  "value": "30 / 30",
+                  "finalFrame": "00:59"
+                },
+                {
+                  "label": "ALC 内层 · 1x / 2x 视镜",
+                  "value": "1.0 / 1.0",
+                  "finalFrame": "00:57.0"
+                },
+                {
+                  "label": "ALC 内层 · 3x–10x 视镜",
+                  "value": "3.0",
+                  "finalFrame": "00:57.0"
+                },
+                {
+                  "label": "ALC 内层 · 席尔被动",
+                  "value": "3.0",
+                  "changedFrom": "2.6 → 2.8",
+                  "finalFrame": "00:57.0"
+                },
+                {
+                  "label": "ADS 转向时间/延迟/辅助瞄准",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "00:58 未继续向下滚动"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "video",
+          "label": "影像",
+          "lastFrame": "00:08.0",
+          "groups": [
+            {
+              "title": "基础显示",
+              "items": [
+                {
+                  "label": "显示模式",
+                  "value": "全屏幕",
+                  "finalFrame": "00:05"
+                },
+                {
+                  "label": "长宽比",
+                  "value": "16:9（原生）",
+                  "finalFrame": "00:05"
+                },
+                {
+                  "label": "分辨率",
+                  "value": "2560×1440（原生）",
+                  "finalFrame": "00:05"
+                },
+                {
+                  "label": "亮度",
+                  "value": "42%",
+                  "finalFrame": "00:06"
+                },
+                {
+                  "label": "视野 (FOV)",
+                  "value": "104",
+                  "changedFrom": "90",
+                  "finalFrame": "00:06",
+                  "note": "00:06–00:07 已点击套用"
+                },
+                {
+                  "label": "视野技能缩放",
+                  "value": "关",
+                  "changedFrom": "开",
+                  "finalFrame": "00:06"
+                },
+                {
+                  "label": "奔跑视角晃动",
+                  "value": "最小",
+                  "changedFrom": "普通",
+                  "finalFrame": "00:06"
+                },
+                {
+                  "label": "介面配置模式",
+                  "value": "自动",
+                  "finalFrame": "00:06"
+                }
+              ]
+            },
+            {
+              "title": "进阶画质",
+              "items": [
+                {
+                  "label": "垂直同步 / Nvidia Reflex",
+                  "value": "关 / 关",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "自适应分辨率帧率目标",
+                  "value": "0",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "反锯齿",
+                  "value": "无",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "纹理串流预算",
+                  "value": "很低 (2 GB VRAM)",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "材质筛选",
+                  "value": "双线性",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "环境光遮蔽品质",
+                  "value": "关",
+                  "finalFrame": "00:07"
+                },
+                {
+                  "label": "太阳阴影覆盖 / 细节",
+                  "value": "低 / 低",
+                  "finalFrame": "00:08.0"
+                },
+                {
+                  "label": "聚光阴影细节 / 动态聚光",
+                  "value": "关 / 关",
+                  "finalFrame": "00:08.0"
+                },
+                {
+                  "label": "立体照明 / 弹着标志",
+                  "value": "关 / 关",
+                  "finalFrame": "00:08.0"
+                },
+                {
+                  "label": "模型 / 地图 / 效果 / 尸体动画",
+                  "value": "低 / 低 / 低 / 低",
+                  "finalFrame": "00:08.0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "audio",
+          "label": "音效",
+          "lastFrame": "00:03.7",
+          "groups": [
+            {
+              "title": "主分页与语音聊天",
+              "items": [
+                {
+                  "label": "主音量",
+                  "value": "74%",
+                  "finalFrame": "00:03.7"
+                },
+                {
+                  "label": "输出装置",
+                  "value": "主机预设",
+                  "finalFrame": "00:03.7"
+                },
+                {
+                  "label": "音讯混合",
+                  "value": "专注",
+                  "finalFrame": "00:03.7"
+                },
+                {
+                  "label": "输出设定",
+                  "value": "装置预设（立体声）",
+                  "finalFrame": "00:03.7"
+                },
+                {
+                  "label": "语音输入装置 / 模式",
+                  "value": "主机预设 / 按键通话",
+                  "finalFrame": "00:03.7"
+                },
+                {
+                  "label": "开放式麦克风录音限制",
+                  "value": "1,300（反灰）",
+                  "finalFrame": "00:03.7",
+                  "note": "因按键通话而反灰"
+                },
+                {
+                  "label": "语音聊天输入音量",
+                  "value": "100%（反灰）",
+                  "finalFrame": "00:03.7"
+                }
+              ]
+            },
+            {
+              "title": "进阶音效选项（00:03.6 离开前）",
+              "items": [
+                {
+                  "label": "音效音量",
+                  "value": "100%",
+                  "finalFrame": "00:03.6"
+                },
+                {
+                  "label": "对话音量",
+                  "value": "22%",
+                  "changedFrom": "100% → 28%",
+                  "finalFrame": "00:03.6"
+                },
+                {
+                  "label": "音乐 / 大厅音乐音量",
+                  "value": "0% / 0%",
+                  "finalFrame": "00:03.6"
+                },
+                {
+                  "label": "观战时的游戏音量",
+                  "value": "15%",
+                  "finalFrame": "00:03.6"
+                },
+                {
+                  "label": "英雄 / 警示 / 播报员对话",
+                  "value": "全部 / 全部 / 全部",
+                  "finalFrame": "00:03.6"
+                },
+                {
+                  "label": "表情动作预览音效 / 背景声音",
+                  "value": "开 / 关",
+                  "finalFrame": "00:03.6"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "peripherals": {
+      "controller": "GameSir 盖世小鸡九尾狐 8K (TARANTULA ACE · 橙壳) / DualSense Edge (DSE 原装无改装)",
+      "monitor": "ROG PG27AQDP 超梦27 (480Hz)",
+      "headset": "SteelSeries Arctis Nova Pro (赛睿 nova pro · 版本未注明)",
+      "resolution": "2560×1440 (原生 16:9)",
+      "updatedAt": "2026-10-12"
     }
   },
   {
@@ -370,7 +1539,8 @@
           "team": "VK Gaming"
         }
       ],
-      "team": "VK Gaming"
+      "team": "VK Gaming",
+      "approxTotalWinnings": "$24,375"
     },
     "photoUrl": "player_photos/apex_jr.webp"
   },
@@ -402,15 +1572,32 @@
       "mousepad": "皓风琦 Nica (直播间同款贴片)",
       "resolution": "1920×1200 (16:10)",
       "updatedAt": "2026-12-19",
-      "monitor": "Sony INZONE M10S（24.5寸模式 · 近期手把商单画面；2024-10 曾用 ZOWIE XL2566K）"
+      "monitor": "Sony INZONE M10S（24.5寸模式 · 近期手把商单画面；2024-10 曾用 ZOWIE XL2566K）",
+      "mouse": "Razer Viper Mini Signature Edition",
+      "keyboard": "DrunkDeer A75 Pro",
+      "headset": "水月雨 Moondrop Blessing 3"
     },
     "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout QQ（外设补充 2026-07-08）",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-qq/",
+        "summary": "补齐此前缺失项：Razer Viper Mini SE / DrunkDeer A75 Pro / 水月雨 Blessing 3；灵敏度与 2026-12-19 一致（800 / 1.3 / ADS 1.1）。",
+        "note": "显示器、鼠标垫与 FOV 116 保留更新的 2026-12-19 直播录像实测值（FPS Loadout 记 XL2566K / FOV 118）。"
+      },
       {
         "date": "2026-12-19",
         "source": "B站直播录像滚动字幕 BV1pTUEzcE2c",
         "sourceUrl": "https://www.bilibili.com/video/BV1pTUEzcE2c",
         "summary": "800 DPI / 灵敏度 1.3 (eDPI 1040) / 瞄准 1.1 / FOV 116 / 分辨率 1920×1200 (16:10) / 贴片：皓风琦 Nica",
         "note": "直播间仅公开以上项；未公开完整 Steam 启动项。另据社区反馈，近期新一期手把商单画面中显示使用 Sony INZONE M10S 24.5 寸模式。"
+      },
+      {
+        "date": "2026-06-19",
+        "source": "QQ聊自己设置切片 (BV1Jrj66sEF6)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1Jrj66sEF6/",
+        "summary": "滚动字幕：DPI 800 / 灵敏度 1.3 / 瞄准 1.1 / 1920×1200 (16:10) / FOV 116；口述确认：回报率 500Hz、FOV 实际 118（参数 1.66，贴片未同步）；2K OLED 屏降 1920×1200 适应 EWC，计划换卓威 2K TN 屏与入耳式耳机（IEM）。",
+        "note": "未提及具体鼠标/键盘/鼠标垫/显示器/耳机型号"
       },
       {
         "date": "2025-07-24",
@@ -533,6 +1720,13 @@
         "label": "AMA",
         "value": "关闭",
         "pathHint": "2024-10 视频 · ZOWIE XL2566K OSD 或 XL Setting to Share"
+      },
+      {
+        "category": "鼠标驱动",
+        "label": "回报率 / 历史灵敏度（2026-06 切片）",
+        "value": "500Hz · 800 DPI × 1.3 · ADS 1.1",
+        "pathHint": "BV1Jrj66sEF6 (2026-06-19)",
+        "note": "口述确认回报率 500Hz（后续可能调整）；分辨率 1920×1200 (16:10)，口述 FOV 118 (1.66) / 贴片 116"
       }
     ],
     "honors": {
@@ -598,7 +1792,8 @@
           "team": "Wolves Esports"
         }
       ],
-      "team": "Wolves Esports"
+      "team": "Wolves Esports",
+      "approxTotalWinnings": "$297,841"
     },
     "photoUrl": "player_photos/apex_qq.webp"
   },
@@ -610,7 +1805,7 @@
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (马永翔 · 别名 gusenpai / peekgod)",
     "sourceUrl": "https://liquipedia.net/apexlegends/GuGu",
-    "verifiedDate": "2026-02-06",
+    "verifiedDate": "2026-12-18",
     "links": {
       "bilibili": "https://space.bilibili.com/1696269234",
       "bilibiliLabel": "peekgoood",
@@ -622,12 +1817,19 @@
       "liveRoomUrl": "https://live.bilibili.com/23159437"
     },
     "peripherals": {
-      "controller": "hyperstrike 氦闪 DualShock 4",
+      "controller": "HeliumStrike II P4 // PRO (氦闪手柄 · v1.0.63)",
       "monitor": "索尼 M10S",
       "headset": "水月雨 Blessing 3",
-      "updatedAt": "2026-02-06"
+      "updatedAt": "2026-12-18"
     },
     "history": [
+      {
+        "date": "2026-12-18",
+        "source": "咕咕 12.18 调氦闪驱动实拍 (BV179UqzrEny)",
+        "sourceUrl": "https://www.bilibili.com/video/BV179UqzrEny/",
+        "summary": "HeliumStrike II P4 // PRO (v1.0.63，档位 1，均取离开前最终帧)：协议 DS4→XInput；回报率 8000Hz；分辨率 12→16bit、进阶分辨率 关→20bit；采样 S→B、润度 S、精准(默认)；右摇杆可用行程 0%–100%、圆形外圈关、反死区 0%、响应曲线 默认(0)→稳定(-5)。",
+        "note": "左摇杆/扳机/按键/灯光/振动等未点开页面标没找到"
+      },
       {
         "date": "2026-02-06",
         "source": "Liquipedia Hardware Table",
@@ -663,6 +1865,13 @@
         "label": "视野 (FOV)",
         "value": "120（Liquipedia 2025-08 记录）",
         "pathHint": "Steam 启动项 → +cl_fovScale \"1.687500\""
+      },
+      {
+        "category": "游戏内设置",
+        "label": "氦闪驱动（HeliumStrike II P4 // PRO）",
+        "value": "XInput · 8000Hz · 16bit/进阶20bit · 采样B/润度S · 右摇杆稳定(-5) · 死区0%–100%",
+        "pathHint": "氦闪网页驱动 v1.0.63 → 档位 1（离开前最终帧 @ 00:15.5）",
+        "note": "BV179UqzrEny (2026-12-18)；圆形外圈关、反死区 0%、HS1风格/Hyper Mode 关"
       }
     ],
     "bio": {
@@ -732,7 +1941,8 @@
           "note": "Substitute"
         }
       ],
-      "team": "WOL"
+      "team": "WOL",
+      "approxTotalWinnings": "$14,107"
     },
     "photoUrl": "player_photos/gugu_gusenpai.webp"
   },
@@ -1064,7 +2274,8 @@
           "team": "Pork Xiaolongbao Xpert"
         }
       ],
-      "team": "Pork Xiaolongbao Xpert"
+      "team": "Pork Xiaolongbao Xpert",
+      "approxTotalWinnings": "$78,408"
     },
     "photoUrl": "player_photos/pite174.webp"
   },
@@ -1072,11 +2283,11 @@
     "id": "lqdud_laodiao",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/b6237bd059b5f797afc3c21c301b7a798a8e641b.jpg",
     "name": "LqDuD · 老吊QuQ",
-    "tag": "CC · VKG · B站+百科",
+    "tag": "替补 PRO · VKG · B站+百科",
     "region": "APAC-S",
-    "sourceLabel": "Liquipedia (汪轶鹏 · 别名 Ld / LDiao / LdQuQ)",
-    "sourceUrl": "https://liquipedia.net/apexlegends/LqDuD",
-    "verifiedDate": "2022-11-02",
+    "sourceLabel": "FPS Loadout (2026-10-07) / Liquipedia",
+    "sourceUrl": "https://www.fps-loadout.com/apexlegends-lqdud/",
+    "verifiedDate": "2026-10-07",
     "links": {
       "bilibili": "https://space.bilibili.com/404145981",
       "bilibiliLabel": "老吊QuQ",
@@ -1088,16 +2299,26 @@
     "sensitivityMeta": {
       "dpi": 600,
       "sens": 1.6,
+      "ads": "0.6",
       "edpi": 960
     },
     "peripherals": {
-      "mouse": "Logitech G Pro X Superlight",
-      "keyboard": "Durgod K320 (Cherry Black)",
-      "monitor": "ZOWIE XL2546K",
+      "mouse": "Razer Viper Mini Signature Edition",
+      "mousepad": "PSYCHE GEAR FEYR 绯刃 / Artisan Hayate Otsu V2",
+      "keyboard": "Razer Huntsman V3 Pro Mini",
+      "monitor": "Sony INZONE M10S",
       "headset": "HyperX Cloud Flight",
-      "updatedAt": "2022-11-02"
+      "resolution": "2388×1332 (16:9)",
+      "updatedAt": "2026-07-08"
     },
     "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout LqDuD 汇总（外设更新 2026-07-08）",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-lqdud/",
+        "summary": "600 DPI / 灵敏度 1.6 / ADS 0.6 / eDPI 960；Razer Viper Mini SE / Huntsman V3 Pro Mini / PSYCHE GEAR FEYR 绯刃 & 疾风乙 V2 / Sony INZONE M10S / 2388×1332 / FOV 104 / Reflex 开启。",
+        "note": "保留 Liquipedia 替补 PRO 身份标注（VK Gaming Substitute）。"
+      },
       {
         "date": "2022-11-02",
         "source": "Liquipedia Archive",
@@ -1108,8 +2329,8 @@
     ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
-      "resolutionLabel": "1920×1080 (16:9)",
-      "fov": 110,
+      "resolutionLabel": "2388×1332 (16:9)",
+      "fov": 104,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -1150,8 +2371,8 @@
       "romanizedName": "Wang Yipeng",
       "nationality": "China",
       "born": "2000-06-07",
-      "status": "Retired",
-      "yearsActive": "2020 – 2026",
+      "status": "Substitute",
+      "yearsActive": "2020 – Present",
       "alternateIds": [
         "Ld",
         "LDiao",
@@ -1178,13 +2399,16 @@
           "team": "VK Gaming"
         },
         {
-          "period": "2026-07-11",
-          "team": "Retired"
+          "period": "2026-07-11 – Present",
+          "team": "VK Gaming",
+          "note": "Substitute"
         }
-      ]
+      ],
+      "team": "VK Gaming",
+      "approxTotalWinnings": "$257,420"
     },
     "photoUrl": "player_photos/lqdud_laodiao.webp",
-    "isCC": true
+    "isCC": false
   },
   {
     "id": "kasssa_kasha",
@@ -1192,9 +2416,9 @@
     "name": "Kasssa · 天才美少女卡莎",
     "tag": "VKG · B站+百科",
     "region": "APAC-S",
-    "sourceLabel": "Liquipedia (蔡登浪 · 别名 kassssa / Kaa2a / Sin)",
-    "sourceUrl": "https://liquipedia.net/apexlegends/Kasssa",
-    "verifiedDate": "2025-01-17",
+    "sourceLabel": "FPS Loadout (2026-10-07) / Liquipedia",
+    "sourceUrl": "https://www.fps-loadout.com/apexlegends-kasssa/",
+    "verifiedDate": "2026-10-07",
     "links": {
       "bilibili": "https://space.bilibili.com/3493269266762688",
       "bilibiliLabel": "天才美少女卡莎",
@@ -1206,17 +2430,28 @@
       "huya": "https://www.huya.com/kasha233"
     },
     "sensitivityMeta": {
-      "dpi": 800,
-      "sens": 1.5,
-      "edpi": 1200
+      "dpi": 400,
+      "sens": 2.75,
+      "ads": "1.0",
+      "edpi": 1100
     },
     "peripherals": {
-      "keyboard": "Corsair K65 RGB MINI",
-      "monitor": "ASUS VG258QM 24.5\" TN",
-      "headset": "HyperX Cloud II",
-      "updatedAt": "2023-08-31"
+      "mouse": "Logitech G PRO X SUPERLIGHT 2c",
+      "mousepad": "PSYCHE GEAR BLAZE",
+      "keyboard": "Wooting 60HE+",
+      "monitor": "Sony INZONE M10S",
+      "headset": "HyperX Cloud III (有线)",
+      "resolution": "2560×1440 (16:9)",
+      "updatedAt": "2026-07-08"
     },
     "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout Kasssa 汇总（外设更新 2026-07-08）",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-kasssa/",
+        "summary": "400 DPI / 灵敏度 2.75 / ADS 1.0 / eDPI 1100（2026-04-11 直播）；GPX Superlight 2c / Wooting 60HE+ / PSYCHE GEAR BLAZE / HyperX Cloud III 有线 / Sony INZONE M10S / 2560×1440 / FOV 110 / Reflex 开启+增强。",
+        "note": "另有 2026-07-26 直播片段显示游戏内灵敏度 0.8（DPI 未标注），待进一步核实。"
+      },
       {
         "date": "2025-01-17",
         "source": "Liquipedia Mouse Settings",
@@ -1239,7 +2474,7 @@
     ],
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
-      "resolutionLabel": "1920×1080 (16:9)",
+      "resolutionLabel": "2560×1440 (16:9)",
       "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
@@ -1312,7 +2547,8 @@
           "team": "VK Gaming"
         }
       ],
-      "team": "VK Gaming"
+      "team": "VK Gaming",
+      "approxTotalWinnings": "$269,363"
     },
     "photoUrl": "player_photos/kasssa_kasha.webp"
   },
@@ -1322,9 +2558,9 @@
     "name": "Roieee · 百弟",
     "tag": "APAC-S · B站+百科",
     "region": "APAC-S",
-    "sourceLabel": "Liquipedia (陳柏瀚 · B站 Roieee百弟)",
-    "sourceUrl": "https://liquipedia.net/apexlegends/Roieee",
-    "verifiedDate": "2024-04-20",
+    "sourceLabel": "ProSettings.net (2026-08-31) / Liquipedia",
+    "sourceUrl": "https://prosettings.net/players/roieee/",
+    "verifiedDate": "2026-08-31",
     "links": {
       "bilibili": "https://space.bilibili.com/1949623008",
       "bilibiliUid": "1949623008",
@@ -1338,21 +2574,25 @@
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "sensitivityMeta": {
-      "dpi": 1600,
-      "sens": 0.7,
-      "edpi": 1120
+      "dpi": 400,
+      "sens": 2.8,
+      "ads": "0.8",
+      "edpi": 1120,
+      "pollingRate": "4000Hz"
     },
     "peripherals": {
-      "mouse": "Razer DeathAdder V3 Pro",
-      "keyboard": "WOOTING 60HE",
+      "mouse": "Razer DeathAdder V3 Pro Black",
+      "mousepad": "WALLHACK SP-005 (玻璃垫)",
+      "keyboard": "Wooting 60HE+",
       "monitor": "ZOWIE XL2566K",
-      "headset": "HyperX Cloud Revolver",
-      "updatedAt": "2024-04-20"
+      "headset": "Logitech G PRO X 2 Headset Black",
+      "resolution": "1920×1080 (16:9)",
+      "updatedAt": "2026-08-31"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
       "resolutionLabel": "1920×1080 (16:9)",
-      "fov": 104,
+      "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -1422,7 +2662,7 @@
         },
         {
           "period": "2021-09-14 – 2021-10-20",
-          "team": "› RET",
+          "team": "RET",
           "note": "Loan"
         },
         {
@@ -1451,15 +2691,57 @@
           "team": "Deep Cross Gaming"
         }
       ],
-      "team": "Deep Cross Gaming"
+      "team": "Deep Cross Gaming",
+      "approxTotalWinnings": "$96,993"
     },
-    "photoUrl": "player_photos/roieee.webp"
+    "photoUrl": "player_photos/roieee.webp",
+    "history": [
+      {
+        "date": "2026-08-31",
+        "source": "ProSettings.net Roieee",
+        "sourceUrl": "https://prosettings.net/players/roieee/",
+        "summary": "400 DPI / 灵敏度 2.8 / ADS 0.8 / eDPI 1120 / 4000Hz；DeathAdder V3 Pro / Wooting 60HE+ / WALLHACK SP-005（2026-08-31 换装）/ G PRO X 2 / ZOWIE XL2566K / FOV 110 / 亮度 100%。",
+        "note": "此前存档为 2024-04 1600×0.7（等效 eDPI 相同 1120），旧 FOV 104 已更新为 110。"
+      }
+    ],
+    "isCC": false,
+    "algsAliases": [
+      "Roieee"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #3",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "lonely let gone",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_3/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #2",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "lonely let gone",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_2/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #1",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "lonely let gone",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_1/APAC_South"
+      }
+    ],
+    "isPro": true
   },
   {
     "id": "3mz",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/0eab46da554f6c42b1b9cfc841830ec40466870c.jpg",
     "name": "3Mz · 三明治",
-    "tag": "CC · 手柄 · B站+百科",
+    "tag": "CC · 主播 · DF · 手柄 · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (王虎 · B站 三明治3Mz)",
     "sourceUrl": "https://liquipedia.net/apexlegends/3Mz",
@@ -1528,7 +2810,7 @@
         },
         {
           "period": "2020-03-27 – 2020-06-09",
-          "team": "› A3E",
+          "team": "A3E",
           "note": "Loan"
         },
         {
@@ -1560,15 +2842,18 @@
           "team": "DreamFire"
         }
       ],
-      "team": "DreamFire"
+      "team": "DreamFire",
+      "approxTotalWinnings": "$88,047"
     },
     "photoUrl": "player_photos/3mz.webp",
-    "isCC": true
+    "isCC": true,
+    "isPro": false,
+    "isCreator": true
   },
   {
     "id": "xiaokai",
     "name": "XiaoKai · 卡师傅",
-    "tag": "CC · APAC-S · B站+百科",
+    "tag": "CC · 主播 · APAC-S · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (高源 · DF)",
     "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai",
@@ -1652,7 +2937,7 @@
         },
         {
           "period": "2020-03-27 – 2020-06-09",
-          "team": "› A3E",
+          "team": "A3E",
           "note": "Loan"
         },
         {
@@ -1693,10 +2978,27 @@
           "period": "2025-02-15",
           "team": "Retired"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$15,045"
     },
     "photoUrl": "player_photos/xiaokai.webp",
-    "isCC": true
+    "isCC": true,
+    "algsAliases": [
+      "XiaoKai"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2025 Split 1 CC #3",
+        "region": "APAC South",
+        "split": "2025 Split 1",
+        "team": "GTS",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_3/APAC_South"
+      }
+    ],
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "imperialhal",
@@ -1721,6 +3023,12 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2026-06-08",
+        "source": "ProSettings.net ImperialHal",
+        "sourceUrl": "https://prosettings.net/players/imperialhal/",
+        "summary": "手柄 4-3 线性 / 死区 None / ALC Off；键鼠 800 / 1.1 / eDPI 880；ProSettings 分辨率标为 1920×1440 (4:3) / FOV 110。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings / Esports.gg 交叉核对",
@@ -1832,7 +3140,8 @@
           "period": "2024-05-28 – Present",
           "team": "Team Falcons"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$1,205,549"
     },
     "photoUrl": "player_photos/imperialhal.webp"
   },
@@ -1960,14 +3269,15 @@
           "period": "2026-02-25 – Present",
           "team": "ZETA DIVISION"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$286,492"
     },
     "photoUrl": "player_photos/yukaf.webp"
   },
   {
     "id": "faide",
     "name": "Faide",
-    "tag": "CC · 海外身法参考",
+    "tag": "主播 · 海外身法参考",
     "region": "NA",
     "sourceLabel": "ProSettings / Twitch 主播公开参数",
     "sourceUrl": "https://prosettings.net/players/faide/",
@@ -1980,6 +3290,12 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2026-08-31",
+        "source": "ProSettings.net Faide",
+        "sourceUrl": "https://prosettings.net/players/faide/",
+        "summary": "1700 DPI / 0.8 / ADS 1.0 / eDPI 1360 / 1000Hz；Wooting 60HE+ / XG27AQM / FOV 110；ProSettings 分辨率标为 2560×1440（本站另保留 1728×1080 拉伸记录）。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -2042,10 +3358,12 @@
           "period": "2020-02-20 – 2020-03-22",
           "team": "UtheGamers"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$3,767"
     },
     "photoUrl": "player_photos/faide.webp",
-    "isCC": true
+    "isCC": false,
+    "isCreator": true
   },
   {
     "id": "zer0",
@@ -2071,11 +3389,11 @@
     },
     "peripherals": {
       "mouse": "Razer Viper V4 Pro White",
-      "keyboard": "Wooting 60HE",
+      "keyboard": "Wooting 60HE v2 Black",
       "mousepad": "Artisan Hayate Otsu Mid",
       "monitor": "Sony INZONE M10S",
       "resolution": "1440×1080",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-11-25"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -2107,6 +3425,12 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-11-25",
+        "source": "ProSettings.net Zer0",
+        "sourceUrl": "https://prosettings.net/players/zer0/",
+        "summary": "确认键盘更新为 Wooting 60HE v2 Black，显示器 SONY INZONE M10S，1440×1080 / FOV 110 / 1600 DPI / 0.6 / eDPI 960。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -2200,7 +3524,8 @@
           "period": "2025-11-05 – Present",
           "team": "Team Liquid"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$1,073,485"
     },
     "photoUrl": "player_photos/zer0.webp"
   },
@@ -2209,9 +3534,9 @@
     "name": "Genburten",
     "tag": "ALGS · ALC 线性手柄",
     "region": "NA",
-    "sourceLabel": "ProSettings / Liquipedia",
+    "sourceLabel": "ProSettings.net (2026-12-17) / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/genburten/",
-    "verifiedDate": "2026-12-22",
+    "verifiedDate": "2026-12-17",
     "links": {
       "twitch": "https://www.twitch.tv/genburten",
       "youtube": "https://www.youtube.com/channel/UCvbsmO-lljcY5IEBFcpv6lA",
@@ -2220,10 +3545,13 @@
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "peripherals": {
-      "controller": "Battle Beaver PS4",
+      "controller": "Sony DualShock 4",
       "monitor": "ZOWIE XL2546K",
-      "headset": "HyperX Earbuds",
-      "updatedAt": "2021-07-20"
+      "headset": "Razer BlackShark V3 Pro Black",
+      "updatedAt": "2026-12-17",
+      "mousepad": "Artisan Ninja FX Zero XSoft Black",
+      "keyboard": "Ducky One 2 Mini",
+      "earphones": "HyperX Cloud Earbuds"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -2256,6 +3584,12 @@
     ],
     "history": [
       {
+        "date": "2026-12-17",
+        "source": "ProSettings.net Genburten",
+        "sourceUrl": "https://prosettings.net/players/genburten/",
+        "summary": "确认队伍 Crazy Thieves；手柄 ALC On（移动死区 Small / 震动 Off）；Sony DualShock 4 / BlackShark V3 Pro Black / HyperX Cloud Earbuds / ZOWIE XL2546K。"
+      },
+      {
         "date": "2026-12-22",
         "source": "ProSettings / Setup.gg 核对",
         "sourceUrl": "https://prosettings.net/players/genburten/",
@@ -2286,7 +3620,7 @@
     },
     "avatarUrl": "avatars/genburten.webp",
     "bio": {
-      "team": "100 Thieves",
+      "team": "Crazy Thieves",
       "realName": "Noyan",
       "input": "Controller",
       "nationality": "Australia",
@@ -2334,14 +3668,15 @@
           "period": "2026-01-07 – Present",
           "team": "Crazy Thieves"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$666,286"
     },
     "photoUrl": "player_photos/genburten.webp"
   },
   {
     "id": "mande",
     "name": "Mande",
-    "tag": "CC · EMEA · Twitch+百科",
+    "tag": "主播 · EMEA · Twitch+百科",
     "region": "EMEA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/mande/",
@@ -2362,10 +3697,10 @@
     },
     "peripherals": {
       "mouse": "ZOWIE EC2-CW",
-      "keyboard": "CanonKeys Bakeneko65",
-      "monitor": "ZOWIE XL2566K",
+      "keyboard": "Wooting 80HE+ Frost",
+      "monitor": "ASUS ROG Swift PG27AQN",
       "headset": "Beyerdynamic DT990 PRO",
-      "updatedAt": "2023-11-01"
+      "updatedAt": "2025-12-15"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -2397,6 +3732,12 @@
       }
     ],
     "history": [
+      {
+        "date": "2025-12-15",
+        "source": "ProSettings.net Mande",
+        "sourceUrl": "https://prosettings.net/players/mande/",
+        "summary": "更新键盘 Wooting 80HE+ Frost（原 Bakeneko65）与显示器 ASUS ROG Swift PG27AQN（原 XL2566K）；800 DPI / 1.5 / ADS 1.0 / eDPI 1200 / FOV 110。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -2443,15 +3784,17 @@
           "period": "2023-11-28 – 2024-03-15",
           "team": "40%Worse"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$167,162"
     },
     "photoUrl": "player_photos/mande.webp",
-    "isCC": true
+    "isCC": false,
+    "isCreator": true
   },
   {
     "id": "iitztimmy",
     "name": "iiTzTimmy",
-    "tag": "CC · NA · Twitch+百科",
+    "tag": "前职业 · 主播 · CC · NA · Twitch+百科",
     "region": "NA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/iitztimmy/",
@@ -2504,6 +3847,12 @@
     ],
     "history": [
       {
+        "date": "2026-12-07",
+        "source": "ProSettings.net iiTzTimmy",
+        "sourceUrl": "https://prosettings.net/players/iitztimmy/",
+        "summary": "1800 DPI / 0.9 / ADS 1.05 / eDPI 1620；ASUS ROG Azoth；ProSettings FOV 标为 104（本站另保留 110 记录）。"
+      },
+      {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
         "sourceUrl": "https://prosettings.net/players/iitztimmy/",
@@ -2555,10 +3904,50 @@
           "period": "2025-07-13",
           "team": "Retired"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$187,903"
     },
     "photoUrl": "player_photos/iitztimmy.webp",
-    "isCC": true
+    "isCC": true,
+    "algsAliases": [
+      "iiTzTimmy"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #4",
+        "region": "North America",
+        "split": "2023 Split 2",
+        "team": "The Dojo",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_4/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #3",
+        "region": "North America",
+        "split": "2023 Split 2",
+        "team": "The Dojo",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_3/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #2",
+        "region": "North America",
+        "split": "2023 Split 2",
+        "team": "The Dojo",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_2/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #1",
+        "region": "North America",
+        "split": "2023 Split 2",
+        "team": "The Dojo",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_1/North_America"
+      }
+    ],
+    "isCreator": true
   },
   {
     "id": "albralelie",
@@ -2577,10 +3966,10 @@
     },
     "sensitivityMeta": {
       "dpi": 800,
-      "sens": 1.4,
+      "sens": 1.0,
       "ads": "1.0",
-      "edpi": 1120,
-      "pollingRate": "8000Hz"
+      "edpi": 800,
+      "pollingRate": "1000Hz"
     },
     "peripherals": {
       "mouse": "Hitscan Hyperlight",
@@ -2619,6 +4008,12 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-01",
+        "source": "ProSettings.net Albralelie",
+        "sourceUrl": "https://prosettings.net/players/albralelie/",
+        "summary": "灵敏度核对为 800 DPI / 1.0 / ADS 1.0 / eDPI 800（此前记录 1.4）；Meletrix BOOG75 / SONY INZONE M10S / 1920×1080 / FOV 104。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings / Liquipedia 核对",
@@ -2730,18 +4125,60 @@
           "team": "Stallions"
         }
       ],
-      "team": "Stallions"
+      "team": "Stallions",
+      "approxTotalWinnings": "$202,285"
     },
-    "photoUrl": "player_photos/albralelie.webp"
+    "photoUrl": "player_photos/albralelie.webp",
+    "isCC": false,
+    "algsAliases": [
+      "Albralelie"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "PLQ",
+        "event": "2024 Split 2 PLQ",
+        "region": "North America",
+        "split": "2024 Split 2",
+        "team": "STALLIONS",
+        "placement": "9",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #3",
+        "region": "North America",
+        "split": "2024 Split 2",
+        "team": "MEAT2",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_3/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #4",
+        "region": "North America",
+        "split": "2024 Split 1",
+        "team": "STALLIONS",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_4/North_America"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #3",
+        "region": "North America",
+        "split": "2024 Split 1",
+        "team": "Stallions",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_3/North_America"
+      }
+    ],
+    "isPro": true
   },
   {
     "id": "verhulst",
     "name": "Verhulst",
     "tag": "ALGS · 手柄 4-3 线性",
     "region": "NA",
-    "sourceLabel": "ProSettings / Liquipedia",
+    "sourceLabel": "ProSettings.net (2026-12-01) / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/verhulst/",
-    "verifiedDate": "2026-12-22",
+    "verifiedDate": "2026-12-01",
     "links": {
       "twitch": "https://www.twitch.tv/verhulst",
       "youtube": "https://www.youtube.com/c/VerhulstYT",
@@ -2750,10 +4187,10 @@
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "peripherals": {
-      "controller": "Battle Beaver PS5",
+      "controller": "Razer Wolverine V3 Pro",
       "monitor": "ZOWIE XL2546K",
-      "headset": "Logitech PRO X WIRELESS 2",
-      "updatedAt": "2024-09-06"
+      "headset": "Razer BlackShark V2 Pro White",
+      "updatedAt": "2026-12-01"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -2779,6 +4216,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-01",
+        "source": "ProSettings.net Verhulst",
+        "sourceUrl": "https://prosettings.net/players/verhulst/",
+        "summary": "当前标注 Free Agent；4-3 线性 / Look Deadzone None / Movement Small / 震动 Off；Razer Wolverine V3 Pro (2025-12-15) / BlackShark V2 Pro White (2025-06-20) / ZOWIE XL2546K。",
+        "note": "已将过时的 100 Thieves 队伍字段更新为 Free Agent（2026-07 离开 Crazy Thieves）。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -2810,7 +4254,7 @@
     },
     "avatarUrl": "avatars/verhulst.webp",
     "bio": {
-      "team": "100 Thieves",
+      "team": "Free Agent",
       "realName": "Evan Verhulst",
       "nationality": "United States",
       "born": "2002-11-27",
@@ -2846,7 +4290,9 @@
           "period": "2026-01-07 – 2026-07-13",
           "team": "Crazy Thieves"
         }
-      ]
+      ],
+      "romanizedName": "Evan Verhulst",
+      "approxTotalWinnings": "$667,975"
     },
     "photoUrl": "player_photos/verhulst.webp"
   },
@@ -2969,14 +4415,15 @@
           "period": "2026-10-15 – Present",
           "team": "NRG"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$442,892"
     },
     "photoUrl": "player_photos/sweetdreams.webp"
   },
   {
     "id": "selly",
     "name": "Selly",
-    "tag": "CC · APAC-N · Twitch+百科",
+    "tag": "前职业 · 主播 · APAC-N · Twitch+百科",
     "region": "APAC-N",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/selly/",
@@ -3083,7 +4530,7 @@
         },
         {
           "period": "2022-03-13 – 2022-04-28",
-          "team": "› αD",
+          "team": "αD",
           "note": "Loan"
         },
         {
@@ -3091,19 +4538,21 @@
           "team": "CR",
           "note": "Streamer"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$88,308"
     },
     "photoUrl": "player_photos/selly.webp",
-    "isCC": true
+    "isCC": false,
+    "isCreator": true
   },
   {
     "id": "ras",
     "name": "Ras",
-    "tag": "CC · APAC-N · Twitch+百科",
+    "tag": "前职业 · 主播 · APAC-N · Twitch+百科",
     "region": "APAC-N",
-    "sourceLabel": "ProSettings / Liquipedia",
+    "sourceLabel": "ProSettings.net (2024-10-07) / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/ras/",
-    "verifiedDate": "2026-12-22",
+    "verifiedDate": "2024-10-07",
     "links": {
       "twitch": "https://www.twitch.tv/Ras_sama",
       "youtube": "https://www.youtube.com/channel/UCkiCNZ6c5Th3NpL2U8IhUWw",
@@ -3148,6 +4597,13 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2024-10-07",
+        "source": "ProSettings.net Ras",
+        "sourceUrl": "https://prosettings.net/players/ras/",
+        "summary": "补齐完整外设与灵敏度：1200 DPI / 1.0 / ADS 0.7 / eDPI 1200 / 1000Hz；DeathAdder V3 Pro / Zero Mid / Apex Pro TKL / XL2546 / ASTRO A40。",
+        "note": "退役后主要参加表演赛与 CR Cup，保留历史最后公开配置。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -3211,19 +4667,29 @@
           "team": "CR",
           "note": "Streamer"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$76,468"
     },
     "photoUrl": "player_photos/ras.webp",
-    "isCC": true
+    "isCC": false,
+    "peripherals": {
+      "mouse": "Razer DeathAdder V3 Pro Black",
+      "mousepad": "Artisan Ninja FX Zero Mid",
+      "keyboard": "SteelSeries Apex Pro TKL",
+      "monitor": "ZOWIE XL2546",
+      "headset": "ASTRO A40",
+      "updatedAt": "2024-10-07"
+    },
+    "isCreator": true
   },
   {
     "id": "hiswattson",
     "name": "HisWattson",
-    "tag": "CC · NA · Twitch+百科",
+    "tag": "前职业 · 主播 · NA · Twitch+百科",
     "region": "NA",
-    "sourceLabel": "ProSettings / Liquipedia",
+    "sourceLabel": "ProSettings.net (2025-12-15) / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/hiswattson/",
-    "verifiedDate": "2026-12-22",
+    "verifiedDate": "2025-12-15",
     "links": {
       "twitch": "https://www.twitch.tv/hiswattson",
       "youtube": "https://www.youtube.com/channel/UCu6xqwLxixO-UidWIQzTHlg",
@@ -3263,11 +4729,16 @@
     "sensitivityMeta": {
       "dpi": 800,
       "sens": 1.54,
-      "ads": "1x:0.9 / 2x:1.1 / 3x:1.2 / 4x:1.3",
-      "edpi": 1232,
-      "pollingRate": "1000Hz"
+      "ads": "Per-Optic 0.9–1.3",
+      "edpi": 1232
     },
     "history": [
+      {
+        "date": "2025-12-15",
+        "source": "ProSettings.net HisWattson",
+        "sourceUrl": "https://prosettings.net/players/hiswattson/",
+        "summary": "补齐完整外设与分倍镜灵敏度：800 DPI / 1.54 / eDPI 1232（1x 0.9 / 2x 1.1 / 3x 1.2 / 4x 1.3 / 6–10x 1.0）；Viper Ultimate / Aqua Control II Black / BlackWidow V3 Pro。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -3305,10 +4776,18 @@
           "team": "FUR",
           "note": "Streamer"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$125,322"
     },
     "photoUrl": "player_photos/hiswattson.webp",
-    "isCC": true
+    "isCC": false,
+    "peripherals": {
+      "mouse": "Razer Viper Ultimate",
+      "mousepad": "Xraypad Aqua Control II Black",
+      "keyboard": "Razer BlackWidow V3 Pro",
+      "updatedAt": "2025-12-15"
+    },
+    "isCreator": true
   },
   {
     "id": "reps",
@@ -3422,14 +4901,11 @@
           "team": "LFOffers"
         },
         {
-          "period": "2019-02-28 – 2019-06-26",
-          "team": "LFOffers"
-        },
-        {
           "period": "2019-06-26 – 2025-03-06",
           "team": "TSM"
         }
-      ]
+      ],
+      "approxTotalWinnings": "$682,946"
     },
     "photoUrl": "player_photos/reps.webp"
   },
@@ -3438,15 +4914,20 @@
     "name": "Koyful",
     "tag": "手柄 · NA",
     "region": "NA",
-    "sourceLabel": "B站 BV1s7QiBMEUZ (2026-04-14) / ProSettings",
-    "sourceUrl": "https://www.bilibili.com/video/BV1s7QiBMEUZ",
-    "verifiedDate": "2026-04-14",
+    "sourceLabel": "ProSettings.net (2026-12-01) / B站 BV1s7QiBMEUZ",
+    "sourceUrl": "https://prosettings.net/players/koyful/",
+    "verifiedDate": "2026-12-01",
     "links": {
       "liquipedia": "https://liquipedia.net/apexlegends/Koyful",
       "algs": "https://apexlegendsstatus.com/algs/"
     },
     "peripherals": {
-      "monitor": "Sony INZONE M10S (27寸 480Hz OLED)"
+      "controller": "Sony PS5 Battle Beaver",
+      "monitor": "ZOWIE XL2546K (240Hz TN)",
+      "headset": "Razer BlackShark V3 Pro Black",
+      "earphones": "Sony INZONE E9",
+      "resolution": "1920×1080 (16:9)",
+      "updatedAt": "2026-12-01"
     },
     "autoApply": {
       "videoPresetId": "",
@@ -3484,6 +4965,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-01",
+        "source": "ProSettings.net Koyful",
+        "sourceUrl": "https://prosettings.net/players/koyful/",
+        "summary": "4-3 线性 / 死区 None / 震动 Off；PS5 Battle Beaver / ZOWIE XL2546K (DyAc Premium, BE 20, CV 15) / BlackShark V3 Pro (2026-03) / Sony INZONE E9 (2026-07) / 1920×1080 / 亮度 57 / FOV 108。",
+        "note": "B站 2026-04 视频简介曾写 FOV 116 与 INZONE M10S，以较新的 ProSettings 2026-12-01 交叉留痕。"
+      },
       {
         "date": "2026-04-14",
         "source": "【2026】Koyful最新设置 (BV1s7QiBMEUZ)",
@@ -3538,7 +5026,9 @@
           "team": "Crazy Thieves"
         }
       ],
-      "team": "Crazy Thieves"
+      "team": "Crazy Thieves",
+      "romanizedName": "Israel Lawrence",
+      "approxTotalWinnings": "$280,832"
     },
     "photoUrl": "player_photos/koyful.webp",
     "controllerSens": {
@@ -3549,18 +5039,20 @@
       "isBugSens": false,
       "perOpticEnabled": false,
       "note": "北美顶级手柄 4-3 线性无死区，实拍来自 BV1s7QiBMEUZ (2026-04-14)。"
-    }
+    },
+    "avatarUrl": "avatars/koyful.webp"
   },
   {
     "id": "lily",
     "name": "Lily",
     "tag": "职业手柄 · APAC-N",
     "region": "APAC-N",
-    "sourceLabel": "B站 BV1Z38Q6DErP (2026-08-26)",
+    "sourceLabel": "Twitch xlily_s 简介 / YouTube Xedd Settings (2026-12)",
     "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
-    "verifiedDate": "2026-08-26",
+    "verifiedDate": "2026-12-25",
     "links": {
-      "algs": "https://apexlegendsstatus.com/algs/"
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "twitch": "https://www.twitch.tv/xlily_s"
     },
     "autoApply": {
       "videoPresetId": "",
@@ -3581,7 +5073,7 @@
       {
         "category": "游戏内设置",
         "label": "灵敏度",
-        "value": "线性 3-3 / 1.1，无死区（BV1Z38Q6DErP 简介）",
+        "value": "4-2 线性 / 1.7（Twitch 简介；2026-08 曾为 3-3 / 1.1 无死区）",
         "pathHint": "设置 → 控制器"
       },
       {
@@ -3592,6 +5084,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-25",
+        "source": "Twitch xlily_s 官方简介",
+        "sourceUrl": "https://www.twitch.tv/xlily_s",
+        "summary": "最新简介：4-2 linear 1.7 · 1920×1440 · FOV 116 · GameSir Tarantula 8K（8000Hz · 10bit circle）。",
+        "note": "此前 2026-08-26 B站搬运 BV1Z38Q6DErP 为线性 3-3 / 1.1。"
+      },
       {
         "date": "2026-08-26",
         "source": "日本职业手柄 Lily 灵敏度设置 (BV1Z38Q6DErP)",
@@ -3623,7 +5122,432 @@
         "seer": 3.2
       },
       "note": "视频简介标注 3-3 线性无死区；倍镜独立 ADS 实拍来自 BV1Z38Q6DErP。"
+    },
+    "avatarUrl": "avatars/lily.webp",
+    "peripherals": {
+      "controller": "GameSir Tarantula 8K (8000Hz · 10bit circle)",
+      "resolution": "1920×1440 (4:3)",
+      "updatedAt": "2026-12-25"
     }
+  },
+  {
+    "id": "lykq",
+    "name": "Lykq",
+    "tag": "职业手柄 · APAC-N · WGR",
+    "region": "APAC-N",
+    "sourceLabel": "X @apexbutclipped / Twitch lykq8don (2026-12-23)",
+    "sourceUrl": "https://x.com/apexbutclipped/status/2136027941813244012",
+    "verifiedDate": "2026-12-23",
+    "links": {
+      "twitch": "https://www.twitch.tv/lykq8don",
+      "youtube": "https://www.youtube.com/@Rejf4",
+      "x": "https://x.com/Rejf4",
+      "liquipedia": "https://liquipedia.net/apexlegends/Lykq",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "peripherals": {
+      "controller": "Sony DualSense",
+      "resolution": "1920×1080"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "1920×1080 (Liquipedia 2023-01)",
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "输入设备",
+        "value": "手柄（Controller）",
+        "pathHint": "设置 → 控制器"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "ALC（自定义视角）",
+        "value": "已开 · 死区 15% / 外圈 2% / 曲线 10 / 160·120 / 加速 220·0",
+        "pathHint": "设置 → 控制器 → 自定义视角操作",
+        "note": "ADS 偏航可见 110（底边轻微裁切 2–3px，滑块比例吻合）；ADS 俯仰以下未展示"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "倍镜独立 ADS（最终帧）",
+        "value": "1x 1.1 / 2x 0.88 / 3x 0.9 / 4x–10x 0.8 / 希尔 1.0",
+        "pathHint": "设置 → 控制器 → 视镜设定",
+        "note": "剪辑中 2 倍镜由 0.9 → 0.8 → 0.87 → 最终帧 0.88"
+      },
+      {
+        "category": "外设参考",
+        "label": "控制器 / 分辨率",
+        "value": "Sony DualSense · 1920×1080（Liquipedia 存档 2023-01）",
+        "pathHint": "外设参考"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-23",
+        "source": "X @apexbutclipped / Twitch lykq8don（2026-12-23 剪辑）",
+        "sourceUrl": "https://x.com/apexbutclipped/status/2136027941813244012",
+        "summary": "日文设置界面实拍：ALC 已开启（15% / 2% / 曲线 10 / 偏航 160 / 俯仰 120 / 加速 220·0 / 赋予时间 33% / 延迟 0%），主界面 4-3 线性被覆盖；2x 倍镜最终帧落定为 0.88（初值 0.9）。",
+        "note": "未点开按键配置、键鼠、视频、音频页；gameplay 为转场重影帧未强行定值。"
+      }
+    ],
+    "bio": {
+      "romanizedName": "Rei Yokoyama",
+      "nationality": "Japan",
+      "born": "2002-02-26",
+      "team": "White Grim Reaper",
+      "status": "Active",
+      "input": "Controller",
+      "alternateIds": [
+        "Lykq8don",
+        "らいか",
+        "Rejf4",
+        "らいかじゃぱん"
+      ],
+      "teamHistory": [
+        {
+          "period": "2025-03-10 – 2026-07-31",
+          "team": "GROW Gaming"
+        },
+        {
+          "period": "2025-03-19 – 2025-11-11",
+          "team": "NOEZ FOXX (Loan)"
+        },
+        {
+          "period": "2026-08-04 – Present",
+          "team": "White Grim Reaper (Loan)"
+        }
+      ],
+      "approxTotalWinnings": "$146,067"
+    },
+    "controllerSens": {
+      "lookSens": 4,
+      "adsSens": 3,
+      "curve": "linear",
+      "deadzone": "ALC 15%（主界面 None 被覆盖）",
+      "isBugSens": false,
+      "perOpticEnabled": true,
+      "perOptic": {
+        "1x": 1.1,
+        "2x": 0.88,
+        "3x": 0.9,
+        "4x": 0.8,
+        "6x": 0.8,
+        "8x": 0.8,
+        "10x": 0.8,
+        "seer": 1.0
+      },
+      "note": "2026-12-23 Twitch lykq8don 剪辑实拍：ALC 已开启因此主界面 4-3 线性呈暗色被覆盖；2x 倍镜由 0.9 调至最终帧 0.88。ADS 偏航 110 位于画面底边裁切 2–3px，下方 ADS 俯仰与辅助瞄准未展示。"
+    },
+    "inGameSettingsTabs": {
+      "sourceTitle": "Rejf4 - Lykqさん感度（2026.12.23）· @apexbutclipped / Twitch lykq8don",
+      "sourceUrl": "https://x.com/apexbutclipped/status/2136027941813244012",
+      "capturedDate": "2026-12-23",
+      "note": "严格按离开画面/编辑结束前最后一帧取值；2 倍镜最终帧 f_025 为 0.88（初值 0.9）；f_007 为转场重影帧不强行定值，未展示页标「没找到」。",
+      "tabs": [
+        {
+          "key": "gameplay",
+          "label": "游戏玩法",
+          "lastFrame": "0:06–0:07 (重影帧)",
+          "groups": [
+            {
+              "title": "可读项（转场残影）",
+              "items": [
+                {
+                  "label": "治疗槽快捷提示（?ゲージヒーリング）",
+                  "value": "シングル",
+                  "finalFrame": "f_007"
+                },
+                {
+                  "label": "攀爬助推操作切换（マントルブースト操作切り替え）",
+                  "value": "しゃがみ（蹲）",
+                  "finalFrame": "f_007"
+                },
+                {
+                  "label": "攀爬助推 UI（マントルブーストUI）",
+                  "value": "プロンプト非表示（隐藏提示）",
+                  "finalFrame": "f_007"
+                },
+                {
+                  "label": "其余开关 / HUD UI",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "f_007 为转场重影帧，未展示选中状态"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mnk",
+          "label": "鼠标/键盘",
+          "groups": [
+            {
+              "title": "未展示",
+              "items": [
+                {
+                  "label": "键鼠设置",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "视频未切换至此标签页"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "controller",
+          "label": "控制器",
+          "lastFrame": "0:24–0:26 (f_025 / f_026)",
+          "groups": [
+            {
+              "title": "基础与操控",
+              "items": [
+                {
+                  "label": "按键配置 (ボタン配置)",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未展开子菜单"
+                },
+                {
+                  "label": "摇杆配置 (スティック配置)",
+                  "value": "デフォルト (Default)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "互动/装填 (アクション/リロード)",
+                  "value": "タップで使う&リロード",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "蹲下按钮 (しゃがみボタン)",
+                  "value": "ホールド (Hold)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "瞄准按钮 (エイムボタン)",
+                  "value": "ホールド (Hold)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "生存栏位按钮 (サバイバルスロット)",
+                  "value": "オン (On)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "震动 (振動)",
+                  "value": "オフ (Off)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "自适应扳机 (アダプティブトリガー)",
+                  "value": "オフ (Off)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "扳机死区 (トリガーのデッドゾーン)",
+                  "value": "なし (None)",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "菜单光标速度 (メニューカーソル速度)",
+                  "value": "最左端（最小，无数字）",
+                  "finalFrame": "f_008"
+                },
+                {
+                  "label": "视角灵敏度（主界面，被 ALC 覆盖）",
+                  "value": "4",
+                  "finalFrame": "f_009",
+                  "note": "因 ALC 已开启，主界面文字略暗"
+                },
+                {
+                  "label": "瞄准灵敏度（主界面，被 ALC 覆盖）",
+                  "value": "3 (デフォルト)",
+                  "finalFrame": "f_009"
+                },
+                {
+                  "label": "响应曲线（主界面，被 ALC 覆盖）",
+                  "value": "リニア (Linear)",
+                  "finalFrame": "f_009"
+                },
+                {
+                  "label": "视角死区（主界面，被 ALC 覆盖）",
+                  "value": "なし (None)",
+                  "finalFrame": "f_009"
+                },
+                {
+                  "label": "移动摇杆死区 (移動スティックのデッドゾーン)",
+                  "value": "小 (Small)",
+                  "finalFrame": "f_009"
+                },
+                {
+                  "label": "视角反转 (視点の反転)",
+                  "value": "オフ (Off)",
+                  "finalFrame": "f_009"
+                }
+              ]
+            },
+            {
+              "title": "高级视角控制 (ALC / カスタムの視点操作)",
+              "items": [
+                {
+                  "label": "自定义视角操作",
+                  "value": "オン (On)",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "死区 (デッドゾーン)",
+                  "value": "15%",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "外部阈值 (入力範囲の限界)",
+                  "value": "2%",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "响应曲线 (反応曲線)",
+                  "value": "10",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "左右视角速度 (Yaw Speed)",
+                  "value": "160",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "上下视角速度 (Pitch Speed)",
+                  "value": "120",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "左右额外加速 (Extra Yaw)",
+                  "value": "220",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "上下额外加速 (Extra Pitch)",
+                  "value": "0",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "加速赋予时间 (Ramp-up Time)",
+                  "value": "33%",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "加速赋予延迟 (Ramp-up Delay)",
+                  "value": "0%",
+                  "finalFrame": "f_010"
+                },
+                {
+                  "label": "瞄准左右速度 (ADS Yaw Speed)",
+                  "value": "110*",
+                  "finalFrame": "f_010",
+                  "note": "底边轻微裁切 2–3px，滑块宽度线性插值 109.3 ≈ 110"
+                },
+                {
+                  "label": "ADS 俯仰 / 加速 / 辅助瞄准",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未向下滚动展示"
+                }
+              ]
+            },
+            {
+              "title": "分倍镜 ADS 灵敏度 (エイム時カスタム操作)",
+              "items": [
+                {
+                  "label": "倍镜倍率瞄准灵敏度",
+                  "value": "オン (On)",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "1 倍镜 / 机瞄",
+                  "value": "1.1",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "2 倍镜",
+                  "value": "0.88",
+                  "changedFrom": "0.9",
+                  "finalFrame": "f_025",
+                  "note": "剪辑过程：0.9 → 0.8 → 0.87 → 最终帧 0.88"
+                },
+                {
+                  "label": "3 倍镜",
+                  "value": "0.9",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "4 倍镜",
+                  "value": "0.8",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "6 倍镜",
+                  "value": "0.8",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "8 倍镜",
+                  "value": "0.8",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "10 倍镜",
+                  "value": "0.8",
+                  "finalFrame": "f_025"
+                },
+                {
+                  "label": "希尔被动 (シアのパッシブ)",
+                  "value": "1.0",
+                  "finalFrame": "f_025"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "video",
+          "label": "视频",
+          "groups": [
+            {
+              "title": "未展示",
+              "items": [
+                {
+                  "label": "影像设置",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "视频未切换至此标签页"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "audio",
+          "label": "音频",
+          "groups": [
+            {
+              "title": "未展示",
+              "items": [
+                {
+                  "label": "音频设置",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "视频未切换至此标签页"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "avatarUrl": "avatars/lykq.webp"
   },
   {
     "id": "sacred",
@@ -3712,15 +5636,16 @@
     "region": "APAC-S",
     "sourceLabel": "B站切片 BV1cLgF6bE4M (2026-08-14) / Liquipedia",
     "sourceUrl": "https://www.bilibili.com/video/BV1cLgF6bE4M",
-    "verifiedDate": "2026-08-14",
+    "verifiedDate": "2026-12-22",
     "links": {
       "liquipedia": "https://liquipedia.net/apexlegends/Eastyy",
-      "algs": "https://apexlegendsstatus.com/algs/"
+      "algs": "https://apexlegendsstatus.com/algs/",
+      "douyin": "https://www.douyin.com/user/MS4wLjABAAAAaJ0FwyIdzwanSvPSfwYc7vHNFqnMjtFQ4VE3ByBJTkA"
     },
     "autoApply": {
       "videoPresetId": "",
-      "resolutionLabel": "",
-      "fov": 0,
+      "resolutionLabel": "2560×1440 (16:9)",
+      "fov": 110,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -3730,8 +5655,16 @@
       {
         "category": "游戏内设置",
         "label": "DPI / 灵敏度 / 分辨率",
-        "value": "公开数据库暂未收录固定 DPI / 灵敏度 / 分辨率，具体以本人最新直播为准",
-        "pathHint": "查看本人最新直播"
+        "value": "DPI 800 · 灵敏度 1.2 · ADS 1.0 · eDPI 960 · 2560×1440 (16:9) · FOV 110",
+        "pathHint": "设置 → 鼠标/键盘 / 视频",
+        "note": "来源：2026-12-22 B站直播回放 BV1LyU6zLEDX 滚动字幕与贴片核对"
+      },
+      {
+        "category": "外设观察（未定型）",
+        "label": "抖音置顶外设视频（2026-02-16）",
+        "value": "白色打孔无线鼠标（字幕提及「冰霜」）、有线 HiFi 入耳耳机、二次元狐面鼠标垫、双屏（N卡控制面板）",
+        "pathHint": "抖音 @Apex-邓远东Eastyy · 7607390508026402280",
+        "note": "前 77 秒与结尾播放缓冲未抓到画面，键盘、麦克风、主机配置及分辨率数字未能辨认；未擅自补写未拍清型号"
       },
       {
         "category": "游戏内设置",
@@ -3741,6 +5674,20 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-22",
+        "source": "B站直播回放标题 (BV1LyU6zLEDX)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1LyU6zLEDX/",
+        "summary": "回放标题+滚动字幕+贴片核对：分辨率 2560×1440 (16:9) / FOV 110 / DPI 800 × 灵敏度 1.2 / ADS 1.0；右侧「主播同款」贴片标注鼠标垫 ABYSS-空翎（底边紧贴摄像头略压边）；抖音号 908935197330。",
+        "note": "仅远程截取 10:00 与 60:00 两帧核对贴片与滚动字幕（未下载 7 小时完整录像）"
+      },
+      {
+        "date": "2026-02-16",
+        "source": "抖音置顶 · @Apex-邓远东Eastyy (7607390508026402280)",
+        "sourceUrl": "https://www.douyin.com/video/7607390508026402280",
+        "summary": "14 帧采样得 7 个有效画面：白色轻量化蜂窝打孔鼠标（字幕称「这款好像叫冰霜吧」）、红黑橙二次元狐面鼠标垫、银白编织线入耳 HiFi 耳机、杂物堆白灰头戴耳机、显示器顶外置摄像头、NVIDIA 控制面板「更改分辨率」双屏图标。",
+        "note": "00:01–01:17 与 02:26–02:48 因播放器缓冲缺失，键盘型号、麦克风、主机配置及分辨率/刷新率数值均看不清，未作猜测。"
+      },
       {
         "date": "2026-08-14",
         "source": "B站切片 · 21个切片 (BV1cLgF6bE4M)",
@@ -3777,8 +5724,21 @@
           "period": "2025-05-21 – 2025-08-04",
           "team": "MDY Black"
         }
-      ]
-    }
+      ],
+      "approxTotalWinnings": "$2,983"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 1.2,
+      "ads": "1.0",
+      "edpi": 960
+    },
+    "peripherals": {
+      "mousepad": "ABYSS-空翎（2026-12-22 直播间贴片确认）",
+      "resolution": "2560×1440 (16:9)",
+      "updatedAt": "2026-12-22"
+    },
+    "avatarUrl": "avatars/eastyy_dengyuandong.webp"
   },
   {
     "id": "hinson_xizhuang",
@@ -3805,29 +5765,39 @@
           "team": "GoaT"
         }
       ],
-      "team": "GoaT"
+      "team": "GoaT",
+      "approxTotalWinnings": "$1,083"
     },
     "name": "西装 · Hinson",
     "tag": "职业 · APAC-S",
     "region": "APAC-S",
-    "sourceLabel": "抖音 @APEX-Hinson 实拍视频 (2026-12-21) / Liquipedia",
+    "sourceLabel": "抖音直播间 @APEX-Hinson轩 滚动字幕 (2026-12-25) / Liquipedia",
     "sourceUrl": "https://liquipedia.net/apexlegends/Hinson",
-    "verifiedDate": "2026-12-21",
+    "verifiedDate": "2026-12-25",
     "links": {
       "liquipedia": "https://liquipedia.net/apexlegends/Hinson",
       "bilibili": "https://space.bilibili.com/544368710",
       "bilibiliUid": "544368710",
+      "liveRoomUrl": "https://live.douyin.com/493763754283",
       "twitch": "https://www.twitch.tv/hinson1215_hk",
       "youtube": "https://www.youtube.com/@APEX西装"
     },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 1.4,
+      "edpi": 2240
+    },
     "peripherals": {
+      "mouse": "Finalmouse 大码（字幕原文：FINAL MOUSE大码 · 具体型号未注明）",
+      "mousepad": "皓风琦 Nica（直播间贴片「主播同款」· 微蚀刻玻璃垫，版本未注明）",
       "monitor": "Sony INZONE M10S（24.5寸模式 · 具体一代/二代未确认）",
-      "updatedAt": "2026-12-21"
+      "resolution": "2560×1600 (16:10)",
+      "updatedAt": "2026-12-25"
     },
     "autoApply": {
       "videoPresetId": "",
-      "resolutionLabel": "",
-      "fov": 0,
+      "resolutionLabel": "2560×1600 (16:10)",
+      "fov": 112,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -3835,30 +5805,75 @@
     },
     "manualInGame": [
       {
+        "category": "鼠标 / 灵敏度",
+        "label": "DPI × 灵敏度（eDPI）",
+        "value": "1600 × 1.4（eDPI 2240）",
+        "pathHint": "设置 → 鼠标 / 键盘 → 鼠标灵敏度",
+        "note": "源自 2026-12-25 抖音直播间滚动字幕（ADS 开镜倍镜倍率与回报率未注明）"
+      },
+      {
+        "category": "画面 / 视频",
+        "label": "分辨率与比例",
+        "value": "2560×1600 (16:10)",
+        "pathHint": "视频 → 长宽比 / 分辨率",
+        "note": "字幕原文：「解像度：2560X1600」"
+      },
+      {
+        "category": "画面 / 视频",
+        "label": "视野 (FOV)",
+        "value": "112",
+        "pathHint": "视频 → 视野 (FOV)",
+        "note": "字幕原文：「视野：112FOV」"
+      },
+      {
         "category": "游戏内设置",
         "label": "显示器画面模式",
         "value": "Sony INZONE M10S 24.5 寸模式（一代/二代未确认）",
         "pathHint": "显示器 OSD 菜单 / INZONE Hub",
-        "note": "其余灵敏度、分辨率与键位暂未收录，欢迎补充"
+        "note": "键盘、耳机、ADS 灵敏度与游戏内画质档位暂未收录，欢迎补充"
       }
     ],
     "history": [
+      {
+        "date": "2026-12-25",
+        "source": "抖音直播间 @APEX-Hinson轩（YPM0815）实时滚动字幕 + 贴片",
+        "sourceUrl": "https://live.douyin.com/493763754283",
+        "summary": "滚动字幕原文闭环核对：「灵敏度：1600* 1.4 视野：112FOV 解像度：2560X1600 鼠标：FINAL MOUSE大码 显示器：M10S 24.5」；右侧「主播同款」贴片标注：皓风琦Nica（微蚀刻玻璃鼠标垫）。",
+        "note": "开播期间抓帧 15 张完成闭环核对（未遗漏字符）；ADS 倍率、回报率、键盘及耳机未出现在字幕中，未作猜测。"
+      },
       {
         "date": "2026-12-21",
         "source": "抖音 @APEX-Hinson 实拍画面",
         "summary": "使用 Sony INZONE M10S 显示器并开启 24.5 寸模式（具体一代/二代暂未确认）。",
         "note": "灵敏度、分辨率与键位等参数待补充"
       }
-    ]
+    ],
+    "avatarUrl": "avatars/hinson_xizhuang.webp",
+    "isCC": false,
+    "algsAliases": [
+      "Hinson"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2026 Split 1 CC #4",
+        "region": "APAC South",
+        "split": "2026 Split 1",
+        "team": "The Hacker",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_1/Challenger_Circuit_4/APAC_South"
+      }
+    ],
+    "isPro": true
   },
   {
     "id": "wenxx",
     "name": "文轩 · 狼队文轩WenXx",
     "tag": "职业 · APAC-S",
     "region": "APAC-S",
-    "sourceLabel": "B站置顶动态 734605979504607253 (2026-03-27) / Liquipedia",
-    "sourceUrl": "https://www.bilibili.com/opus/734605979504607253",
-    "verifiedDate": "2026-03-27",
+    "sourceLabel": "FPS Loadout (2026-10-07) / B站置顶 2026-03-27",
+    "sourceUrl": "https://www.fps-loadout.com/apexlegends-wenxx/",
+    "verifiedDate": "2026-10-07",
     "links": {
       "bilibiliLabel": "狼队文轩WenXx",
       "liquipedia": "https://liquipedia.net/apexlegends/WenXx",
@@ -3867,22 +5882,23 @@
     "sensitivityMeta": {
       "dpi": 800,
       "sens": 1.1,
-      "ads": "1",
-      "edpi": 880
+      "ads": "1.0",
+      "edpi": 880,
+      "pollingRate": "2000Hz"
     },
     "peripherals": {
-      "mouse": "FinalMouse ULX Prophecy",
-      "keyboard": "客制化键盘",
-      "headset": "飓风3 (HyperX Cloud III)",
+      "mouse": "Razer Viper V4 Pro / Finalmouse ULX Sakura (M)",
+      "keyboard": "Wooting 60HE+ (定制壳帽)",
+      "mousepad": "AbyssGaming 空翎 / 红玉",
+      "headset": "HyperX Cloud III (飓风3)",
       "monitor": "Sony INZONE M10S",
-      "mousepad": "红玉",
-      "resolution": "2560×1920 (4:3)",
-      "updatedAt": "2026-03-27"
+      "resolution": "2560×1440 (16:9)",
+      "updatedAt": "2026-07-07"
     },
     "autoApply": {
       "videoPresetId": "",
-      "resolutionLabel": "2560×1920 (4:3)",
-      "fov": 120,
+      "resolutionLabel": "2560×1440 (16:9)",
+      "fov": 104,
       "launchOptions": "",
       "launchOptionsVerified": false,
       "hasCustomKeybinds": false,
@@ -3921,6 +5937,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout WenXx（外设更新 2026-07-07）",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-wenxx/",
+        "summary": "800 DPI / 1.1 / ADS 1.0 / eDPI 880 / 2000Hz；Viper V4 Pro & ULX Sakura M / Wooting 60HE+ / 空翎 & 红玉 / M10S / 2560×1440 / FOV 104 / Reflex 开启+增强。",
+        "note": "此前 B站置顶动态 2026-03-27 记录为 2560×1920 (4:3) / FOV 120 / ULX Prophecy，已保留于历史记录。"
+      },
       {
         "date": "2026-03-27",
         "source": "B站置顶动态 734605979504607253",
@@ -3971,19 +5994,25 @@
           "team": "Wolves Esports"
         }
       ],
-      "team": "Wolves Esports"
+      "team": "Wolves Esports",
+      "approxTotalWinnings": "$99,778"
     },
-    "photoUrl": "player_photos/wenxx.webp"
+    "photoUrl": "player_photos/wenxx.webp",
+    "avatarUrl": "avatars/wenxx.webp"
   },
   {
     "id": "bubblegum",
     "name": "Bubblegum",
-    "tag": "手柄 · S31 灵敏度实拍",
+    "tag": "PRO · 手柄 · 多赛季世一猎 · Twitch",
     "sourceLabel": "B站搬运 BV1VpyWzDEDa (2026-11-20)",
     "sourceUrl": "https://www.bilibili.com/video/BV1VpyWzDEDa",
     "verifiedDate": "2026-11-20",
     "bio": {
-      "input": "Controller"
+      "input": "Controller",
+      "team": "Pixel Lumina",
+      "nationality": "Germany",
+      "status": "Active",
+      "approxTotalWinnings": "$375"
     },
     "autoApply": {
       "videoPresetId": "",
@@ -4042,6 +6071,1173 @@
       "isBugSens": false,
       "perOpticEnabled": false,
       "note": "S31 实拍 4-3 线性无死区（视频后半段另附 ALC 页面），来自 BV1VpyWzDEDa。"
-    }
+    },
+    "avatarUrl": "avatars/bubblegum.webp",
+    "links": {
+      "twitch": "https://www.twitch.tv/bubblegum",
+      "youtube": "https://www.youtube.com/@bzbblegums",
+      "twitter": "https://x.com/bzbblegums",
+      "liquipedia": "https://liquipedia.net/apexlegends/Bzbblegum"
+    },
+    "isCC": true,
+    "algsAliases": [
+      "Bzbblegum"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2025 Split 1 CC #4",
+        "region": "EMEA",
+        "split": "2025 Split 1",
+        "team": "Team Dirt",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_4/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2025 Split 1 CC #3",
+        "region": "EMEA",
+        "split": "2025 Split 1",
+        "team": "Team Dirt",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_3/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2025 Split 1 CC #2",
+        "region": "EMEA",
+        "split": "2025 Split 1",
+        "team": "Team Dirt",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_2/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2025 Split 1 CC #1",
+        "region": "EMEA",
+        "split": "2025 Split 1",
+        "team": "2German1Polish",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_1/EMEA"
+      }
+    ]
+  },
+  {
+    "id": "zuni",
+    "name": "Zuni",
+    "tag": "职业 · EMEA · 键鼠 · B站+油管",
+    "region": "EMEA",
+    "sourceLabel": "YouTube / B站转载 (BV1wejQ6fEEV, 2026-06-24)",
+    "sourceUrl": "https://www.bilibili.com/video/BV1wejQ6fEEV/",
+    "verifiedDate": "2026-06-24",
+    "bio": {
+      "born": "2002-04-05",
+      "status": "Active",
+      "input": "Mouse & Keyboard",
+      "romanizedName": "Matthew Archibald",
+      "teamHistory": [
+        {
+          "period": "2026-09-01 – 2026-09-09",
+          "team": "Headglytch"
+        }
+      ],
+      "approxTotalWinnings": "$31,169"
+    },
+    "links": {
+      "twitch": "https://www.twitch.tv/zuni",
+      "twitter": "https://x.com/zuniuk",
+      "youtube": "https://www.youtube.com/watch?v=Vo6k94ZfP_E",
+      "liquipedia": "https://liquipedia.net/apexlegends/Zuni",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.63,
+      "ads": "Per Optic ON (1x:1.0 / 2x:1.2 / 3x:1.3 / 4x–8x:1.4 / 10x:1.5)",
+      "edpi": 1008,
+      "pollingRate": "2000Hz"
+    },
+    "peripherals": {
+      "mouse": "WLMouse BEAST MINI PRO（简介写 Beast X Mini）",
+      "keyboard": "Wooting 60HE（分享码 8b1ccb670ef04c59399bd3cd02e037833834）",
+      "mousepad": "Artisan Raiden Mid",
+      "monitor": "Sony INZONE M10S (480Hz)",
+      "headset": "Logitech PRO X Gaming Headset（麦克风 HyperX QuadCast S）",
+      "resolution": "2304×1440 (16:10)",
+      "updatedAt": "2026-06-24"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "2304×1440 (16:10 全屏)",
+      "fov": 110,
+      "launchOptions": "-dev -high +fps_max 270 +cl_is_softened_locale 1 -no_render_on_input_thread +building_cubemaps 1 +mat_letterbox_aspect_goal 0 +mat_letterbox_aspect_threshold 0 -w 2304 -h 1440 -multiple +cl_fovScale 1.7",
+      "launchOptionsVerified": true,
+      "hasCustomKeybinds": true,
+      "hasNvidiaPreset": true
+    },
+    "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout Zuni（外设 2026-06-30）",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-zuni/",
+        "summary": "交叉核对一致：1600 / 0.63 / eDPI 1008；WLMOUSE Beast X Mini Pro / Wooting 60HE v2 / M10S / 鼠标垫另有 Pulsar eS PD170、Key-83 Mid 记录。"
+      },
+      {
+        "date": "2026-06-24",
+        "source": "【Apex/Zuni】创下ALGS记录的键鼠设置 (BV1wejQ6fEEV / YouTube Vo6k94ZfP_E)",
+        "sourceUrl": "https://www.bilibili.com/video/BV1wejQ6fEEV/",
+        "summary": "1600 DPI × 0.63 (eDPI 1008, Per Optic 开 1.0–1.5) · 2304×1440 (16:10) FOV 110 亮度 70% Reflex Enabled+Boost · 数字振动 +60% · 准星 RGB(38,255,147) / 镭射 RGB(13,255,30) · WLMouse BEAST MINI PRO 2000Hz · Wooting 60HE True 8K RT 0.15mm。",
+        "note": "完整 5 分页及驱动参数已逐帧核对"
+      }
+    ],
+    "manualInGame": [
+      {
+        "category": "鼠标驱动",
+        "label": "WLMouse HUB（BEAST MINI PRO）",
+        "value": "1600 DPI · 2000Hz · LOD 1mm · Debounce 0ms · Motion Sync OFF",
+        "pathHint": "WLMouse HUB → Profile1",
+        "note": "High-Speed/Turbo ON；Ripple/Angle Snap OFF；Win 指针 6/11 关精准度"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "Wooting 60HE 磁轴驱动",
+        "value": "True 8K · Tachyon ON · WASD 0.5 / Space 0.4 / C 0.6 / Q 2.0 / RT 0.15mm",
+        "pathHint": "wootility.io (代码 8b1ccb670ef04c59399bd3cd02e037833834)",
+        "note": "其余键默认 1.0mm（Tab/`/Z/Win/Alt 4.0mm，H/B/N 0.1mm）"
+      },
+      {
+        "category": "N卡控制面板",
+        "label": "桌面颜色与缩放",
+        "value": "数字振动 +60% · 亮度/对比 50% · 灰度 1.00 · 显示器全屏缩放 480Hz",
+        "pathHint": "NVIDIA 控制面板 → 桌面颜色/尺寸位置",
+        "note": "3D 管理均使用全局设置（最高性能 / 低延迟关）"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "准星与镭射 RGB",
+        "value": "准星 38, 255, 147 · 镭射 13, 255, 30",
+        "pathHint": "设置 → 游戏玩法 → 战斗",
+        "note": "色盲模式 Deuteranopia"
+      }
+    ],
+    "inGameSettingsTabs": {
+      "sourceTitle": "【Apex/Zuni】创下ALGS记录的键鼠设置 (BV1wejQ6fEEV)",
+      "sourceUrl": "https://www.bilibili.com/video/BV1wejQ6fEEV/",
+      "capturedDate": "2026-06-24",
+      "note": "原片 YouTube Vo6k94ZfP_E，均取离开画面前最后一帧；未展示项标注「没找到」。",
+      "tabs": [
+        {
+          "key": "gameplay",
+          "label": "游戏玩法",
+          "lastFrame": "02:09.5",
+          "groups": [
+            {
+              "title": "战斗与移动",
+              "items": [
+                {
+                  "label": "Incoming Damage Feedback",
+                  "value": "2D",
+                  "changedFrom": "3D",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Crosshair Damage Feedback",
+                  "value": "Off",
+                  "changedFrom": "X",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Damage Numbers",
+                  "value": "Stacking",
+                  "changedFrom": "Off",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Reticle RGB（准星）",
+                  "value": "38, 255, 147",
+                  "finalFrame": "00:32"
+                },
+                {
+                  "label": "Laser Sight RGB（镭射）",
+                  "value": "13, 255, 30",
+                  "finalFrame": "00:34"
+                },
+                {
+                  "label": "Enemy Healthbar / Highlight",
+                  "value": "Enabled / Enabled",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Chain Healing",
+                  "value": "Off",
+                  "changedFrom": "Single",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Always Sprint / Auto-Run",
+                  "value": "Off / Off",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Mantle Boost / UI",
+                  "value": "Crouch / Hide Prompt",
+                  "finalFrame": "02:09.5"
+                }
+              ]
+            },
+            {
+              "title": "HUD / 辅助 / 隐私",
+              "items": [
+                {
+                  "label": "Interact Prompt / Tutorial",
+                  "value": "Default / Off",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Minimap Rotation / Offscreen Portraits",
+                  "value": "Off / On",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Performance Display",
+                  "value": "On",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Color Blind Mode",
+                  "value": "Deuteranopia",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Streamer / Anonymous Mode",
+                  "value": "Off / Enabled",
+                  "finalFrame": "02:09.5"
+                },
+                {
+                  "label": "Usage Sharing",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "仅见提示气泡，开关滚出底边"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "mnk",
+          "label": "鼠标/键盘",
+          "lastFrame": "03:05.7",
+          "groups": [
+            {
+              "title": "灵敏度与 Per Optic",
+              "items": [
+                {
+                  "label": "Mouse DPI（WLMouse HUB）",
+                  "value": "1600",
+                  "finalFrame": "05:22"
+                },
+                {
+                  "label": "Mouse Sensitivity",
+                  "value": "0.63 (eDPI 1008)",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "Base ADS Multiplier",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "已被 Per Optic ON 覆盖"
+                },
+                {
+                  "label": "Per Optic ADS",
+                  "value": "On（1x:1.0 / 2x:1.2 / 3x:1.3 / 4x–8x:1.4 / 10x:1.5 / Seer:1.0）",
+                  "finalFrame": "02:30"
+                },
+                {
+                  "label": "Accel / Invert / Clamp / Lighting",
+                  "value": "Off / Off / Off / Off",
+                  "finalFrame": "03:05.7"
+                }
+              ]
+            },
+            {
+              "title": "主要按键绑定",
+              "items": [
+                {
+                  "label": "前 / 后 / 左 / 右",
+                  "value": "W(上滚轮) / S / A / D",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "冲刺 / 跳跃 / 蹲(切/按住)",
+                  "value": "LSHIFT / 下滚轮(SPACE) / C / LCTRL",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "开火 / 开镜(切换)",
+                  "value": "LMB / RMB",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "战术 / 大招 / 互动 / 备用互动",
+                  "value": "Q / Z / E / X",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "背包 / 地图 / 近战 / 换弹 / 检视",
+                  "value": "TAB / M / V / R / N",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "手雷 / 生存 / 角色动作 / 标记",
+                  "value": "G / LALT / Mouse5 / Mouse4(标敌 F)",
+                  "finalFrame": "03:05.7"
+                },
+                {
+                  "label": "医疗快捷键",
+                  "value": "选定4 / 大药6 / 小电7 / 大电8 / 凤凰9",
+                  "finalFrame": "03:05.7"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "controller",
+          "label": "控制器",
+          "lastFrame": "—",
+          "groups": [
+            {
+              "title": "未展示",
+              "items": [
+                {
+                  "label": "控制器分页",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "纯键鼠选手，视频未打开控制器分页"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "video",
+          "label": "影像",
+          "lastFrame": "04:19",
+          "groups": [
+            {
+              "title": "基础与进阶画质",
+              "items": [
+                {
+                  "label": "模式 / 比例 / 分辨率",
+                  "value": "Full Screen / 16:10 / 2304×1440",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Brightness / FOV / Ability Scaling",
+                  "value": "70% / 110 / Disabled",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Sprint Shake / UI Layout",
+                  "value": "Minimal / Auto",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "V-Sync / Nvidia Reflex",
+                  "value": "Disabled / Enabled + Boost",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Texture Streaming Budget",
+                  "value": "Medium (3GB VRAM)",
+                  "changedFrom": "None / 2GB",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Anti-aliasing / Filtering / AO",
+                  "value": "None / Bilinear / Disabled",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Shadows / Volumetric / Impact Marks",
+                  "value": "Sun Low · Spot/Vol/Marks Disabled",
+                  "finalFrame": "04:19"
+                },
+                {
+                  "label": "Model / Map / Effects / Ragdolls",
+                  "value": "Low / Low / Low / Low",
+                  "finalFrame": "04:19"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "audio",
+          "label": "音效",
+          "lastFrame": "04:26",
+          "groups": [
+            {
+              "title": "主音量与语音",
+              "items": [
+                {
+                  "label": "Master Volume / Audio Mix",
+                  "value": "80% / Focused",
+                  "changedFrom": "Original",
+                  "finalFrame": "04:26"
+                },
+                {
+                  "label": "Output Device / Config",
+                  "value": "Logitech PRO X / Stereo",
+                  "finalFrame": "04:26"
+                },
+                {
+                  "label": "Voice Input / Mode / Incoming",
+                  "value": "HyperX QuadCast S / PTT / 90%",
+                  "finalFrame": "04:26"
+                },
+                {
+                  "label": "Advanced Audio Options",
+                  "value": "没找到",
+                  "missing": true,
+                  "note": "未点开进阶音效子选单"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "isCC": true,
+    "avatarUrl": "avatars/zuni.webp",
+    "algsAliases": [
+      "Zuni"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "PLQ",
+        "event": "2024 Split 2 PLQ",
+        "region": "EMEA",
+        "split": "2024 Split 2",
+        "team": "Atlas",
+        "placement": "5",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #4",
+        "region": "EMEA",
+        "split": "2024 Split 1",
+        "team": "Atlas",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_4/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #3",
+        "region": "EMEA",
+        "split": "2024 Split 1",
+        "team": "Atlas",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_3/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #2",
+        "region": "EMEA",
+        "split": "2024 Split 1",
+        "team": "Atlas",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_2/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #1",
+        "region": "EMEA",
+        "split": "2024 Split 1",
+        "team": "Atlas",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_1/EMEA"
+      },
+      {
+        "kind": "PLQ",
+        "event": "2023 Split 2 PLQ",
+        "region": "EMEA",
+        "split": "2023 Split 2",
+        "team": "EKO Esports",
+        "placement": "30",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Pro_League/Qualifiers/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #4",
+        "region": "EMEA",
+        "split": "2023 Split 2",
+        "team": "Pro League Rejects",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_4/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #3",
+        "region": "EMEA",
+        "split": "2023 Split 2",
+        "team": "ACH MEIN GOTT",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_3/EMEA"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #1",
+        "region": "EMEA",
+        "split": "2023 Split 2",
+        "team": "ACH MEIN GOTT",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_1/EMEA"
+      }
+    ]
+  },
+  {
+    "id": "xiaore",
+    "name": "小惹 · Return",
+    "tag": "PRO · 主播 · Kirisame · 置顶 · 抖音+B站",
+    "region": "APAC-S",
+    "isCC": false,
+    "sourceLabel": "置顶动态 1184470423158390803",
+    "sourceUrl": "https://www.bilibili.com/opus/1184470423158390803",
+    "verifiedDate": "2026-03-27",
+    "links": {
+      "bilibili": "https://space.bilibili.com/339113283",
+      "bilibiliUid": "339113283",
+      "douyin": "https://www.douyin.com/user/MS4wLjABAAAAQI7_ZV0vll4MYmOWd66XFwD-iT2dUWQDffg-U_qjI8LwuGhpuBH-n_CI0LkGWFT_",
+      "liquipedia": "https://liquipedia.net/apexlegends/Return",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 800,
+      "sens": 2.8,
+      "ads": "1x 1.0 / 2x 1.2 / 3x 1.2 / 4x 1.3 / 6x 1.3 / 8x 1.4 / 10x 1.4",
+      "edpi": 2240
+    },
+    "peripherals": {
+      "mouse": "Finalmouse Ulx Aceu",
+      "skates": "kirisame雾雨",
+      "mousepad": "kirisame雾雨/WALLHACK",
+      "keyboard": "wooting60he",
+      "monitor": "XL2566X",
+      "headset": "水月雨 Blessing3/无线阿尔法",
+      "resolution": "1920×1440 (4:3)",
+      "updatedAt": "2026-03-27"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "1920×1440 (4:3 拉伸)",
+      "fov": 120,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度 / 分倍镜 ADS",
+        "value": "DPI 800 × 2.8（eDPI 2240）｜1x 1.0 / 2x 1.2 / 3x 1.2 / 4x 1.3 / 6x 1.3 / 8x 1.4 / 10x 1.4",
+        "pathHint": "设置 → 鼠标/键盘",
+        "note": "B站置顶动态 1184470423158390803（FPS Loadout 2025-10 曾记录 2.7）"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "画面 / FOV",
+        "value": "1920×1440 (4:3) 全屏 · FOV 120 · 亮度 70",
+        "pathHint": "设置 → 视频"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "关键键位",
+        "value": "前进 W/滚轮上 · 跳 空格/滚轮下 · 切蹲 C · 按住蹲 Ctrl · Q/Z 技能 · 捡 E · 医疗 4 · 生存位 左Alt",
+        "pathHint": "设置 → 鼠标/键盘"
+      },
+      {
+        "category": "外设参考",
+        "label": "冰袖 / 脚贴",
+        "value": "冰袖：WALLHACK/kirisame雾雨 · 脚贴：kirisame雾雨",
+        "pathHint": "B站置顶动态"
+      },
+      {
+        "category": "外设参考",
+        "label": "网易云歌单",
+        "value": "RETURN0422",
+        "pathHint": "B站置顶动态"
+      },
+      {
+        "category": "外设参考",
+        "label": "抖音手柄整活线索",
+        "value": "近期发布过「小鸡九尾狐竞技版 / 橙狐」手柄体验视频（主力仍为键鼠）",
+        "pathHint": "抖音 42138439409 · 7657082952237415273"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-03-27",
+        "source": "B站置顶动态 1184470423158390803",
+        "sourceUrl": "https://www.bilibili.com/opus/1184470423158390803",
+        "summary": "DPI 800 × 2.8 (eDPI 2240) / ADS 1x 1.0 / 2x 1.2 / 3x 1.2 / 4x 1.3 / 6x 1.3 / 8x 1.4 / 10x 1.4 / 1920×1440 (4:3) / FOV 120 / 亮度 70；Finalmouse Ulx Aceu、wooting60he、水月雨 Blessing3/无线阿尔法、XL2566X、kirisame雾雨/WALLHACK。",
+        "note": "当前最新置顶存档，已接入每日自动同步脚本"
+      },
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout (2026-10-07)",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-return/",
+        "summary": "外设更新 2026-05-27：Finalmouse ULX PRO Aceu / Wooting 60HE / kirisame 雾雨 & WALLHACK（具体型号未详）/ Blessing 3 & Cloud Alpha / XL2566X+；DPI 800 × 2.7（2025-10 确认）、4:3 1920×1440、FOV 120。"
+      },
+      {
+        "date": "2026-12-25",
+        "source": "抖音主页实测 (@小惹 · 42138439409)",
+        "summary": "主号 75.5 万粉、分身 @小惹Return (69659670534) 10.5 万粉、B站 339113283 约 19.7 万粉；分身账号未重复计入总粉丝。"
+      }
+    ],
+    "bio": {
+      "realName": "赵朗跃",
+      "romanizedName": "Zhao Langyue",
+      "nationality": "China",
+      "team": "Kirisame",
+      "status": "Active",
+      "input": "Mouse & Keyboard",
+      "alternateIds": [
+        "Return",
+        "Returno_O",
+        "小惹Return",
+        "始祖惹"
+      ],
+      "teamHistory": [
+        {
+          "period": "2021-09-13 – 2022-03-13",
+          "team": "For The Dream"
+        },
+        {
+          "period": "2022-03-27 – 2022-09-29",
+          "team": "MDY"
+        },
+        {
+          "period": "2022-12-14 – 2023-02-28",
+          "team": "MDY Black",
+          "note": "Tryout"
+        },
+        {
+          "period": "2025-04-12 – 2025-05-15",
+          "team": "DreamFire"
+        },
+        {
+          "period": "2025-05-15 – 2025-08-05",
+          "team": "EDward Gaming"
+        },
+        {
+          "period": "2026-02-12 – 2026-04-02",
+          "team": "MDY Black"
+        },
+        {
+          "period": "2026-04-02 – 2026-07-31",
+          "team": "EDward Gaming"
+        },
+        {
+          "period": "2026-08-04 – Present",
+          "team": "Kirisame"
+        }
+      ],
+      "approxTotalWinnings": "$5,914"
+    },
+    "avatarUrl": "avatars/xiaore.webp",
+    "algsAliases": [
+      "Return"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #3",
+        "region": "APAC South",
+        "split": "2023 Split 2",
+        "team": "Final Crazy",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_3/APAC_South"
+      }
+    ],
+    "isCreator": true,
+    "isPro": true
+  },
+  {
+    "id": "ssssshaoooo",
+    "name": "波風水雞 · ShaoJie",
+    "tag": "PRO · DCG · S22 世一猎 · Twitch",
+    "region": "APAC-S",
+    "isCC": false,
+    "sourceLabel": "Twitch ssssshaoooo 面板 / FPS Loadout (2026-10-07)",
+    "sourceUrl": "https://www.fps-loadout.com/apexlegends-shaojie/",
+    "verifiedDate": "2026-10-07",
+    "links": {
+      "twitch": "https://www.twitch.tv/ssssshaoooo",
+      "liquipedia": "https://liquipedia.net/apexlegends/ShaoJie",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.94,
+      "ads": "1.0",
+      "edpi": 1504,
+      "pollingRateHz": 1000
+    },
+    "peripherals": {
+      "mouse": "Razer Viper V4 Pro（Twitch 面板；2026-01 存档为 V3 Pro）",
+      "mousepad": "AbyssGaming 紅玉（玻璃墊）",
+      "keyboard": "Wooting 60HE+",
+      "monitor": "ASUS ROG Swift OLED PG27UCDM",
+      "headset": "Turtle Beach Stealth 700 Gen 3",
+      "resolution": "2560×1440 (16:9)",
+      "updatedAt": "2026-12-25"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "2560×1440 (16:9)",
+      "fov": 100,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度 / 轮询率",
+        "value": "DPI 1600 × 0.94（ADS 1.0 · eDPI 1504 · 27.6cm/360° · 1000Hz）",
+        "pathHint": "设置 → 鼠标/键盘",
+        "note": "旧面板曾为 1600 × 1.0 × 1.0"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "画面 / 准星 / FOV",
+        "value": "2560×1440 (16:9) · FOV 100 · 亮度 55 · Reflex 开+增强 · 纹理 8GB · 准星 0/155/0",
+        "pathHint": "设置 → 视频"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "关键键位",
+        "value": "前进 W/滚轮上 · 跳 空格/滚轮下 · 奔跑 CapsLock · Q=V / 大招=B / 近战=MB5 / 检视=X",
+        "pathHint": "设置 → 鼠标/键盘"
+      },
+      {
+        "category": "外设参考",
+        "label": "主机配置（Twitch 面板）",
+        "value": "9850X3D · X870E · ROG RTX 5090 夜神",
+        "pathHint": "twitch.tv/ssssshaoooo/about"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-25",
+        "source": "Twitch ssssshaoooo 官方 About 面板",
+        "sourceUrl": "https://www.twitch.tv/ssssshaoooo/about",
+        "summary": "最新面板列出 Razer Viper V4 Pro / Wooting 60HE / 紅玉玻璃滑鼠墊 / Turtle Beach Stealth 700 Gen 3 / ROG PG27UCDM / 1600×0.94×1.0 / 2560×1440 / 9850X3D + 5090。"
+      },
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout (2026-10-07) / SensLab",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-shaojie/",
+        "summary": "确认 1600 DPI / 0.94 / 1000Hz / FOV 100 / 亮度 55 / 准星 0/155/0 与完整键位（2026-01 外设存档为 Viper V3 Pro）。"
+      }
+    ],
+    "bio": {
+      "romanizedName": "Li Shao-jie",
+      "nationality": "Taiwan",
+      "born": "2002-05-25",
+      "team": "Deep Cross Gaming",
+      "status": "Active",
+      "input": "Mouse & Keyboard",
+      "alternateIds": [
+        "ShaoJie",
+        "波風水雞",
+        "波風水門",
+        "波风水门",
+        "SPB_Jason",
+        "ShaoChieh"
+      ],
+      "teamHistory": [
+        {
+          "period": "2025-08-22 – Present",
+          "team": "Deep Cross Gaming"
+        }
+      ],
+      "approxTotalWinnings": "$9,851"
+    },
+    "avatarUrl": "avatars/ssssshaoooo.webp",
+    "algsAliases": [
+      "ShaoJie"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #4",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "GroundZero",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_4/APAC_South"
+      }
+    ],
+    "isPro": true
+  },
+  {
+    "id": "ckkongbai",
+    "name": "TEC-ck空白 · ckkongbai",
+    "tag": "PRO · TEC · 抖音",
+    "region": "APAC-S",
+    "isCC": false,
+    "sourceLabel": "Liquipedia / 抖音 @TEC-ck空白（APEX）",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Ckkongbai",
+    "verifiedDate": "2026-12-25",
+    "links": {
+      "douyin": "https://www.douyin.com/user/MS4wLjABAAAAuzPxJgnCHLIuj13br1zDJ8a2PdT9mKs6WY13JqDlAMI",
+      "liquipedia": "https://liquipedia.net/apexlegends/Ckkongbai",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 0,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "DPI / 灵敏度 / 外设",
+        "value": "公开数据库暂未收录固定参数（待补录），具体以本人抖音最新直播为准",
+        "pathHint": "抖音号 ckkongbai"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-25",
+        "source": "抖音主页实测 (@TEC-ck空白（APEX） · ckkongbai)",
+        "summary": "2.4 万粉；简介标注现役体坛 TEC 职业队指挥、28 赛季世一猎。公开外设与灵敏度暂未收录，不作猜测。"
+      }
+    ],
+    "bio": {
+      "realName": "韩尧森",
+      "romanizedName": "Han Yaosen",
+      "nationality": "China",
+      "born": "2003-05-22",
+      "team": "Titan Esports Club Academy",
+      "status": "Active",
+      "alternateIds": [
+        "空白",
+        "ckkongbai"
+      ],
+      "teamHistory": [
+        {
+          "period": "现役",
+          "team": "Titan Esports Club Academy"
+        }
+      ],
+      "approxTotalWinnings": "$6,757"
+    },
+    "avatarUrl": "avatars/ckkongbai.webp",
+    "algsAliases": [
+      "Ckkongbai"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "PLQ",
+        "event": "2024 Split 2 PLQ",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "Remarkable Team",
+        "placement": "14",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #4",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Remarkable Team",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_4/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #3",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Remarkable Team",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_3/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #2",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Remarkable Team",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_2/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #1",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Remarkable Team",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_1/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #4",
+        "region": "APAC South",
+        "split": "2023 Split 2",
+        "team": "CK",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_4/APAC_South"
+      }
+    ],
+    "isPro": true
+  },
+  {
+    "id": "euriece",
+    "name": "Euriece",
+    "tag": "PRO · REJECT · Twitch",
+    "region": "APAC-N",
+    "isCC": false,
+    "sourceLabel": "FPS Loadout (2026-10-07)",
+    "sourceUrl": "https://www.fps-loadout.com/apexlegends-euriece/",
+    "verifiedDate": "2026-10-07",
+    "links": {
+      "twitch": "https://www.twitch.tv/euriece",
+      "liquipedia": "https://liquipedia.net/apexlegends/Euriece",
+      "algs": "https://apexlegendsstatus.com/algs/"
+    },
+    "sensitivityMeta": {
+      "dpi": 1600,
+      "sens": 0.55,
+      "ads": "1–3x 0.95 / 4–6x 1.1 / 8–10x 1.2",
+      "edpi": 880,
+      "pollingRateHz": 1000
+    },
+    "peripherals": {
+      "mouse": "Sony INZONE Mouse-A",
+      "mousepad": "REJECT x Arbiter Studio ORBIT GLASS REJECT EDITION",
+      "keyboard": "Sony INZONE KBD-H75",
+      "monitor": "Sony INZONE M10S",
+      "headset": "Apple EarPods (3.5mm)",
+      "resolution": "2560×1440 (16:9)",
+      "updatedAt": "2026-05-24"
+    },
+    "autoApply": {
+      "videoPresetId": "ultra_low_skin",
+      "resolutionLabel": "2560×1440 (16:9)",
+      "fov": 104,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "灵敏度 / 分倍镜 ADS",
+        "value": "DPI 1600 × 0.55（eDPI 880 · 1000Hz）｜1–3x 0.95 / 4–6x 1.1 / 8–10x 1.2",
+        "pathHint": "设置 → 鼠标/键盘",
+        "note": "确认于 2026-07"
+      },
+      {
+        "category": "游戏内设置",
+        "label": "画面 / FOV",
+        "value": "2560×1440 (16:9) · FOV 104 · 亮度 50 · Reflex 开+增强",
+        "pathHint": "设置 → 视频"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-10-07",
+        "source": "FPS Loadout (2026-10-07)",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-euriece/",
+        "summary": "2026-07 灵敏度 1600×0.55（eDPI 880）；2026-05 全套 INZONE 外设（Mouse-A / KBD-H75 / M10S）+ REJECT ORBIT GLASS 垫 + Apple EarPods。"
+      }
+    ],
+    "bio": {
+      "born": "2003-08-12",
+      "team": "REJECT",
+      "status": "Active",
+      "input": "Mouse & Keyboard",
+      "alternateIds": [
+        "ユリース"
+      ],
+      "teamHistory": [
+        {
+          "period": "现役",
+          "team": "REJECT"
+        }
+      ],
+      "approxTotalWinnings": "$61,308"
+    },
+    "avatarUrl": "avatars/euriece.webp",
+    "algsAliases": [
+      "Euriece"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #3",
+        "region": "North America",
+        "split": "2023 Split 2",
+        "team": "MnK Chads",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_3/North_America"
+      }
+    ],
+    "isPro": true
+  },
+  {
+    "id": "lizhi",
+    "name": "荔枝Kouun · lizhi",
+    "tag": "CC · 主播 · APAC-S · B站",
+    "region": "APAC-S",
+    "isCC": true,
+    "isCreator": true,
+    "algsAliases": [
+      "lizhi"
+    ],
+    "ccVerifiedBy": "liquipedia",
+    "ccHistory": [
+      {
+        "kind": "PLQ",
+        "event": "2024 Split 2 PLQ",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "Killin v Kontrol",
+        "placement": "5",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #3",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_3/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #2",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_2/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 2 CC #1",
+        "region": "APAC South",
+        "split": "2024 Split 2",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Challenger_Circuit_1/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #4",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_4/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #3",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_3/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #2",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_2/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2024 Split 1 CC #1",
+        "region": "APAC South",
+        "split": "2024 Split 1",
+        "team": "Killin v Kontrol",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_1/Challenger_Circuit_1/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #3",
+        "region": "APAC South",
+        "split": "2023 Split 2",
+        "team": "姐妹花",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_3/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #2",
+        "region": "APAC South",
+        "split": "2023 Split 2",
+        "team": "姐妹花",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_2/APAC_South"
+      },
+      {
+        "kind": "CC",
+        "event": "2023 Split 2 CC #1",
+        "region": "APAC South",
+        "split": "2023 Split 2",
+        "team": "姐妹花",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_1/APAC_South"
+      }
+    ],
+    "sourceLabel": "Liquipedia ALGS CC / PLQ · B站直播间 22734699",
+    "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South",
+    "verifiedDate": "2026-12-25",
+    "avatarUrl": "avatars/lizhi.webp",
+    "links": {
+      "bilibiliUid": "345564775",
+      "bilibiliLabel": "荔枝Kouun",
+      "algs": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South"
+    },
+    "autoApply": {
+      "videoPresetId": "",
+      "resolutionLabel": "",
+      "fov": 0,
+      "launchOptions": "",
+      "launchOptionsVerified": false,
+      "hasCustomKeybinds": false,
+      "hasNvidiaPreset": false
+    },
+    "manualInGame": [
+      {
+        "category": "游戏内设置",
+        "label": "DPI / 灵敏度 / 外设",
+        "value": "公开权威来源暂未收录固定参数（待补录），具体以本人 B站直播间为准",
+        "pathHint": "B站直播间 22734699"
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-12-25",
+        "source": "Liquipedia ALGS 2024 APAC-S CC/PLQ & B站公开主页",
+        "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South",
+        "summary": "核验以 ID「lizhi」效力 Killin v Kontrol (KvK) 出战 ALGS 2024 APAC South 挑战者赛与 PLQ（共收录 11 条 CC/PLQ 记录，LPDB 约计总奖金 $138）；B站 32.4 万粉。外设与灵敏度暂未收录，不作猜测。"
+      }
+    ],
+    "bio": {
+      "nationality": "China",
+      "status": "Active",
+      "alternateIds": [
+        "lizhi",
+        "荔枝Kouun",
+        "荔枝"
+      ],
+      "teamHistory": [
+        {
+          "period": "2024",
+          "team": "Killin v Kontrol"
+        }
+      ],
+      "approxTotalWinnings": "$138"
+    },
+    "isPro": false
   }
 ]

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ChevronLeft, ChevronRight, Copy, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { AlertTriangle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   CONTROLLER_SENS_PROFILES,
   LOOK_SENS_LABELS,
@@ -52,8 +52,40 @@ const CURVE_ORDER: ControllerSensProfile['curve'][] = [
 
 const DEADZONE_ORDER: ControllerSensProfile['triggerDeadzone'][] = ['none', 'small', 'default'];
 
+const BUG_SENS_VIDEO_REF = {
+  title: 'APEX手柄键位分享及41bug灵敏度如何设置',
+  author: '小海不是饭桶',
+  duration: '04:47',
+  url: 'https://www.bilibili.com/video/BV11GuFz2ENs/',
+  bvid: 'BV11GuFz2ENs',
+};
+
+const BUG_SENS_STEPS = [
+  {
+    step: '1',
+    title: '主界面设基础档位',
+    desc: '进入「设置 → 控制器」，将视角灵敏度设为 4、瞄准灵敏度设为 1（也可试 2），回应曲线选「线性」，扳机死角选「无」或「小」。',
+  },
+  {
+    step: '2',
+    title: '开启 ALC 并进入视镜设定',
+    desc: '滑到页面底部打开「高级视角控制 (ALC)」，再找到里面的「视镜设定 (Per-Optic)」并切换为「开」。',
+  },
+  {
+    step: '3',
+    title: '填入各倍镜小数倍率',
+    desc: '常用起步参考：1x 倍镜 2.5–2.9，2x / 3x 及以上 2.7–3.0（可直接对照上方滑条，每次按 0.1–0.2 微调）。',
+  },
+  {
+    step: '4',
+    title: '关闭 ALC 并进靶场验证',
+    desc: '关键步骤：保持「视镜设定 = 开」不要动，将「高级视角控制 (ALC)」重新关掉后退出设置。进靶场让假人横移测试跟枪；若感觉突然变重或失效，重新「开一次 ALC → 再关」即可重触发。',
+  },
+] as const;
+
 export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps) {
   const [state, setState] = useState<{ selectedId: string; draft: ControllerSensProfile }>(() => loadSavedSens());
+  const [guideOpen, setGuideOpen] = useState(true);
   const { selectedId, draft } = state;
   const setSelectedId = (id: string) => setState((prev) => ({ ...prev, selectedId: id }));
   const setDraft = (updater: ControllerSensProfile | ((prev: ControllerSensProfile) => ControllerSensProfile)) =>
@@ -135,6 +167,34 @@ export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps)
 
   return (
     <section className="overflow-hidden rounded-[22px] border border-white/15 bg-[#26272b] text-white shadow-xl">
+      {/* Top capability banner: explicitly state cannot auto-write */}
+      <div
+        role="note"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f5a623]/30 bg-[#2b2214] px-5 py-2.5 text-[11.5px]"
+      >
+        <div className="flex min-w-0 items-center gap-2 text-[#fde68a]">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#f5a623]" />
+          <span>
+            <strong className="font-bold">改不了 · 无法自动写入游戏</strong>
+            <span className="ml-1.5 text-white/75">
+              手柄灵敏度、ALC 与 4-1 Bug 视镜设定受云存档与「开 ALC → 关 ALC」状态影响，仅作对照与模拟，需对照下方步骤进游戏手动调整。
+            </span>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setGuideOpen(true);
+            requestAnimationFrame(() => {
+              document.getElementById('bug-sens-tutorial')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+          }}
+          className="shrink-0 cursor-pointer rounded-lg border border-[#f5a623]/45 bg-[#f5a623]/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#fde68a] hover:bg-[#f5a623]/25"
+        >
+          看 4 步教程 ↓
+        </button>
+      </div>
+
       {/* Top header */}
       <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/12 bg-[#1f2024] px-5 py-3.5">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#f5a623]/80 to-transparent" />
@@ -484,6 +544,74 @@ export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps)
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Step-by-step toggle tutorial */}
+      <div id="bug-sens-tutorial" className="border-t border-white/10 bg-[#1a1b1f]">
+        <button
+          type="button"
+          onClick={() => setGuideOpen((v) => !v)}
+          aria-expanded={guideOpen}
+          className="flex w-full cursor-pointer items-center justify-between gap-2 px-5 py-3 text-left transition-colors hover:bg-white/[0.03]"
+        >
+          <span className="flex items-center gap-2 text-[12px] font-semibold text-white/90">
+            <BookOpen className="h-3.5 w-3.5 text-[#f5a623]" />
+            4-1 Bug 灵敏度切换教程（从零设置 / 切回普通）
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-white/55 transition-transform ${guideOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        {guideOpen && (
+          <div className="space-y-3 px-5 pb-4 text-[11.5px] leading-relaxed text-white/75">
+            <p className="text-white/65">
+              原理：Apex 主界面 ADS 只能调整数（1 / 2 / 3）。通过
+              <strong className="mx-1 text-white/90">开 ALC → 设视镜小数倍率 → 关 ALC</strong>
+              的设置顺序，可保留 <code className="font-mono text-[#fbbf24]">4-1 线性</code> 主视角手感，同时让倍镜吃到小数倍率。
+            </p>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {BUG_SENS_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="flex gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f5a623]/20 font-mono text-[10.5px] font-bold text-[#fbbf24]">
+                    {item.step}
+                  </span>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-[11.5px] font-semibold text-white/90">{item.title}</div>
+                    <p className="text-[11px] leading-relaxed text-white/65">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+              <div className="min-w-0 text-[11px] text-white/65">
+                <strong className="text-white/85">切回普通灵敏度：</strong>
+                先在「ALC → 视镜设定」把开关改回 <strong className="text-white/90">关</strong>，关闭 ALC 后再把主界面瞄准灵敏度调回 3（或原档位），避免残留倍镜倍率。
+                <span className="ml-1 text-white/45">
+                  （如遇版本更新或重置设置导致手感变化，可重新走一遍上方 2→4 步。）
+                </span>
+              </div>
+              <a
+                href={BUG_SENS_VIDEO_REF.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#f5a623]/40 bg-[#f5a623]/12 px-2.5 py-1.5 text-[11px] font-medium text-[#fde68a] transition-colors hover:bg-[#f5a623]/22"
+                title={`${BUG_SENS_VIDEO_REF.title} · UP：${BUG_SENS_VIDEO_REF.author} (${BUG_SENS_VIDEO_REF.bvid})`}
+              >
+                视频教程：{BUG_SENS_VIDEO_REF.author}（{BUG_SENS_VIDEO_REF.duration}）
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+            <p className="text-[10.5px] text-white/45">
+              参考视频：{BUG_SENS_VIDEO_REF.bvid}《{BUG_SENS_VIDEO_REF.title}》（UP：{BUG_SENS_VIDEO_REF.author}，{BUG_SENS_VIDEO_REF.duration}）。该视频无公开字幕，上方文字为通用操作步骤汇总，作者完整键位与实战演示请点击右侧链接观看原视频。
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Honest explanation footer */}

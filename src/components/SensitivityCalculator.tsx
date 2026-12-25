@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { motion } from 'framer-motion';
+import { MOTION_SPRINGS } from '../lib/motion';
 import { Calculator, Copy, Check, RotateCcw, ExternalLink, AlertCircle } from 'lucide-react';
 
 const M_YAW = 0.022; // Apex Legends / Source Engine yaw degrees per count at sens=1
@@ -290,7 +291,7 @@ export function SensitivityCalculator({
                 {active && (
                   <motion.span
                     layoutId="sens-calc-tab"
-                    transition={{ type: 'spring', stiffness: 500, damping: 36 }}
+                    transition={MOTION_SPRINGS.slide}
                     className="absolute inset-0 rounded-xl shadow-xs"
                     style={{ backgroundColor: 'var(--bg-card)' }}
                   />

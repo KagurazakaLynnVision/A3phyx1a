@@ -1,10 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronsLeftRight, ImagePlus } from 'lucide-react';
+import { useDropzone } from 'react-dropzone';
+import { Group, Panel, Separator } from 'react-resizable-panels';
+import { ChevronsLeftRight, Copy, ImagePlus } from 'lucide-react';
 import { bridge, type DisplayFilterStatus } from '../lib/tauriBridge';
+import { copyTextSafe } from '../lib/clipboard';
 import { generateSharpenNipXml } from '../data/nvidiaPresets';
 
 import {
   DISPLAY_COLOR_PRESETS as presets,
+  buildFreestyleRecipe,
   channelTable,
   resolvePresetId,
   type DisplayColorParams,
@@ -12,17 +16,19 @@ import {
   type PresetId,
 } from '../data/displayColorPresets';
 
-const storageKey = 'apex-studio-display-color-v1';
+const storageKey = 'apex-studio-display-color-v2';
 const ids = Object.keys(presets) as PresetId[];
 const m10sIds = ids.filter(k => presets[k].brand === 'm10s');
 const zowieIds = ids.filter(k => presets[k].brand === 'zowie');
-type BrandFilter = 'all' | 'm10s' | 'zowie';
-const controls: [keyof DisplayColorParams, string, number, number][] = [
+const sceneIds = ids.filter(k => presets[k].brand === 'scene');
+type BrandFilter = 'all' | 'm10s' | 'zowie' | 'scene';
+type SliderKey = 'gamma' | 'blackBoost' | 'brightness' | 'contrast' | 'redGain' | 'greenGain' | 'blueGain' | 'saturation' | 'sharpness';
+const controls: [SliderKey, string, number, number][] = [
   ['gamma', '伽马 Gamma', 1.6, 2.6], ['blackBoost', '黑平衡 / 暗度平衡', 0, 20],
   ['brightness', '亮度', 20, 100], ['contrast', '对比度', 20, 100],
   ['redGain', '红通道增益', 50, 100], ['greenGain', '绿通道增益', 50, 100],
-  ['blueGain', '蓝通道增益', 50, 100], ['saturation', '饱和度 / Color Vibrance', 0, 100],
-  ['sharpness', '锐利度', 0, 100],
+  ['blueGain', '蓝通道增益', 50, 100], ['saturation', 'N 卡数字振动（饱和度）', 0, 100],
+  ['sharpness', 'N 卡锐利度（NIS 2.0）', 0, 100],
 ];
 
 type Selection = { id: PresetId; params: DisplayColorParams };
@@ -41,11 +47,17 @@ function load(initial?: PresetId): Selection {
 }
 
 function profileOf({ id, params }: Selection) {
-  const { saturation, sharpness, ...curve } = params;
-  return { ...curve, presetId: id };
+  const { sharpness: _, ...curve } = params;
+  return { ...curve, presetId: id, useNvidiaDvc: true };
 }
 
-const defaultImage = `${import.meta.env.BASE_URL}news/s31-winter-express.webp`;
+const PREVIEW_SCENES = [
+  { id: 'breakerwharf', label: '碎岸码头 (S21)', src: `${import.meta.env.BASE_URL}guides/bm_s21_breakerwharf.webp`, refSrc: `${import.meta.env.BASE_URL}guides/bm_s15_breakerwharf_ref.webp` },
+  { id: 'cliffside', label: '悬崖 (S21)', src: `${import.meta.env.BASE_URL}guides/bm_s21_cliffside.webp` },
+  { id: 'solarpods', label: '太阳能舱 (S21)', src: `${import.meta.env.BASE_URL}guides/bm_s21_solarpods.webp` },
+] as const;
+
+const defaultImage = PREVIEW_SCENES[0].src;
 const button = 'rounded-xl px-3 py-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed';
 
 export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boolean; initialPresetId?: PresetId }) {
@@ -54,16 +66,40 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   const [brandFilter, setBrandFilter] = useState<BrandFilter>('all');
   const { id, params } = selection;
   const preset = presets[id];
+  const presetParams: DisplayColorParams = preset.params;
   const sharp = params.sharpness * 0.0022;
   const profile = profileOf(selection);
-  const modified = controls.some(([key]) => params[key] !== preset.params[key]);
+  const modified = controls.some(([key]) => params[key] !== presetParams[key]);
   const [split, setSplit] = useState(50);
-  const [image, setImage] = useState(defaultImage);
+  const [image, setImage] = useState<string>(defaultImage);
+  const [showS15Ref, setShowS15Ref] = useState(false);
+  const [isWide, setIsWide] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1280 : false));
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1280px)');
+    const onChange = () => setIsWide(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const { getRootProps, getInputProps, isDragActive, open: openScreenshotPicker } = useDropzone({
+    accept: { 'image/*': [] },
+    multiple: false,
+    noClick: true,
+    onDropAccepted: (files) => {
+      const file = files[0];
+      if (!file) return;
+      setImageError(false);
+      setShowS15Ref(false);
+      setImage(URL.createObjectURL(file));
+    },
+  });
   const [status, setStatus] = useState<DisplayFilterStatus>();
   const [busy, setBusy] = useState(false);
   const [sharpBusy, setSharpBusy] = useState(false);
   const [sharpMsg, setSharpMsg] = useState('');
+  const [freestyleMsg, setFreestyleMsg] = useState('');
   const [error, setError] = useState('');
+  const freestyle = buildFreestyleRecipe(id, params);
   const [imageError, setImageError] = useState(false);
   const revision = useRef(0);
   const autoSyncTimer = useRef<number | undefined>(undefined);
@@ -73,7 +109,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   }, []);
 
   useEffect(() => () => {
-    if (image !== defaultImage) URL.revokeObjectURL(image);
+    if (image.startsWith('blob:')) URL.revokeObjectURL(image);
   }, [image]);
 
   useEffect(() => {
@@ -98,6 +134,10 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   }, [busy, status?.autoEnabled]);
 
   async function run(action: () => Promise<DisplayFilterStatus>) {
+    if (autoSyncTimer.current) {
+      window.clearTimeout(autoSyncTimer.current);
+      autoSyncTimer.current = undefined;
+    }
     revision.current++;
     setBusy(true);
     setError('');
@@ -118,7 +158,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   function change(next: Selection) {
     setSelection(next);
     persist(next);
-    const curveChanged = id !== next.id || controls.slice(0, 7).some(([key]) => params[key] !== next.params[key]);
+    const curveChanged = id !== next.id || controls.slice(0, 8).some(([key]) => params[key] !== next.params[key]);
     if (status?.autoEnabled && curveChanged) {
       if (autoSyncTimer.current) window.clearTimeout(autoSyncTimer.current);
       autoSyncTimer.current = window.setTimeout(() => {
@@ -180,6 +220,28 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
 
   return (
     <div className="gemini-surface mt-4 rounded-3xl p-4 text-xs">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+          >
+            ✓ 全走 N 卡管线
+          </span>
+          <span className="text-[11px] text-[var(--text-muted)]">
+            一键应用系统 Gamma 曲线与 NVIDIA 数字振动（退出自动还原）；NIS 锐化需单独写入，退出不会自动还原。
+          </span>
+        </div>
+        {status && (
+          <span className="rounded-full bg-slate-500/10 px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
+            {status.dvcSupported
+              ? status.dvcApplied && status.dvcCurrent !== null && status.dvcCurrent !== undefined
+                ? `NVAPI 数字振动运行中 · ${status.dvcCurrent}`
+                : 'NVAPI 数字振动已就绪'
+              : 'NVAPI 数字振动：仅 Windows N 卡实机生效'}
+          </span>
+        )}
+      </div>
       {compact ? (
         <div className="mb-3 grid grid-cols-2 gap-2">
           {compactIds.map(renderPresetCard)}
@@ -190,6 +252,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
             <div className="liquid-glass-segment inline-flex items-center gap-1 rounded-2xl p-1">
               {([
                 ['all', '全部档位'],
+                ['scene', '场景还原'],
                 ['m10s', 'Sony M10S 档位'],
                 ['zowie', 'ZOWIE 卓威档位'],
               ] as const).map(([key, text]) => (
@@ -217,6 +280,20 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
               标准原色 (sRGB)
             </button>
           </div>
+
+          {(brandFilter === 'all' || brandFilter === 'scene') && sceneIds.length > 0 && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
+                  经典地图 / 场景还原滤镜
+                </span>
+                <span className="text-[10px] text-[var(--text-muted)]">老版本残月冷钢蓝 · 全走 N 卡实效</span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {sceneIds.map(renderPresetCard)}
+              </div>
+            </div>
+          )}
 
           {(brandFilter === 'all' || brandFilter === 'm10s') && (
             <div>
@@ -248,66 +325,139 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         </div>
       )}
       <p className="mb-3 leading-relaxed text-[var(--text-muted)]">{preset.tags} · {preset.source}{preset.note && <><br />{preset.note}</>}</p>
-      <div className={compact ? '' : 'grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]'}>
-      <div>
-      <svg className="sr-only" aria-hidden="true">
-        <defs>
-          <filter id={filterId} colorInterpolationFilters="sRGB">
-            <feComponentTransfer>
-              <feFuncR type="table" tableValues={channelTable(params, params.redGain)} />
-              <feFuncG type="table" tableValues={channelTable(params, params.greenGain)} />
-              <feFuncB type="table" tableValues={channelTable(params, params.blueGain)} />
-            </feComponentTransfer>
-            <feColorMatrix type="saturate" values={String(params.saturation / 50)} />
-            <feConvolveMatrix order="3" kernelMatrix={`0 ${-sharp} 0 ${-sharp} ${1 + 4 * sharp} ${-sharp} 0 ${-sharp} 0`} preserveAlpha="true" />
-          </filter>
-        </defs>
-      </svg>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold">{preset.name} · {modified ? '自定义' : '画面对比'}</h4>
-        <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-white/10 focus-within:ring-2">
-          <ImagePlus size={15} /> 换自己的游戏截图对比
-          <input className="sr-only" type="file" accept="image/*" onChange={event => {
-            const file = event.target.files?.[0];
-            if (file) {
-              setImageError(false);
-              setImage(URL.createObjectURL(file));
-            }
-            event.target.value = '';
-          }} />
-        </label>
-      </div>
-      <div className="relative isolate select-none overflow-hidden rounded-xl bg-black text-white focus-within:ring-2 focus-within:ring-emerald-400">
-        <img className="block w-full" src={image} alt="游戏截图原图" draggable={false}
-          onError={() => { setImageError(true); setImage(defaultImage); }} />
-        <img className="absolute inset-0 h-full w-full" src={image} alt="" draggable={false}
-          style={{ filter: `url(#${filterId})`, clipPath: `inset(0 0 0 ${split}%)` }} />
-        <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow" style={{ left: `${split}%` }}>
-          <span className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-lg">
-            <ChevronsLeftRight size={18} />
-          </span>
-        </div>
-        <div className="absolute inset-x-2 top-2 flex justify-between text-[10px] font-medium">
-          <span className="rounded-md bg-black/70 px-2 py-1">原图（sRGB）</span>
-          <span className="rounded-md bg-black/70 px-2 py-1">{preset.name} 模拟</span>
-        </div>
-        <input type="range" min={0} max={100} value={split} aria-label="拖动对比原图与调色模拟画面"
-          className="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-none opacity-0"
-          onChange={event => setSplit(event.target.valueAsNumber)} />
-      </div>
-      {imageError && <p role="alert">图片加载失败，请重新选择截图。</p>}
-      </div>
-      <details open={!compact} className="mt-3 xl:mt-0">
-        <summary className="cursor-pointer text-sm font-semibold">自由调色盘</summary>
-        <div className="my-3 flex items-center justify-between">
-          <strong>GDI 实效参数</strong>
-          <button type="button" className={`liquid-glass-btn ${button}`} disabled={busy} onClick={() => change({ id, params: preset.params })}>重置为预设</button>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">{controls.slice(0, 7).map(slider)}</div>
-        <h5 className="my-3 font-semibold">预览模拟参考 · 硬件 / 驱动专属</h5>
-        <div className="grid gap-3 sm:grid-cols-2">{controls.slice(7).map(slider)}</div>
-      </details>
-      </div>
+      {(() => {
+        const previewPane = (
+          <div {...getRootProps()} className="relative min-w-0">
+            <input {...getInputProps()} aria-label="拖拽上传对比截图" />
+            {isDragActive && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-[var(--accent)] bg-black/55 text-xs font-semibold text-white backdrop-blur-sm">
+                松开即可载入截图进行色彩对比
+              </div>
+            )}
+            <svg className="sr-only" aria-hidden="true">
+              <defs>
+                <filter id={filterId} colorInterpolationFilters="sRGB">
+                  <feColorMatrix in="SourceGraphic" type="saturate" values={String(params.saturation / 50)} result="dvc" />
+                  <feComponentTransfer in="dvc" result="graded">
+                    <feFuncR type="table" tableValues={channelTable(params, params.redGain, 0)} />
+                    <feFuncG type="table" tableValues={channelTable(params, params.greenGain, 1)} />
+                    <feFuncB type="table" tableValues={channelTable(params, params.blueGain, 2)} />
+                  </feComponentTransfer>
+                  <feConvolveMatrix in="graded" order="3" kernelMatrix={`0 ${-sharp} 0 ${-sharp} ${1 + 4 * sharp} ${-sharp} 0 ${-sharp} 0`} edgeMode="duplicate" preserveAlpha="true" />
+                </filter>
+              </defs>
+            </svg>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-semibold">{preset.name} · {modified ? '自定义' : '画面对比'}</h4>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PREVIEW_SCENES.map((sc) => (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => {
+                      setImageError(false);
+                      setShowS15Ref(false);
+                      setImage(sc.src);
+                    }}
+                    className={`cursor-pointer rounded-lg border px-2 py-1 text-[10.5px] font-medium transition-colors ${
+                      image === sc.src
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                        : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {sc.label}
+                  </button>
+                ))}
+                {image === PREVIEW_SCENES[0].src && (
+                  <button
+                    type="button"
+                    onClick={() => setShowS15Ref((v) => !v)}
+                    className={`cursor-pointer rounded-lg border px-2 py-1 text-[10.5px] font-medium transition-colors ${
+                      showS15Ref
+                        ? 'border-amber-500/50 bg-amber-500/15 text-[var(--warning)]'
+                        : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {showS15Ref ? '切回滤镜模拟' : '对比 S15 原版参考'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={openScreenshotPicker}
+                  className="flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 hover:bg-white/10 focus-visible:ring-2"
+                >
+                  <ImagePlus size={14} /> 换图 / 拖入截图
+                </button>
+              </div>
+            </div>
+            <div className="relative isolate select-none overflow-hidden rounded-xl bg-black text-white focus-within:ring-2 focus-within:ring-emerald-400">
+              <img className="block w-full" src={image} alt="游戏截图原图" draggable={false}
+                onError={() => { setImageError(true); setImage(defaultImage); }} />
+              <img className="absolute inset-0 h-full w-full" src={showS15Ref && image === PREVIEW_SCENES[0].src ? PREVIEW_SCENES[0].refSrc : image} alt="" draggable={false}
+                style={{
+                  filter: showS15Ref && image === PREVIEW_SCENES[0].src ? 'none' : `url(#${filterId})`,
+                  clipPath: `inset(0 0 0 ${split}%)`,
+                }} />
+              <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow" style={{ left: `${split}%` }}>
+                <span className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-lg">
+                  <ChevronsLeftRight size={18} />
+                </span>
+              </div>
+              <div className="absolute inset-x-2 top-2 flex justify-between text-[10px] font-medium">
+                <span className="rounded-md bg-black/70 px-2 py-1">
+                  {image.startsWith('blob:') ? '原图（sRGB）' : '原图（S21 新残月 / sRGB）'}
+                </span>
+                <span className="rounded-md bg-black/70 px-2 py-1">
+                  {showS15Ref && image === PREVIEW_SCENES[0].src ? 'S15 旧版实拍参考' : `${preset.name} 模拟`}
+                </span>
+              </div>
+              <input type="range" min={0} max={100} value={split} aria-label="拖动对比原图与调色模拟画面"
+                className="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-none opacity-0"
+                onChange={event => setSplit(event.target.valueAsNumber)} />
+            </div>
+            {imageError && <p role="alert">图片加载失败，请重新选择截图。</p>}
+          </div>
+        );
+
+        const controlsPane = (
+          <details open={!compact} className="mt-3 min-w-0 xl:mt-0">
+            <summary className="cursor-pointer text-sm font-semibold">N 卡自由调色盘</summary>
+            <div className="my-3 flex items-center justify-between gap-2">
+              <strong>N 卡实效参数（自动切换 / 退出还原）</strong>
+              <button type="button" className={`liquid-glass-btn ${button}`} disabled={busy} onClick={() => change({ id, params: preset.params })}>重置为预设</button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">{controls.slice(0, 8).map(slider)}</div>
+            <h5 className="my-3 font-semibold">Apex 独立 Profile（点下方按钮写入）</h5>
+            <div className="grid gap-3 sm:grid-cols-2">{controls.slice(8).map(slider)}</div>
+          </details>
+        );
+
+        if (!compact && isWide) {
+          return (
+            <Group orientation="horizontal" className="items-start">
+              <Panel defaultSize="60%" minSize="38%" className="min-w-0 pr-2.5">
+                {previewPane}
+              </Panel>
+              <Separator
+                aria-label="拖动调整画面对比与调色盘宽度"
+                className="group relative flex w-3 shrink-0 cursor-col-resize items-center justify-center self-stretch rounded-full transition-colors hover:bg-[var(--accent-soft)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              >
+                <span className="h-10 w-1 rounded-full bg-[var(--border-strong)] transition-colors group-hover:bg-[var(--accent)]" />
+              </Separator>
+              <Panel defaultSize="40%" minSize="26%" className="min-w-0 pl-2.5">
+                {controlsPane}
+              </Panel>
+            </Group>
+          );
+        }
+
+        return (
+          <div className={compact ? '' : 'grid items-start gap-5'}>
+            {previewPane}
+            {controlsPane}
+          </div>
+        );
+      })()}
       <div className="my-3 flex flex-wrap items-center justify-between gap-2">
         <button type="button" role="switch" aria-checked={!!status?.autoEnabled} disabled={disabled}
           className="flex items-center gap-2 text-left disabled:opacity-50"
@@ -317,11 +467,15 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
           </span>
           打开 Apex 自动切换滤镜（退出自动还原）
         </button>
-        <span role="status" className={`rounded-full px-2 py-1 ${status?.applied ? 'bg-emerald-500/15 text-[var(--accent-text)]' : 'bg-slate-500/10'}`}>{label}{status?.applied && ' · ' + (presets[status.activePresetId as PresetId]?.name ?? status.activePresetId)}</span>
+        <span role="status" className={`rounded-full px-2 py-1 ${status?.applied ? 'bg-emerald-500/15 text-[var(--accent-text)]' : 'bg-slate-500/10'}`}>
+          {label}
+          {status?.applied && ' · ' + (presets[status.activePresetId as PresetId]?.name ?? status.activePresetId)}
+          {status?.dvcApplied && status.dvcCurrent !== null && status.dvcCurrent !== undefined && ` · 数字振动 ${status.dvcCurrent}`}
+        </span>
       </div>
       <div className="flex gap-2">
-        <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>立即体验滤镜</button>
-        <button type="button" className={`liquid-glass-btn ${button}`} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩</button>
+        <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>应用 N 卡滤镜</button>
+        <button type="button" className={`liquid-glass-btn ${button}`} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩与振动</button>
       </div>
 
       {/* NVIDIA driver-level NIS 2.0 sharpening (real edge sharpening, Apex-only profile) */}
@@ -384,11 +538,44 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
           原理：通过官方 <code>nvidiaProfileInspector</code> 写入驱动原生 <strong>NIS 2.0</strong> 四项参数（<code>0x00598949 / 0x00ABAC31 / 0x00ABAC21 / 0x00ABAB21</code>，含 <code>r5apex_dx12.exe</code>），零注入。若新驱动未生效，请先在 NVIDIA App / 控制面板 →「管理 3D 设置」→「图像缩放」启用一次以激活驱动管线。
         </p>
       </div>
-      {(error || status?.lastError) && <p role="alert" className="mt-2 text-[var(--danger)]">{error || status?.lastError}</p>}
+      {/* NVIDIA Freestyle (Alt+F3) in-game filter preset (.ini) */}
+      <div
+        className="mt-3 space-y-2 rounded-2xl border p-3.5 text-xs"
+        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <strong className="text-[var(--text-primary)]">N 卡 Alt+F3 游戏滤镜 · 局部光照 / Clarity / HDR（1D LUT 做不到的部分）</strong>
+            <p className="mt-0.5 leading-relaxed text-[11px] text-[var(--text-muted)]">
+              {freestyle.summary}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                const ok = await copyTextSafe(freestyle.summary);
+                setFreestyleMsg(ok ? '已复制 Alt+F3 参数，进游戏按 Alt+F3 照填即可（注意不要与上方色彩曲线叠开）。' : '复制失败，请手动选中参数复制。');
+              }}
+              className={`liquid-glass-btn inline-flex items-center gap-1.5 ${button}`}
+            >
+              <Copy size={13} /> 复制参数
+            </button>
+          </div>
+        </div>
+        {freestyleMsg && <p role="status" className="text-[11px] font-medium text-[var(--accent-text)]">{freestyleMsg}</p>}
+        <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+          能力边界（<strong>二选一，切勿叠开</strong>）：上方「1D LUT + NVAPI 数字振动」零注入即可精准还原全局影调、暖中性岩色与饱和度（退出自动还原）；若需要<strong>局部阴影/高光分离、Clarity 清晰度、HDR Toning</strong>，请关闭上方桌面滤镜并按此配方在 <strong>Alt+F3 游戏滤镜</strong> 内手填（<strong>紫树选择性转绿 / 原版天空盒 / 体积雾</strong> 需语义遮罩或引擎资产，零注入手段均无法实现）。因 NVIDIA 未公开 Freestyle <code>.ini</code> 序列化规范，暂不提供未经实机验证的导出文件。
+        </p>
+      </div>
+      {(error || status?.lastError || status?.dvcLastError) && (
+        <p role="alert" className="mt-2 text-[var(--danger)]">
+          {[...new Set([error, status?.lastError, status?.dvcLastError].filter(Boolean))].join(' · ')}
+        </p>
+      )}
       <div className="mt-3 space-y-1 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-        <p>零注入：Windows 原生 GDI SetDeviceGammaRamp 调整整个桌面色彩，仅检测进程名，不读写游戏内存。无法保证 EA Javelin 零风险。自动模式下退出 Apex 或正常关闭小水怪实验室时尝试还原。</p>
-        <p>GDI 伽马表可调整 Gamma、RGB 色温和亮度 / 对比度曲线，近似模拟黑平衡；锐利度现已支持上方「N 卡驱动级锐化」写入 Apex 独立 Profile。饱和度（数字振动）与 DyAc+ 动态清晰度仍需配合 N 卡控制面板或显示器 OSD 调整。</p>
-        <p>自动模式在小水怪实验室运行期间生效。游戏运行时调色会同步到整个桌面，已应用时请先还原再对比原图。</p>
+        <p>零注入 N 卡链路：数字振动直接调用官方 <code>nvapi64.dll</code>（<code>NvAPI_SetDVCLevelEx</code>，与 VibranceGUI 同源）；色彩曲线写入显卡显示 LUT（与 N 卡控制面板「调整桌面颜色设置」同源）；锐化写入 Apex 独立 NIS 2.0 Profile；均不读写游戏内存，但无法保证 EA Javelin 零风险。自动模式下退出 Apex 或关闭小水怪实验室时尝试自动还原色彩与数字振动。</p>
+        <p>若希望完全不改动桌面色彩或担心反作弊对背景工具敏感，请关闭上方自动切换并改用「N 卡 Alt+F3 游戏滤镜」；DyAc+ 动态清晰度仍需通过显示器 OSD 调整。</p>
       </div>
     </div>
   );

@@ -1,5 +1,8 @@
 import { DisplayColorStudio } from "./DisplayColorStudio";
-import { getTeamLogoPath } from "../data/teamLogos";
+import { getTeamLogoPath, isMonoDarkTeamLogo } from "../data/teamLogos";
+import { buildPlayerTimeline } from '../data/teamHistoryData';
+import { CareerGanttTimeline } from './CareerGanttTimeline';
+import { InGameSettingsTabsCard } from './InGameSettingsTabsCard';
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
@@ -41,8 +44,15 @@ import { exportPlayerCardPng } from '../lib/playerCardExport';
 import { getPredatorMeta } from '../data/predatorLeaders';
 import { LOOK_SENS_LABELS, PER_OPTIC_ROWS, RESPONSE_CURVE_LABELS } from '../data/controllerLayouts';
 import { PlayerAvatar } from './PlayerAvatar';
+import {
+  PeripheralCatalogItem,
+  PeripheralCategory,
+  getPeripheralImageUrl,
+  matchPeripheralCatalog,
+} from '../data/peripheralCatalog';
 import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
+import { resolveUnifiedPlayer } from '../data/unifiedPlayer';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
 
 function TeamLogo({ team }: { team: string }) {
@@ -54,7 +64,7 @@ function TeamLogo({ team }: { team: string }) {
       <img
         src={src}
         alt=""
-        className="h-5 w-5 shrink-0 rounded-md bg-[var(--bg-card-subtle)] object-contain p-0.5"
+        className={`h-5 w-5 shrink-0 bg-transparent object-contain ${isMonoDarkTeamLogo(src) ? 'team-logo-mono-dark' : ''}`}
         onError={() => setFailed(true)}
       />
     );
@@ -76,6 +86,8 @@ export type PlayerDetailTarget =
 
 interface PlayerDetailModalProps {
   target: PlayerDetailTarget | null;
+  allPresets?: PlayerPresetProfile[];
+  wikiPlayers?: LiquipediaPlayerEntry[];
   onClose: () => void;
   myDpi: number;
   visitCount: number;
@@ -86,6 +98,7 @@ interface PlayerDetailModalProps {
   refreshing?: boolean;
   onOpenTeam?: (teamName: string) => void;
   onFilterByGear?: (gearQuery: string) => void;
+  onOpenPeripheral?: (item: PeripheralCatalogItem) => void;
   isInCompare?: boolean;
   onToggleCompare?: (target: PlayerDetailTarget) => void;
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
@@ -169,6 +182,8 @@ function getStalenessBadge(dateStr: string): { label: string; color: string; bg:
 
 export function PlayerDetailModal({
   target,
+  allPresets,
+  wikiPlayers,
   onClose,
   myDpi,
   visitCount,
@@ -179,11 +194,13 @@ export function PlayerDetailModal({
   refreshing = false,
   onOpenTeam,
   onFilterByGear,
+  onOpenPeripheral,
   isInCompare = false,
   onToggleCompare,
   onToast,
 }: PlayerDetailModalProps) {
   const [citeFormat, setCiteFormat] = useState<CiteFormat>('harvard');
+  const [highlightedRef, setHighlightedRef] = useState<number | null>(null);
 
   useEffect(() => {
     if (!target) return;
@@ -201,6 +218,13 @@ export function PlayerDetailModal({
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const jumpToRef = (num: number) => {
+    const el = document.getElementById(`wiki-ref-${num}`) ?? document.getElementById('wiki-refs');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHighlightedRef(num);
+    window.setTimeout(() => setHighlightedRef((cur) => (cur === num ? null : cur)), 2200);
   };
 
   return (
@@ -222,49 +246,44 @@ export function PlayerDetailModal({
             className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-[28px] p-5 sm:p-6"
           >
             {(() => {
-              const isDyn = target.kind === 'dynamic';
-              const name = isDyn ? target.profile.name : target.entry.name;
-              const sourceUrl = isDyn ? target.profile.sourceUrl : target.entry.sourceUrl;
-              const updatedAt = isDyn
-                ? target.profile.verifiedDate
-                : target.entry.lastUpdated || '未标注';
-              const sourceLabel = isDyn
-                ? target.profile.sourceLabel
-                : `Liquipedia (${target.entry.hardwareUpdated || target.entry.lastUpdated || '未知日期'})`;
+              const resolved = resolveUnifiedPlayer(target, allPresets, wikiPlayers);
+              const unified = resolved.unified;
+              const isDyn = resolved.hasCuratedSettings;
+              const linkedWiki = resolved.wiki;
+              const effectiveTarget: PlayerDetailTarget = resolved.preset
+                ? { kind: 'dynamic', profile: unified }
+                : linkedWiki
+                  ? { kind: 'wiki', entry: linkedWiki }
+                  : target;
+              const name = unified.name;
+              const sourceUrl = unified.sourceUrl || linkedWiki?.sourceUrl;
+              const updatedAt = unified.verifiedDate || linkedWiki?.lastUpdated || '未标注';
+              const sourceLabel = unified.sourceLabel;
               const regionText = isDyn
-                ? normalizeRegion(target.profile.region || 'CN / 国际').displayLabel
-                : REGION_LABELS[target.entry.region] || target.entry.region;
-              const bio = isDyn ? target.profile.bio : target.entry.bio;
-              const region = isDyn ? target.profile.region : target.entry.region;
-              const teamText = bio?.team || (!isDyn ? target.entry.team : '');
-              const countryText = bio?.nationality || (!isDyn ? target.entry.country : '');
-              const winningsUrl = isDyn ? target.profile.links?.liquipedia || sourceUrl : sourceUrl;
+                ? normalizeRegion(unified.region || 'CN / 国际').displayLabel
+                : REGION_LABELS[(unified.region as keyof typeof REGION_LABELS)] || unified.region;
+              const bio = unified.bio;
+              const region = unified.region;
+              const teamText = bio?.team || linkedWiki?.team || '';
+              const countryText = bio?.nationality || linkedWiki?.country || '';
+              const winningsUrl = unified.links?.liquipedia || sourceUrl;
 
-              const dpiNum = isDyn
-                ? Number(target.profile.sensitivityMeta?.dpi ?? 0)
-                : Number(target.entry.dpi || 0);
-              const sensNum = isDyn
-                ? Number(target.profile.sensitivityMeta?.sens ?? 0)
-                : Number(target.entry.sensitivity || 0);
-              const edpiText = isDyn
-                ? target.profile.sensitivityMeta?.edpi
-                  ? String(target.profile.sensitivityMeta.edpi)
-                  : dpiNum > 0 && sensNum > 0
-                    ? String(Math.round(dpiNum * sensNum))
-                    : ''
-                : target.entry.edpi || (dpiNum > 0 && sensNum > 0 ? String(Math.round(dpiNum * sensNum)) : '');
-              const adsText = isDyn ? target.profile.sensitivityMeta?.ads || '' : target.entry.ads || '';
-              const pollingText = isDyn
-                ? target.profile.sensitivityMeta?.pollingRate || ''
-                : target.entry.pollingRate || '';
-              const rawInputText = !isDyn ? target.entry.rawInput || '' : '';
-              const resolutionText = isDyn
-                ? target.profile.autoApply.resolutionLabel || target.profile.peripherals?.resolution || ''
-                : target.entry.peripherals.resolution || '';
-              const fovNum = isDyn ? target.profile.autoApply.fov : 0;
+              const dpiNum = Number(unified.sensitivityMeta?.dpi ?? 0);
+              const sensNum = Number(unified.sensitivityMeta?.sens ?? 0);
+              const edpiText = unified.sensitivityMeta?.edpi
+                ? String(unified.sensitivityMeta.edpi)
+                : dpiNum > 0 && sensNum > 0
+                  ? String(Math.round(dpiNum * sensNum))
+                  : '';
+              const adsText = unified.sensitivityMeta?.ads || '';
+              const pollingText = unified.sensitivityMeta?.pollingRate || '';
+              const rawInputText = resolved.rawInput || '';
+              const resolutionText =
+                unified.autoApply.resolutionLabel || unified.peripherals?.resolution || '';
+              const fovNum = unified.autoApply.fov;
 
-              const periph = isDyn ? target.profile.peripherals : target.entry.peripherals;
-              const skatesText = isDyn ? target.profile.peripherals?.skates : undefined;
+              const periph = unified.peripherals;
+              const skatesText = unified.peripherals?.skates;
               const peripheralRows: Array<{ label: string; value: string; icon: typeof Mouse }> = [];
               if (periph?.mouse) peripheralRows.push({ label: '鼠标', value: periph.mouse, icon: Mouse });
               if (skatesText) peripheralRows.push({ label: '脚贴', value: skatesText, icon: Sparkles });
@@ -304,58 +323,57 @@ export function PlayerDetailModal({
                 refs.push({ num: refs.length + 1, title, publisher, date, url: u });
               };
               pushRef(sourceUrl, `${name} · ${sourceLabel}`, isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia Apex Legends Wiki', updatedAt);
-              if (isDyn && target.profile.links) {
-                pushRef(target.profile.links.liquipedia, `${name} - Liquipedia Apex Legends Wiki`, 'Liquipedia', updatedAt);
-                pushRef(target.profile.links.bilibili, `${target.profile.links.bilibiliLabel || name} - Bilibili 主页`, 'Bilibili', updatedAt);
-                pushRef(target.profile.links.algs, `ALGS 赛事统计与榜单`, 'Apex Legends Status', updatedAt);
-                if (target.profile.history) {
-                  for (const h of target.profile.history) {
-                    pushRef(h.sourceUrl, `${name} · ${h.source}`, h.source, h.date);
-                  }
+              if (unified.links) {
+                pushRef(unified.links.liquipedia, `${name} - Liquipedia Apex Legends Wiki`, 'Liquipedia', updatedAt);
+                pushRef(unified.links.bilibili, `${unified.links.bilibiliLabel || name} - Bilibili 主页`, 'Bilibili', updatedAt);
+                pushRef(unified.links.algs, `ALGS 赛事统计与榜单`, 'Apex Legends Status', updatedAt);
+              }
+              if (unified.history) {
+                for (const h of unified.history) {
+                  pushRef(h.sourceUrl, `${name} · ${h.source}`, h.source, h.date);
                 }
               }
 
               const wikiLinks: Array<{ label: string; url: string; highlight?: boolean; color?: string }> = [];
-              if (isDyn && target.profile.links) {
-                if (target.profile.links.liquipedia) wikiLinks.push({ label: 'Liquipedia 百科', url: target.profile.links.liquipedia });
-                if (target.profile.links.bilibili) wikiLinks.push({ label: `B站：${target.profile.links.bilibiliLabel || '主页'}`, url: target.profile.links.bilibili, color: 'var(--accent-text)' });
-                if (target.profile.links.liveRoomUrl) wikiLinks.push({ label: 'B站直播间', url: target.profile.links.liveRoomUrl, highlight: true });
-                if (target.profile.links.twitch) wikiLinks.push({ label: 'Twitch', url: target.profile.links.twitch, color: '#9146ff' });
-                if (target.profile.links.youtube) wikiLinks.push({ label: 'YouTube', url: target.profile.links.youtube });
-                if (target.profile.links.douyu) wikiLinks.push({ label: '斗鱼直播', url: target.profile.links.douyu });
-                if (target.profile.links.huya) wikiLinks.push({ label: '虎牙直播', url: target.profile.links.huya });
-                if (target.profile.links.twitter) wikiLinks.push({ label: 'X / Twitter', url: target.profile.links.twitter });
-                if (target.profile.links.algs) wikiLinks.push({ label: 'ALGS 赛事统计', url: target.profile.links.algs, color: 'var(--success)' });
-              } else if (sourceUrl) {
-                wikiLinks.push({ label: 'Liquipedia 百科主页', url: sourceUrl, color: 'var(--accent-text)' });
-                wikiLinks.push({ label: 'ALGS 赛事统计', url: 'https://apexlegendsstatus.com/algs/', color: 'var(--success)' });
+              if (unified.links) {
+                if (unified.links.liquipedia) wikiLinks.push({ label: 'Liquipedia 百科', url: unified.links.liquipedia });
+                if (unified.links.bilibili) wikiLinks.push({ label: `B站：${unified.links.bilibiliLabel || '主页'}`, url: unified.links.bilibili, color: 'var(--accent-text)' });
+                if (unified.links.liveRoomUrl) wikiLinks.push({ label: /douyin/i.test(unified.links.liveRoomUrl) ? '抖音直播间' : 'B站直播间', url: unified.links.liveRoomUrl, highlight: true });
+                if (unified.links.twitch) wikiLinks.push({ label: 'Twitch', url: unified.links.twitch, color: '#9146ff' });
+                if (unified.links.youtube) wikiLinks.push({ label: 'YouTube', url: unified.links.youtube });
+                if (unified.links.douyu) wikiLinks.push({ label: '斗鱼直播', url: unified.links.douyu });
+                if (unified.links.huya) wikiLinks.push({ label: '虎牙直播', url: unified.links.huya });
+                if (unified.links.twitter) wikiLinks.push({ label: 'X / Twitter', url: unified.links.twitter });
+                if (unified.links.algs) wikiLinks.push({ label: 'ALGS 赛事统计', url: unified.links.algs, color: 'var(--success)' });
               }
 
               const tocItems: Array<{ id: string; num: string; label: string }> = [
                 { id: 'wiki-settings', num: '1', label: '游戏设置与灵敏度' },
               ];
               if (isDyn) tocItems.push({ id: 'wiki-launch', num: String(tocItems.length + 1), label: 'Steam 启动项与预设' });
-              if (isDyn && target.profile.history && target.profile.history.length > 0) {
+              if (unified.history && unified.history.length > 0) {
                 tocItems.push({ id: 'wiki-history', num: String(tocItems.length + 1), label: '历史设置存档' });
               }
               tocItems.push({ id: 'wiki-gear', num: String(tocItems.length + 1), label: '外设与硬件' });
-              if (isDyn && target.profile.manualInGame.length > 0) {
+              if (unified.manualInGame.length > 0) {
                 tocItems.push({ id: 'wiki-manual', num: String(tocItems.length + 1), label: '游戏内手调项清单' });
               }
-              const honors = isDyn ? target.profile.honors : undefined;
+              const honors = resolved.honors;
               const { championCount = 0, mvpCount = 0, bestChampionship, bestPlayoffs } = honors ?? {};
               const bestResults = [
                 ['冠军赛最高', bestChampionship],
                 ['季后赛最高', bestPlayoffs],
               ] as const;
+              const playerTimeline = buildPlayerTimeline(bio?.teamHistory);
+              if (playerTimeline.rows.length > 0) {
+                tocItems.push({ id: 'wiki-careers', num: String(tocItems.length + 1), label: '战队效力时间轴' });
+              }
               if (honors) tocItems.push({ id: 'wiki-honors', num: String(tocItems.length + 1), label: '荣誉与大赛战绩' });
               tocItems.push({ id: 'wiki-refs', num: String(tocItems.length + 1), label: '参考资料与引用' });
 
               const secNum = (id: string) => tocItems.find((i) => i.id === id)?.num ?? '';
               const sourceShort = isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia';
-              const gearDate = isDyn
-                ? target.profile.peripherals?.updatedAt || '未标注'
-                : target.entry.hardwareUpdated || '未标注';
+              const gearDate = unified.peripherals?.updatedAt || linkedWiki?.hardwareUpdated || '未标注';
               const settingsFresh = getStalenessBadge(updatedAt);
               const gearFresh = getStalenessBadge(gearDate);
 
@@ -435,9 +453,9 @@ export function PlayerDetailModal({
                           </h2>
                           {(() => {
                             const pred = getPredatorMeta(
-                              isDyn ? target.profile.id : target.entry.id,
+                              unified.id,
                               name,
-                              isDyn ? target.profile.links?.twitch : undefined,
+                              unified.links?.twitch,
                             );
                             if (!pred) return null;
                             return (
@@ -457,12 +475,34 @@ export function PlayerDetailModal({
                               </a>
                             );
                           })()}
+                          {championCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => scrollToSection('wiki-honors')}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#f59e0b] px-2.5 py-0.5 text-[10.5px] font-bold text-[#1a1200] hover:brightness-105"
+                              title="点击查看夺冠赛事明细"
+                            >
+                              <Trophy className="h-3 w-3" />
+                              {championCount} 冠
+                            </button>
+                          )}
+                          {mvpCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => scrollToSection('wiki-honors')}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--warning)] hover:brightness-105"
+                              title="点击查看 MVP 赛事明细"
+                            >
+                              <Award className="h-3 w-3" />
+                              {mvpCount} MVP
+                            </button>
+                          )}
                           {isDyn ? (
                             <span
                               className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
                               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                             >
-                              {target.profile.tag}
+                              {unified.tag}
                             </span>
                           ) : teamText ? (
                             <span
@@ -477,7 +517,7 @@ export function PlayerDetailModal({
                         <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                           <strong style={{ color: 'var(--text-primary)' }}>{name}</strong>
                           {countryText ? `（${normalizeRegion(countryText).displayLabel}）` : ''} 是一名《Apex 英雄》
-                          {isDyn ? '主播 / 职业选手' : target.entry.former ? '电竞从业者' : '选手'}，资料库赛区分类{' '}
+                          {isDyn ? '主播 / 职业选手' : resolved.isFormer ? '电竞从业者' : '选手'}，资料库赛区分类{' '}
                           <strong style={{ color: 'var(--text-primary)' }}>{regionText}</strong>
                           {teamText ? (
                             <>
@@ -488,10 +528,10 @@ export function PlayerDetailModal({
                           {refs[0] && (
                             <button
                               type="button"
-                              onClick={() => scrollToSection('wiki-refs')}
+                              onClick={() => jumpToRef(refs[0].num)}
                               className="ml-0.5 cursor-pointer align-super font-mono text-[10px] hover:underline"
                               style={{ color: 'var(--accent-text)' }}
-                              title="跳转到参考资料"
+                              title={`跳转到来源 [${refs[0].num}]：${refs[0].title}`}
                             >
                               [{refs[0].num}]
                             </button>
@@ -635,10 +675,10 @@ export function PlayerDetailModal({
                               <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                                 仅收录选手公开的启动项
                               </span>
-                              {target.profile.autoApply.launchOptions.trim() && (
+                              {unified.autoApply.launchOptions.trim() && (
                                 <button
                                   type="button"
-                                  onClick={() => handleCopy(target.profile.autoApply.launchOptions, '启动项')}
+                                  onClick={() => handleCopy(unified.autoApply.launchOptions, '启动项')}
                                   className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
                                   style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
                                 >
@@ -646,12 +686,12 @@ export function PlayerDetailModal({
                                 </button>
                               )}
                             </div>
-                            {target.profile.autoApply.launchOptions.trim() ? (
+                            {unified.autoApply.launchOptions.trim() ? (
                               <pre
                                 className="overflow-x-auto rounded-xl border p-2.5 font-mono text-[11.5px] whitespace-pre-wrap break-all"
                                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                               >
-                                {target.profile.autoApply.launchOptions}
+                                {unified.autoApply.launchOptions}
                               </pre>
                             ) : (
                               <div
@@ -659,23 +699,23 @@ export function PlayerDetailModal({
                                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
                               >
                                 该主播未公开 Steam 启动项（为保证数据真实，软件不编造填充）。
-                                {target.profile.autoApply.fov > 110 && (
+                                {unified.autoApply.fov > 110 && (
                                   <span>
                                     {' '}
-                                    如需复现其 FOV {target.profile.autoApply.fov}，可在「Steam 启动项」页单独开启 <code className="font-mono">+cl_fovScale</code>。
+                                    如需复现其 FOV {unified.autoApply.fov}，可在「Steam 启动项」页单独开启 <code className="font-mono">+cl_fovScale</code>。
                                   </span>
                                 )}
                               </div>
                             )}
                             <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
                               <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                                画质预设：{VIDEO_PRESET_LABELS[target.profile.autoApply.videoPresetId] ?? target.profile.autoApply.videoPresetId}
+                                画质预设：{VIDEO_PRESET_LABELS[unified.autoApply.videoPresetId] ?? unified.autoApply.videoPresetId}
                               </span>
                               <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                                专属键位：{target.profile.autoApply.hasCustomKeybinds ? '已收录' : '未收录'}
+                                专属键位：{unified.autoApply.hasCustomKeybinds ? '已收录' : '未收录'}
                               </span>
                               <span className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
-                                N 卡 14 项预设：{target.profile.autoApply.hasNvidiaPreset ? '已收录' : '未收录'}
+                                N 卡 14 项预设：{unified.autoApply.hasNvidiaPreset ? '已收录' : '未收录'}
                               </span>
                             </div>
                           </div>
@@ -683,7 +723,7 @@ export function PlayerDetailModal({
                       )}
 
                       {/* 3. Archive History */}
-                      {isDyn && target.profile.history && target.profile.history.length > 0 && (
+                      {isDyn && unified.history && unified.history.length > 0 && (
                         <section id="wiki-history" className="scroll-mt-4">
                           <h3
                             className="mb-3 flex items-center gap-1.5 border-b pb-1.5 text-sm font-semibold"
@@ -693,7 +733,7 @@ export function PlayerDetailModal({
                             {secNum('wiki-history')}. 历史设置存档（按采集时间）
                           </h3>
                           <div className="space-y-2">
-                            {target.profile.history.map((snap, idx) => {
+                            {unified.history.map((snap, idx) => {
                               const refMatch = snap.sourceUrl ? refs.find((r) => r.url === snap.sourceUrl) : undefined;
                               return (
                                 <div
@@ -755,6 +795,17 @@ export function PlayerDetailModal({
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
                           <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {secNum('wiki-gear')}. 外设与硬件
+                            {refs[0] && (
+                              <button
+                                type="button"
+                                onClick={() => jumpToRef((refs[1] ?? refs[0]).num)}
+                                className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                style={{ color: 'var(--accent-text)' }}
+                                title={`跳转到来源 [${(refs[1] ?? refs[0]).num}]：${(refs[1] ?? refs[0]).title}`}
+                              >
+                                [{(refs[1] ?? refs[0]).num}]
+                              </button>
+                            )}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                             <span
@@ -778,16 +829,37 @@ export function PlayerDetailModal({
                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {peripheralRows.map((row) => {
                               const Icon = row.icon;
-                              const clickable = Boolean(onFilterByGear && row.label !== '分辨率' && row.label !== '脚贴');
+                              const catMap: Record<string, PeripheralCategory> = {
+                                鼠标: 'mouse',
+                                鼠标垫: 'mousepad',
+                                键盘: 'keyboard',
+                                显示器: 'monitor',
+                                耳机: 'headset',
+                                手柄: 'controller',
+                              };
+                              const matched = catMap[row.label] ? matchPeripheralCatalog(row.value, catMap[row.label]) : null;
+                              const clickable = Boolean(
+                                (matched && onOpenPeripheral) ||
+                                  (onFilterByGear && row.label !== '分辨率' && row.label !== '脚贴'),
+                              );
                               const cardBody = (
                                 <>
-                                  <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                                  {matched ? (
+                                    <img
+                                      src={getPeripheralImageUrl(matched)}
+                                      alt={matched.name}
+                                      draggable={false}
+                                      className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)] transition-transform group-hover:scale-105"
+                                    />
+                                  ) : (
+                                    <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+                                  )}
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                                       <span>{row.label}</span>
                                       {clickable && (
                                         <span className="inline-flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100" style={{ color: 'var(--accent-text)' }}>
-                                          <Search className="h-2.5 w-2.5" /> 找同款
+                                          <Search className="h-2.5 w-2.5" /> {matched && onOpenPeripheral ? '看图/参数/驱动' : '找同款'}
                                         </span>
                                       )}
                                     </div>
@@ -802,19 +874,23 @@ export function PlayerDetailModal({
                                   key={row.label}
                                   type="button"
                                   onClick={() => {
-                                    onFilterByGear?.(row.value);
-                                    onClose();
+                                    if (matched && onOpenPeripheral) {
+                                      onOpenPeripheral(matched);
+                                    } else {
+                                      onFilterByGear?.(row.value);
+                                      onClose();
+                                    }
                                   }}
-                                  className="group flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                                  className="group flex cursor-pointer items-center gap-2.5 rounded-2xl border p-2.5 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
                                   style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
-                                  title={`筛选使用「${row.value}」的其他职业选手`}
+                                  title={matched && onOpenPeripheral ? `查看「${matched.name}」参数、在用选手与官方驱动` : `筛选使用「${row.value}」的其他职业选手`}
                                 >
                                   {cardBody}
                                 </button>
                               ) : (
                                 <div
                                   key={row.label}
-                                  className="flex items-start gap-2.5 rounded-2xl border p-3"
+                                  className="flex items-center gap-2.5 rounded-2xl border p-2.5"
                                   style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                                 >
                                   {cardBody}
@@ -831,8 +907,8 @@ export function PlayerDetailModal({
                           </div>
                         )}
 
-                        {isDyn && target.profile.controllerSens && (() => {
-                          const cs = target.profile.controllerSens;
+                        {isDyn && unified.controllerSens && (() => {
+                          const cs = unified.controllerSens;
                           const isBug = Boolean(cs.isBugSens);
                           return (
                             <div className="mt-3 overflow-hidden rounded-2xl border border-white/15 bg-[#1d1e22] p-3.5 text-white">
@@ -893,14 +969,14 @@ export function PlayerDetailModal({
                           );
                         })()}
 
-                        {!isDyn && target.entry.gearHistory && target.entry.gearHistory.length > 0 && (
+                        {linkedWiki?.gearHistory && linkedWiki.gearHistory.length > 0 && (
                           <div className="mt-3 rounded-2xl border p-3" style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}>
                             <div className="mb-2 flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                               <History className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
                               自动监测 · 外设变更时间线
                             </div>
                             <ul className="space-y-1.5 text-[11px]">
-                              {target.entry.gearHistory.slice(0, 6).map((gh, idx) => (
+                              {linkedWiki.gearHistory.slice(0, 6).map((gh, idx) => (
                                 <li key={`${gh.date}-${gh.field}-${idx}`} className="flex flex-wrap items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                                   <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{gh.date}</span>
                                   <span className="rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>{gh.field}</span>
@@ -913,9 +989,9 @@ export function PlayerDetailModal({
                           </div>
                         )}
 
-                        <QqDisplayTip playerId={isDyn ? target.profile.id : target.entry.id} />
+                        <QqDisplayTip playerId={unified.id} />
                         {hasM10sMonitor(periph?.monitor) && (() => {
-                          const m10sTip = getM10sDisplayTip(isDyn ? target.profile.id : target.entry.id);
+                          const m10sTip = getM10sDisplayTip(unified.id);
                           return (
                             <div
                               className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
@@ -959,21 +1035,25 @@ export function PlayerDetailModal({
                             </div>
                           );
                         })()}
-                        {(isDyn ? target.profile.id : target.entry.id) === "noname" && <DisplayColorStudio key="noname" compact initialPresetId="noname_m10s" />}
-                        {(isDyn ? target.profile.id : target.entry.id) === "apex_qq" && <DisplayColorStudio key="qq" compact initialPresetId="qq_zowie" />}
+                        {unified.id === "noname" && <DisplayColorStudio key="noname" compact initialPresetId="noname_m10s" />}
+                        {unified.id === "apex_qq" && <DisplayColorStudio key="qq" compact initialPresetId="qq_zowie" />}
                       </section>
 
-                      {/* 5. Manual Checklist */}
-                      {isDyn && target.profile.manualInGame.length > 0 && (
-                        <section id="wiki-manual" className="scroll-mt-4">
+                      {/* 5. Manual Checklist & 5-Tab In-Game Settings */}
+                      {isDyn && (unified.inGameSettingsTabs || unified.manualInGame.length > 0) && (
+                        <section id="wiki-manual" className="space-y-3 scroll-mt-4">
                           <h3
-                            className="mb-3 border-b pb-1.5 text-sm font-semibold"
+                            className="border-b pb-1.5 text-sm font-semibold"
                             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                           >
-                            {secNum('wiki-manual')}. 游戏内 / 驱动手调项完整清单
+                            {secNum('wiki-manual')}. 游戏内设置（5 分页对照）与手调清单
                           </h3>
+                          {unified.inGameSettingsTabs && (
+                            <InGameSettingsTabsCard data={unified.inGameSettingsTabs} />
+                          )}
+                          {unified.manualInGame.length > 0 && (
                           <div className="divide-y rounded-2xl border" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
-                            {target.profile.manualInGame.map((item, idx) => (
+                            {unified.manualInGame.map((item, idx) => (
                               <div key={`${item.label}-${idx}`} className="flex flex-col gap-1 px-3.5 py-2.5 text-xs sm:flex-row sm:items-start sm:justify-between">
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
@@ -998,6 +1078,47 @@ export function PlayerDetailModal({
                               </div>
                             ))}
                           </div>
+                          )}
+                        </section>
+                      )}
+
+                      {playerTimeline.rows.length > 0 && (
+                        <section id="wiki-careers" className="scroll-mt-4">
+                          <h3
+                            className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5 text-sm font-semibold"
+                            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <History className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                              {secNum('wiki-careers')}. 战队效力时间轴（共 {playerTimeline.rows.length} 支）
+                              {(() => {
+                                const wikiRef = refs.find((r) => /liquipedia/i.test(r.publisher) || /liquipedia/i.test(r.url)) ?? refs[0];
+                                if (!wikiRef) return null;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => jumpToRef(wikiRef.num)}
+                                    className="ml-0.5 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                    style={{ color: 'var(--accent-text)' }}
+                                    title={`跳转到来源 [${wikiRef.num}]：${wikiRef.title}`}
+                                  >
+                                    [{wikiRef.num}]
+                                  </button>
+                                );
+                              })()}
+                            </span>
+                            {onOpenTeam && (
+                              <span className="text-[10.5px] font-normal text-[var(--text-muted)]">
+                                点击战队可查看队伍全部选手时间轴
+                              </span>
+                            )}
+                          </h3>
+                          <CareerGanttTimeline
+                            model={playerTimeline}
+                            mode="player"
+                            onSelectRow={onOpenTeam ? (team) => onOpenTeam(team) : undefined}
+                            compact
+                          />
                         </section>
                       )}
 
@@ -1069,7 +1190,15 @@ export function PlayerDetailModal({
                         {refs.length > 0 && (
                           <ol className="mb-4 space-y-1.5 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
                             {refs.map((r) => (
-                              <li key={r.num} className="flex items-start gap-2">
+                              <li
+                                key={r.num}
+                                id={`wiki-ref-${r.num}`}
+                                className="flex scroll-mt-12 items-start gap-2 rounded-lg px-2 py-1 transition-colors"
+                                style={{
+                                  backgroundColor:
+                                    highlightedRef === r.num ? 'var(--accent-soft)' : 'transparent',
+                                }}
+                              >
                                 <span className="shrink-0 font-mono font-semibold" style={{ color: 'var(--accent-text)' }}>
                                   [{r.num}]
                                 </span>
@@ -1145,7 +1274,7 @@ export function PlayerDetailModal({
                         </div>
                         <div className="flex justify-center">
                           {(() => {
-                            const rawPhoto = isDyn ? target.profile.photoUrl : target.entry.photoUrl;
+                            const rawPhoto = unified.photoUrl;
                             const safePhoto = rawPhoto?.startsWith("https://liquipedia.net/commons/images/") ? rawPhoto : rawPhoto && /^player_photos\/[a-zA-Z0-9_-]+\.webp$/.test(rawPhoto)
                               ? `${import.meta.env.BASE_URL}${rawPhoto}`
                               : undefined;
@@ -1168,8 +1297,8 @@ export function PlayerDetailModal({
                             return (
                               <PlayerAvatar
                                 name={name}
-                                region={isDyn ? target.profile.region : target.entry.region}
-                                avatarUrl={isDyn ? target.profile.avatarUrl : getBuiltinAvatarUrl(target.entry.id)}
+                                region={unified.region}
+                                avatarUrl={unified.avatarUrl || (linkedWiki ? getBuiltinAvatarUrl(linkedWiki.id) : undefined)}
                                 size="xl"
                                 rounded="2xl"
                               />
@@ -1189,11 +1318,22 @@ export function PlayerDetailModal({
                               ['活跃年份', bio?.yearsActive],
                               ['所属战队', teamText],
                               ['常用 ID', bio?.alternateIds?.join('、')],
-                              ['约计总奖金', bio?.approxTotalWinnings || (winningsUrl && (
-                                <a className="text-[var(--accent-text)] hover:underline" href={winningsUrl} target="_blank" rel="noopener noreferrer">
-                                  {/https?:\/\/liquipedia\.net\//i.test(winningsUrl) ? '见 Liquipedia' : '查看来源'}
-                                </a>
-                              ))],
+                              ['约计总奖金', bio?.approxTotalWinnings ? (
+                                <span className="inline-flex items-center justify-end gap-1.5">
+                                  <span className="font-mono tabular-nums">{bio.approxTotalWinnings}</span>
+                                  {winningsUrl && (
+                                    <a
+                                      className="text-[10.5px] font-normal text-[var(--accent-text)] hover:underline"
+                                      href={winningsUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title="来源：Liquipedia"
+                                    >
+                                      [来源]
+                                    </a>
+                                  )}
+                                </span>
+                              ) : undefined],
                               ['输入设备', bio?.input || (periph?.controller ? '手柄 (Controller)' : canCalc ? '键鼠 (MnK)' : '')],
                               ['赛区', regionText],
                             ] as const).filter(([, value]) => Boolean(value) && (typeof value !== 'string' || !!value.trim() && value.trim() !== '待补充')).map(([label, value]) => (
@@ -1232,6 +1372,37 @@ export function PlayerDetailModal({
                           </div>
                         </section>
 
+                        {isDyn && unified.ccHistory && unified.ccHistory.length > 0 && (
+                          <section className={infoCard}>
+                            <h4 className={infoHeading}>ALGS 挑战者赛 (CC) 核验记录</h4>
+                            <ul className="mt-2 space-y-1.5 text-[11px]">
+                              {unified.ccHistory.slice(0, 5).map((entry, idx) => (
+                                <li
+                                  key={`${entry.event}-${entry.team}-${idx}`}
+                                  className="flex items-start justify-between gap-2 rounded-xl px-2.5 py-1.5 odd:bg-[var(--bg-card-subtle)]/70"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="font-medium text-[var(--text-primary)]">
+                                      {entry.event}{entry.placement ? ` · #${entry.placement}` : ''}
+                                    </div>
+                                    <div className="text-[10.5px] text-[var(--text-muted)]">
+                                      {entry.region} · {entry.team}
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={entry.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="shrink-0 text-[10.5px] text-[var(--accent-text)] hover:underline"
+                                  >
+                                    [来源]
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
+
                         {honors && (
                           <section className={infoCard}>
                             <h4 className="mb-2">
@@ -1262,9 +1433,20 @@ export function PlayerDetailModal({
                           <section className={infoCard}>
                             <h4 className="mb-2 flex items-center justify-between">
                               <span className={infoHeading}>战队履历</span>
-                              <span className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
-                                {bio.teamHistory.length} 支
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {playerTimeline.rows.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => scrollToSection('wiki-careers')}
+                                    className="cursor-pointer rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-text)] hover:underline"
+                                  >
+                                    时间轴 ↓
+                                  </button>
+                                )}
+                                <span className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                  {bio.teamHistory.length} 段
+                                </span>
+                              </div>
                             </h4>
                             <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-0.5">
                               {bio.teamHistory.map((item, index) => (
@@ -1392,19 +1574,19 @@ export function PlayerDetailModal({
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
-                          disabled={!isDyn && !canCalc && !target.entry.hasFullHardware}
-                          onClick={() => onSetAsReference(target)}
+                          disabled={!isDyn && !canCalc && !linkedWiki?.hasFullHardware}
+                          onClick={() => onSetAsReference(effectiveTarget)}
                           className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
                           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                         >
                           {isSelected && <Check className="h-3.5 w-3.5" />}
-                          {!isDyn && !canCalc && !target.entry.hasFullHardware ? '暂无可参考设置' : isSelected ? '当前已是参考' : '设为当前参考'}
+                          {!isDyn && !canCalc && !linkedWiki?.hasFullHardware ? '暂无可参考设置' : isSelected ? '当前已是参考' : '设为当前参考'}
                         </button>
                         <div className="grid grid-cols-2 gap-2">
                           {onToggleCompare && (
                             <button
                               type="button"
-                              onClick={() => onToggleCompare(target)}
+                              onClick={() => onToggleCompare(effectiveTarget)}
                               className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-2xl border px-2.5 py-2 text-[11.5px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
                               style={{
                                 borderColor: isInCompare ? 'var(--accent)' : 'var(--border-subtle)',
@@ -1447,7 +1629,7 @@ export function PlayerDetailModal({
                           href={`https://github.com/${DEFAULT_GITHUB_REPO}/issues/new?${new URLSearchParams({
                             template: 'player-gear.yml',
                             title: `[Gear] ${name}`,
-                            player_id: isDyn ? target.profile.id : target.entry.id,
+                            player_id: unified.id,
                             player_name: name,
                             current_source: sourceUrl || '',
                           }).toString()}`}

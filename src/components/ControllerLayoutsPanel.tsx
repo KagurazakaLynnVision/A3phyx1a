@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, Copy, Gamepad2, Info, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Gamepad2, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import {
   APEX_CONTROLLER_SLOTS,
   CONTROLLER_LAYOUT_PRESETS,
@@ -300,13 +300,19 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
       <div
         role="note"
         className="gemini-surface flex items-start gap-3 rounded-2xl border px-4 py-3.5"
-        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+        style={{
+          borderColor: 'rgba(217, 119, 6, 0.38)',
+          backgroundColor: 'rgba(245, 158, 11, 0.08)',
+          color: 'var(--text-secondary)',
+        }}
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">需在游戏内手动修改（本软件暂不支持自动写入手柄布局）</h2>
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            改不了 · 暂不支持自动写入手柄布局（需在游戏内手动修改）
+          </h2>
           <p className="mt-1 text-xs leading-relaxed">
-            下方仿照游戏内「控制器预设」双栏界面，橙色文字代表相对默认键位已变更。点击右侧任意一行即可更换按键并自动保存为「自定义」对比清单，对照着去游戏内「设置 → 手柄 → 按键配置」修改即可。
+            手柄键位、灵敏度与视镜设定目前都无法由本软件一键写入游戏，仅作对照与改键清单导出。点击右侧任意按键行可模拟换键并保存为「自定义」对比清单，对照去游戏内「设置 → 手柄 → 按键配置」修改。
           </p>
         </div>
       </div>
@@ -371,8 +377,52 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
 
         {/* Main Split: Left preset list + Right 2-column mapping panel */}
         <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[240px_1fr] lg:p-5">
-          {/* Left Preset Rail */}
+          {/* Left Preset Rail: Pro players FIRST, then divider, then generic layouts & custom */}
           <div className="flex flex-col gap-1.5" role="listbox" aria-label="手柄布局预设列表">
+            {/* Group 1: Pro Players */}
+            <div className="px-1 pt-0.5 text-[10px] font-semibold tracking-wider text-white/45">
+              职业选手（{proPresets.length}）
+            </div>
+            {proPresets.map((p) => {
+              const active = p.id === selectedId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedId(p.id);
+                    setEditingAction(null);
+                  }}
+                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
+                    active
+                      ? 'border-[#f5a623]/80 bg-[#261f14] text-white shadow-sm'
+                      : 'border-white/15 bg-[#1b1c20]/90 text-white/80 hover:border-[#f5a623]/45 hover:text-white'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-[12.5px] font-semibold">{p.name}</div>
+                    <div className="truncate font-mono text-[10px] text-white/50">
+                      {p.region ? `${p.region} · ` : ''}
+                      {p.enName}
+                    </div>
+                  </div>
+                  {active && <Check className="h-4 w-4 shrink-0 text-[#f5a623]" strokeWidth={3} />}
+                </button>
+              );
+            })}
+
+            {/* Divider */}
+            <div className="my-1.5 flex items-center gap-2 px-1" role="separator">
+              <span className="h-px flex-1 bg-white/12" />
+              <span className="shrink-0 text-[10px] font-medium tracking-wider text-white/40">
+                其他预设
+              </span>
+              <span className="h-px flex-1 bg-white/12" />
+            </div>
+
+            {/* Group 2: Generic Presets */}
             {genericPresets.map((p) => {
               const active = p.id === selectedId;
               const diffs = countDiffs(buildPresetBindingMap(p));
@@ -428,7 +478,90 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
             </button>
           </div>
 
-          {/* Right Two-Column Mapping Board */}
+          {/* Right Panel: Pro screenshot summary when pro selected, else interactive 2-column remap board */}
+          {activeProPreset ? (
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-white/10 bg-[#17181b] p-4 sm:p-5">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[15px] font-bold text-white">{activeProPreset.name}</span>
+                      {activeProPreset.region && (
+                        <span className="rounded-full border border-[#f5a623]/40 bg-[#f5a623]/15 px-2 py-0.5 text-[10px] font-semibold text-[#fbbf24]">
+                          {activeProPreset.region}
+                        </span>
+                      )}
+                      {activeProPreset.verifiedDate && (
+                        <span className="font-mono text-[10.5px] text-white/45">
+                          {activeProPreset.verifiedDate}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-white/70">
+                      {activeProPreset.summary}
+                    </p>
+                  </div>
+                  {activeProPreset.sourceUrl && (
+                    <a
+                      href={activeProPreset.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20"
+                    >
+                      查看原视频
+                    </a>
+                  )}
+                </div>
+
+                {/* Inline screenshot thumbnails */}
+                {activeProPreset.screenshotImages && activeProPreset.screenshotImages.length > 0 && (
+                  <div
+                    className={`grid grid-cols-1 gap-3 ${
+                      activeProPreset.screenshotImages.length > 1 ? 'sm:grid-cols-2' : ''
+                    }`}
+                  >
+                    {activeProPreset.screenshotImages
+                      .filter(({ file }) => isSafeControllerImage(file))
+                      .map(({ file, caption }) => (
+                        <figure key={file} className="overflow-hidden rounded-xl border border-white/10 bg-black/40">
+                          <img
+                            src={controllerImageSrc(file)}
+                            alt={caption}
+                            className="block max-h-44 w-full object-contain"
+                          />
+                          <figcaption className="border-t border-white/10 px-2.5 py-1.5 text-[10.5px] text-white/60">
+                            {caption}
+                          </figcaption>
+                        </figure>
+                      ))}
+                  </div>
+                )}
+
+                {/* Key extras grid */}
+                <ul className="grid grid-cols-1 gap-1.5 text-[11.5px] text-white/80 sm:grid-cols-2">
+                  {activeProPreset.inGameExtras.map((line) => (
+                    <li
+                      key={line}
+                      className="rounded-lg border border-white/8 bg-white/4 px-2.5 py-1.5"
+                    >
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-[11px] text-white/50">
+                <span>原视频未公开完整按键映射子页，以上为已核验实拍画面参数</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId('button_puncher')}
+                  className="cursor-pointer rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-white/80 hover:bg-white/15 hover:text-white"
+                >
+                  切回通用键位表
+                </button>
+              </div>
+            </div>
+          ) : (
           <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#17181b] p-3.5 sm:p-4">
             <div className="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
               <div className="space-y-0.5">{leftSlots.map((slot) => renderSlotRow(slot, 'left'))}</div>
@@ -502,6 +635,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
               )}
             </div>
           </div>
+          )}
         </div>
       </section>
 
@@ -536,7 +670,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
                   setSelectedId(active ? 'button_puncher' : p.id);
                   setEditingAction(null);
                 }}
-                className="cursor-pointer rounded-2xl border p-3 text-left transition-all"
+                className="cursor-pointer rounded-2xl border p-3 text-left transition-[color,background-color,border-color,box-shadow]"
                 style={{
                   borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                   backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',

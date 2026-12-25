@@ -5,7 +5,8 @@ export const VIRTUAL_CABLE_RE = /cable input|vb-audio|voicemeeter|blackhole|virt
 export const VB_CABLE_URL = 'https://vb-audio.com/Cable/';
 const STORAGE_KEY = 'apex-studio-bolin-v1';
 
-export type BolinPresetId = 'mild' | 'bolin' | 'russian' | 'nuke';
+export type BolinPresetId = 'mild' | 'bolin' | 'berlin_live' | 'blind_boom' | 'russian' | 'nuke';
+export type BolinVoiceProfile = 'default' | 'berlin' | 'blind';
 
 export interface BolinPreset {
   id: BolinPresetId;
@@ -16,14 +17,17 @@ export interface BolinPreset {
   bassDb: number;
   screamDb: number;
   russianMode: boolean;
+  voiceProfile?: BolinVoiceProfile;
   wetMix: number;
 }
 
 export const BOLIN_PRESETS: BolinPreset[] = [
-  { id: 'mild', label: '轻度破音', desc: '微炸 · 还能听清报点', gainDb: 18, drive: 40, bassDb: 8, screamDb: 4, russianMode: false, wetMix: 85 },
-  { id: 'bolin', label: '标准 bolin', desc: '经典炸麦 · 压迫感拉满', gainDb: 30, drive: 78, bassDb: 16, screamDb: 10, russianMode: false, wetMix: 100 },
-  { id: 'russian', label: '俄罗斯炸麦', desc: '廉价苏联麦 · 窄带糊爆 + 4-bit 颗粒削波', gainDb: 38, drive: 94, bassDb: 12, screamDb: 14, russianMode: true, wetMix: 100 },
-  { id: 'nuke', label: '核爆警告', desc: '方波硬削波 · 慎开试听', gainDb: 44, drive: 100, bassDb: 24, screamDb: 16, russianMode: false, wetMix: 100 },
+  { id: 'mild', label: '轻度破音', desc: '微炸 · 还能听清报点', gainDb: 18, drive: 40, bassDb: 8, screamDb: 4, russianMode: false, voiceProfile: 'default', wetMix: 85 },
+  { id: 'bolin', label: '标准 bolin', desc: '经典炸麦 · 压迫感拉满', gainDb: 30, drive: 78, bassDb: 16, screamDb: 10, russianMode: false, voiceProfile: 'default', wetMix: 100 },
+  { id: 'berlin_live', label: '真实柏林 · 闷吼', desc: '按 BV1zVswzUEKo 调校 · 550Hz 闷厚 + 削去刺耳高频（配噪声门更像）', gainDb: 22, drive: 66, bassDb: 10, screamDb: 3, russianMode: false, voiceProfile: 'berlin', wetMix: 82 },
+  { id: 'blind_boom', label: '闭眼震麦 · 低频爆', desc: '按 BV16xbczxEuP 调校 · 贴麦喷麦重低音 + 胸腔冲击', gainDb: 34, drive: 88, bassDb: 24, screamDb: 4, russianMode: false, voiceProfile: 'blind', wetMix: 95 },
+  { id: 'russian', label: '俄罗斯炸麦', desc: '廉价苏联麦 · 窄带糊爆 + 4-bit 颗粒削波', gainDb: 38, drive: 94, bassDb: 12, screamDb: 14, russianMode: true, voiceProfile: 'default', wetMix: 100 },
+  { id: 'nuke', label: '核爆警告', desc: '方波硬削波 · 慎开试听', gainDb: 44, drive: 100, bassDb: 24, screamDb: 16, russianMode: false, voiceProfile: 'default', wetMix: 100 },
 ];
 
 export interface BolinConfig {
@@ -36,6 +40,7 @@ export interface BolinConfig {
   gateEnabled: boolean;
   gateThresholdDb: number; // -60..-10
   russianMode: boolean;
+  voiceProfile: BolinVoiceProfile;
   monitorOut: boolean;
   safeLimiter: boolean;
   inputId: string;
@@ -64,6 +69,7 @@ const DEFAULT_CONFIG: BolinConfig = {
   gateEnabled: false,
   gateThresholdDb: -38,
   russianMode: false,
+  voiceProfile: 'default',
   monitorOut: false,
   safeLimiter: true,
   inputId: '',
@@ -87,6 +93,7 @@ function loadSavedConfig(): BolinConfig {
       gateEnabled: Boolean(raw.gateEnabled),
       gateThresholdDb: num(raw.gateThresholdDb, DEFAULT_CONFIG.gateThresholdDb, -60, -10),
       russianMode: Boolean(raw.russianMode),
+      voiceProfile: raw.voiceProfile === 'berlin' || raw.voiceProfile === 'blind' ? raw.voiceProfile : 'default',
       monitorOut: false, // Always start with headphone monitoring off to avoid accidental feedback howl.
       safeLimiter: typeof raw.safeLimiter === 'boolean' ? raw.safeLimiter : true,
       inputId: typeof raw.inputId === 'string' ? raw.inputId : '',
@@ -193,10 +200,32 @@ function applyDspSmooth() {
   bassNode?.gain.setTargetAtTime(config.bassDb, t, 0.015);
   screamNode?.gain.setTargetAtTime(config.screamDb, t, 0.015);
 
-  // Classic Russian mic narrowband EQ (active only when russianMode is on).
-  if (ruHpNode) ruHpNode.frequency.setTargetAtTime(config.russianMode ? 300 : 18, t, 0.02);
-  if (ruLpNode) ruLpNode.frequency.setTargetAtTime(config.russianMode ? 3100 : 20000, t, 0.02);
-  if (ruNasalNode) ruNasalNode.gain.setTargetAtTime(config.russianMode ? 11 : 0, t, 0.02);
+  // Reuse the 3 existing filter nodes for Russian narrowband, Berlin boxy mid-honk, or Blind-boom rumble.
+  if (config.russianMode) {
+    ruHpNode?.frequency.setTargetAtTime(300, t, 0.02);
+    ruLpNode?.frequency.setTargetAtTime(3100, t, 0.02);
+    ruNasalNode?.frequency.setTargetAtTime(1600, t, 0.02);
+    ruNasalNode?.Q.setTargetAtTime(2.2, t, 0.02);
+    ruNasalNode?.gain.setTargetAtTime(11, t, 0.02);
+  } else if (config.voiceProfile === 'berlin') {
+    ruHpNode?.frequency.setTargetAtTime(130, t, 0.02);
+    ruLpNode?.frequency.setTargetAtTime(3800, t, 0.02);
+    ruNasalNode?.frequency.setTargetAtTime(550, t, 0.02);
+    ruNasalNode?.Q.setTargetAtTime(1.1, t, 0.02);
+    ruNasalNode?.gain.setTargetAtTime(8, t, 0.02);
+  } else if (config.voiceProfile === 'blind') {
+    ruHpNode?.frequency.setTargetAtTime(25, t, 0.02);
+    ruLpNode?.frequency.setTargetAtTime(4200, t, 0.02);
+    ruNasalNode?.frequency.setTargetAtTime(500, t, 0.02);
+    ruNasalNode?.Q.setTargetAtTime(1.0, t, 0.02);
+    ruNasalNode?.gain.setTargetAtTime(7, t, 0.02);
+  } else {
+    ruHpNode?.frequency.setTargetAtTime(18, t, 0.02);
+    ruLpNode?.frequency.setTargetAtTime(20000, t, 0.02);
+    ruNasalNode?.frequency.setTargetAtTime(1600, t, 0.02);
+    ruNasalNode?.Q.setTargetAtTime(2.2, t, 0.02);
+    ruNasalNode?.gain.setTargetAtTime(0, t, 0.02);
+  }
 
   if (shaperNode) {
     shaperNode.curve = makeDistortionCurve(config.drive, config.russianMode);
@@ -285,6 +314,7 @@ export function applyBolinPreset(p: BolinPreset) {
     bassDb: p.bassDb,
     screamDb: p.screamDb,
     russianMode: p.russianMode,
+    voiceProfile: p.voiceProfile ?? 'default',
     wetMix: p.wetMix,
   });
 }

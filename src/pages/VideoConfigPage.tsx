@@ -133,9 +133,17 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            画质 CFG 管理
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              画质 CFG 管理
+            </h1>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+            >
+              ✓ 改的了 · 支持一键写入并自动备份
+            </span>
+          </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             精准定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>videoconfig.txt</code>
             ，保存时默认重新锁定<strong>只读属性</strong>，防止进入游戏后被重置。
@@ -393,12 +401,12 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-medium" style={{ color: 'var(--text-primary)' }}>{b.note}</span>
                     {b.isInitial && (
-                      <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
+                      <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
                         受保护
                       </span>
                     )}
                   </div>
-                  <div className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{b.createdAt}</div>
+                  <div className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>{b.createdAt}</div>
                 </div>
                 <button
                   type="button"

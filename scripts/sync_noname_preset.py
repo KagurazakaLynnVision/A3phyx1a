@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 OPUS_ID = "1048231075476668425"
-API_URL = f"https://api.bilibili.com/x/polymer/web-dynamic/v1/detail?id={OPUS_ID}"
+API_URL = f"https://api.bilibili.com/x/polymer/web-dynamic/v1/detail?id={OPUS_ID}&features=itemOpusStyle"
 PRESET_PATH = Path(__file__).resolve().parent.parent / "presets" / "noname.json"
 
 

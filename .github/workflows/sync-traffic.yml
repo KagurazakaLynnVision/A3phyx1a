@@ -1,0 +1,30 @@
+name: Sync Player Traffic & Followers
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-traffic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch daily Twitch traffic & Bilibili followers
+        run: python3 scripts/sync_player_traffic.py
+      - name: Commit updated player_traffic.json if changed
+        run: |
+          if [ -n "$(git status --porcelain presets/player_traffic.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add presets/player_traffic.json
+            git commit -m "chore(traffic): sync daily Twitch traffic and Bilibili followers"
+            git push
+            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/player_traffic.json" || true
+          fi

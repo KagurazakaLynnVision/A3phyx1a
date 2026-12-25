@@ -292,9 +292,30 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            键位预设与备份
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              键位预设与备份
+            </h1>
+            {mode === 'mnk' ? (
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+              >
+                ✓ 改的了 · 键鼠键位支持一键应用
+              </span>
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                style={{
+                  borderColor: 'rgba(217, 119, 6, 0.35)',
+                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                  color: 'var(--warning)',
+                }}
+              >
+                ! 改不了 · 手柄布局与灵敏度需手动修改
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             支持切换多位主播/选手公开视频核对的键位，也支持导入社区分享的 <code className="font-mono text-xs">.json</code> 键位包；应用前均会弹窗确认并按日期自动备份。
           </p>
@@ -407,7 +428,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                   key={p.id}
                   type="button"
                   onClick={() => choose(p.id)}
-                  className="cursor-pointer rounded-2xl border px-3.5 py-2 text-left transition-all"
+                  className="cursor-pointer rounded-2xl border px-3.5 py-2 text-left transition-[color,background-color,border-color,box-shadow]"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',

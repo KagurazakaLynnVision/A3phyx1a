@@ -44,23 +44,23 @@ export function fovToScale(fov: number): string {
 
 export const RESOLUTION_PRESETS: ResolutionPreset[] = [
   // 16:9
-  { id: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080, aspect: '16:9', stretched: false, badge: '原生 1080p' },
-  { id: '2560x1440', label: '2560 × 1440', width: 2560, height: 1440, aspect: '16:9', stretched: false, badge: '原生 2K' },
+  { id: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080, aspect: '16:9', stretched: false, badge: '1K 原生' },
+  { id: '2560x1440', label: '2560 × 1440', width: 2560, height: 1440, aspect: '16:9', stretched: false, badge: '2K 原生' },
   // 16:10
-  { id: '1920x1200', label: '1920 × 1200', width: 1920, height: 1200, aspect: '16:10', stretched: true, badge: 'QQ 同款' },
-  { id: '2304x1440', label: '2304 × 1440', width: 2304, height: 1440, aspect: '16:10', stretched: true },
-  { id: '2560x1600', label: '2560 × 1600', width: 2560, height: 1600, aspect: '16:10', stretched: true, badge: 'JR 同款' },
-  { id: '1728x1080', label: '1728 × 1080', width: 1728, height: 1080, aspect: '16:10', stretched: true, badge: '热门拉伸' },
+  { id: '1728x1080', label: '1728 × 1080', width: 1728, height: 1080, aspect: '16:10', stretched: true, badge: '1K 16:10 · 热门' },
+  { id: '1920x1200', label: '1920 × 1200', width: 1920, height: 1200, aspect: '16:10', stretched: true, badge: 'QQ 同款 · 1K超分' },
+  { id: '2304x1440', label: '2304 × 1440', width: 2304, height: 1440, aspect: '16:10', stretched: true, badge: '2K 16:10' },
+  { id: '2560x1600', label: '2560 × 1600', width: 2560, height: 1600, aspect: '16:10', stretched: true, badge: 'JR 同款 · 2K超分' },
   // 16:11
-  { id: '1568x1080', label: '1568 × 1080', width: 1568, height: 1080, aspect: '16:11', stretched: true, badge: '1080p 档' },
-  { id: '1920x1320', label: '1920 × 1320', width: 1920, height: 1320, aspect: '16:11', stretched: true, badge: '精确 16:11' },
-  { id: '2096x1440', label: '2096 × 1440', width: 2096, height: 1440, aspect: '16:11', stretched: true, badge: '2K 档' },
-  { id: '2560x1760', label: '2560 × 1760', width: 2560, height: 1760, aspect: '16:11', stretched: true, badge: '精确 16:11' },
+  { id: '1568x1080', label: '1568 × 1080', width: 1568, height: 1080, aspect: '16:11', stretched: true, badge: '1K 16:11' },
+  { id: '1920x1320', label: '1920 × 1320', width: 1920, height: 1320, aspect: '16:11', stretched: true, badge: '精确 16:11 · 1K超分' },
+  { id: '2096x1440', label: '2096 × 1440', width: 2096, height: 1440, aspect: '16:11', stretched: true, badge: '2K 16:11' },
+  { id: '2560x1760', label: '2560 × 1760', width: 2560, height: 1760, aspect: '16:11', stretched: true, badge: '精确 16:11 · 2K超分' },
   // 4:3
-  { id: '1440x1080', label: '1440 × 1080', width: 1440, height: 1080, aspect: '4:3', stretched: true },
-  { id: '1920x1440', label: '1920 × 1440', width: 1920, height: 1440, aspect: '4:3', stretched: true, badge: '无名同款' },
-  { id: '2560x1920', label: '2560 × 1920', width: 2560, height: 1920, aspect: '4:3', stretched: true, badge: '2K 4:3' },
-  { id: '1280x960', label: '1280 × 960', width: 1280, height: 960, aspect: '4:3', stretched: true },
+  { id: '1440x1080', label: '1440 × 1080', width: 1440, height: 1080, aspect: '4:3', stretched: true, badge: '1K 4:3' },
+  { id: '1920x1440', label: '1920 × 1440', width: 1920, height: 1440, aspect: '4:3', stretched: true, badge: '无名同款 · 1K需超分' },
+  { id: '2560x1920', label: '2560 × 1920', width: 2560, height: 1920, aspect: '4:3', stretched: true, badge: '2K 4:3 · 需超分' },
+  { id: '1280x960', label: '1280 × 960', width: 1280, height: 960, aspect: '4:3', stretched: true, badge: '经典流畅' },
 ];
 
 export const LAUNCH_OPTIONS_CATALOG: LaunchOptionItem[] = [

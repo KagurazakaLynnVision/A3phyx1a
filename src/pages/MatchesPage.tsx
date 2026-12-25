@@ -1,63 +1,66 @@
 import { ApacScrims } from "../components/ApacScrims";
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
 import { loadView } from '../components/ui/loadView';
 import type { TeamSelection } from '../components/TeamRosterModal';
-import { ExternalLink, Users } from 'lucide-react';
+import { AlgsTransactionsPanel } from '../components/AlgsTransactionsPanel';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink, Users } from 'lucide-react';
+import { getTeamLogoPath, isMonoDarkTeamLogo } from '../data/teamLogos';
+import { buildChannelEndpoints } from '../config/endpoints';
+import bundledAlgsMajors from '../../presets/algs_majors.json';
 
-const RECENT_MAJORS = [
-  {
-    id: '2026-s2-playoffs',
-    tier: '季后赛',
-    title: 'ALGS 2026 Split 2 Playoffs',
-    date: '2026-10-29 – 11-01',
-    location: '美国拉斯维加斯 (Orleans Arena)',
-    prize: '$2,000,000',
-    note: '9 局赛点总决赛；Zer0 达成职业生涯第 100 场 ALGS 胜利里程碑。',
-    url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_2/Playoffs',
-    standings: [
-      { rank: 1, team: 'Team Liquid', detail: '91 分 · $600,000', roster: ['Zer0', 'Sikezz', 'Panic'] },
-      { rank: 2, team: 'Team Vision', detail: '80 分 · $300,000' },
-      { rank: 3, team: 'Forged Wolves', detail: '76 分 · $200,000' },
-      { rank: 4, team: 'Aurora Gaming', detail: '71 分 · $150,000' },
-      { rank: 5, team: 'Alliance', detail: '$125,000' },
-      { rank: 6, team: 'White Grim Reaper', detail: '$100,000' },
-    ],
-  },
-  {
-    id: '2026-s1-playoffs',
-    tier: '季后赛',
-    title: 'ALGS 2026 Split 1 Playoffs (EWC)',
-    date: '2026-07-07 – 07-11',
-    location: '法国巴黎',
-    prize: '$2,000,000',
-    note: '与 Esports World Cup 联合举办，赛点制 20 队总决赛。',
-    url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2026/Split_1/Playoffs',
-    standings: [
-      { rank: 1, team: 'UNLIMIT', detail: '93 分 · 冠军' },
-      { rank: 2, team: 'Team Vision', detail: '87 分' },
-      { rank: 3, team: 'Sentinels', detail: '83 分' },
-      { rank: 4, team: 'Zedi Esports', detail: '76 分' },
-      { rank: 5, team: 'ZETA DIVISION', detail: '69 分' },
-    ],
-  },
-  {
-    id: '2026-champs',
-    tier: '冠军赛',
-    title: 'ALGS Year 5 Championship (2026)',
-    date: '2026-01-15 – 01-18',
-    location: '日本札幌 (Daiwa House PREMIST DOME)',
-    prize: '$2,000,000',
-    note: '无赞助黑马 Oblivion 从 LCQ 一路突围，9 局赛点总决赛夺冠。',
-    url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Championship',
-    standings: [
-      { rank: 1, team: 'Oblivion', detail: '86 分 · 赛点夺冠', roster: ['Monsoon', 'FunFPS', 'Blinkzr'] },
-      { rank: 2, team: 'Team Falcons', detail: '75 分' },
-      { rank: 3, team: 'ENTER FORCE.36', detail: '75 分' },
-      { rank: 4, team: 'GROW Gaming', detail: '第 4 名' },
-      { rank: 5, team: 'S8UL Esports', detail: '第 5 名' },
-    ],
-  },
-];
+interface AlgsStanding {
+  rank: number;
+  team: string;
+  detail: string;
+  roster?: string[];
+}
+
+interface AlgsMajorEvent {
+  id: string;
+  year: number;
+  tier: string;
+  title: string;
+  date: string;
+  sortDate: string;
+  location: string;
+  prize: string;
+  status: string;
+  url: string;
+  standings: AlgsStanding[];
+  mvp?: { player: string; team: string };
+  note?: string;
+}
+
+interface AlgsMajorsDataset {
+  updatedAt: string;
+  source: string;
+  years: number[];
+  events: AlgsMajorEvent[];
+}
+
+const BUNDLED_MAJORS = bundledAlgsMajors as AlgsMajorsDataset;
+
+function TeamLogoMini({ team }: { team: string }) {
+  const src = getTeamLogoPath(team);
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className={`h-5 w-5 shrink-0 bg-transparent object-contain ${isMonoDarkTeamLogo(src) ? 'team-logo-mono-dark' : ''}`}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <span className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded bg-[var(--bg-card)] font-mono text-[8.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+      {team.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || '?'}
+    </span>
+  );
+}
 
 const RECENT_PRO_LEAGUE = [
   {
@@ -157,10 +160,11 @@ interface MatchesPageProps {
 interface TeamRowProps extends MatchesPageProps {
   selection: TeamSelection;
   detail: string;
+  mvp?: string;
   onSelect: (selection: TeamSelection) => void;
 }
 
-function TeamRow({ selection, detail, onSelect, onOpenPlayerProfile }: TeamRowProps) {
+function TeamRow({ selection, detail, mvp, onSelect, onOpenPlayerProfile }: TeamRowProps) {
   const { rank, team, roster } = selection;
   return (
     <div
@@ -176,31 +180,53 @@ function TeamRow({ selection, detail, onSelect, onOpenPlayerProfile }: TeamRowPr
         className="group flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 text-left after:absolute after:inset-0 after:rounded-xl after:transition-shadow hover:after:ring-1 hover:after:ring-[var(--accent)] focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent)]"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="font-mono text-[11px] font-bold" style={{ color: rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}>
+          <span className="w-5 shrink-0 font-mono text-[11px] font-bold tabular-nums" style={{ color: rank === 1 ? 'var(--warning)' : 'var(--text-muted)' }}>
             #{rank}
           </span>
+          <TeamLogoMini team={team} />
           <span className="font-semibold text-[var(--text-primary)] [overflow-wrap:anywhere]">{team}</span>
-          <Users size={13} aria-hidden="true" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
+          <Users size={12} aria-hidden="true" className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
           <span className="sr-only">查看阵容</span>
         </span>
         <span className="text-[11px] text-[var(--text-secondary)]">{detail}</span>
       </button>
       {roster && roster.length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-1 pl-5">
-          {roster.map((playerName) => (
-            <button
-              key={playerName}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenPlayerProfile?.(playerName);
-              }}
-              className="relative z-10 cursor-pointer rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-soft)]"
-              title={`查看 ${playerName} 百科主页`}
-            >
-              {playerName}
-            </button>
-          ))}
+          {roster.map((playerName) => {
+            const isMvp = Boolean(mvp && playerName.toLowerCase() === mvp.toLowerCase());
+            return (
+              <button
+                key={playerName}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenPlayerProfile?.(playerName);
+                }}
+                className="relative z-10 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors hover:bg-[var(--accent-soft)]"
+                style={
+                  isMvp
+                    ? {
+                        borderColor: 'rgba(217, 119, 6, 0.45)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                        color: 'var(--warning)',
+                      }
+                    : {
+                        borderColor: 'var(--border-subtle)',
+                        backgroundColor: 'var(--bg-card)',
+                        color: 'var(--accent-text)',
+                      }
+                }
+                title={isMvp ? `查看 ${playerName} 百科主页（赛事 MVP）` : `查看 ${playerName} 百科主页`}
+              >
+                <span>{playerName}</span>
+                {isMvp && (
+                  <span className="rounded bg-amber-500/20 px-1 py-px font-mono text-[8.5px] font-bold leading-none tracking-wide text-[var(--warning)]">
+                    MVP
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -209,6 +235,55 @@ function TeamRow({ selection, detail, onSelect, onOpenPlayerProfile }: TeamRowPr
 
 export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
   const [selection, setSelection] = useState<TeamSelection | null>(null);
+  const [expandedMajors, setExpandedMajors] = useState<Record<string, boolean>>({});
+  const [majorsData, setMajorsData] = useState<AlgsMajorsDataset>(BUNDLED_MAJORS);
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>(2026);
+
+  useEffect(() => {
+    let cancelled = false;
+    const url = buildChannelEndpoints('jsdelivr', '').algsMajorsUrl;
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((remote: AlgsMajorsDataset | null) => {
+        if (!cancelled && remote && Array.isArray(remote.events) && remote.events.length > 0) {
+          setMajorsData(remote);
+        }
+      })
+      .catch(() => {
+        // Keep bundled dataset silently when offline.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const visibleMajors = useMemo(() => {
+    if (selectedYear === 'all') return majorsData.events;
+    return majorsData.events.filter((e) => e.year === selectedYear);
+  }, [majorsData.events, selectedYear]);
+
+  const useCarousel = visibleMajors.length > 3;
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', dragFree: false, containScroll: 'trimSnaps' });
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const syncCarouselButtons = useCallback(() => {
+    if (!emblaApi) return;
+    setCanPrev(emblaApi.canScrollPrev());
+    setCanNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+    syncCarouselButtons();
+    emblaApi.on('select', syncCarouselButtons);
+    emblaApi.on('reInit', syncCarouselButtons);
+    return () => {
+      emblaApi.off('select', syncCarouselButtons);
+      emblaApi.off('reInit', syncCarouselButtons);
+    };
+  }, [emblaApi, syncCarouselButtons, visibleMajors.length]);
 
   return (
     <div className="space-y-6">
@@ -217,53 +292,203 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
           ALGS 赛果与训练赛
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          查看亚太南队伍训练赛分数及 2026 年官方赛事排名。
+          查看亚太南队伍训练赛分数及 2019–2027 年官方赛事排名（每周自动从 Liquipedia 同步，更新于 {majorsData.updatedAt}）。
         </p>
       </header>
       <ApacScrims />
 
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-          2026 冠军赛与季后赛（Liquipedia 核对赛果）
-        </h2>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {RECENT_MAJORS.map((ev) => (
-            <div key={ev.id} className="gemini-surface flex flex-col justify-between rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            ALGS 冠军赛与季后赛（Liquipedia 核对赛果）
+          </h2>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按年份筛选赛事">
+            {majorsData.years.map((year) => {
+              const active = selectedYear === year;
+              const count = majorsData.events.filter((e) => e.year === year).length;
+              return (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() => setSelectedYear(year)}
+                  className="cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
+                    color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {year}
+                  <span className="ml-1 opacity-70">{count}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setSelectedYear('all')}
+              className="cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors"
+              style={{
+                borderColor: selectedYear === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
+                backgroundColor: selectedYear === 'all' ? 'var(--accent)' : 'var(--bg-card)',
+                color: selectedYear === 'all' ? 'var(--accent-fg)' : 'var(--text-secondary)',
+              }}
+            >
+              全部 ({majorsData.events.length})
+            </button>
+          </div>
+        </div>
+        {(selectedYear === 2020 || selectedYear === 2021) && (
+          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            注：{selectedYear} 年受疫情影响取消全球线下 Major，此页收录 Liquipedia 各赛区线上总决赛 / 夏季季后赛赛果。
+          </p>
+        )}
+        {useCarousel && (
+          <div className="flex items-center justify-between gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <span>共 {visibleMajors.length} 场赛事 · 支持左右拖拽或按钮切换</span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={!canPrev}
+                onClick={() => emblaApi?.scrollPrev()}
+                aria-label="上一场赛事"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={!canNext}
+                onClick={() => emblaApi?.scrollNext()}
+                aria-label="下一场赛事"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+        <div ref={useCarousel ? emblaRef : undefined} className={useCarousel ? 'overflow-hidden' : ''}>
+        <div className={useCarousel ? 'flex gap-4' : 'grid grid-cols-1 gap-4 lg:grid-cols-3'}>
+          {visibleMajors.map((ev, evIdx) => {
+            const expanded = Boolean(expandedMajors[ev.id]);
+            const shownStandings = expanded ? ev.standings : ev.standings.slice(0, 10);
+            const champRoster = ev.standings[0]?.roster ?? [];
+            const mvpInChamp = Boolean(
+              ev.mvp && champRoster.some((p) => p.toLowerCase() === ev.mvp!.player.toLowerCase()),
+            );
+            const externalMvp = ev.mvp && !mvpInChamp ? ev.mvp : undefined;
+            return (
+            <div key={ev.id} className={`gemini-surface flex flex-col justify-between rounded-3xl p-5 ${useCarousel ? 'w-full min-w-0 shrink-0 md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]' : ''}`}>
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-                    style={{
-                      backgroundColor: ev.tier === '冠军赛' ? '#f59e0b' : 'var(--accent-soft)',
-                      color: ev.tier === '冠军赛' ? '#1a1200' : 'var(--accent-text)',
-                    }}
+                <div className="flex flex-col lg:min-h-[6.75rem]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                      style={{
+                        backgroundColor:
+                          ev.tier === '冠军赛'
+                            ? '#f59e0b'
+                            : ev.status === 'upcoming'
+                              ? 'var(--bg-card-subtle)'
+                              : 'var(--accent-soft)',
+                        color:
+                          ev.tier === '冠军赛'
+                            ? '#1a1200'
+                            : ev.status === 'upcoming'
+                              ? 'var(--text-secondary)'
+                              : 'var(--accent-text)',
+                      }}
+                    >
+                      {ev.status === 'upcoming' ? `${ev.tier} · 即将开赛` : ev.tier}
+                    </span>
+                    <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                      {ev.date}
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 text-sm font-semibold leading-snug" style={{ color: 'var(--text-primary)' }}>
+                    {ev.title}
+                    <a
+                      href={ev.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="查看 Liquipedia 原始赛果引用"
+                      className="ml-1 whitespace-nowrap align-super font-mono text-[10px] font-semibold hover:underline"
+                      style={{ color: 'var(--accent-text)' }}
+                    >
+                      [{evIdx + 1}]
+                    </a>
+                  </h3>
+                  <div className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                    {[ev.location, ev.prize !== '待公布' ? `奖金池 ${ev.prize}` : '', ev.standings.length > 0 ? `共 ${ev.standings.length} 队` : '']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </div>
+                </div>
+                {shownStandings.length > 0 ? (
+                  <div className="mt-3 space-y-1.5">
+                    {shownStandings.map((s) => (
+                      <div key={s.rank} className="space-y-1">
+                        <TeamRow
+                          selection={{ team: s.team, rank: s.rank, roster: s.roster, eventTitle: ev.title, eventUrl: ev.url }}
+                          detail={s.detail}
+                          mvp={s.rank === 1 && mvpInChamp ? ev.mvp?.player : undefined}
+                          onSelect={setSelection}
+                          onOpenPlayerProfile={onOpenPlayerProfile}
+                        />
+                        {s.rank === 1 && externalMvp && (
+                          <div className="flex flex-wrap items-center gap-1.5 px-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--warning)]">
+                              赛事 MVP
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onOpenPlayerProfile?.(externalMvp.player)}
+                              className="cursor-pointer font-semibold hover:underline"
+                              style={{ color: 'var(--warning)' }}
+                            >
+                              {externalMvp.player}
+                            </button>
+                            {externalMvp.team && <span>（{externalMvp.team}）</span>}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="mt-3 rounded-xl px-3 py-4 text-center text-[11px]"
+                    style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
                   >
-                    {ev.tier}
-                  </span>
-                  <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                    {ev.date}
-                  </span>
-                </div>
-                <h3 className="mt-2.5 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {ev.title}
-                </h3>
-                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  {ev.location} · 奖金池 {ev.prize}
-                </div>
-                <div className="mt-3 space-y-1.5">
-                  {ev.standings.map((s) => (
-                    <TeamRow
-                      key={s.rank}
-                      selection={{ team: s.team, rank: s.rank, roster: s.roster, eventTitle: ev.title, eventUrl: ev.url }}
-                      detail={s.detail}
-                      onSelect={setSelection}
-                      onOpenPlayerProfile={onOpenPlayerProfile}
-                    />
-                  ))}
-                </div>
-                <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  {ev.note}
-                </p>
+                    赛事尚未开赛或暂无公开最终排名
+                  </div>
+                )}
+                {ev.standings.length > 10 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedMajors((prev) => ({ ...prev, [ev.id]: !prev[ev.id] }))
+                    }
+                    className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  >
+                    {expanded ? (
+                      <>
+                        收起至前 10 名 <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        展开全部 {ev.standings.length} 支决赛队伍 <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </button>
+                )}
+                {ev.note && (
+                  <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    {ev.note}
+                  </p>
+                )}
               </div>
               <a
                 href={ev.url}
@@ -275,7 +500,9 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                 查看完整 Liquipedia 积分榜 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
-          ))}
+            );
+          })}
+        </div>
         </div>
       </div>
 
@@ -319,6 +546,14 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
           ))}
         </div>
       </div>
+
+      {/* Official ALGS team renames & roster moves (algs.ea.com) */}
+      <AlgsTransactionsPanel
+        onSelectTeam={(team, eventTitle, eventUrl) =>
+          setSelection({ team, rank: 0, eventTitle, eventUrl })
+        }
+        onOpenPlayerProfile={onOpenPlayerProfile}
+      />
 
       {/* Official ALGS & Liquipedia Standings Directory */}
       <div>
