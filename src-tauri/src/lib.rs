@@ -283,9 +283,16 @@ fn apply_r5_low_shadow(
     cfg_path: String,
     sensitivity: String,
     copy_official_binds: bool,
+    copy_official_feel: bool,
     snippet_body: String,
 ) -> Result<String, String> {
-    r5::apply_low_shadow_cfg(cfg_path, sensitivity, copy_official_binds, snippet_body)
+    r5::apply_low_shadow_cfg(
+        cfg_path,
+        sensitivity,
+        copy_official_binds,
+        copy_official_feel,
+        snippet_body,
+    )
 }
 
 #[tauri::command]

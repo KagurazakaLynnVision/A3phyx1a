@@ -52,45 +52,76 @@ pub struct R5ScanResult {
     pub installs: Vec<R5InstallInfo>,
     pub official_sensitivity: Option<String>,
     pub official_bind_count: usize,
+    pub official_fov_scale: Option<String>,
+    pub official_ads_count: usize,
     pub supported: bool,
 }
 
-fn official_settings_path() -> Option<PathBuf> {
+#[derive(Default)]
+struct OfficialSettings {
+    sensitivity: Option<String>,
+    fov_scale: Option<String>,
+    ads_scalars: Vec<String>,
+    binds: Vec<String>,
+}
+
+fn official_apex_dir() -> Option<PathBuf> {
     let home = dirs::home_dir()?;
-    let p = home
-        .join("Saved Games")
-        .join("Respawn")
-        .join("Apex")
-        .join("local")
-        .join("settings.cfg");
+    Some(home.join("Saved Games").join("Respawn").join("Apex"))
+}
+
+fn official_settings_path() -> Option<PathBuf> {
+    let p = official_apex_dir()?.join("local").join("settings.cfg");
     if p.is_file() { Some(p) } else { None }
 }
 
-fn parse_official_settings() -> (Option<String>, Vec<String>) {
-    let Some(path) = official_settings_path() else {
-        return (None, Vec::new());
-    };
-    let Ok(content) = fs::read_to_string(&path) else {
-        return (None, Vec::new());
-    };
-    let mut sens = None;
-    let mut binds = Vec::new();
-    for line in content.lines() {
-        let trimmed = line.trim();
-        if sens.is_none() && trimmed.starts_with("mouse_sensitivity ") {
-            if let Some(val) = trimmed.split('"').nth(1) {
-                let v = val.trim();
-                if !v.is_empty() {
-                    sens = Some(v.to_string());
+fn official_profile_path() -> Option<PathBuf> {
+    let p = official_apex_dir()?.join("profile").join("profile.cfg");
+    if p.is_file() { Some(p) } else { None }
+}
+
+fn extract_quoted_value(line: &str) -> Option<String> {
+    let val = line.split('"').nth(1)?.trim();
+    if val.is_empty() { None } else { Some(val.to_string()) }
+}
+
+fn parse_official_settings() -> OfficialSettings {
+    let mut res = OfficialSettings::default();
+    if let Some(path) = official_settings_path() {
+        if let Ok(content) = fs::read_to_string(&path) {
+            for line in content.lines() {
+                let trimmed = line.trim();
+                if res.sensitivity.is_none() && trimmed.starts_with("mouse_sensitivity ") {
+                    res.sensitivity = extract_quoted_value(trimmed);
+                } else if trimmed.starts_with("mouse_zoomed_sensitivity_scalar_") {
+                    res.ads_scalars.push(trimmed.to_string());
+                } else if res.fov_scale.is_none() && trimmed.starts_with("cl_fovScale ") {
+                    res.fov_scale = extract_quoted_value(trimmed);
+                } else if trimmed.starts_with("bind_US_standard ")
+                    || trimmed.starts_with("bind_held_US_standard ")
+                {
+                    res.binds.push(trimmed.to_string());
                 }
             }
-        } else if trimmed.starts_with("bind_US_standard ")
-            || trimmed.starts_with("bind_held_US_standard ")
-        {
-            binds.push(trimmed.to_string());
         }
     }
-    (sens, binds)
+    // cl_fovScale usually lives in profile.cfg on retail Apex installs.
+    if res.fov_scale.is_none() {
+        if let Some(profile) = official_profile_path() {
+            if let Ok(content) = fs::read_to_string(&profile) {
+                for line in content.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.starts_with("cl_fovScale ") {
+                        res.fov_scale = extract_quoted_value(trimmed);
+                        if res.fov_scale.is_some() {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    res
 }
 
 fn validate_r5_cfg_path(raw: &str) -> Result<PathBuf, String> {
@@ -206,7 +237,7 @@ fn find_launcher_near(cfg_path: &Path) -> Option<PathBuf> {
 }
 
 pub fn scan_r5() -> R5ScanResult {
-    let (sens, binds) = parse_official_settings();
+    let official = parse_official_settings();
     let installs = collect_r5_cfg_paths()
         .into_iter()
         .map(|p| {
@@ -231,8 +262,10 @@ pub fn scan_r5() -> R5ScanResult {
 
     R5ScanResult {
         installs,
-        official_sensitivity: sens,
-        official_bind_count: binds.len(),
+        official_sensitivity: official.sensitivity,
+        official_bind_count: official.binds.len(),
+        official_fov_scale: official.fov_scale,
+        official_ads_count: official.ads_scalars.len(),
         supported: cfg!(windows),
     }
 }
@@ -241,6 +274,7 @@ pub fn apply_low_shadow_cfg(
     cfg_path: String,
     sensitivity: String,
     copy_official_binds: bool,
+    copy_official_feel: bool,
     snippet_body: String,
 ) -> Result<String, String> {
     if !cfg!(windows) {
@@ -254,7 +288,7 @@ pub fn apply_low_shadow_cfg(
         })?;
     }
 
-    let (official_sens, official_binds) = parse_official_settings();
+    let official = parse_official_settings();
     let trimmed_sens = sensitivity.trim();
     let sens_val = if !trimmed_sens.is_empty()
         && trimmed_sens
@@ -262,7 +296,7 @@ pub fn apply_low_shadow_cfg(
             .all(|c| c.is_ascii_digit() || c == '.')
     {
         trimmed_sens.to_string()
-    } else if let Some(os) = official_sens {
+    } else if let Some(os) = official.sensitivity {
         os
     } else {
         return Err("请先填写你的鼠标灵敏度（官服 settings.cfg 中未检测到）。".into());
@@ -271,11 +305,27 @@ pub fn apply_low_shadow_cfg(
     let mut out = String::new();
     out.push_str("// Generated by XiaoShuiGuaiLab (R5Reloaded low-shadow config)\n");
     out.push_str("unbindall_ignoreGamepad\n");
-    out.push_str(&format!("mouse_sensitivity \"{}\"\n\n", sens_val));
+    out.push_str(&format!("mouse_sensitivity \"{}\"\n", sens_val));
 
-    if copy_official_binds && !official_binds.is_empty() {
+    let mut feel_notes: Vec<String> = Vec::new();
+    if copy_official_feel {
+        if let Some(fov) = &official.fov_scale {
+            out.push_str(&format!("cl_fovScale \"{}\"\n", fov));
+            feel_notes.push(format!("FOV {}", fov));
+        }
+        if !official.ads_scalars.is_empty() {
+            for line in &official.ads_scalars {
+                out.push_str(line);
+                out.push('\n');
+            }
+            feel_notes.push(format!("{} 档倍镜灵敏度", official.ads_scalars.len()));
+        }
+    }
+    out.push('\n');
+
+    if copy_official_binds && !official.binds.is_empty() {
         out.push_str("// Official Apex keybinds (read-only copy from settings.cfg)\n");
-        for b in &official_binds {
+        for b in &official.binds {
             out.push_str(b);
             out.push('\n');
         }
@@ -301,13 +351,19 @@ pub fn apply_low_shadow_cfg(
         format!("写入失败（若在 Program Files 下请右键以管理员身份运行本软件）：{}", e)
     })?;
 
+    let mut extras = Vec::new();
+    if copy_official_binds && !official.binds.is_empty() {
+        extras.push(format!("{} 条官服键位", official.binds.len()));
+    }
+    extras.extend(feel_notes);
+
     Ok(format!(
         "已备份并写入 R5 社区服配置（灵敏度 {}{}）！进游戏后请到「设置 → 鼠标/键盘」点「重置键鼠设置」生效。",
         sens_val,
-        if copy_official_binds && !official_binds.is_empty() {
-            format!("，已同步 {} 条官服键位", official_binds.len())
-        } else {
+        if extras.is_empty() {
             String::new()
+        } else {
+            format!("，已同步 {}", extras.join("、"))
         }
     ))
 }

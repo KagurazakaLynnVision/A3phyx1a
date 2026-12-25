@@ -1,10 +1,59 @@
-import { useEffect, useState } from 'react';
-import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles, Play, FolderOpen, Radio, Activity } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles, Play, FolderOpen, Radio, Activity, Search, Trash2 } from 'lucide-react';
 import {
   R5_DOWNLOAD_URL, R5_LAUNCH_OPTIONS, R5_LOW_SHADOW_SNIPPET,
   R5_REFERENCES, getR5LowShadowSnippet,
 } from '../data/r5Community';
+import { ConfirmActionModal } from '../components/ConfirmActionModal';
 import { type R5EndpointPing, type R5ScanResult, type R5ServersResult, bridge } from '../lib/tauriBridge';
+
+const SAVED_HOSTS_KEY = 'apex-studio-r5-saved-hosts-v1';
+
+interface SavedHostEntry {
+  host: string;
+  latencyMs: number | null;
+  ok: boolean;
+  error?: string | null;
+  checkedAt?: string;
+}
+
+function loadSavedHosts(): SavedHostEntry[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_HOSTS_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((item): item is SavedHostEntry => !!item && typeof item.host === 'string' && item.host.trim().length > 0).slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
+function saveSavedHosts(list: SavedHostEntry[]) {
+  try {
+    localStorage.setItem(SAVED_HOSTS_KEY, JSON.stringify(list.slice(0, 20)));
+  } catch {
+    /* ignore restricted storage */
+  }
+}
+
+type ModeFilter = 'ALL' | '1V1' | 'FLOWSTATE' | 'TDM' | 'RANGE' | 'BR';
+
+function matchMode(mode: ModeFilter, playlist: string, name: string, desc: string): boolean {
+  if (mode === 'ALL') return true;
+  const hay = `${playlist} ${name} ${desc}`.toLowerCase();
+  if (mode === '1V1') return /\b1v1\b|duel|single/.test(hay);
+  if (mode === 'FLOWSTATE') return /flowstate|aim ?train|fs_/.test(hay);
+  if (mode === 'TDM') return /tdm|deathmatch|control|gun ?run|mixtape|arena|dm\b|混战/.test(hay);
+  if (mode === 'RANGE') return /firing|range|survival|靶场|练枪/.test(hay);
+  if (mode === 'BR') return /br\b|battle ?royale|trios|duos|rank|pubs|大逃杀|排位/.test(hay);
+  return true;
+}
+
+function pingColor(ok: boolean, ms: number | null): string {
+  if (!ok || ms === null) return 'var(--text-muted)';
+  if (ms < 60) return 'var(--success)';
+  if (ms <= 140) return 'var(--warning)';
+  return 'var(--danger)';
+}
 
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const panel = 'gemini-surface space-y-4 rounded-3xl p-5';
@@ -33,15 +82,23 @@ export function R5CommunityPage({ onToast }: Props) {
   const [scanResult, setScanResult] = useState<R5ScanResult | null>(null);
   const [selectedCfgPath, setSelectedCfgPath] = useState('');
   const [copyOfficialBinds, setCopyOfficialBinds] = useState(true);
+  const [copyOfficialFeel, setCopyOfficialFeel] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [writing, setWriting] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const [conflictLaunchPath, setConflictLaunchPath] = useState<string | null>(null);
   const [serversData, setServersData] = useState<R5ServersResult | null>(null);
   const [loadingServers, setLoadingServers] = useState(false);
   const [regionFilter, setRegionFilter] = useState<'ALL' | 'CN' | 'APAC' | 'NA' | 'EU'>('ALL');
+  const [modeFilter, setModeFilter] = useState<ModeFilter>('ALL');
+  const [serverQuery, setServerQuery] = useState('');
+  const [onlyNonEmpty, setOnlyNonEmpty] = useState(false);
+  const [sortByPlayers, setSortByPlayers] = useState(true);
   const [customHost, setCustomHost] = useState('');
-  const [customPing, setCustomPing] = useState<R5EndpointPing | null>(null);
+  const [savedHosts, setSavedHosts] = useState<SavedHostEntry[]>(loadSavedHosts);
   const [probingHost, setProbingHost] = useState(false);
+  const [probingAllSaved, setProbingAllSaved] = useState(false);
+  const [probingSingleHost, setProbingSingleHost] = useState<string | null>(null);
 
   const loadServers = async () => {
     setLoadingServers(true);
@@ -57,12 +114,7 @@ export function R5CommunityPage({ onToast }: Props) {
     void loadServers();
   }, []);
 
-  const handleLaunchR5 = async () => {
-    const lp = selectedInstall?.launcherPath || scanResult?.installs.find((i) => i.launcherPath)?.launcherPath;
-    if (!lp) {
-      onToast('未在本机检测到 R5R Launcher/launcher.exe，请先点击下载或确认安装目录。', 'warning');
-      return;
-    }
+  const doLaunchR5 = async (lp: string) => {
     setLaunching(true);
     try {
       const msg = await bridge.launchR5Launcher(lp);
@@ -72,6 +124,24 @@ export function R5CommunityPage({ onToast }: Props) {
     } finally {
       setLaunching(false);
     }
+  };
+
+  const handleLaunchR5 = async () => {
+    const lp = selectedInstall?.launcherPath || scanResult?.installs.find((i) => i.launcherPath)?.launcherPath;
+    if (!lp) {
+      onToast('未在本机检测到 R5R Launcher/launcher.exe，请先点击下载或确认安装目录。', 'warning');
+      return;
+    }
+    try {
+      const status = await bridge.getGameProcessStatus();
+      if (status.running) {
+        setConflictLaunchPath(lp);
+        return;
+      }
+    } catch {
+      // If process check fails, proceed with caution.
+    }
+    await doLaunchR5(lp);
   };
 
   const handleOpenCfgDir = async () => {
@@ -84,15 +154,80 @@ export function R5CommunityPage({ onToast }: Props) {
     }
   };
 
+  const upsertSavedHost = (res: R5EndpointPing, fallbackHost?: string) => {
+    const hostKey = (res.host || fallbackHost || '').trim();
+    if (!hostKey) return;
+    const entry: SavedHostEntry = {
+      host: hostKey,
+      latencyMs: res.latencyMs,
+      ok: res.ok,
+      error: res.error,
+      checkedAt: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
+    };
+    setSavedHosts((prev) => {
+      const next = [entry, ...prev.filter((item) => item.host.toLowerCase() !== hostKey.toLowerCase())].slice(0, 20);
+      saveSavedHosts(next);
+      return next;
+    });
+  };
+
   const handleProbeCustom = async () => {
-    if (!customHost.trim()) return;
+    const target = customHost.trim();
+    if (!target) return;
     setProbingHost(true);
     try {
-      const res = await bridge.probeR5CustomHost(customHost);
-      setCustomPing(res);
+      const res = await bridge.probeR5CustomHost(target);
+      upsertSavedHost(res, target);
+      setCustomHost('');
+      if (res.ok) {
+        onToast(`${res.host} 延迟 ${res.latencyMs} ms，已保存到常用测速列表`, 'success');
+      } else {
+        onToast(res.error || `无法连接 ${target}`, 'warning');
+      }
     } finally {
       setProbingHost(false);
     }
+  };
+
+  const handleReprobeSingle = async (host: string) => {
+    setProbingSingleHost(host);
+    try {
+      const res = await bridge.probeR5CustomHost(host);
+      upsertSavedHost(res, host);
+    } finally {
+      setProbingSingleHost(null);
+    }
+  };
+
+  const handleReprobeAllSaved = async () => {
+    if (!savedHosts.length) return;
+    setProbingAllSaved(true);
+    try {
+      const results = await Promise.all(
+        savedHosts.map((item) => bridge.probeR5CustomHost(item.host).then((res) => ({ item, res }))),
+      );
+      const checkedAt = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      const next = results.map(({ item, res }) => ({
+        host: res.host || item.host,
+        latencyMs: res.latencyMs,
+        ok: res.ok,
+        error: res.error,
+        checkedAt,
+      }));
+      setSavedHosts(next);
+      saveSavedHosts(next);
+      onToast(`已完成 ${next.length} 个常用地址测速`, 'info');
+    } finally {
+      setProbingAllSaved(false);
+    }
+  };
+
+  const handleDeleteSavedHost = (host: string) => {
+    setSavedHosts((prev) => {
+      const next = prev.filter((item) => item.host !== host);
+      saveSavedHosts(next);
+      return next;
+    });
   };
 
   const runScan = async () => {
@@ -125,7 +260,7 @@ export function R5CommunityPage({ onToast }: Props) {
     }
     setWriting(true);
     try {
-      const msg = await bridge.applyR5LowShadow(target, sensitivity, copyOfficialBinds, snippet);
+      const msg = await bridge.applyR5LowShadow(target, sensitivity, copyOfficialBinds, copyOfficialFeel, snippet);
       onToast(msg, 'success');
       await runScan();
     } catch (e) {
@@ -154,10 +289,39 @@ export function R5CommunityPage({ onToast }: Props) {
   const snippet = getR5LowShadowSnippet(sensitivity);
   const invalid = !!sensitivity.trim() && snippet === R5_LOW_SHADOW_SNIPPET;
 
+  const filteredServers = useMemo(() => {
+    const q = serverQuery.trim().toLowerCase();
+    const rows = (serversData?.servers ?? []).filter((s) => {
+      if (regionFilter !== 'ALL' && s.region !== regionFilter) return false;
+      if (onlyNonEmpty && s.playersCurrent <= 0) return false;
+      if (!matchMode(modeFilter, s.playlist, s.name, s.description)) return false;
+      if (q && !`${s.name} ${s.map} ${s.playlist} ${s.description}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (sortByPlayers) {
+      return [...rows].sort((a, b) => b.playersCurrent - a.playersCurrent || b.playersMax - a.playersMax);
+    }
+    return rows;
+  }, [serversData, regionFilter, onlyNonEmpty, modeFilter, serverQuery, sortByPlayers]);
+
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
       onToast('已复制到剪贴板', 'success');
+      return;
+    } catch {
+      // Fallback for WebView2 environments where Clipboard API rejects.
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      onToast(ok ? '已复制到剪贴板' : '复制失败，请选中预览内容手动复制', ok ? 'success' : 'warning');
     } catch {
       onToast('复制失败，请选中预览内容手动复制', 'warning');
     }
@@ -236,64 +400,182 @@ export function R5CommunityPage({ onToast }: Props) {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="text"
-            value={customHost}
-            onChange={(e) => setCustomHost(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && void handleProbeCustom()}
-            placeholder="自定义社区服测速：输入 IP:端口 或域名（如 example.com:37015）"
-            className={field + ' min-w-[240px] flex-1 font-mono text-xs'}
-          />
-          <button
-            type="button"
-            disabled={probingHost || !customHost.trim()}
-            onClick={() => void handleProbeCustom()}
-            className={action + ' text-xs'}
-          >
-            <Activity size={14} />
-            {probingHost ? '测速中…' : 'TCP 测延迟'}
-          </button>
-          {customPing && (
-            <span
-              className="rounded-full px-3 py-1 font-mono text-xs font-semibold"
-              style={{
-                backgroundColor: customPing.ok ? 'var(--success-soft)' : 'var(--bg-card-subtle)',
-                color: customPing.ok ? 'var(--success)' : 'var(--text-secondary)',
-              }}
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={customHost}
+              onChange={(e) => setCustomHost(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void handleProbeCustom()}
+              placeholder="自定义社区服测速并保存：IP:端口 或域名（如 example.com:37015）"
+              className={field + ' min-w-[240px] flex-1 font-mono text-xs'}
+            />
+            <button
+              type="button"
+              disabled={probingHost || !customHost.trim()}
+              onClick={() => void handleProbeCustom()}
+              className={action + ' text-xs'}
             >
-              {customPing.ok ? `${customPing.host} · ${customPing.latencyMs} ms` : customPing.error}
-            </span>
+              <Activity size={14} />
+              {probingHost ? '测速中…' : '测速并保存'}
+            </button>
+            {savedHosts.length > 0 && (
+              <button
+                type="button"
+                disabled={probingAllSaved}
+                onClick={() => void handleReprobeAllSaved()}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-55"
+              >
+                <RefreshCw size={13} className={probingAllSaved ? 'animate-spin' : ''} />
+                全部重测 ({savedHosts.length})
+              </button>
+            )}
+          </div>
+
+          {savedHosts.length > 0 && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {savedHosts.map((item) => (
+                <div
+                  key={item.host}
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-3.5 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-mono text-[11.5px] font-medium text-[var(--text-primary)]">{item.host}</div>
+                    <div className="text-[10.5px] text-[var(--text-muted)]">
+                      {item.checkedAt ? `测于 ${item.checkedAt}` : '未测速'}
+                      {!item.ok && item.error ? ` · ${item.error}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: item.ok && item.latencyMs !== null && item.latencyMs < 60 ? 'var(--success-soft)' : 'var(--bg-card)',
+                        color: pingColor(item.ok, item.latencyMs),
+                      }}
+                    >
+                      {item.ok && item.latencyMs !== null ? `${item.latencyMs} ms` : '超时'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={probingSingleHost === item.host}
+                      onClick={() => void handleReprobeSingle(item.host)}
+                      title="重新测速"
+                      aria-label={`重新测速 ${item.host}`}
+                      className="cursor-pointer rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                    >
+                      <RefreshCw size={12} className={probingSingleHost === item.host ? 'animate-spin' : ''} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSavedHost(item.host)}
+                      title="移除"
+                      aria-label={`移除 ${item.host}`}
+                      className="cursor-pointer rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--danger)]"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Region filter pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {([
-            ['ALL', '全部'],
-            ['CN', '国服 / 香港'],
-            ['APAC', '亚太'],
-            ['NA', '北美'],
-            ['EU', '欧洲'],
-          ] as const).map(([id, label]) => {
-            const active = regionFilter === id;
-            const count = (serversData?.servers ?? []).filter((s) => id === 'ALL' || s.region === id).length;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setRegionFilter(id)}
-                className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-                style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                  backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                  color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
-                }}
-              >
-                {label} ({count})
-              </button>
-            );
-          })}
+        {/* Region + mode filter pills + search */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-xs focus-within:border-[var(--accent)]">
+              <Search size={13} className="shrink-0 text-[var(--text-muted)]" />
+              <input
+                type="search"
+                value={serverQuery}
+                onChange={(e) => setServerQuery(e.target.value)}
+                placeholder="搜索服名、地图、模式或简介…"
+                className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              />
+            </label>
+            <button
+              type="button"
+              aria-pressed={onlyNonEmpty}
+              onClick={() => setOnlyNonEmpty((v) => !v)}
+              className="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+              style={{
+                borderColor: onlyNonEmpty ? 'var(--success)' : 'var(--border-subtle)',
+                backgroundColor: onlyNonEmpty ? 'var(--success-soft)' : 'var(--bg-card)',
+                color: onlyNonEmpty ? 'var(--success)' : 'var(--text-secondary)',
+              }}
+            >
+              只看有人
+            </button>
+            <button
+              type="button"
+              aria-pressed={sortByPlayers}
+              onClick={() => setSortByPlayers((v) => !v)}
+              className="cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors"
+              style={{
+                borderColor: sortByPlayers ? 'var(--accent)' : 'var(--border-subtle)',
+                backgroundColor: sortByPlayers ? 'var(--accent-soft)' : 'var(--bg-card)',
+                color: sortByPlayers ? 'var(--accent-text)' : 'var(--text-secondary)',
+              }}
+            >
+              {sortByPlayers ? '在线人数 ↓' : '默认排序'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([
+              ['ALL', '全部'],
+              ['CN', '国服 / 香港'],
+              ['APAC', '亚太'],
+              ['NA', '北美'],
+              ['EU', '欧洲'],
+            ] as const).map(([id, label]) => {
+              const active = regionFilter === id;
+              const count = (serversData?.servers ?? []).filter((s) => id === 'ALL' || s.region === id).length;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setRegionFilter(id)}
+                  className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                    color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+            <span className="mx-1 hidden h-4 w-px bg-[var(--border-subtle)] sm:inline-block" aria-hidden="true" />
+            {([
+              ['ALL', '全部模式'],
+              ['1V1', '1v1'],
+              ['FLOWSTATE', 'Flowstate'],
+              ['TDM', '混战/TDM'],
+              ['RANGE', '靶场'],
+              ['BR', '大逃杀'],
+            ] as const).map(([id, label]) => {
+              const active = modeFilter === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setModeFilter(id)}
+                  className="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
+                    color: active ? 'var(--accent-text)' : 'var(--text-muted)',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {serversData?.error && (
@@ -306,7 +588,7 @@ export function R5CommunityPage({ onToast }: Props) {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
-                <th className="px-4 py-2 font-medium">服务器名称</th>
+                <th className="px-4 py-2 font-medium">服务器名称 / 简介</th>
                 <th className="px-3 py-2 font-medium">地区</th>
                 <th className="px-3 py-2 font-medium">在线</th>
                 <th className="px-3 py-2 font-medium">地图</th>
@@ -314,23 +596,28 @@ export function R5CommunityPage({ onToast }: Props) {
               </tr>
             </thead>
             <tbody>
-              {(serversData?.servers ?? [])
-                .filter((s) => regionFilter === 'ALL' || s.region === regionFilter)
-                .map((s, idx) => (
-                  <tr key={`${s.name}-${idx}`} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                    <td className="px-4 py-2 font-medium text-[var(--text-primary)]">{s.name}</td>
-                    <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
-                    <td className="px-3 py-2 font-mono font-semibold" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
-                      {s.online}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>
-                    <td className="px-4 py-2 font-mono text-[11px]">{s.playlist}</td>
-                  </tr>
-                ))}
-              {serversData && (serversData.servers ?? []).filter((s) => regionFilter === 'ALL' || s.region === regionFilter).length === 0 && (
+              {filteredServers.map((s, idx) => (
+                <tr key={`${s.name}-${idx}`} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  <td className="px-4 py-2">
+                    <div className="font-medium text-[var(--text-primary)]">{s.name}</div>
+                    {s.description && (
+                      <div className="mt-0.5 line-clamp-1 max-w-md text-[10.5px] text-[var(--text-muted)]" title={s.description}>
+                        {s.description}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
+                  <td className="px-3 py-2 font-mono font-semibold" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
+                    {s.online}
+                  </td>
+                  <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>
+                  <td className="px-4 py-2 font-mono text-[11px]">{s.playlist}</td>
+                </tr>
+              ))}
+              {serversData && filteredServers.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-[var(--text-muted)]">
-                    当前筛选地区暂无在线社区服
+                    当前筛选条件下暂无匹配社区服
                   </td>
                 </tr>
               )}
@@ -433,20 +720,40 @@ export function R5CommunityPage({ onToast }: Props) {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={copyOfficialBinds}
-                onChange={(e) => setCopyOfficialBinds(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[var(--accent)]"
-              />
-              同步只读搬运官服键位
-              {scanResult?.officialBindCount ? (
-                <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
-                  （检测到 {scanResult.officialBindCount} 条{scanResult.officialSensitivity ? ` · 灵敏度 ${scanResult.officialSensitivity}` : ''}）
-                </span>
-              ) : null}
-            </label>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={copyOfficialBinds}
+                  onChange={(e) => setCopyOfficialBinds(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--accent)]"
+                />
+                同步只读搬运官服键位
+                {scanResult?.officialBindCount ? (
+                  <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                    （检测到 {scanResult.officialBindCount} 条{scanResult.officialSensitivity ? ` · 灵敏度 ${scanResult.officialSensitivity}` : ''}）
+                  </span>
+                ) : null}
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">
+                <input
+                  type="checkbox"
+                  checked={copyOfficialFeel}
+                  onChange={(e) => setCopyOfficialFeel(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--accent)]"
+                />
+                同步官服 FOV 与倍镜灵敏度
+                {(scanResult?.officialFovScale || (scanResult?.officialAdsCount ?? 0) > 0) ? (
+                  <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                    （{[
+                      scanResult?.officialFovScale ? `FOV ${scanResult.officialFovScale}` : '',
+                      (scanResult?.officialAdsCount ?? 0) > 0 ? `${scanResult?.officialAdsCount} 档倍镜` : '',
+                    ].filter(Boolean).join(' · ')}）
+                  </span>
+                ) : null}
+              </label>
+            </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {selectedInstall?.hasBackup && (
@@ -542,6 +849,23 @@ export function R5CommunityPage({ onToast }: Props) {
           ))}
         </ol>
       </section>
+
+      <ConfirmActionModal
+        open={Boolean(conflictLaunchPath)}
+        title="检测到官服 Apex 正在运行"
+        description="强烈建议先完全退出官服后再启动 R5Reloaded，避免与 EA Javelin 反作弊冲突。"
+        warning="同时运行第三方社区客户端与官服存在反作弊误判或拦截风险。"
+        changes={['将启动 R5Reloaded 独立客户端（不会修改官服文件）']}
+        backupNote="建议先关闭 r5apex_dx12.exe，再重新点击「一键打开 R5 启动器」。"
+        confirmLabel="已知晓风险，仍要启动"
+        loading={launching}
+        onCancel={() => setConflictLaunchPath(null)}
+        onConfirm={() => {
+          const lp = conflictLaunchPath;
+          setConflictLaunchPath(null);
+          if (lp) void doLaunchR5(lp);
+        }}
+      />
     </div>
   );
 }

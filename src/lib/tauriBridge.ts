@@ -144,6 +144,8 @@ export interface R5ScanResult {
   installs: R5InstallInfo[];
   officialSensitivity: string | null;
   officialBindCount: number;
+  officialFovScale?: string | null;
+  officialAdsCount?: number;
   supported: boolean;
 }
 
@@ -1308,6 +1310,8 @@ export const bridge = {
       ],
       officialSensitivity: '0.89',
       officialBindCount: 68,
+      officialFovScale: '1.55',
+      officialAdsCount: 8,
       supported: false,
     };
   },
@@ -1316,6 +1320,7 @@ export const bridge = {
     cfgPath: string,
     sensitivity: string,
     copyOfficialBinds: boolean,
+    copyOfficialFeel: boolean,
     snippetBody: string,
   ): Promise<string> {
     if (isTauri()) {
@@ -1323,10 +1328,11 @@ export const bridge = {
         cfgPath,
         sensitivity,
         copyOfficialBinds,
+        copyOfficialFeel,
         snippetBody,
       });
     }
-    return `预览模式：将自动备份并写入 ${cfgPath}（灵敏度 ${sensitivity || '0.89'}，${copyOfficialBinds ? '已同步官服键位' : '未同步官服键位'}）。`;
+    return `预览模式：将自动备份并写入 ${cfgPath}（灵敏度 ${sensitivity || '0.89'}，${copyOfficialBinds ? '已同步官服键位' : '未同步官服键位'}，${copyOfficialFeel ? '已同步 FOV 与倍镜灵敏度' : '未同步 FOV/倍镜'}）。`;
   },
 
   async restoreR5Cfg(cfgPath: string): Promise<string> {
