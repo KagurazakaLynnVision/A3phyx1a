@@ -25,9 +25,11 @@ import {
   ArrowUpDown,
   RefreshCw,
   Trophy,
+  Flame,
   Users,
 } from 'lucide-react';
 import { PLAYER_FOLLOWERS, compareByFollowers, formatFollowers, getPlayerFollowerInfo } from '../data/playerFollowers';
+import { PREDATOR_DATA, formatPeriodLabel, getPredatorMeta } from '../data/predatorLeaders';
 import {
   AlgsRegion,
   LiquipediaPlayerEntry,
@@ -201,6 +203,7 @@ export function ProDatabasePage({
   const [liveScope, setLiveScope] = useState<'all' | 'cn' | 'global'>('all');
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
   const [onlyChampions, setOnlyChampions] = useState(false);
+  const [onlyPredator, setOnlyPredator] = useState(false);
   const [onlyCC, setOnlyCC] = useState(false);
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
   const [checkingLive, setCheckingLive] = useState(false);
@@ -331,6 +334,7 @@ export function ProDatabasePage({
         if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
       }
       if (onlyChampions && !getChampionMeta(p)) return false;
+      if (onlyPredator && !getPredatorMeta(p.id, p.name, p.links?.twitch)) return false;
       if (onlyCC && !p.isCC) return false;
       if (!q) return true;
       const hay = [
@@ -367,7 +371,7 @@ export function ProDatabasePage({
       return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyCC, liveMap]);
+  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, onlyCC, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -780,6 +784,19 @@ export function ProDatabasePage({
               </button>
               <button
                 type="button"
+                onClick={() => setOnlyPredator((v) => !v)}
+                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
+                style={{
+                  borderColor: onlyPredator ? 'rgba(239, 68, 68, 0.72)' : 'var(--border-subtle)',
+                  backgroundColor: onlyPredator ? 'rgba(239, 68, 68, 0.16)' : 'var(--bg-card)',
+                  color: onlyPredator ? '#ef4444' : 'var(--text-secondary)',
+                }}
+              >
+                <Flame className="mr-1 inline h-3 w-3" />
+                仅看世一猎/猎杀榜
+              </button>
+              <button
+                type="button"
                 onClick={() => setOnlyCC((v) => !v)}
                 className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
                 style={{
@@ -801,6 +818,24 @@ export function ProDatabasePage({
               <RefreshCw className={`h-3 w-3 ${checkingLive ? 'animate-spin' : ''}`} />
               {checkingLive ? '检测中…' : '刷新开播状态'}
             </button>
+            {PREDATOR_DATA.liveTop[0] && (
+              <a
+                href={PREDATOR_DATA.liveTop[0].url || PREDATOR_DATA.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
+                style={{
+                  borderColor: 'rgba(239, 68, 68, 0.45)',
+                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                  color: '#ef4444',
+                }}
+                title={`数据更新：${PREDATOR_DATA.updatedAt}（按赛季上/下半独立记录）`}
+              >
+                <Flame className="h-3 w-3" />
+                实时 {formatPeriodLabel(PREDATOR_DATA.currentSeason, PREDATOR_DATA.currentSplit)} #1：{PREDATOR_DATA.liveTop[0].name}
+                <span className="font-mono opacity-80">{PREDATOR_DATA.liveTop[0].rp.toLocaleString()} RP</span>
+              </a>
+            )}
           </div>
 
           {dynamicStreamers.length === 0 && (
@@ -814,7 +849,10 @@ export function ProDatabasePage({
             const vc = visits[p.id] || 0;
             const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
             const champ = getChampionMeta(p);
+            const pred = getPredatorMeta(p.id, p.name, p.links?.twitch);
             const isHeroChamp = Boolean(champ && p.photoUrl);
+            const isPredHero = !champ && Boolean(pred);
+            const isDarkHero = isHeroChamp || isPredHero;
             const photoSrc = p.photoUrl
               ? /^https?:\/\//i.test(p.photoUrl)
                 ? p.photoUrl
@@ -828,32 +866,74 @@ export function ProDatabasePage({
                   setSelectedDetail({ kind: 'dynamic', profile: p });
                 }}
                 className={`group streamer-card gemini-surface gemini-surface-interactive relative cursor-pointer overflow-hidden rounded-3xl border p-5 ${
-                  isHeroChamp ? 'champion-hero-card text-white' : ''
+                  isHeroChamp ? 'champion-hero-card text-white' : isPredHero ? 'predator-hero-card text-white' : ''
                 }`}
                 style={{
                   borderColor: isSelected
                     ? 'var(--accent)'
                     : isHeroChamp
                       ? 'rgba(245, 196, 81, 0.52)'
-                      : 'var(--border-subtle)',
+                      : isPredHero
+                        ? 'rgba(239, 68, 68, 0.58)'
+                        : 'var(--border-subtle)',
                   boxShadow: isSelected
                     ? '0 0 0 1px var(--accent), var(--shadow-card)'
                     : isHeroChamp
                       ? '0 14px 36px -14px rgba(180, 125, 18, 0.34), inset 0 1px 0 rgba(255, 232, 163, 0.48)'
-                      : undefined,
-                  ...(isHeroChamp
+                      : isPredHero
+                        ? '0 14px 36px -14px rgba(220, 38, 38, 0.38), inset 0 1px 0 rgba(252, 165, 165, 0.4)'
+                        : undefined,
+                  ...(isDarkHero
                     ? ({
-                        '--bg-card-subtle': 'rgba(15, 23, 32, 0.58)',
-                        '--bg-card': 'rgba(15, 23, 32, 0.52)',
-                        '--border-subtle': 'rgba(255, 255, 255, 0.14)',
+                        '--bg-card-subtle': isPredHero ? 'rgba(32, 12, 14, 0.62)' : 'rgba(15, 23, 32, 0.58)',
+                        '--bg-card': isPredHero ? 'rgba(32, 12, 14, 0.56)' : 'rgba(15, 23, 32, 0.52)',
+                        '--border-subtle': isPredHero ? 'rgba(252, 165, 165, 0.18)' : 'rgba(255, 255, 255, 0.14)',
                         '--text-primary': '#f8fafc',
-                        '--text-secondary': 'rgba(226, 232, 240, 0.92)',
-                        '--text-muted': 'rgba(203, 213, 225, 0.8)',
-                        '--accent-text': '#6ee7b7',
+                        '--text-secondary': 'rgba(241, 245, 249, 0.92)',
+                        '--text-muted': 'rgba(226, 203, 206, 0.82)',
+                        '--accent-text': isPredHero ? '#fca5a5' : '#6ee7b7',
                       } as React.CSSProperties)
                     : {}),
                 }}
               >
+                {isPredHero && (
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                    {photoSrc && (
+                      <img
+                        src={photoSrc}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                      />
+                    )}
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: photoSrc
+                          ? 'linear-gradient(96deg, rgba(24,8,10,0.95) 0%, rgba(28,10,12,0.88) 48%, rgba(45,12,16,0.52) 76%, rgba(69,10,10,0.28) 100%)'
+                          : 'linear-gradient(125deg, #1b0a0d 0%, #2d0d12 56%, #450a0a 100%)',
+                      }}
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'radial-gradient(520px circle at 90% 14%, rgba(239,68,68,0.32), transparent 58%)',
+                      }}
+                    />
+                    {pred && (
+                      <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
+                        <div className="font-mono text-[10px] font-bold tracking-[0.24em] text-red-200/85 drop-shadow">
+                          {pred.isLiveOne || pred.isHistoricalOne ? 'APEX PREDATOR #1' : `PREDATOR #${pred.liveRank}`}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] font-semibold text-white/80 drop-shadow">
+                          {pred.shortLabel}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {isHeroChamp && photoSrc && (
                   <>
                     <div
@@ -896,16 +976,16 @@ export function ProDatabasePage({
                   </>
                 )}
 
-                <div className={`relative z-10 ${isHeroChamp ? 'lg:pr-[24%]' : ''}`}>
+                <div className={`relative z-10 ${isDarkHero ? 'lg:pr-[24%]' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className={isHeroChamp ? 'rounded-2xl p-0.5 ring-2 ring-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.45)]' : ''}>
+                      <div className={isHeroChamp ? 'rounded-2xl p-0.5 ring-2 ring-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.45)]' : isPredHero ? 'rounded-2xl p-0.5 ring-2 ring-red-400/85 shadow-[0_0_16px_rgba(239,68,68,0.5)]' : ''}>
                         <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
                       </div>
                       <h2
-                        className={isHeroChamp ? 'text-lg font-bold tracking-tight' : 'text-base font-semibold'}
-                        style={{ color: isHeroChamp ? '#ffffff' : 'var(--text-primary)' }}
+                        className={isDarkHero ? 'text-lg font-bold tracking-tight' : 'text-base font-semibold'}
+                        style={{ color: isDarkHero ? '#ffffff' : 'var(--text-primary)' }}
                       >
                         {p.name}
                       </h2>
@@ -920,6 +1000,20 @@ export function ProDatabasePage({
                         >
                           <Trophy className="h-3 w-3 text-amber-300" />
                           {champ.badgeText}
+                        </span>
+                      )}
+                      {pred && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide"
+                          style={{
+                            borderColor: 'rgba(248, 113, 113, 0.65)',
+                            background: 'linear-gradient(135deg, rgba(220,38,38,0.34), rgba(153,27,27,0.3))',
+                            color: '#fecaca',
+                          }}
+                          title={`来源：${pred.sourceUrl}`}
+                        >
+                          <Flame className="h-3 w-3 text-red-300" />
+                          {pred.badgeLabel}
                         </span>
                       )}
                       <span
@@ -937,15 +1031,15 @@ export function ProDatabasePage({
                                 ? 'var(--success-soft)'
                                 : liveInfo.liveStatus === 2
                                   ? 'var(--warning-soft)'
-                                  : isHeroChamp
+                                  : isDarkHero
                                     ? 'rgba(255,255,255,0.12)'
                                     : 'var(--bg-card-subtle)',
                             color:
                               liveInfo.liveStatus === 1
-                                ? isHeroChamp ? '#6ee7b7' : 'var(--success)'
+                                ? isDarkHero ? '#6ee7b7' : 'var(--success)'
                                 : liveInfo.liveStatus === 2
-                                  ? isHeroChamp ? '#fde68a' : 'var(--warning)'
-                                  : isHeroChamp
+                                  ? isDarkHero ? '#fde68a' : 'var(--warning)'
+                                  : isDarkHero
                                     ? 'rgba(255,255,255,0.72)'
                                     : 'var(--text-muted)',
                           }}
@@ -975,14 +1069,14 @@ export function ProDatabasePage({
                           <span
                             className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
                             style={{
-                              backgroundColor: isHeroChamp
+                              backgroundColor: isDarkHero
                                 ? 'rgba(255,255,255,0.12)'
                                 : fresh.tone === 'fresh'
                                   ? 'var(--success-soft)'
                                   : fresh.tone === 'stale'
                                     ? 'var(--warning-soft, rgba(245, 158, 11, 0.14))'
                                     : 'var(--bg-card-subtle)',
-                              color: isHeroChamp
+                              color: isDarkHero
                                 ? 'rgba(255,255,255,0.82)'
                                 : fresh.tone === 'fresh'
                                   ? 'var(--success)'
@@ -998,8 +1092,8 @@ export function ProDatabasePage({
                       <span
                         className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
                         style={{
-                          backgroundColor: isHeroChamp ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
-                          color: isHeroChamp ? 'rgba(255,255,255,0.75)' : 'var(--text-muted)',
+                          backgroundColor: isDarkHero ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
+                          color: isDarkHero ? 'rgba(255,255,255,0.75)' : 'var(--text-muted)',
                         }}
                       >
                         <Eye className="h-3 w-3" /> 访问 {vc} 次
@@ -1008,8 +1102,8 @@ export function ProDatabasePage({
                         <span
                           className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
                           style={{
-                            backgroundColor: isHeroChamp ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
-                            color: isHeroChamp ? '#f8fafc' : 'var(--accent-text)',
+                            backgroundColor: isDarkHero ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
+                            color: isDarkHero ? '#f8fafc' : 'var(--accent-text)',
                           }}
                           title={`${PLAYER_FOLLOWERS[p.id].platform} 公开粉丝数快照（${PLAYER_FOLLOWERS[p.id].date}）`}
                         >
@@ -1031,7 +1125,7 @@ export function ProDatabasePage({
                     )}
                     <p
                       className="mt-1 text-xs"
-                      style={{ color: isHeroChamp ? 'rgba(226,232,240,0.78)' : 'var(--text-muted)' }}
+                      style={{ color: isDarkHero ? 'rgba(226,232,240,0.78)' : 'var(--text-muted)' }}
                     >
                       来源：{p.sourceLabel} · 点击卡片查看全部已知设置与外设
                     </p>
@@ -1201,7 +1295,7 @@ export function ProDatabasePage({
                   links={p.links}
                   isLive={liveInfo?.liveStatus === 1}
                   onVisit={() => recordVisit(p.id)}
-                  variant={isHeroChamp ? 'champion' : 'default'}
+                  variant={isDarkHero ? 'champion' : 'default'}
                 />
                 </div>
               </div>
@@ -1267,6 +1361,24 @@ export function ProDatabasePage({
                               外设详情
                             </span>
                           )}
+                          {(() => {
+                            const pred = getPredatorMeta(p.id, p.name);
+                            if (!pred) return null;
+                            return (
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                                style={{
+                                  borderColor: 'rgba(239, 68, 68, 0.5)',
+                                  backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                                  color: '#ef4444',
+                                }}
+                                title={pred.badgeLabel}
+                              >
+                                <Flame className="h-2.5 w-2.5" />
+                                {pred.shortLabel}
+                              </span>
+                            );
+                          })()}
                           {(() => {
                             const f = getPlayerFollowerInfo(p.id, p.name);
                             if (!f) return null;

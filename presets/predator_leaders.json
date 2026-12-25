@@ -1,0 +1,102 @@
+{
+  "source": "ApexRanked (实时) + 已核验公开记录 (历史)",
+  "sourceUrl": "https://apexranked.com/?platform=PC",
+  "updatedAt": "2026-12-25 09:19:31 +08:00",
+  "currentSeason": "S31",
+  "currentSplit": "Split 2",
+  "liveTop": [
+    {
+      "rank": 1,
+      "name": "Twitch.tv/HikaruEU",
+      "rp": 58914,
+      "legend": "Loba",
+      "platform": "PC",
+      "url": "https://apexranked.com/twitch-tv-hikarueu~pc-f1a9"
+    },
+    {
+      "rank": 2,
+      "name": "twitch.tv/rreaa_",
+      "rp": 52875,
+      "legend": "Octane",
+      "platform": "PC",
+      "url": "https://apexranked.com/twitch-tv-rreaa~pc-b01d"
+    },
+    {
+      "rank": 3,
+      "name": "twitch.tv/xLily_s",
+      "rp": 52303,
+      "legend": "Loba",
+      "platform": "PC",
+      "url": "https://apexranked.com/twitch-tv-xlily-s~pc-941c"
+    },
+    {
+      "rank": 4,
+      "name": "黑神話_波風水門",
+      "rp": 43879,
+      "legend": "Pathfinder",
+      "platform": "PC",
+      "url": "https://apexranked.com/%E9%BB%91%E7%A5%9E%E8%A9%B1_%E6%B3%A2%E9%A2%A8%E6%B0%B4%E9%96%80"
+    },
+    {
+      "rank": 5,
+      "name": "twitch.tv/Apollonia",
+      "rp": 41730,
+      "legend": "Alter",
+      "platform": "PC",
+      "url": "https://apexranked.com/twitch-tv-apollonia~pc-4285"
+    },
+    {
+      "rank": 6,
+      "name": "Twitch Slab",
+      "rp": 40145,
+      "legend": "Octane",
+      "platform": "PC",
+      "url": "https://apexranked.com/Twitch%20Slab"
+    },
+    {
+      "rank": 7,
+      "name": "Fabu",
+      "rp": 37781,
+      "legend": "Loba",
+      "platform": "PC",
+      "url": "https://apexranked.com/Fabu"
+    },
+    {
+      "rank": 8,
+      "name": "Reptar",
+      "rp": 36289,
+      "legend": "Loba",
+      "platform": "PC",
+      "url": "https://apexranked.com/Reptar"
+    },
+    {
+      "rank": 9,
+      "name": "twitch.tv/yuzu_sq",
+      "rp": 33968,
+      "legend": "Alter",
+      "platform": "PC",
+      "url": "https://apexranked.com/twitch-tv-yuzu-sq~pc-842b"
+    },
+    {
+      "rank": 10,
+      "name": "Alfnzy",
+      "rp": 33486,
+      "legend": "Mad Maggie",
+      "platform": "PC",
+      "url": "https://apexranked.com/Alfnzy"
+    }
+  ],
+  "historical": [
+    {
+      "season": "S13",
+      "split": "Split 2",
+      "player": "HisWattson",
+      "aliases": [
+        "hiswattson"
+      ],
+      "platform": "PC",
+      "sourceUrl": "https://liquipedia.net/apexlegends/HisWattson",
+      "note": "公开记录：S13 下半赛段 (Split 2) FURIA 期间登顶 PC 世一猎"
+    }
+  ]
+}

@@ -33,10 +33,12 @@ import {
   Scale,
   AlertTriangle,
   Search,
+  Flame,
 } from 'lucide-react';
 import { DEFAULT_GITHUB_REPO } from '../config/endpoints';
 import { copyTextSafe } from '../lib/clipboard';
 import { exportPlayerCardPng } from '../lib/playerCardExport';
+import { getPredatorMeta } from '../data/predatorLeaders';
 import { LOOK_SENS_LABELS, PER_OPTIC_ROWS, RESPONSE_CURVE_LABELS } from '../data/controllerLayouts';
 import { PlayerAvatar } from './PlayerAvatar';
 import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
@@ -431,6 +433,30 @@ export function PlayerDetailModal({
                           <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                             {name}
                           </h2>
+                          {(() => {
+                            const pred = getPredatorMeta(
+                              isDyn ? target.profile.id : target.entry.id,
+                              name,
+                              isDyn ? target.profile.links?.twitch : undefined,
+                            );
+                            if (!pred) return null;
+                            return (
+                              <a
+                                href={pred.sourceUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold hover:opacity-85"
+                                style={{
+                                  borderColor: 'rgba(239, 68, 68, 0.5)',
+                                  backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                                  color: '#ef4444',
+                                }}
+                              >
+                                <Flame className="h-3 w-3" />
+                                {pred.badgeLabel}
+                              </a>
+                            );
+                          })()}
                           {isDyn ? (
                             <span
                               className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"

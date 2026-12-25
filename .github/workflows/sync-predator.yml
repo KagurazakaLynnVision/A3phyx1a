@@ -1,0 +1,30 @@
+name: Sync Predator #1 Leaderboard
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-predator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch live PC Predator Top 10
+        run: python3 scripts/sync_predator_leaders.py
+      - name: Commit updated predator_leaders.json if changed
+        run: |
+          if [ -n "$(git status --porcelain presets/predator_leaders.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add presets/predator_leaders.json
+            git commit -m "chore(predator): sync live PC Predator Top 10"
+            git push
+            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/predator_leaders.json" || true
+          fi
