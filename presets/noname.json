@@ -1,11 +1,11 @@
 {
-  "version": "2026-12-22",
+  "version": "2026-12-25",
   "source": {
     "author": "iHateTheWorld",
     "uid": "2059735707",
     "opusId": "1048231075476668425",
     "url": "https://www.bilibili.com/opus/1048231075476668425",
-    "updatedAt": "2026-12-22T15:06:56+08:00"
+    "updatedAt": "2026-12-25T16:16:30+08:00"
   },
   "resolution": {
     "width": 1920,
@@ -25,7 +25,7 @@
     "ingame": 0.82,
     "ads": 1.0
   },
-  "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +mat_letterbox_aspect_min 1.0 +cl_fovScale \"1.632500\" -no_render_on_input_thread",
+  "launchOptions": "-novid +fps_max 0 +cl_showpos 1 +mat_letterbox_aspect_min 1.0 +cl_fovScale \"1.66\" -no_render_on_input_thread",
   "videoconfig": {
     "setting.cl_gib_allow": "0",
     "setting.cl_particle_fallback_base": "0",
