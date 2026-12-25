@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Send-Result($data) { [Console]::WriteLine(($data | ConvertTo-Json -Depth 5 -Compress)) }
 try {
@@ -31,6 +31,27 @@ public static class SummaryWindow {
   $null = [Windows.Media.Ocr.OcrResult,Windows.Foundation,ContentType=WindowsRuntime]
   $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
   if (!$engine) { throw 'Windows OCR language pack unavailable' }
+  $ocrEngines = @($engine)
+  $installedLangs = @($engine.RecognizerLanguage.LanguageTag)
+  $primaryTag = $engine.RecognizerLanguage.LanguageTag.ToLowerInvariant()
+  $preferredPrefixes = @('ja','ko','ru','en','zh-hans','zh-hant','fr','de','es','pt','it')
+  foreach ($lang in [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages) {
+    if ($ocrEngines.Count -ge 3) { break }
+    $tag = $lang.LanguageTag.ToLowerInvariant()
+    if ($tag -eq $primaryTag) { continue }
+    $wanted = $false
+    foreach ($pref in $preferredPrefixes) {
+      if ($tag.StartsWith($pref) -and !$primaryTag.StartsWith($pref)) { $wanted = $true; break }
+    }
+    if (!$wanted) { continue }
+    try {
+      $alt = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($lang)
+      if ($alt) {
+        $ocrEngines += $alt
+        $installedLangs += $lang.LanguageTag
+      }
+    } catch {}
+  }
   $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and
     $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
@@ -39,7 +60,32 @@ public static class SummaryWindow {
     $task = $asTask.MakeGenericMethod($type).Invoke($null,@($op))
     $task.GetAwaiter().GetResult()
   }
-  function Read-Summary($bmp,$stream) {
+  $summaryPattern = 'MATCHSUMMARY|CHAMPIONS|SQUADPLACED|对局总结|比赛总结|比赛摘要|对局摘要|小队排名|小隊排名|對局總結|比賽總結|冠军|冠軍|マッチサマリー|試合サマリー|チャンピオン|部隊順位|매치요약|챔피언|스쿼드순위|ИТОГИМАТЧА|ЧЕМПИОНЫ|МЕСТООТРЯДА|ЗАНЯТОЕМЕСТО|RÉSUMÉ|RESUMEDUMATCH|MATCHZUSAMMENFASSUNG|RESUMENDELAPARTIDA|RESUMODAPARTIDA|RIEPILOGOPARTITA|CAMPEONES|CAMPEÕES|CAMPIONI'
+  $summaryStatPattern = 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害|与ダメージ|ダメージ|生存時間|アシスト|가한피해량|피해량|생존시간|생존|어시스트|УРОН|ВЫЖИВАНИЕ|ПОМОЩИ|DÉGÂTS|DEGATS|SCHADEN|DAÑO|DANO|DANNI'
+  $packPattern = '打开下一个组合包|开启下一个组合包|打開下一個組合包|再开一个|OPENNEXTPACK|OPENNEXT|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS|获得新物品|獲得新物品|NEWITEM|次のパックを開く|すべて装備|スーパーレジェンドシャード|新アイテム|다음팩열기|모두장착|가보파편|새아이템|ОТКРЫТЬСЛЕДУЮЩИЙНАБОР|ЭКИПИРОВАТЬВСЁ|ЭКИПИРОВАТЬВСЕ|ОСКОЛКИРЕЛИКВИИ|НОВЫЙПРЕДМЕТ|OUVRIRUNAUTREPACK|TOUTÉQUIPER|TOUTEQUIPER|NÄCHSTESPAKETÖFFNEN|ALLESAUSRÜSTEN|ABRIRSIGUIENTEPACK|EQUIPARTODO|ABRIRPRÓXIMOPACOTE|EQUIPARTUDO|APRIPROSSIMOPACCHETTO|EQUIPAGGIATUTTO'
+  $deadPattern = '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|擊殺回放|击杀回放|观战中|觀戰中|SQUADELIMINATED|ELIMINATED|KILLRECAP|SPECTATING|部隊排除|部隊全滅|観戦中|観戦|キルレポート|排除されました|분대전멸|분대가전멸|관전중|처치요약|제거되었습니다|ОТРЯДУНИЧТОЖЕН|УНИЧТОЖЕН|НАБЛЮДЕНИЕ|СВОДКАУБИЙСТВ|ВАСУБИЛИ|ESCOUADEÉLIMINÉE|ESCOUADEELIMINEE|ÉLIMINÉ|ELIMINÉ|SQUADELIMINIERT|ELIMINIERT|ESCUADRÓNELIMINADO|ESCUADRONELIMINADO|ELIMINADO|ESQUADRÃOELIMINADO|ESQUADRAOELIMINADO|SQUADRAELIMINATA|ELIMINATI'
+  $lobbyPattern = '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS|準備完了|プレイ|ロビー|ストア|レジェンド|ロードアウト|パック|준비|플레이|로비|상점|레전드|로드아웃|팩|ГОТОВ|ИГРАТЬ|ЛОББИ|МАГАЗИН|ЛЕГЕНДЫ|СНАРЯЖЕНИЕ|НАБОРЫ|PRÊT|JOUER|BEREIT|SPIELEN|LISTO|JUGAR'
+  function Parse-OcrHit($result, $bmpW, $bmpH, $includeBoxes) {
+    $text = $result.Text -replace '\s',''
+    $summary = ($text -match $summaryPattern) -and ($text -match $summaryStatPattern)
+    $pack = (!$summary) -and ($text -match $packPattern)
+    $deadMatch = if (!$pack) { [regex]::Match($text, $deadPattern) } else { $null }
+    $dead = [bool]($deadMatch -and $deadMatch.Success)
+    $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
+    $boxes = @()
+    if ($summary -or $includeBoxes) {
+      # WinRT collections can surface as a single pipeline object in Windows PowerShell.
+      $boxes = @(foreach ($line in $result.Lines) {
+        foreach ($word in $line.Words) {
+          $rect = $word.BoundingRect
+          @{text=[string]$line.Text; x=([double]$rect.X / $bmpW); y=([double]$rect.Y / $bmpH)}
+          break
+        }
+      })
+    }
+    return @{summary=$summary;pack=$pack;dead=$dead;deadKeyword=$deadKeyword;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
+  }
+  function Read-Summary($bmp,$stream,$useAllLangs=$false) {
     $soft = $random = $null
     try {
       $stream.SetLength(0)
@@ -49,25 +95,20 @@ public static class SummaryWindow {
       $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
       $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
       $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-      $result = Wait-WinRT ($engine.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
-      $text = $result.Text -replace '\s',''
-      $summary = $text -match 'MATCHSUMMARY|CHAMPIONS|冠军|冠軍|对局总结|比赛总结|比赛摘要|小队排名|小隊排名|对局摘要|SQUADPLACED' -and $text -match 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害'
-      $pack = (!$summary) -and ($text -match '打开下一个组合包|开启下一个组合包|打開下一個組合包|再开一个|OPENNEXTPACK|OPENNEXT|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS|获得新物品|NEWITEM')
-      $deadMatch = if (!$pack) { [regex]::Match($text, '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|击杀回放|擊殺回放|SQUADELIMINATED|ELIMINATED|KILLRECAP|观战中|SPECTATING') } else { $null }
-      $dead = [bool]($deadMatch -and $deadMatch.Success)
-      $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
-      $boxes = @()
-      if ($summary -or $manual) {
-        # WinRT collections can surface as a single pipeline object in Windows PowerShell.
-        $boxes = @(foreach ($line in $result.Lines) {
-          foreach ($word in $line.Words) {
-            $rect = $word.BoundingRect
-            @{text=[string]$line.Text; x=([double]$rect.X / $bmp.Width); y=([double]$rect.Y / $bmp.Height)}
-            break
-          }
-        })
+      $first = $null
+      $idx = 0
+      foreach ($eng in $ocrEngines) {
+        if ($idx -gt 0 -and !$useAllLangs) { break }
+        $result = Wait-WinRT ($eng.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+        $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual)
+        if ($null -eq $first) { $first = $parsed }
+        if ($parsed.summary -or $parsed.pack -or $parsed.dead) {
+          if (!$parsed.boxes.Count -and $manual) { $parsed.boxes = $first.boxes }
+          return $parsed
+        }
+        $idx++
       }
-      return @{summary=$summary;pack=$pack;dead=$dead;deadKeyword=$deadKeyword;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
+      return $first
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
@@ -145,7 +186,7 @@ public static class SummaryWindow {
     try {
       $graphics.Clear([Drawing.Color]::White)
       $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,35)
-      $ocr = Read-Summary $bmp $stream
+      $ocr = Read-Summary $bmp $stream $true
       if (!$ocr.summary -or $ocr.boxes.Count -lt 2) { throw 'Synthetic summary not detected' }
       foreach ($box in $ocr.boxes) {
         if (!$box.text -or $box.x -le 0 -or $box.x -ge 1 -or $box.y -le 0 -or $box.y -ge 1) {
@@ -168,7 +209,7 @@ public static class SummaryWindow {
     $hotkey = [SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)
     if (!$hotkey -and $env:APEX_AUTO -eq '0') { throw 'F9 is already in use' }
   }
-  Send-Result @{ready=$true;hotkey=$hotkey;deathOnly=$deathOnly}
+  Send-Result @{ready=$true;hotkey=$hotkey;deathOnly=$deathOnly;langs=$installedLangs}
   $next = [datetime]::MinValue
   $last = [datetime]::MinValue
   $lastPack = [datetime]::MinValue
@@ -186,6 +227,7 @@ public static class SummaryWindow {
   $guardBmp = $guardGraphics = $guardStream = $null
   $guardW = 0
   $guardH = 0
+  $guardPollIndex = 0
   try {
   while (!$parent.HasExited) {
     Start-Sleep -Milliseconds 100
@@ -242,12 +284,15 @@ public static class SummaryWindow {
         if ($srcDc -ne [IntPtr]::Zero) { [void][SummaryWindow]::ReleaseDC([IntPtr]::Zero, $srcDc) }
       }
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
-      $guardOcr = Read-Summary $guardBmp $guardStream
+      $guardPollIndex++
+      # Try additional installed OCR language packs on burst polls and every 2nd idle poll (near-zero CPU impact).
+      $scanAllLangs = $inBurst -or (($guardPollIndex % 2) -eq 0)
+      $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs
       $gSummary = $guardOcr.summary
       $gPack = $guardOcr.pack
       $gDead = $guardOcr.dead
       $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
-      $gIsLobby = (!$gSummary -and !$gDead) -and ($gLobbyText -match '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS')
+      $gIsLobby = (!$gSummary -and !$gDead) -and ($gLobbyText -match $lobbyPattern)
       if (($gIsLobby -or $gPack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $gPack)) {
         $lastCurrencyCheck = $now
         $cur = Read-CurrencyStrip $r.left $r.top $r.right $r.bottom
@@ -299,7 +344,7 @@ public static class SummaryWindow {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
       $graphics.CopyFromScreen($r.left,$r.top,0,0,$bmp.Size)
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
-      $ocr = Read-Summary $bmp $stream
+      $ocr = Read-Summary $bmp $stream $true
       $summary = $ocr.summary
       $pack = $ocr.pack -or (!$summary -and $gPack)
       $dead = $ocr.dead
@@ -323,7 +368,7 @@ public static class SummaryWindow {
         try {
           $small = [Drawing.Bitmap]::new($bmp,1280,[int](1280*$bmp.Height/$bmp.Width))
           $tempStream = [IO.MemoryStream]::new()
-          $retry = (Read-Summary $small $tempStream).boxes
+          $retry = (Read-Summary $small $tempStream $true).boxes
         } catch { $retry = @() }
         finally {
           if ($small) { $small.Dispose() }

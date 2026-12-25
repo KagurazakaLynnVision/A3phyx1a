@@ -12,9 +12,12 @@ export function parseSummary(lines: string[]) {
     }
   }
   const raw = lines.join('\n');
-  const champions = lines.some(line => /^(?:champions|冠军|冠軍)$/i.test(line.replace(/\s/g, '')))
-    && /damage dealt|survival time|造成伤害|生存时间|生存時間/i.test(raw);
-  const rank = champions ? '1' : raw.match(/(?:SQUAD\s*PLACED|小[队隊]排名)\s*#?\s*(20|1\d|[1-9])\b/i)?.[1]
+  const champions = lines.some(line =>
+    /^(?:champions|冠军|冠軍|チャンピオン|챔피언|чемпионы|campeones|campeões|campioni)$/i.test(line.replace(/\s/g, '')),
+  ) && /damage\s*dealt|survival\s*time|造成伤害|造成傷害|生存时间|生存時間|与ダメージ|ダメージ|生存時間|가한\s*피해량|피해량|생존\s*시간|нанес[её]нный\s*урон|время\s*выживания|урон|dégâts|degats|schaden|daño|dano|danni/i.test(raw);
+  const rank = champions ? '1' : raw.match(
+    /(?:SQUAD\s*PLACED|小[队隊]排名|部隊\s*順位|스쿼드\s*순위|МЕСТО\s*ОТРЯДА|ЗАНЯТОЕ\s*МЕСТО|CLASSEMENT|PLATZIERUNG|PUESTO|POSIÇÃO|POSIZIONE)\s*#?\s*(20|1\d|[1-9])\b/i,
+  )?.[1]
     ?? raw.match(/#\s*(20|1\d|[1-9])\b/)?.[1] ?? '';
   const stats = Array.from(raw.matchAll(/\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})\b/g), m => m.slice(1).join('/'));
   // A clipped footer or a card ID must never identify an entire match.
@@ -55,7 +58,7 @@ function cardStats(boxes: TextBox[]) {
   return anchors.map(a => {
     const column = lines.filter(b=> Math.abs(a.x-b.x)<0.048 && b.y>a.y && b.y-a.y<0.16)
       .sort((l,r)=>l.y-r.y);
-    const label = column.find(b=>/^(damagedealt|造成伤害|造成傷害|伤害|傷害)$/i.test(b.text) && b.y-a.y<0.065);
+    const label = column.find(b=>/^(damagedealt|造成伤害|造成傷害|伤害|傷害|与ダメージ|ダメージ|가한피해량|피해량|нанес[её]нныйурон|урон|dégâtsinfligés|dégâts|degats|schaden|dañoinfligido|daño|danocausado|dano|dannoinflitti|danni)$/i.test(b.text) && b.y-a.y<0.065);
     const damage = label && column.find(b=>b.y>label.y && b.y-label.y<0.039 &&
       /^(?:\d{1,5}|\d{1,2}[,，]\d{3})$/.test(b.text));
     const survival = column.find(b=>/^\d{1,2}:[0-5]\d$/.test(b.text));

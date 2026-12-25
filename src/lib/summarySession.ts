@@ -20,6 +20,7 @@ type OcrEvent = {
   keyword?: string;
   ready?: boolean;
   hotkey?: boolean;
+  langs?: string[];
   ended?: boolean;
   error?: string;
   path?: string;
@@ -154,11 +155,12 @@ export async function startSummarySession(opts: {
         state = { ...state, status: e.error };
         emit();
       } else if (e.ready) {
+        const langHint = Array.isArray(e.langs) && e.langs.length > 0 ? ` · OCR 语言包：${e.langs.join('/')}` : '';
         state = {
           ...state,
           status: e.hotkey
-            ? '低内存哨兵运行中（切页不中断 · 960px 缩略缓冲 · 淘汰后高频抓结算图 · F9 可抓拍）'
-            : '低内存哨兵运行中（切页不中断 · 淘汰后自动抓结算图）· F9 已被占用',
+            ? `低内存哨兵运行中（切页不中断 · 960px 缩略缓冲 · 淘汰后高频抓结算图 · F9 可抓拍${langHint}）`
+            : `低内存哨兵运行中（切页不中断 · 淘汰后自动抓结算图${langHint}）· F9 已被占用`,
         };
         emit();
       } else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {

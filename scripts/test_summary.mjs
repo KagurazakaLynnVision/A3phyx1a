@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseSummary, encounters, recognizeCards, summarize} from '../src/lib/summary.ts';
+import {parsePackOpening} from '../src/lib/packParser.ts';
 
 test('summary preserves leading zeros and skips clipped debug text', () => {
   const a = parseSummary(['MATCH SUMMARY','SQUAD PLACED #2','0 / 5 / 0', '5/1/5', '2/3/2',
@@ -72,4 +73,35 @@ test('reviewed duplicates take priority, missing damage and non-summary screensh
   assert.deepEqual(summarize([a,b,c,{...c,summary:false}]),{
     games:2,wins:1,ranked:2,kills:4,damage:2345,combatSamples:2,damageSamples:1,
   });
+});
+
+test('multilingual summary and pack parsing work for Japanese, Korean, and Russian UIs', () => {
+  const ja = parseSummary(['チャンピオン', '与ダメージ', '部隊順位 1']);
+  assert.equal(ja.rank, '1');
+  const ko = parseSummary(['매치 요약', '스쿼드 순위 #3', '가한 피해량']);
+  assert.equal(ko.rank, '3');
+  const ru = parseSummary(['ЧЕМПИОНЫ', 'НАНЕСЕННЫЙ УРОН', 'МЕСТО ОТРЯДА 1']);
+  assert.equal(ru.rank, '1');
+
+  const jaCards = recognizeCards([
+    {text:'1/0/2',x:0.1,y:0.41},{text:'与ダメージ',x:0.1,y:0.45},{text:'450',x:0.1,y:0.47},{text:'10:12',x:0.1,y:0.53},
+    {text:'3/1/4',x:0.4,y:0.41},{text:'与ダメージ',x:0.4,y:0.45},{text:'1,120',x:0.4,y:0.47},{text:'10:12',x:0.4,y:0.53},
+    {text:'0/0/1',x:0.7,y:0.41},{text:'与ダメージ',x:0.7,y:0.45},{text:'120',x:0.7,y:0.47},{text:'10:12',x:0.7,y:0.53},
+  ]);
+  assert.equal(jaCards[1]?.damage, '1120');
+
+  const ruCards = recognizeCards([
+    {text:'2/1/1',x:0.1,y:0.41},{text:'НАНЕСЁННЫЙ УРОН',x:0.1,y:0.45},{text:'680',x:0.1,y:0.47},{text:'12:05',x:0.1,y:0.53},
+    {text:'4/2/0',x:0.4,y:0.41},{text:'НАНЕСЁННЫЙ УРОН',x:0.4,y:0.45},{text:'1450',x:0.4,y:0.47},{text:'12:05',x:0.4,y:0.53},
+    {text:'0/0/0',x:0.7,y:0.41},{text:'НАНЕСЁННЫЙ УРОН',x:0.7,y:0.45},{text:'0',x:0.7,y:0.47},{text:'12:05',x:0.7,y:0.53},
+  ]);
+  assert.equal(ruCards[1]?.damage, '1450');
+
+  const jaPack = parsePackOpening(['次のパックを開く', 'すべて装備', 'レジェンダリー', 'R-99 スキン']);
+  assert.equal(jaPack.isPackScreen, true);
+  assert.equal(jaPack.rarity, 'legendary');
+
+  const ruPack = parsePackOpening(['ОТКРЫТЬ СЛЕДУЮЩИЙ НАБОР', 'ОСКОЛКИ РЕЛИКВИИ']);
+  assert.equal(ruPack.isPackScreen, true);
+  assert.equal(ruPack.rarity, 'heirloom');
 });
