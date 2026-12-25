@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { extractSeasonNumber, formatRankDiv, normalizeTierKey, tierLabelZh, type SeasonRankRecord, type TierKey } from '../lib/rankProfile';
 
 const TIER_PALETTES: Record<
@@ -80,8 +80,9 @@ function TierSvgCrest({
   seasonNum?: number;
 }) {
   const pal = TIER_PALETTES[tier];
-  // Slight deterministic hue-shift/ornament ring per season so S31 vs S30 badges look subtly distinct.
-  const gradId = `crest-${tier}-${seasonNum}`;
+  const uid = useId();
+  // Unique per SVG instance so current badge + season badges never collide on gradient IDs.
+  const gradId = `crest-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}-${tier}-${seasonNum}`;
   const hasTopCrown = tier === 'master' || tier === 'predator';
   const hasWings = tier === 'diamond' || tier === 'platinum';
 

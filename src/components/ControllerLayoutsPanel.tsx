@@ -12,6 +12,7 @@ import {
 } from '../data/controllerLayouts';
 import { PadButtonGlyph } from './PadButtonGlyph';
 import { ControllerBugSensPanel } from './ControllerBugSensPanel';
+import { copyTextSafe } from '../lib/clipboard';
 
 const LS_CUSTOM_KEY = 'apex-studio-controller-custom-v1';
 const CUSTOM_PRESET_ID = 'custom';
@@ -209,12 +210,8 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
   };
 
   const copyText = async (text: string, msg: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      onToast(msg, 'success');
-    } catch {
-      onToast('复制失败，请手动选中复制', 'warning');
-    }
+    const ok = await copyTextSafe(text);
+    onToast(ok ? msg : '复制失败，请手动选中复制', ok ? 'success' : 'warning');
   };
 
   const handleCopy = () => {

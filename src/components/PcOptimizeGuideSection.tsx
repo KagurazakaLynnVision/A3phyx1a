@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import { Copy, Expand, ShieldAlert, X } from 'lucide-react';
 
 interface Props {
@@ -107,12 +108,11 @@ export function PcOptimizeGuideSection({ onToast }: Props) {
   const stage = stages[index];
 
   async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(stage.prompt);
-      onToast(`已复制阶段 ${index + 1} AI 提示词`, 'success');
-    } catch {
-      onToast('复制失败，请展开「查看提示词」手动复制。', 'warning');
-    }
+    const ok = await copyTextSafe(stage.prompt);
+    onToast(
+      ok ? `已复制阶段 ${index + 1} AI 提示词` : '复制失败，请展开「查看提示词」手动复制。',
+      ok ? 'success' : 'warning',
+    );
   }
 
   return (

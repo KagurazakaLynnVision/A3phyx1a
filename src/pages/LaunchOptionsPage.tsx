@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle, Gamepad2 } from 'lucide-react';
 import {
   BLACK_CROSSHAIR_LAUNCH,
@@ -103,12 +104,12 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
   };
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(commandString);
+    const ok = await copyTextSafe(commandString);
+    if (ok) {
       setCopied(true);
       onToast('启动项已复制到剪贴板', 'success');
       window.setTimeout(() => setCopied(false), 1800);
-    } catch {
+    } else {
       onToast('复制失败，请手动选中复制', 'warning');
     }
   };
@@ -972,12 +973,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               <button
                 type="button"
                 onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(`${preset.title}：${preset.items}`);
-                    onToast(`已复制「${preset.title}」参数参考`, 'success');
-                  } catch {
-                    onToast('复制失败，请手动选中复制', 'warning');
-                  }
+                  const ok = await copyTextSafe(`${preset.title}：${preset.items}`);
+                  onToast(
+                    ok ? `已复制「${preset.title}」参数参考` : '复制失败，请手动选中复制',
+                    ok ? 'success' : 'warning',
+                  );
                 }}
                 className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}

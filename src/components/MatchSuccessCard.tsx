@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Eye, TrendingDown, TrendingUp, Trophy, Users, X } from 'lucide-react';
 import type { SummaryRecord } from '../lib/summary';
@@ -50,6 +51,10 @@ export function MatchSuccessCard({
   const rankDiv = player ? formatRankDiv(player.rankName, player.rankDiv) : '';
   const legendName = legendToZh(matchedMatch?.legend || player?.selectedLegend);
   const legendIcon = player?.selectedLegendIcon ?? null;
+  const [iconFailed, setIconFailed] = useState(false);
+  useEffect(() => {
+    setIconFailed(false);
+  }, [legendIcon]);
 
   return (
     <motion.div
@@ -69,14 +74,12 @@ export function MatchSuccessCard({
         {/* Left: Legend Big Portrait + Outcome + Teammates */}
         <div className="flex min-w-0 items-center gap-3.5">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border shadow-sm" style={{ borderColor: isWin ? 'rgba(251,191,36,0.6)' : 'var(--border-strong)', backgroundColor: 'var(--bg-card)' }}>
-            {legendIcon && /^https:\/\//i.test(legendIcon) ? (
+            {legendIcon && !iconFailed && /^https:\/\//i.test(legendIcon) ? (
               <img
                 src={legendIcon}
                 alt={legendName}
                 className="h-full w-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
+                onError={() => setIconFailed(true)}
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-lg font-bold" style={{ color: 'var(--accent-text)' }}>

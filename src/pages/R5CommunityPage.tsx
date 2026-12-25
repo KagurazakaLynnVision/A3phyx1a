@@ -77,7 +77,13 @@ interface Props {
 
 export function R5CommunityPage({ onToast }: Props) {
   const [enabled, setEnabled] = useState(() => R5_LAUNCH_OPTIONS.map(option => option.defaultOn));
-  const [fps, setFps] = useState('0');
+  const [presetValues, setPresetValues] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    for (const opt of R5_LAUNCH_OPTIONS) {
+      if ('defaultPreset' in opt) init[opt.command] = opt.defaultPreset;
+    }
+    return init;
+  });
   const [sensitivity, setSensitivity] = useState('');
   const [scanResult, setScanResult] = useState<R5ScanResult | null>(null);
   const [selectedCfgPath, setSelectedCfgPath] = useState('');
@@ -285,7 +291,7 @@ export function R5CommunityPage({ onToast }: Props) {
     }
   };
   const command = R5_LAUNCH_OPTIONS.filter((_, i) => enabled[i])
-    .map(option => 'presets' in option ? `${option.command} ${fps}` : option.command).join(' ');
+    .map(option => 'presets' in option ? `${option.command} ${presetValues[option.command] ?? option.defaultPreset}` : option.command).join(' ');
   const snippet = getR5LowShadowSnippet(sensitivity);
   const invalid = !!sensitivity.trim() && snippet === R5_LOW_SHADOW_SNIPPET;
 
@@ -641,15 +647,25 @@ export function R5CommunityPage({ onToast }: Props) {
             <div key={option.command} className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] p-3">
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                 <input type="checkbox" className={check} checked={enabled[i]}
-                  onChange={() => setEnabled(prev => prev.map((v, j) => i === j ? !v : v))} />
+                  onChange={() => setEnabled(prev => {
+                    const next = prev.map((v, j) => i === j ? !v : v);
+                    if (next[i] && option.command === '-fullscreen') {
+                      const nb = R5_LAUNCH_OPTIONS.findIndex(o => o.command === '-noborder');
+                      if (nb >= 0) next[nb] = false;
+                    } else if (next[i] && option.command === '-noborder') {
+                      const fs = R5_LAUNCH_OPTIONS.findIndex(o => o.command === '-fullscreen');
+                      if (fs >= 0) next[fs] = false;
+                    }
+                    return next;
+                  })} />
                 <span className="min-w-0">
                   {option.label}
                   <code className="block break-all text-xs text-[var(--text-muted)]">{option.command}</code>
                 </span>
               </label>
               {'presets' in option && (
-                <select aria-label="帧率上限" className={field} value={fps} disabled={!enabled[i]}
-                  onChange={e => setFps(e.target.value)}>
+                <select aria-label={option.label} className={field} value={presetValues[option.command] ?? option.defaultPreset} disabled={!enabled[i]}
+                  onChange={e => setPresetValues(prev => ({ ...prev, [option.command]: e.target.value }))}>
                   {option.presets.map(value => <option key={value}>{value}</option>)}
                 </select>
               )}

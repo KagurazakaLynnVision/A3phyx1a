@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Copy, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   CONTROLLER_SENS_PROFILES,
@@ -9,6 +9,34 @@ import {
   type ControllerSensProfile,
   type PerOpticValues,
 } from '../data/controllerLayouts';
+import { copyTextSafe } from '../lib/clipboard';
+
+const LS_SENS_KEY = 'apex-studio-controller-sens-v1';
+
+function loadSavedSens(): { selectedId: string; draft: ControllerSensProfile } {
+  const fallback = {
+    selectedId: CONTROLLER_SENS_PROFILES[0].id,
+    draft: { ...CONTROLLER_SENS_PROFILES[0], perOptic: { ...CONTROLLER_SENS_PROFILES[0].perOptic } },
+  };
+  try {
+    const raw = localStorage.getItem(LS_SENS_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<{ selectedId: string; draft: ControllerSensProfile }>;
+    if (parsed.draft && parsed.draft.perOptic && typeof parsed.draft.lookSens === 'number') {
+      return {
+        selectedId: parsed.selectedId || fallback.selectedId,
+        draft: {
+          ...fallback.draft,
+          ...parsed.draft,
+          perOptic: { ...fallback.draft.perOptic, ...parsed.draft.perOptic },
+        },
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
 
 interface ControllerBugSensPanelProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
@@ -25,11 +53,22 @@ const CURVE_ORDER: ControllerSensProfile['curve'][] = [
 const DEADZONE_ORDER: ControllerSensProfile['triggerDeadzone'][] = ['none', 'small', 'default'];
 
 export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps) {
-  const [selectedId, setSelectedId] = useState<string>('bug_4_1_linear');
-  const [draft, setDraft] = useState<ControllerSensProfile>(() => ({
-    ...CONTROLLER_SENS_PROFILES[0],
-    perOptic: { ...CONTROLLER_SENS_PROFILES[0].perOptic },
-  }));
+  const [state, setState] = useState<{ selectedId: string; draft: ControllerSensProfile }>(() => loadSavedSens());
+  const { selectedId, draft } = state;
+  const setSelectedId = (id: string) => setState((prev) => ({ ...prev, selectedId: id }));
+  const setDraft = (updater: ControllerSensProfile | ((prev: ControllerSensProfile) => ControllerSensProfile)) =>
+    setState((prev) => ({
+      ...prev,
+      draft: typeof updater === 'function' ? updater(prev.draft) : updater,
+    }));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LS_SENS_KEY, JSON.stringify({ selectedId, draft }));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [selectedId, draft]);
 
   const selectProfile = (profile: ControllerSensProfile) => {
     setSelectedId(profile.id);
@@ -77,12 +116,8 @@ export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps)
         ? PER_OPTIC_ROWS.map((r) => `- ${r.label}: ${draft.perOptic[r.key].toFixed(1)}`)
         : []),
     ];
-    try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      onToast('已复制灵敏度与倍镜设置参数', 'success');
-    } catch {
-      onToast('复制失败，请手动选中复制', 'warning');
-    }
+    const ok = await copyTextSafe(lines.join('\n'));
+    onToast(ok ? '已复制灵敏度与倍镜设置参数' : '复制失败，请手动选中复制', ok ? 'success' : 'warning');
   };
 
   const activePreset = CONTROLLER_SENS_PROFILES.find((p) => p.id === selectedId);
@@ -401,10 +436,14 @@ export function ControllerBugSensPanel({ onToast }: ControllerBugSensPanelProps)
                   <span className={`truncate ${highlight ? 'font-semibold text-[#fbbf24]' : 'text-white/80'}`}>
                     {row.label}
                   </span>
-                  <div className="relative flex h-5 items-center bg-[#2c2d32] px-0.5">
+                  <div className="relative flex h-5 items-center overflow-hidden bg-[#2c2d32] px-0.5">
                     <div
-                      className="pointer-events-none h-3.5 bg-[#a1a1aa] transition-[width] duration-75"
-                      style={{ width: `${pct}%`, borderRight: '2px solid #f5a623' }}
+                      className="pointer-events-none h-3.5 w-full origin-left bg-[#a1a1aa]"
+                      style={{ transform: `scaleX(${pct / 100})` }}
+                    />
+                    <span
+                      className="pointer-events-none absolute top-0.5 bottom-0.5 w-[2px] bg-[#f5a623]"
+                      style={{ left: `calc(${pct}% - 1px)` }}
                     />
                     <input
                       type="range"

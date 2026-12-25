@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import { motion } from 'framer-motion';
 import { Calculator, Copy, Check, RotateCcw, ExternalLink, AlertCircle } from 'lucide-react';
 
@@ -177,12 +178,12 @@ export function SensitivityCalculator({
   };
 
   const copyValue = async (text: string, key: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextSafe(text);
+    if (ok) {
       setCopiedKey(key);
       onToast?.(`已复制 ${label}：${text}`, 'success');
       window.setTimeout(() => setCopiedKey(null), 1500);
-    } catch {
+    } else {
       onToast?.('复制失败', 'warning');
     }
   };

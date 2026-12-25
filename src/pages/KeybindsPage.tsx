@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import {
   Search,
   Archive,
@@ -224,14 +225,10 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
   };
 
   const handleCopySnippet = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        buildSettingsCfgSnippet(activePreset.keybinds, `${activePreset.name} / ${activePreset.sourceLabel}`),
-      );
-      onToast(`已复制「${activePreset.name}」settings.cfg 片段`, 'success');
-    } catch {
-      onToast('复制失败', 'warning');
-    }
+    const ok = await copyTextSafe(
+      buildSettingsCfgSnippet(activePreset.keybinds, `${activePreset.name} / ${activePreset.sourceLabel}`),
+    );
+    onToast(ok ? `已复制「${activePreset.name}」settings.cfg 片段` : '复制失败', ok ? 'success' : 'warning');
   };
 
   const handleExportPreset = () => {

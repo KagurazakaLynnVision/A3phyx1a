@@ -1,4 +1,5 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
+import { copyTextSafe } from '../lib/clipboard';
 import { AlsApiKeyGuide } from "../components/AlsApiKeyGuide";
 import { TeammateImpactCard, loadSquadStore, saveSquadStore, type SquadStore } from "../components/TeammateImpactCard";
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -658,16 +659,17 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                   <button
                     type="button"
                     onClick={async () => {
-                      if (!s64 || !navigator.clipboard?.writeText) {
+                      if (!s64) {
                         onToast('无法复制 Steam64 ID，请检查剪贴板权限', 'warning');
                         return;
                       }
-                      try {
-                        await navigator.clipboard.writeText(s64);
-                        onToast(`已复制 ${acc.personaName} 的 Steam64 ID (${s64})，注意 API 查询需填写主页显示的 EA 名称/UID`, 'info');
-                      } catch {
-                        onToast('复制 Steam64 ID 失败，请检查剪贴板权限', 'warning');
-                      }
+                      const ok = await copyTextSafe(s64);
+                      onToast(
+                        ok
+                          ? `已复制 ${acc.personaName} 的 Steam64 ID (${s64})，注意 API 查询需填写主页显示的 EA 名称/UID`
+                          : '复制 Steam64 ID 失败，请检查剪贴板权限',
+                        ok ? 'info' : 'warning',
+                      );
                     }}
                     className="inline-flex cursor-pointer items-center gap-1.5 hover:underline"
                     title="点击复制 Steam64 ID"

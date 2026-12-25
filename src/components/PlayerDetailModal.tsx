@@ -31,6 +31,7 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import { DEFAULT_GITHUB_REPO } from '../config/endpoints';
+import { copyTextSafe } from '../lib/clipboard';
 import { PlayerAvatar } from './PlayerAvatar';
 import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
@@ -180,12 +181,8 @@ export function PlayerDetailModal({
   }, [target, onClose]);
 
   const handleCopy = async (text: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      onToast(`已复制${label}`, 'success');
-    } catch {
-      onToast('复制失败，请手动选中文本复制', 'warning');
-    }
+    const ok = await copyTextSafe(text);
+    onToast(ok ? `已复制${label}` : '复制失败，请手动选中文本复制', ok ? 'success' : 'warning');
   };
 
   const scrollToSection = (id: string) => {

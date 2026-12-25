@@ -1,5 +1,6 @@
 import { bridge, isTauri, type DetectedProcessItem, type SystemTweaksStatus } from '../lib/tauriBridge';
 import { useEffect, useRef, useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import {
   CheckCircle2,
   ChevronDown,
@@ -175,8 +176,8 @@ export function SystemTweaksPage({ onToast }: Props) {
         link.click();
         window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       } else {
-        await navigator.clipboard.writeText(report);
-        onToast('已复制本机诊断摘要', 'success');
+        const ok = await copyTextSafe(report);
+        onToast(ok ? '已复制本机诊断摘要' : '复制失败，请手动复制', ok ? 'success' : 'warning');
       }
     } catch {
       onToast('读取或导出失败，请重试', 'warning');
@@ -186,12 +187,8 @@ export function SystemTweaksPage({ onToast }: Props) {
   }
 
   async function copy(command: string) {
-    try {
-      await navigator.clipboard.writeText(command);
-      onToast('已复制只读查询命令', 'success');
-    } catch {
-      onToast('复制失败，请手动复制', 'warning');
-    }
+    const ok = await copyTextSafe(command);
+    onToast(ok ? '已复制只读查询命令' : '复制失败，请手动复制', ok ? 'success' : 'warning');
   }
 
   const autoItems = [

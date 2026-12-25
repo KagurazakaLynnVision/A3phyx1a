@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { copyTextSafe } from '../lib/clipboard';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Copy, Check, Hand, ExternalLink } from 'lucide-react';
 import { ManualSettingCategory, PlayerPresetProfile } from '../data/playerPresets';
@@ -28,12 +29,12 @@ export function InGameManualChecklist({
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   const handleCopy = async (val: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(val);
+    const ok = await copyTextSafe(val);
+    if (ok) {
       setCopiedIdx(idx);
       onToast?.(`已复制：${val}`, 'success');
       window.setTimeout(() => setCopiedIdx(null), 1500);
-    } catch {
+    } else {
       onToast?.('复制失败，请手动复制', 'warning');
     }
   };
