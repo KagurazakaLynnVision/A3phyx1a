@@ -67,6 +67,21 @@ export interface PlayerTracker {
   value: number;
 }
 
+export interface TopLegendStat {
+  name: string;
+  icon?: string | null;
+  kills?: number | null;
+  damage?: number | null;
+  wins?: number | null;
+}
+
+export interface SeasonBadgeInfo {
+  name: string;
+  season?: string | null;
+  tier?: string | null;
+  value?: number | null;
+}
+
 export interface PlayerSnapshot {
   id?: number;
   uid: string;
@@ -75,11 +90,20 @@ export interface PlayerSnapshot {
   level: number;
   rankName: string;
   rankDiv: number;
+  rankImg?: string | null;
+  rankedSeason?: string | null;
+  ladderPos?: number | null;
+  topPercent?: number | null;
   rp: number;
   rpDelta: number;
   state: 'offline' | 'lobby' | 'inMatch';
+  partyFull?: boolean | null;
+  lobbyState?: string | null;
   selectedLegend: string;
+  selectedLegendIcon?: string | null;
   trackers: PlayerTracker[];
+  topLegends?: TopLegendStat[];
+  seasonBadges?: SeasonBadgeInfo[];
   mapName?: string;
   timestamp: string;
 }
@@ -1070,12 +1094,85 @@ export const bridge = {
         return { player: null, live: false, error: 'ALS 返回的 RP 分数缺失或无效' };
       }
       const rt = (data.realtime ?? {}) as Record<string, unknown>;
-      const legends = (data.legends ?? {}) as { selected?: { LegendName?: string; data?: Array<{ name?: string; value?: number }> } };
+      const legends = (data.legends ?? {}) as {
+        selected?: {
+          LegendName?: string;
+          ImgAssets?: { icon?: string };
+          imgAssets?: { icon?: string };
+          data?: Array<{ name?: string; value?: number }>;
+        };
+        all?: Record<
+          string,
+          {
+            ImgAssets?: { icon?: string };
+            imgAssets?: { icon?: string };
+            data?: Array<{ name?: string; key?: string; value?: number }>;
+          }
+        >;
+      };
       const legendName = legends.selected?.LegendName ?? '未知传奇';
+      const selectedLegendIcon = legends.selected?.ImgAssets?.icon ?? legends.selected?.imgAssets?.icon ?? null;
       const trackers: PlayerTracker[] = (legends.selected?.data ?? []).slice(0, 3).map((t) => ({
         name: t.name ?? '追踪器',
         value: Number(t.value ?? 0),
       }));
+
+      const topLegends: TopLegendStat[] = Object.entries(legends.all ?? {})
+        .map(([name, info]) => {
+          let kills: number | null = null;
+          let damage: number | null = null;
+          let wins: number | null = null;
+          for (const t of info.data ?? []) {
+            const k = (t.key ?? '').toLowerCase();
+            const n = (t.name ?? '').toLowerCase();
+            const v = typeof t.value === 'number' ? t.value : Number(t.value ?? 0);
+            if (kills === null && (k.includes('kill') || n.includes('kill'))) kills = v;
+            else if (damage === null && (k.includes('damage') || n.includes('damage'))) damage = v;
+            else if (wins === null && (k.includes('win') || n.includes('win'))) wins = v;
+          }
+          return {
+            name,
+            icon: info.ImgAssets?.icon ?? info.imgAssets?.icon ?? null,
+            kills,
+            damage,
+            wins,
+          };
+        })
+        .filter((l) => (l.kills ?? 0) > 0 || (l.damage ?? 0) > 0 || (l.wins ?? 0) > 0)
+        .sort((a, b) => (b.kills ?? -1) - (a.kills ?? -1) || (b.damage ?? -1) - (a.damage ?? -1))
+        .slice(0, 3);
+
+      const rawBadges = Array.isArray(g.badges) ? (g.badges as Array<{ name?: string; value?: number }>) : [];
+      const seasonBadges: SeasonBadgeInfo[] = [];
+      for (const b of rawBadges) {
+        const name = String(b.name ?? '');
+        const low = name.toLowerCase();
+        if (!low.includes('season') && !low.includes('ranked')) continue;
+        const tier = low.includes('predator')
+          ? 'predator'
+          : low.includes('master')
+            ? 'master'
+            : low.includes('diamond')
+              ? 'diamond'
+              : low.includes('platinum')
+                ? 'platinum'
+                : low.includes('gold')
+                  ? 'gold'
+                  : low.includes('silver')
+                    ? 'silver'
+                    : low.includes('bronze')
+                      ? 'bronze'
+                      : null;
+        if (tier) {
+          seasonBadges.push({ name, tier, value: typeof b.value === 'number' ? b.value : null });
+        }
+      }
+
+      const rankImg = typeof rank.rankImg === 'string' && rank.rankImg.startsWith('https://') ? rank.rankImg : null;
+      const rankedSeason = typeof rank.rankedSeason === 'string' && rank.rankedSeason.trim() ? rank.rankedSeason : null;
+      const ladderPos = typeof rank.ladderPosPlatform === 'number' && rank.ladderPosPlatform > 0 ? rank.ladderPosPlatform : null;
+      const topPercent = typeof rank.ALStopPercent === 'number' && rank.ALStopPercent > 0 ? rank.ALStopPercent : null;
+
       return {
         live: true,
         player: {
@@ -1085,11 +1182,20 @@ export const bridge = {
           level: Number(g.level ?? 0),
           rankName: translateRank(String(rank.rankName ?? 'Unranked')),
           rankDiv: Number(rank.rankDiv ?? 0),
+          rankImg,
+          rankedSeason,
+          ladderPos,
+          topPercent,
           rp: rank.rankScore,
           rpDelta: 0,
           state: rt.isInGame === 1 ? 'inMatch' : rt.isOnline === 1 ? 'lobby' : 'offline',
+          partyFull: typeof rt.partyFull === 'number' ? rt.partyFull === 1 : null,
+          lobbyState: typeof rt.lobbyState === 'string' ? rt.lobbyState : null,
           selectedLegend: legendName,
+          selectedLegendIcon,
           trackers,
+          topLegends,
+          seasonBadges,
           timestamp: new Date().toLocaleString('zh-CN'),
         },
       };

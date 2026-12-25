@@ -34,6 +34,15 @@ import {
   saveSavedPlayers,
 } from '../lib/tauriBridge';
 import { DEFAULT_GITHUB_REPO } from '../config/endpoints';
+import { RankCrest, SeasonRankChip } from '../components/RankBadgeCard';
+import {
+  formatRankDiv,
+  formatSeasonLabel,
+  legendToZh,
+  loadSeasonRanks,
+  mergeSeasonRecordsAndBadges,
+  recordSeasonRank,
+} from '../lib/rankProfile';
 import { TiltCard } from '../components/ui/TiltCard';
 import { SlidingNumber } from '../components/ui/SlidingNumber';
 
@@ -321,6 +330,16 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
       setTrackerBusy(false);
     }
   };
+
+  const [seasonRecords, setSeasonRecords] = useState<ReturnType<typeof loadSeasonRanks>>([]);
+
+  useEffect(() => {
+    if (!player) {
+      setSeasonRecords([]);
+      return;
+    }
+    setSeasonRecords(isLive ? recordSeasonRank(player) : loadSeasonRanks(player.platform, player.uid));
+  }, [player, isLive]);
 
   const handleSaveCurrent = () => {
     if (!player) return;
@@ -769,83 +788,202 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
         </div>
       )}
 
-      {/* Player card + Tracker status */}
-      {player && (
+      {/* Player card + Rank emblems + Season badges + Top 3 Legends (电妹酱-style) */}
+      {player && (() => {
+        const seasonList = mergeSeasonRecordsAndBadges(seasonRecords, player.seasonBadges);
+        const rankDivRoman = formatRankDiv(player.rankName, player.rankDiv);
+        const stateText =
+          player.state === 'inMatch' ? '对局中' : player.state === 'lobby' ? '大厅在线' : '离线';
+        const partyText =
+          player.partyFull === true ? '小队已满' : player.partyFull === false ? '小队未满' : '';
+        return (
         <TiltCard className="p-6" intensity={4}>
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {player.name}
-                </h2>
-                <span className="rounded-full px-2 py-0.5 text-[10.5px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-                  {player.platform} · LV.{player.level}
-                </span>
-                <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
-                  {isLive ? '实时数据' : '演示快照'}
-                </span>
-              </div>
-              <div className="mt-1 font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
-                UID: {player.uid} · 当前传奇：{player.selectedLegend}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-baseline gap-4">
-                <div>
-                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>当前段位</div>
-                  <div className="text-2xl font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {player.rankName} {player.rankDiv > 0 ? player.rankDiv : ''}
+          <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+            {/* Left: Identity + Current Rank Emblem + Per-Season Historical Badges */}
+            <div className="min-w-0 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  {player.selectedLegendIcon && /^https:\/\//i.test(player.selectedLegendIcon) && (
+                    <img
+                      src={player.selectedLegendIcon}
+                      alt={legendToZh(player.selectedLegend)}
+                      className="h-12 w-12 shrink-0 rounded-2xl border object-cover"
+                      style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="truncate text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {player.name}
+                      </h2>
+                      <span className="rounded-full px-2 py-0.5 text-[10.5px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                        {player.platform} · LV.{player.level}
+                      </span>
+                      <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
+                        {isLive ? '实时数据' : '演示快照'}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <span>UID: {player.uid}</span>
+                      <span>·</span>
+                      <span>{stateText}{partyText ? ` · ${partyText}` : ''}</span>
+                      <span>·</span>
+                      <span>当前传奇：{legendToZh(player.selectedLegend)}</span>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>排位分数 (RP)</div>
-                  <div className="flex items-baseline gap-2">
-                    <SlidingNumber value={player.rp} className="text-2xl font-semibold font-mono" />
-                    {player.rpDelta !== 0 && (
-                      <span
-                        className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold"
-                        style={{
-                          backgroundColor: player.rpDelta >= 0 ? 'var(--success-soft)' : 'var(--danger-soft)',
-                          color: player.rpDelta >= 0 ? 'var(--success)' : 'var(--danger)',
-                        }}
-                      >
-                        {player.rpDelta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                        {player.rpDelta >= 0 ? `+${player.rpDelta}` : player.rpDelta}
+
+                <button
+                  type="button"
+                  onClick={handleSaveCurrent}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  绑定 / 收藏
+                </button>
+              </div>
+
+              {/* Current rank centerpiece with distinct tier emblem */}
+              <div
+                className="flex flex-wrap items-center gap-4 rounded-2xl border p-4"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+              >
+                <RankCrest
+                  rankName={player.rankName}
+                  rankImg={player.rankImg ?? undefined}
+                  seasonLabel={player.rankedSeason ? formatSeasonLabel(player.rankedSeason) : undefined}
+                  size={64}
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <span>{player.rankedSeason ? formatSeasonLabel(player.rankedSeason) : '当前赛季'} · 排位段位</span>
+                    {player.ladderPos && player.ladderPos > 0 && (
+                      <span className="rounded-full px-2 py-0.5 font-mono font-semibold" style={{ backgroundColor: 'rgba(220,38,38,0.14)', color: '#ef4444' }}>
+                        全球/平台 #{player.ladderPos}
+                      </span>
+                    )}
+                    {player.topPercent && player.topPercent > 0 && !player.ladderPos && (
+                      <span className="rounded-full px-2 py-0.5 font-mono" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}>
+                        前 {player.topPercent.toFixed(1)}%
                       </span>
                     )}
                   </div>
+                  <div className="flex flex-wrap items-baseline gap-3">
+                    <div className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                      {player.rankName} {rankDivRoman}
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <SlidingNumber value={player.rp} className="font-mono text-2xl font-semibold" />
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>RP</span>
+                      {player.rpDelta !== 0 && (
+                        <span
+                          className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold"
+                          style={{
+                            backgroundColor: player.rpDelta >= 0 ? 'var(--success-soft)' : 'var(--danger-soft)',
+                            color: player.rpDelta >= 0 ? 'var(--success)' : 'var(--danger)',
+                          }}
+                        >
+                          {player.rpDelta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                          {player.rpDelta >= 0 ? `+${player.rpDelta}` : player.rpDelta}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Per-season distinct ranked badges (S31 / S30 / ...) */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  各赛季段位徽章（按赛季自动留存最高段位，并合并接口返回的赛季徽章）
+                </div>
+                {seasonList.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {seasonList.map((rec) => (
+                      <SeasonRankChip key={rec.seasonKey} record={rec} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed px-3.5 py-2.5 text-[11px]" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+                    实时查询后会自动为当前赛季建档，后续每个赛季都会保留独立的大师 / 钻石 / 猎杀专属徽章与最高 RP。
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Top 3 Legends + Current Legend Trackers */}
+            <div className="min-w-0 space-y-3">
+              {player.topLegends && player.topLegends.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                    Top 3 常用传奇（读取自 legends.all 追踪器）
+                  </div>
+                  <div className="space-y-2">
+                    {player.topLegends.map((lg) => (
+                      <div
+                        key={lg.name}
+                        className="flex items-center gap-3 rounded-2xl border px-3.5 py-2.5"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
+                      >
+                        {lg.icon && /^https:\/\//i.test(lg.icon) ? (
+                          <img
+                            src={lg.icon}
+                            alt={legendToZh(lg.name)}
+                            className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                            style={{ backgroundColor: 'var(--bg-card)' }}
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        ) : (
+                          <div
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
+                            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                          >
+                            {legendToZh(lg.name).slice(0, 1)}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                            {legendToZh(lg.name)}
+                          </div>
+                          <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+                            <span>击杀 {lg.kills !== null && lg.kills !== undefined && lg.kills > 0 ? lg.kills.toLocaleString() : '未获取'}</span>
+                            <span>伤害 {lg.damage !== null && lg.damage !== undefined && lg.damage > 0 ? lg.damage.toLocaleString() : '未获取'}</span>
+                            <span>胜场 {lg.wins !== null && lg.wins !== undefined && lg.wins > 0 ? lg.wins.toLocaleString() : '未获取'}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                  当前装备追踪器（{legendToZh(player.selectedLegend)}）
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {player.trackers.map((t) => (
+                    <div key={t.name} className="rounded-2xl px-3 py-2 text-center" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                      <div className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{t.name}</div>
+                      <div className="mt-0.5 font-mono text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {t.value > 0 ? t.value.toLocaleString() : '未获取'}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-
-            <div className="flex flex-col items-end gap-3">
-              <button
-                type="button"
-                onClick={handleSaveCurrent}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                绑定 / 收藏
-              </button>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                {player.trackers.map((t) => (
-                  <div key={t.name} className="rounded-2xl px-3.5 py-2 text-center" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                    <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{t.name}</div>
-                    <div className="mt-0.5 font-mono text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      {t.value > 0 ? t.value.toLocaleString() : '未获取'}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
+
           <div className="mt-4 flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             <ShieldCheck className="h-3.5 w-3.5" />
-            提示：游戏接口仅返回当前大厅选定传奇已装备的 3 个追踪器；未装备时显示「未获取」。
+            提示：ALS 仅返回玩家已在旗帜上装备的追踪器数据；未装备时显示「未获取」。各赛季徽章（大师/钻石/猎杀等）均拥有独立造型并自动留存最高 RP。
           </div>
         </TiltCard>
-      )}
+        );
+      })()}
 
       <MatchActivityHeatmap
         history={history}

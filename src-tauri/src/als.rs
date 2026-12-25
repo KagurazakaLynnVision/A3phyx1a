@@ -37,6 +37,25 @@ pub struct PlayerTracker {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct TopLegendStat {
+    pub name: String,
+    pub icon: Option<String>,
+    pub kills: Option<i64>,
+    pub damage: Option<i64>,
+    pub wins: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SeasonBadgeInfo {
+    pub name: String,
+    pub season: Option<String>,
+    pub tier: Option<String>,
+    pub value: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PlayerSnapshot {
     pub uid: String,
     pub name: String,
@@ -44,12 +63,128 @@ pub struct PlayerSnapshot {
     pub level: i64,
     pub rank_name: String,
     pub rank_div: i64,
+    pub rank_img: Option<String>,
+    pub ranked_season: Option<String>,
+    pub ladder_pos: Option<i64>,
+    pub top_percent: Option<f64>,
     pub rp: i64,
     pub rp_delta: i64,
     pub state: String,
+    pub party_full: Option<bool>,
+    pub lobby_state: Option<String>,
     pub selected_legend: String,
+    pub selected_legend_icon: Option<String>,
     pub trackers: Vec<PlayerTracker>,
+    pub top_legends: Vec<TopLegendStat>,
+    pub season_badges: Vec<SeasonBadgeInfo>,
     pub timestamp: String,
+}
+
+fn translate_rank(en: &str) -> String {
+    match en {
+        "Apex Predator" => "Apex 猎杀者",
+        "Master" => "大师",
+        "Diamond" => "钻石",
+        "Platinum" => "铂金",
+        "Gold" => "黄金",
+        "Silver" => "白银",
+        "Bronze" => "青铜",
+        "Rookie" => "菜鸟",
+        "Unranked" => "未定级",
+        _ => en,
+    }
+    .to_string()
+}
+
+fn extract_legend_icon(node: &serde_json::Value) -> Option<String> {
+    node["ImgAssets"]["icon"]
+        .as_str()
+        .or_else(|| node["imgAssets"]["icon"].as_str())
+        .filter(|s| s.starts_with("https://"))
+        .map(str::to_string)
+}
+
+fn extract_top_legends(d: &serde_json::Value) -> Vec<TopLegendStat> {
+    let mut items: Vec<TopLegendStat> = Vec::new();
+    let Some(map) = d["legends"]["all"].as_object() else {
+        return items;
+    };
+    for (legend_name, node) in map {
+        let mut kills: Option<i64> = None;
+        let mut damage: Option<i64> = None;
+        let mut wins: Option<i64> = None;
+        if let Some(arr) = node["data"].as_array() {
+            for t in arr {
+                let key = t["key"].as_str().unwrap_or("").to_ascii_lowercase();
+                let name = t["name"].as_str().unwrap_or("").to_ascii_lowercase();
+                let val = t["value"].as_i64();
+                if kills.is_none() && (key.contains("kill") || name.contains("kill")) {
+                    kills = val;
+                } else if damage.is_none() && (key.contains("damage") || name.contains("damage")) {
+                    damage = val;
+                } else if wins.is_none() && (key.contains("win") || name.contains("win")) {
+                    wins = val;
+                }
+            }
+        }
+        if kills.unwrap_or(0) > 0 || damage.unwrap_or(0) > 0 || wins.unwrap_or(0) > 0 {
+            items.push(TopLegendStat {
+                name: legend_name.clone(),
+                icon: extract_legend_icon(node),
+                kills,
+                damage,
+                wins,
+            });
+        }
+    }
+    items.sort_by(|a, b| {
+        b.kills
+            .unwrap_or(-1)
+            .cmp(&a.kills.unwrap_or(-1))
+            .then_with(|| b.damage.unwrap_or(-1).cmp(&a.damage.unwrap_or(-1)))
+    });
+    items.truncate(3);
+    items
+}
+
+fn extract_season_badges(d: &serde_json::Value) -> Vec<SeasonBadgeInfo> {
+    let mut out = Vec::new();
+    let Some(arr) = d["global"]["badges"].as_array() else {
+        return out;
+    };
+    for b in arr {
+        let Some(name) = b["name"].as_str() else {
+            continue;
+        };
+        let low = name.to_ascii_lowercase();
+        let has_season = low.contains("season") || low.contains("ranked");
+        let tier = if low.contains("predator") {
+            Some("predator".to_string())
+        } else if low.contains("master") {
+            Some("master".to_string())
+        } else if low.contains("diamond") {
+            Some("diamond".to_string())
+        } else if low.contains("platinum") {
+            Some("platinum".to_string())
+        } else if low.contains("gold") {
+            Some("gold".to_string())
+        } else if low.contains("silver") {
+            Some("silver".to_string())
+        } else if low.contains("bronze") {
+            Some("bronze".to_string())
+        } else {
+            None
+        };
+        if has_season && tier.is_some() {
+            out.push(SeasonBadgeInfo {
+                name: name.to_string(),
+                season: None,
+                tier,
+                value: b["value"].as_i64(),
+            });
+        }
+    }
+    out
 }
 
 #[derive(Debug, Serialize)]
@@ -304,6 +439,26 @@ pub async fn search_player(
         .or_else(|| d["global"]["uid"].as_str().map(str::to_string))
         .unwrap_or_else(|| trimmed_query.to_string());
 
+    let rank_obj = &d["global"]["rank"];
+    let rank_img = rank_obj["rankImg"]
+        .as_str()
+        .filter(|s| s.starts_with("https://"))
+        .map(str::to_string);
+    let ranked_season = rank_obj["rankedSeason"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string);
+    let ladder_pos = rank_obj["ladderPosPlatform"].as_i64().filter(|p| *p > 0);
+    let top_percent = rank_obj["ALStopPercent"].as_f64().filter(|p| *p > 0.0);
+    let party_full = d["realtime"]["partyFull"].as_i64().map(|v| v == 1);
+    let lobby_state = d["realtime"]["lobbyState"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .map(str::to_string);
+    let selected_legend_icon = extract_legend_icon(&d["legends"]["selected"]);
+    let top_legends = extract_top_legends(&d);
+    let season_badges = extract_season_badges(&d);
+
     Ok(PlayerSearchResult {
         live: true,
         player: PlayerSnapshot {
@@ -311,11 +466,12 @@ pub async fn search_player(
             name: d["global"]["name"].as_str().unwrap_or(trimmed_query).to_string(),
             platform: platform.to_string(),
             level: d["global"]["level"].as_i64().unwrap_or(0),
-            rank_name: d["global"]["rank"]["rankName"]
-                .as_str()
-                .unwrap_or("Unranked")
-                .to_string(),
-            rank_div: d["global"]["rank"]["rankDiv"].as_i64().unwrap_or(0),
+            rank_name: translate_rank(rank_obj["rankName"].as_str().unwrap_or("Unranked")),
+            rank_div: rank_obj["rankDiv"].as_i64().unwrap_or(0),
+            rank_img,
+            ranked_season,
+            ladder_pos,
+            top_percent,
             rp: rank_score,
             rp_delta: 0,
             state: if d["realtime"]["isInGame"].as_i64() == Some(1) {
@@ -325,11 +481,16 @@ pub async fn search_player(
             } else {
                 "offline".into()
             },
+            party_full,
+            lobby_state,
             selected_legend: d["legends"]["selected"]["LegendName"]
                 .as_str()
                 .unwrap_or("Unknown")
                 .to_string(),
+            selected_legend_icon,
             trackers,
+            top_legends,
+            season_badges,
             timestamp: chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string(),
         },
     })
