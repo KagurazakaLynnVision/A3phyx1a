@@ -26,4 +26,5 @@ jobs:
             git add presets/liquipedia_players.json
             git commit -m "chore(db): sync Liquipedia Apex Legends player database"
             git push
+            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/liquipedia_players.json" || true
           fi

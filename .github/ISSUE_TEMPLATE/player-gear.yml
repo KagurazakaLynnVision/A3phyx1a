@@ -1,0 +1,60 @@
+name: 纠错 / 投喂选手外设与设置
+description: 当你发现某位职业选手或主播的鼠标、键盘、耳机、显示器或灵敏度已更新时，提交来源链接供维护者核对合并。
+title: "[Gear] 选手昵称"
+labels: ["gear-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢补充！提交后维护者会核对来源链接并合并进 `presets/players.json` 或 `presets/liquipedia_players.json`，合并后所有客户端会通过 CDN 自动同步。
+        **请务必附上可公开访问的来源链接**（B站动态/视频/直播间、X/Twitter、YouTube、Twitch、Liquipedia 等），不接受传言或无来源截图。
+  - type: input
+    id: player_id
+    attributes:
+      label: 选手 ID（自动带入可不改）
+      placeholder: 例如：noname / imperialhal
+    validations:
+      required: false
+  - type: input
+    id: player_name
+    attributes:
+      label: 选手昵称
+      placeholder: 例如：无名 · iHateTheWorld / ImperialHal
+    validations:
+      required: true
+  - type: input
+    id: current_source
+    attributes:
+      label: 当前记录来源（自动带入可不改）
+      placeholder: https://liquipedia.net/apexlegends/...
+    validations:
+      required: false
+  - type: textarea
+    id: gear
+    attributes:
+      label: 更新后的外设 / 参数（只填有变化或新增的项即可）
+      placeholder: |
+        鼠标：
+        脚贴：
+        鼠标垫：
+        键盘：
+        显示器：
+        耳机：
+        手柄：
+        DPI / 灵敏度 / ADS / 分辨率：
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: 新来源链接（必填）
+      placeholder: https://www.bilibili.com/opus/... 或 Twitch / YouTube / X / Liquipedia 链接
+    validations:
+      required: true
+  - type: input
+    id: updated_date
+    attributes:
+      label: 来源发布 / 核实日期（选填）
+      placeholder: YYYY-MM-DD
+    validations:
+      required: false

@@ -1,28 +1,41 @@
 #!/usr/bin/env python3
-"""Fetch Apex Legends pro player mouse settings & hardware peripherals from Liquipedia.
+"""Fetch Apex Legends pro player mouse settings & ALL hardware peripherals from Liquipedia.
 
 Respects Liquipedia API Terms:
-- Custom User-Agent header
+- Custom User-Agent header with repo URL & project contact
 - Gzip compression
-- Minimal batched requests (2 calls total per run)
-- Output preserves CC-BY-SA attribution and per-player source URL & update date.
+- Rate limiting: >= 2.1s between action=query requests, >= 31s between action=parse requests
+- Minimal batched requests (50 titles per query)
+- Output preserves CC-BY-SA 3.0 attribution and per-player source URL & update date.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import gzip
 import html
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 API_BASE = "https://liquipedia.net/apexlegends/api.php"
-USER_AGENT = "ApexStudio/0.1 (open-source Apex config helper; https://github.com/apexstudio)"
+USER_AGENT = (
+    "XiaoShuiGuaiLab/0.1 (open-source Apex config helper; "
+    "https://github.com/KagurazakaLynnVision/A3phyx1a; A3phyx1a@gmail.com)"
+)
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "presets" / "liquipedia_players.json"
+BATCH_SIZE = 50
+QUERY_INTERVAL_SEC = 2.1
+PARSE_INTERVAL_SEC = 31.0
+
+_last_query_ts = 0.0
+_last_parse_ts = 0.0
 
 COUNTRY_TO_REGION = {
     # NA
@@ -104,8 +117,18 @@ COUNTRY_TO_REGION = {
 def normalize_country(raw: str) -> str:
     country = raw.strip()
     key = re.sub(r"\s*,\s*", ", ", " ".join(country.casefold().split()))
-    if key in {"taiwan", "taiwan, province of china", "roc", "chinese taipei", "tpe",
-               "tw", "台湾", "台灣", "中国台北", "chinese taipei (中国台北)"}:
+    if key in {
+        "taiwan",
+        "taiwan, province of china",
+        "roc",
+        "chinese taipei",
+        "tpe",
+        "tw",
+        "台湾",
+        "台灣",
+        "中国台北",
+        "chinese taipei (中国台北)",
+    }:
         return "Chinese Taipei"
     if key in {"hong kong", "hong kong, china", "hkg", "hk", "香港", "中国香港", "hong kong, china (中国香港)"}:
         return "Hong Kong, China"
@@ -117,6 +140,8 @@ def normalize_country(raw: str) -> str:
 def map_country_to_region(country: str) -> str:
     return COUNTRY_TO_REGION.get(country.strip(), "其他")
 
+
+# Kept as a fallback seed in case of redirect titles not returned directly by embeddedin.
 FEATURED_HARDWARE_TITLES = [
     "ImperialHal",
     "Zer0",
@@ -159,20 +184,49 @@ FEATURED_HARDWARE_TITLES = [
 ]
 
 
+def _polite_wait(action: str) -> None:
+    global _last_query_ts, _last_parse_ts
+    now = time.monotonic()
+    if action == "parse":
+        if _last_parse_ts > 0:
+            wait = PARSE_INTERVAL_SEC - (now - _last_parse_ts)
+            if wait > 0:
+                time.sleep(wait)
+        _last_parse_ts = time.monotonic()
+    else:
+        if _last_query_ts > 0:
+            wait = QUERY_INTERVAL_SEC - (now - _last_query_ts)
+            if wait > 0:
+                time.sleep(wait)
+        _last_query_ts = time.monotonic()
+
+
 def api_get(params: dict) -> dict:
+    action = str(params.get("action", "query"))
     url = f"{API_BASE}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept-Encoding": "gzip",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-        if resp.headers.get("Content-Encoding", "").lower() == "gzip":
-            raw = gzip.decompress(raw)
-        return json.loads(raw.decode("utf-8"))
+    for attempt in range(3):
+        _polite_wait(action)
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept-Encoding": "gzip",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                    raw = gzip.decompress(raw)
+                return json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 502, 503, 504) and attempt < 2:
+                backoff = 10 * (attempt + 1)
+                print(f"[WARN] HTTP {exc.code} on {action}, backing off {backoff}s...", file=sys.stderr)
+                time.sleep(backoff)
+                continue
+            raise
+    raise RuntimeError(f"Liquipedia API failed after retries: {action}")
 
 
 def strip_tags(val: str) -> str:
@@ -191,6 +245,16 @@ def normalize_date(s: str) -> str:
     return s
 
 
+def strip_wiki_markup(text: str) -> str:
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"<ref[^>]*>.*?</ref>", "", text, flags=re.S | re.I)
+    text = re.sub(r"<ref[^/>]*/>", "", text, flags=re.I)
+    text = re.sub(r"\[https?://[^\s\]]+\s*([^\]]*)\]", r"\1", text)
+    text = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", text)
+    text = re.sub(r"\[\[([^\]]+)\]\]", r"\1", text)
+    return text.strip()
+
+
 def parse_mouse_table(html_text: str) -> list[dict]:
     rows = re.findall(r"<tr[^>]*>.*?</tr>", html_text, re.S)
     players: list[dict] = []
@@ -201,12 +265,10 @@ def parse_mouse_table(html_text: str) -> list[dict]:
         if len(cells) < 11:
             continue
 
-        # Extract player country from flag link
         m_country = re.search(r'<span class="flag"><a[^>]*title="([^"]+)"', cells[0])
         country = normalize_country(html.unescape(m_country.group(1))) if m_country else ""
         region = map_country_to_region(country)
 
-        # Extract player wiki href for exact title matching (skip Category: flag link)
         m_href = re.search(r'href="/apexlegends/(?!Category:)([^"#]+)"', cells[0])
         wiki_title = urllib.parse.unquote(m_href.group(1)).replace("_", " ") if m_href else ""
         wiki_url = f"https://liquipedia.net/apexlegends/{m_href.group(1)}" if m_href else ""
@@ -227,7 +289,6 @@ def parse_mouse_table(html_text: str) -> list[dict]:
         mousepad = strip_tags(cells[9])
         last_updated = normalize_date(strip_tags(cells[10]))
 
-        # Also attempt to grab team title from alt/title attribute if cell text is empty
         if not team:
             m_team = re.search(r'title="([^"]+)"', cells[1])
             if m_team:
@@ -270,28 +331,35 @@ def parse_hardware_template(wikitext: str) -> dict | None:
     m = re.search(r"\{\{\s*Hardware table\s*(.*?)\}\}", wikitext, re.S | re.I)
     if not m:
         return None
-    body = m.group(1)
+    # Clean refs & wikilinks BEFORE splitting on '|' so [[Target|Label]] does not break parsing.
+    body = strip_wiki_markup(m.group(1))
     fields: dict[str, str] = {}
-    for line in body.split("|"):
-        if "=" not in line:
+    for chunk in body.split("|"):
+        if "=" not in chunk:
             continue
-        k, v = line.split("=", 1)
+        k, v = chunk.split("=", 1)
         k = k.strip().lower()
-        v = re.sub(r"<!--.*?-->", "", v, flags=re.S).strip()
-        # Clean wiki refs & links
-        v = re.sub(r"<ref[^>]*>.*?</ref>", "", v, flags=re.S)
-        v = re.sub(r"\[https?://[^\s\]]+\s*([^\]]*)\]", r"\1", v)
-        fields[k] = v.strip()
+        v = re.sub(r"\s+", " ", v).strip()
+        if v in ("–", "-", "—", "?", "N/A"):
+            v = ""
+        fields[k] = v
 
     def join_bm(prefix: str) -> str:
         b = fields.get(f"{prefix}-brand", "").strip()
         mdl = fields.get(f"{prefix}-model", "").strip()
-        return f"{b} {mdl}".strip()
+        desc = fields.get(f"{prefix}-desc", "").strip()
+        if b and mdl and mdl.lower().startswith(b.lower() + " "):
+            base = mdl
+        else:
+            base = f"{b} {mdl}".strip()
+        if base and desc:
+            return f"{base} ({desc})"
+        return base or desc
 
     w, h = fields.get("w", ""), fields.get("h", "")
     res = f"{w}×{h}" if w and h else ""
 
-    return {
+    hw = {
         "hardwareUpdated": normalize_date(fields.get("date", "")),
         "mouse": join_bm("mouse"),
         "mousepad": join_bm("pad"),
@@ -301,94 +369,155 @@ def parse_hardware_template(wikitext: str) -> dict | None:
         "controller": join_bm("controller"),
         "resolution": res,
     }
+    if not any(hw[k] for k in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution")):
+        return None
+    return hw
 
 
-def enrich_hardware(players: list[dict]) -> int:
-    data = api_get(
-        {
+def fetch_hardware_table_titles(max_pages: int = 0) -> list[str]:
+    titles: list[str] = []
+    seen: set[str] = set()
+    eicontinue: str | None = None
+
+    while True:
+        params: dict[str, str] = {
             "action": "query",
-            "prop": "revisions",
-            "rvprop": "content",
-            "rvslots": "main",
-            "redirects": "1",
+            "list": "embeddedin",
+            "eititle": "Template:Hardware table",
+            "einamespace": "0",
+            "eilimit": "500",
             "format": "json",
-            "titles": "|".join(FEATURED_HARDWARE_TITLES),
         }
-    )
-    pages = data.get("query", {}).get("pages", {})
+        if eicontinue:
+            params["eicontinue"] = eicontinue
+        data = api_get(params)
+        for item in data.get("query", {}).get("embeddedin", []):
+            t = str(item.get("title", "")).strip()
+            if not t or t.lower() in seen:
+                continue
+            seen.add(t.lower())
+            titles.append(t)
+        cont = data.get("continue", {})
+        eicontinue = cont.get("eicontinue")
+        if not eicontinue:
+            break
+        if max_pages > 0 and len(titles) >= max_pages:
+            break
+
+    # Ensure featured players are always included even if redirected.
+    for t in FEATURED_HARDWARE_TITLES:
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            titles.append(t)
+
+    if max_pages > 0:
+        return titles[:max_pages]
+    return titles
+
+
+def enrich_hardware(players: list[dict], titles: list[str]) -> int:
     by_name = {p["name"].lower(): p for p in players}
     by_title = {p["wikiTitle"].lower(): p for p in players}
     enriched = 0
+    seen_canonical: set[str] = set()
 
-    for page in pages.values():
-        title = page.get("title", "")
-        revs = page.get("revisions") or []
-        if not revs:
-            continue
-        content = revs[0].get("slots", {}).get("main", {}).get("*", "")
-        hw = parse_hardware_template(content)
-        if not hw:
-            continue
-
-        m_c = re.search(r"\|\s*country\s*=\s*([^\n|]+)", content, re.I)
-        w_country = normalize_country(m_c.group(1)) if m_c else ""
-        m_t = re.search(r"\|\s*team\s*=\s*([^\n|]+)", content, re.I)
-        w_team = re.sub(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", r"\1", m_t.group(1).strip()) if m_t else ""
-
-        target = by_title.get(title.lower()) or by_name.get(title.lower())
-        if target is None:
-            # Add featured controller/hardware-only pros (like ImperialHal / Genburten)
-            target = {
-                "id": re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or title.lower(),
-                "name": title,
-                "wikiTitle": title,
-                "team": w_team,
-                "country": w_country,
-                "region": map_country_to_region(w_country),
-                "edpi": "",
-                "dpi": "",
-                "sensitivity": "",
-                "ads": "",
-                "pollingRate": "",
-                "rawInput": "",
-                "peripherals": {
-                    "mouse": "",
-                    "mousepad": "",
-                    "keyboard": "",
-                    "monitor": "",
-                    "headset": "",
-                    "controller": "",
-                    "resolution": "",
-                },
-                "hasFullHardware": False,
-                "lastUpdated": hw["hardwareUpdated"],
-                "hardwareUpdated": "",
-                "sourceUrl": f"https://liquipedia.net/apexlegends/{urllib.parse.quote(title.replace(' ', '_'))}",
+    total_batches = (len(titles) + BATCH_SIZE - 1) // BATCH_SIZE
+    for i in range(0, len(titles), BATCH_SIZE):
+        batch = titles[i : i + BATCH_SIZE]
+        batch_idx = i // BATCH_SIZE + 1
+        print(f"  Batch {batch_idx}/{total_batches} ({len(batch)} pages)...")
+        data = api_get(
+            {
+                "action": "query",
+                "prop": "revisions",
+                "rvprop": "content",
+                "rvslots": "main",
+                "redirects": "1",
+                "format": "json",
+                "titles": "|".join(batch),
             }
-            players.append(target)
-            by_name[title.lower()] = target
-            by_title[title.lower()] = target
+        )
+        pages = data.get("query", {}).get("pages", {})
+        for page in pages.values():
+            title = str(page.get("title", "")).strip()
+            if not title or title.lower() in seen_canonical:
+                continue
+            revs = page.get("revisions") or []
+            if not revs:
+                continue
+            content = revs[0].get("slots", {}).get("main", {}).get("*", "")
+            # Guard against non-player pages embedding Template:Hardware table.
+            if not re.search(r"\{\{\s*Infobox\s+player\b", content, re.I):
+                continue
+            hw = parse_hardware_template(content)
+            if not hw:
+                continue
+            seen_canonical.add(title.lower())
 
-        per = target["peripherals"]
-        if not target.get("country") and w_country:
-            target["country"] = w_country
-            target["region"] = map_country_to_region(w_country)
-        if not target.get("team") and w_team:
-            target["team"] = w_team
-        for key in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution"):
-            if hw.get(key):
-                per[key] = hw[key]
-        if hw.get("hardwareUpdated"):
-            target["hardwareUpdated"] = hw["hardwareUpdated"]
-            if hw["hardwareUpdated"] > (target.get("lastUpdated") or ""):
-                target["lastUpdated"] = hw["hardwareUpdated"]
-        target["hasFullHardware"] = bool(per["keyboard"] or per["monitor"] or per["headset"] or per["controller"])
-        enriched += 1
+            m_c = re.search(r"\|\s*country\s*=\s*([^\n|]+)", content, re.I)
+            w_country = normalize_country(strip_wiki_markup(m_c.group(1))) if m_c else ""
+            m_t = re.search(r"\|\s*team\s*=\s*([^\n|]+)", content, re.I)
+            w_team = strip_wiki_markup(m_t.group(1)) if m_t else ""
+
+            target = by_title.get(title.lower()) or by_name.get(title.lower())
+            if target is None:
+                target = {
+                    "id": re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or title.lower(),
+                    "name": title,
+                    "wikiTitle": title,
+                    "team": w_team,
+                    "country": w_country,
+                    "region": map_country_to_region(w_country),
+                    "edpi": "",
+                    "dpi": "",
+                    "sensitivity": "",
+                    "ads": "",
+                    "pollingRate": "",
+                    "rawInput": "",
+                    "peripherals": {
+                        "mouse": "",
+                        "mousepad": "",
+                        "keyboard": "",
+                        "monitor": "",
+                        "headset": "",
+                        "controller": "",
+                        "resolution": "",
+                    },
+                    "hasFullHardware": False,
+                    "lastUpdated": hw["hardwareUpdated"],
+                    "hardwareUpdated": "",
+                    "sourceUrl": f"https://liquipedia.net/apexlegends/{urllib.parse.quote(title.replace(' ', '_'))}",
+                }
+                players.append(target)
+                by_name[title.lower()] = target
+                by_title[title.lower()] = target
+
+            per = target["peripherals"]
+            if not target.get("country") and w_country:
+                target["country"] = w_country
+                target["region"] = map_country_to_region(w_country)
+            if not target.get("team") and w_team:
+                target["team"] = w_team
+            for key in ("mouse", "mousepad", "keyboard", "monitor", "headset", "controller", "resolution"):
+                if hw.get(key):
+                    per[key] = hw[key]
+            if hw.get("hardwareUpdated"):
+                target["hardwareUpdated"] = hw["hardwareUpdated"]
+                if hw["hardwareUpdated"] > (target.get("lastUpdated") or ""):
+                    target["lastUpdated"] = hw["hardwareUpdated"]
+            target["hasFullHardware"] = bool(per["keyboard"] or per["monitor"] or per["headset"] or per["controller"])
+            enriched += 1
 
     return enriched
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-hw-pages", type=int, default=0, help="Limit hardware table pages (0 = fetch all)")
+    ap.add_argument("--skip-others", action="store_true", help="Skip List_of_player_mouse_settings/Others")
+    ap.add_argument("--dry-run", action="store_true", help="Print summary without writing JSON")
+    args = ap.parse_args()
+
     print("Fetching Liquipedia mouse settings list...")
     res = api_get(
         {
@@ -404,13 +533,40 @@ def main() -> int:
         return 1
 
     players = parse_mouse_table(html_text)
-    print(f"Parsed {len(players)} mouse-settings entries.")
+    seen_ids = {p["name"].lower() for p in players}
+    print(f"Parsed {len(players)} notable mouse-settings entries.")
 
-    print("Enriching featured players with full Hardware table peripherals...")
-    enriched = enrich_hardware(players)
-    print(f"Enriched {enriched} players with full hardware data.")
+    if not args.skip_others:
+        print("Fetching Liquipedia mouse settings (Others)...")
+        try:
+            res_others = api_get(
+                {
+                    "action": "parse",
+                    "page": "List_of_player_mouse_settings/Others",
+                    "prop": "text",
+                    "format": "json",
+                }
+            )
+            others_html = res_others.get("parse", {}).get("text", {}).get("*", "")
+            others = parse_mouse_table(others_html)
+            added = 0
+            for p in others:
+                if p["name"].lower() not in seen_ids:
+                    seen_ids.add(p["name"].lower())
+                    players.append(p)
+                    added += 1
+            print(f"Added {added} additional mouse-settings entries from /Others.")
+        except Exception as exc:
+            print(f"[WARN] Failed to fetch /Others page: {exc}", file=sys.stderr)
 
-    # Sort by most recently updated first, keeping players with full hardware prioritized on ties
+    print("Discovering ALL player pages with Template:Hardware table...")
+    hw_titles = fetch_hardware_table_titles(max_pages=args.max_hw_pages)
+    print(f"Found {len(hw_titles)} candidate Hardware table pages.")
+
+    print("Enriching players with full Hardware table peripherals...")
+    enriched = enrich_hardware(players, hw_titles)
+    print(f"Enriched {enriched} player pages with hardware data.")
+
     players.sort(
         key=lambda p: (
             p.get("lastUpdated") or "0000-00-00",
@@ -421,17 +577,22 @@ def main() -> int:
     )
 
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    full_hw_total = sum(1 for p in players if p.get("hasFullHardware"))
     payload = {
         "source": "Liquipedia Apex Legends",
         "license": "CC-BY-SA 3.0",
         "sourceUrl": "https://liquipedia.net/apexlegends/List_of_player_mouse_settings",
         "fetchedAt": now.strftime("%Y-%m-%d %H:%M:%S +08:00"),
         "total": len(players),
-        "enrichedHardwareCount": enriched,
+        "enrichedHardwareCount": full_hw_total,
         "players": players,
     }
+    if args.dry_run:
+        print(f"[DRY-RUN] Total={len(players)}, hasFullHardware={full_hw_total}, enrichedPages={enriched}")
+        return 0
+
     OUTPUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUTPUT_PATH} ({len(players)} players).")
+    print(f"Wrote {OUTPUT_PATH} ({len(players)} players, {full_hw_total} with full hardware).")
     return 0
 
 

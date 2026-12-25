@@ -1,0 +1,58 @@
+name: Watch Bilibili Pro Gear Changes
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch-gear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check curated Bilibili players for gear updates
+        run: python3 scripts/watch_bilibili_gear.py --report-file /tmp/gear_watch_report.md
+      - name: Commit updated watch snapshot if changed
+        run: |
+          if [ -n "$(git status --porcelain presets/.gear_watch_state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add presets/.gear_watch_state.json
+            git commit -m "chore(watch): update bilibili gear watch snapshot"
+            git push
+          fi
+      - name: Open issue when gear changes are detected
+        if: hashFiles('/tmp/gear_watch_report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, urllib.request
+          body = open("/tmp/gear_watch_report.md", encoding="utf-8").read()
+          title = f"[Gear Watch] {datetime.date.today().isoformat()} B站选手外设疑似变更"
+          url = f"https://api.github.com/repos/{os.environ['REPO']}/issues"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"title": title, "body": body, "labels": ["gear-watch"]}).encode("utf-8"),
+              headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "XiaoShuiGuaiLab-GearWatch",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  print("Opened issue:", json.loads(resp.read().decode()).get("html_url"))
+          except Exception as exc:
+              print("Failed to open issue (check label/permissions):", exc)
+          PY

@@ -28,7 +28,9 @@ import {
   BookOpen,
   Quote,
   List,
+  MessageSquarePlus,
 } from 'lucide-react';
+import { DEFAULT_GITHUB_REPO } from '../config/endpoints';
 import { PlayerAvatar } from './PlayerAvatar';
 import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
@@ -1256,6 +1258,22 @@ export function PlayerDetailModal({
                           {isSelected && <Check className="h-3.5 w-3.5" />}
                           {!isDyn && !canCalc && !target.entry.hasFullHardware ? '暂无可参考设置' : isSelected ? '当前已是参考' : '设为当前参考'}
                         </button>
+                        <a
+                          href={`https://github.com/${DEFAULT_GITHUB_REPO}/issues/new?${new URLSearchParams({
+                            template: 'player-gear.yml',
+                            title: `[Gear] ${name}`,
+                            player_id: isDyn ? target.profile.id : target.entry.id,
+                            player_name: name,
+                            current_source: sourceUrl || '',
+                          }).toString()}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                        >
+                          <MessageSquarePlus className="h-3.5 w-3.5" />
+                          外设过时？纠错 / 投喂
+                        </a>
                         <button
                           type="button"
                           onClick={onClose}
