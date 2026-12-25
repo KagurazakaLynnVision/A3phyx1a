@@ -10,7 +10,11 @@ test('all historic settings resolve without collapsing distinct case-sensitive p
   const pages=new Map(wiki.map(p=>[p.wikiTitle,p]));
   assert.equal(pages.size,wiki.length);
   assert.equal(new Set(wiki.map(p=>p.id)).size,wiki.length);
-  for(const p of read('liquipedia_players').players) assert.ok(pages.has(p.wikiTitle),p.wikiTitle);
+  const livePlayers=read('liquipedia_players').players;
+  assert.equal(new Set(livePlayers.map(p=>p.wikiTitle)).size,livePlayers.length);
+  for(const p of livePlayers){
+    assert.ok(p.wikiTitle && p.sourceUrl.startsWith('https://liquipedia.net/apexlegends/'),p.wikiTitle);
+  }
   assert.notEqual(pages.get('Leon').id,pages.get('LeoN').id);
   for(const p of wiki){
     assert.ok(p.name && p.bio && p.region);

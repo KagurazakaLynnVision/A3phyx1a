@@ -47,13 +47,104 @@ const TOKEN_LABELS: Record<string, { xbox: string; ps: string }> = {
   'X+RB': { xbox: 'X + RB', ps: '□ + R1' },
   'P1': { xbox: '左背键 → A', ps: '左背键 → ×' },
   'P2': { xbox: '右背键 → B', ps: '右背键 → ○' },
+  'P3': { xbox: '左上背键 → X', ps: '左上背键 → □' },
+  'P4': { xbox: '右上背键 → Y', ps: '右上背键 → △' },
+  'MAP': { xbox: 'View (地图)', ps: 'Touchpad (触摸板)' },
+  'NONE': { xbox: '未绑定', ps: '未绑定' },
 };
+
+export interface ControllerSlotDef {
+  action: string;
+  column: 'left' | 'right';
+  defaultKey: string;
+}
+
+/**
+ * 16 canonical Apex Legends controller actions laid out to mirror the in-game
+ * two-column "控制器预设" screen.
+ */
+export const APEX_CONTROLLER_SLOTS: ControllerSlotDef[] = [
+  // Left column (8)
+  { action: '跳跃 / 攀爬', column: 'left', defaultKey: 'A' },
+  { action: '蹲 / 滑铲', column: 'left', defaultKey: 'B' },
+  { action: '互动 / 换弹', column: 'left', defaultKey: 'X' },
+  { action: '切枪 / 收枪', column: 'left', defaultKey: 'Y' },
+  { action: '开镜 (ADS)', column: 'left', defaultKey: 'LT' },
+  { action: '开火', column: 'left', defaultKey: 'RT' },
+  { action: '战术技能 (Q)', column: 'left', defaultKey: 'LB' },
+  { action: '标点 / 沟通', column: 'left', defaultKey: 'RB' },
+  // Right column (8)
+  { action: '奔跑 / 切换缩放', column: 'right', defaultKey: 'LS' },
+  { action: '近战 / 挥拳', column: 'right', defaultKey: 'RS' },
+  { action: '治疗轮盘', column: 'right', defaultKey: 'UP' },
+  { action: '额外角色动作', column: 'right', defaultKey: 'DOWN' },
+  { action: '切换开镜模式', column: 'right', defaultKey: 'LEFT' },
+  { action: '手雷', column: 'right', defaultKey: 'RIGHT' },
+  { action: '地图 (切换)', column: 'right', defaultKey: 'MAP' },
+  { action: '终极技能 (大招)', column: 'right', defaultKey: 'LB+RB' },
+];
+
+export const REMAP_TOKEN_CHOICES: string[] = [
+  'A', 'B', 'X', 'Y',
+  'LB', 'RB', 'LT', 'RT',
+  'LS', 'RS',
+  'UP', 'DOWN', 'LEFT', 'RIGHT',
+  'MAP',
+  'LB+RB', 'A+RB', 'A+X',
+  'P1', 'P2', 'P3', 'P4',
+  'NONE',
+];
+
+export function getDefaultBindingMap(): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const slot of APEX_CONTROLLER_SLOTS) {
+    map[slot.action] = slot.defaultKey;
+  }
+  return map;
+}
+
+export function buildPresetBindingMap(preset: ControllerLayoutPreset): Record<string, string> {
+  const map = getDefaultBindingMap();
+  for (const row of preset.bindings) {
+    map[row.action] = row.key;
+  }
+  return map;
+}
 
 export function formatPadToken(token: string, brand: PadBrand): string {
   return TOKEN_LABELS[token]?.[brand] ?? token;
 }
 
 export const CONTROLLER_LAYOUT_PRESETS: ControllerLayoutPreset[] = [
+  {
+    group: 'generic',
+    id: 'default',
+    name: '默认布局',
+    enName: 'Default',
+    tag: '游戏原始基准 · 对照用',
+    recommendedFor: '对照改动项或使用原厂标准键位的玩家',
+    summary: 'Apex Legends 游戏内初始默认按键配置。切换其它预设或手动改键后，与默认不同的项会自动高亮为橙色。',
+    gripTip: '若你打算从零测试新键位，可先点「默认布局」再点击右侧任意行开始变更。',
+    inGameExtras: ['互动/换弹：Tap to Use & Reload', '震动：关', '扳机死区：无'],
+    bindings: [
+      { action: '跳跃 / 攀爬', key: 'A' },
+      { action: '蹲 / 滑铲', key: 'B' },
+      { action: '互动 / 换弹', key: 'X' },
+      { action: '切枪 / 收枪', key: 'Y' },
+      { action: '开镜 (ADS)', key: 'LT' },
+      { action: '开火', key: 'RT' },
+      { action: '战术技能 (Q)', key: 'LB' },
+      { action: '标点 / 沟通', key: 'RB' },
+      { action: '奔跑 / 切换缩放', key: 'LS' },
+      { action: '近战 / 挥拳', key: 'RS' },
+      { action: '治疗轮盘', key: 'UP' },
+      { action: '额外角色动作', key: 'DOWN' },
+      { action: '切换开镜模式', key: 'LEFT' },
+      { action: '手雷', key: 'RIGHT' },
+      { action: '地图 (切换)', key: 'MAP' },
+      { action: '终极技能 (大招)', key: 'LB+RB' },
+    ],
+  },
   {
     group: 'generic',
     id: 'button_puncher',
