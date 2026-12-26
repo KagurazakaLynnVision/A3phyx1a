@@ -1,10 +1,18 @@
 # 小水怪实验室 · 设计规范（DESIGN.md）
 
-本项目 UI 采用 **四套世界级设计规范** 分工协作，并严守打游戏低占用（`html.game-mode`）约束：
-- **Apple HIG（主视觉）**：黑白石墨 × Liquid Glass、视觉层级、同心圆角、留白与通透材质。
+本项目 UI 采用 **七套官方设计规范** 分工协作，并严守打游戏低占用（`html.game-mode`）约束：
+- **Apple HIG（主视觉与点击热区）**：黑白石墨 × Liquid Glass、视觉层级、同心圆角、留白与舒适点击面积。
 - **Microsoft Fluent 2（间距与状态）**：严格 `4px` 间距体系、三档控件高度与完整交互状态矩阵。
 - **IBM Carbon（数据密度）**：ALGS 积分表、选手百科、时间轴与转会记录的高密度排版规范。
 - **Google Material Design 3（响应式与层级）**：窗口尺寸断点、色调表面层级与自适应导航。
+- **W3C WCAG 2.2 AA（文字可读性）**：正文对比度 ≥ `4.5:1`，大字号/UI 边框/图标 ≥ `3:1`（已实测浅色 `--text-muted` `#6e6e73` 在 `#f5f5f7` 上为 `4.66:1`、深色 `#8e8e93` 在 `#1c1c1e` 上为 `5.22:1`）。
+- **Atlassian Design（统一间距变量）**：用语义变量而非拍脑袋像素统一维护边距与留白。
+- **Ant Design（24 栅格心智模型）**：三栏卡片 `8:8:8`、主从分栏 `16:8`、对称双卡 `12:12`（映射到 Tailwind CSS Grid）。
+
+### 规则分级（避免规范冲突）
+- **强制标准（Mandatory）**：WCAG 2.2 AA 对比度（≥ `4.5:1`）、`--accent` / `--accent-fg` 配对、禁止 Unicode 国旗 emoji、`html.game-mode` 零模糊降级、`<main>` 不设 `z-10`。
+- **设计建议（Recommended）**：Fluent 2 `4px` 间距阶梯、同心圆角公式、Ant Design 24 栅格比例、可点击图标外扩热区。
+- **项目自定义（Custom）**：默认 `mono` 石墨黑白、悬浮通透玻璃侧边栏（含「玻璃 / 悬浮 / 收起」切换）、`HomePage` 纯 CSS 单色 3×2 悬停展开。
 
 > 全局可复用 Skill：`~/.gemini/config/skills/four-design-systems/SKILL.md`
 
