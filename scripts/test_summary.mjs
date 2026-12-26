@@ -49,6 +49,12 @@ test('champion heading recovers a misread first place and accepts a full hex-las
   }
 });
 
+test('summary recovers ID when Chinese Windows OCR reads capital I as CJK vertical bar', () => {
+  const r = parseSummary(['MATCH SUMMARY', 'SQUAD PLACED #3', '丨 D ： 01234567890123456789', '｜D: 01000000000000000002']);
+  assert.deepEqual(r.ids, ['01234567890123456789', '01000000000000000002']);
+  assert.equal(r.rank, '3');
+});
+
 test('position assigns cards correctly even if the OCR order is reversed', () => {
   const columns = [0.1,0.4,0.7].flatMap((x,i)=>[
     {text:(i+1)+'/0/3',x,y:0.41},

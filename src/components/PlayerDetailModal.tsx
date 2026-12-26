@@ -355,8 +355,12 @@ export function PlayerDetailModal({
                 tocItems.push({ id: 'wiki-history', num: String(tocItems.length + 1), label: '历史设置存档' });
               }
               tocItems.push({ id: 'wiki-gear', num: String(tocItems.length + 1), label: '外设与硬件' });
-              if (unified.manualInGame.length > 0) {
-                tocItems.push({ id: 'wiki-manual', num: String(tocItems.length + 1), label: '游戏内手调项清单' });
+              if (isDyn && (unified.inGameSettingsTabs || unified.manualInGame.length > 0)) {
+                tocItems.push({
+                  id: 'wiki-manual',
+                  num: String(tocItems.length + 1),
+                  label: unified.inGameSettingsTabs ? '游戏内设置（5 分页）与手调清单' : '游戏内手调项清单',
+                });
               }
               const honors = resolved.honors;
               const { championCount = 0, mvpCount = 0, bestChampionship, bestPlayoffs } = honors ?? {};

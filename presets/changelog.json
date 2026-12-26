@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.1.13",
+    "label": "0.1.13-beta",
+    "date": "2026-12-26",
+    "title": "重做结算图 OCR 抓拍内核、修复弹窗被侧栏遮挡与 11 栏导航完整展示",
+    "items": [
+      "彻底停用 `tracker.rs` 基于 API 滞后的主屏盲抓与 `rp_delta = 0` 假对局写入，追分开关改为直接联动 **结算页 OCR 哨兵**（告别误抓选人 / 大厅 / 重排 / 退出弹窗）",
+      "重做 `summary.ps1` OCR 内核：修复复用 `MemoryStream` 在第二次识别时被 `AsRandomAccessStream.Dispose()` 关闭导致崩溃的致命 Bug；升级 `Per-Monitor DPI v2`、`1280px HALFTONE` 无损 `BMP` 缓冲、`PrintWindow` 黑屏兜底、`HighQualityBicubic` 二次缩放与 `JPEG Q92` 落盘",
+      "新增中文 Windows OCR 读取英文 UI 的字形归一化（`丨→I`、`凵/LJ→U`、`匚→C`、`囗→O`、`RANKEO→RANKED`），`summary.ts` 同步恢复 `丨 D ：` / `IO;` 队友 ID；命中灭队 / 观战 / `SUMMARY` 标签页 / `REQUEUED` 后立刻进入 **`400ms` 高频抓拍窗口**（平时 `1.5s`），采用多信号评分 + `420ms` 稳帧择优",
+      "缺少英语 OCR 语言包时在结算识别区主动给出提示；Windows 自检同步覆盖 `MATCH SUMMARY` 正例与 `SQUAD ELIMINATED / LIVE` 反例（零误判）",
+      "修复 `<main>` `z-10` 导致所有 `fixed z-50` 弹窗（如选手百科详情页）被浮空侧边栏与底栏遮挡的严重 Bug；紧凑排版侧边栏让 11 项导航在 `1240×820` 下完整可见；目录明确标出 **「游戏内设置（5 分页）与手调清单」** 并防止远程缓存覆盖内置 5 分页数据"
+    ]
+  },
+  {
     "version": "0.1.12",
     "label": "0.1.12-beta",
     "date": "2026-12-26",

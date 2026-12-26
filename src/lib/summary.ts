@@ -4,8 +4,13 @@ const fullCode = new RegExp('^(?:' + matchCodePattern + ')$');
 
 export function parseSummary(lines: string[]) {
   // IDs are opaque strings. Even 64-bit IDs lose precision as JS numbers.
+  // Chinese Windows OCR often reads English capital 'I' as CJK '丨' (U+4E28).
   const ids = new Set<string>();
-  const normalized = lines.join('\n').replace(/(\bID[ \t]*[:：])[ \t]*\n(?=\d)/gi, '$1');
+  const normalized = lines
+    .join('\n')
+    .replace(/[丨｜∣]\s*(?=D\s*[:：])/gi, 'I')
+    .replace(/\bIO\s*[:：;](?=\s*\d{15,22})/gi, 'ID:')
+    .replace(/(\bID[ \t]*[:：])[ \t]*\n(?=\d)/gi, '$1');
   for (const line of normalized.split('\n')) {
     for (const match of line.matchAll(/\bID\s*[:：]\s*((?:\d[ \t]*){15,22})(?!\d)/gi)) {
       ids.add(match[1].replace(/\s/g, ''));

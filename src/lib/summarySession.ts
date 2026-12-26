@@ -35,6 +35,7 @@ export interface SummarySessionState {
   account: string;
   slot: number;
   status: string;
+  langs: string[];
   lastCaptureAt: number | null;
 }
 
@@ -50,6 +51,7 @@ let state: SummarySessionState = {
   account: '',
   slot: 1,
   status: '',
+  langs: [],
   lastCaptureAt: null,
 };
 
@@ -155,12 +157,17 @@ export async function startSummarySession(opts: {
         state = { ...state, status: e.error };
         emit();
       } else if (e.ready) {
-        const langHint = Array.isArray(e.langs) && e.langs.length > 0 ? ` · OCR 语言包：${e.langs.join('/')}` : '';
+        const langs = Array.isArray(e.langs) ? e.langs : [];
+        const langHint = langs.length > 0 ? ` · OCR 语言包：${langs.join('/')}` : '';
+        const enTip = langs.length > 0 && !langs.some((l) => l.toLowerCase().startsWith('en'))
+          ? ' · 提示：英文版 Apex 建议安装 Windows 英语 OCR 语言包'
+          : '';
         state = {
           ...state,
+          langs,
           status: e.hotkey
-            ? `低内存哨兵运行中（切页不中断 · 960px 缩略缓冲 · 淘汰后高频抓结算图 · F9 可抓拍${langHint}）`
-            : `低内存哨兵运行中（切页不中断 · 淘汰后自动抓结算图${langHint}）· F9 已被占用`,
+            ? `HALFTONE OCR 哨兵运行中（1280px 无损 · 淘汰后 400ms 高频稳帧抓结算 · F9 可抓拍${langHint}${enTip}）`
+            : `HALFTONE OCR 哨兵运行中（淘汰后 400ms 高频稳帧抓结算${langHint}${enTip}）· F9 已被占用`,
         };
         emit();
       } else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
@@ -225,6 +232,13 @@ export async function startSummarySession(opts: {
           confirmed: false,
         };
         const savedOk = appendSummaryRecord(state.account, rec);
+        if (rec.summary && e.path) {
+          window.dispatchEvent(
+            new CustomEvent('apex-summary-captured', {
+              detail: { account: state.account, path: e.path, time: now },
+            }),
+          );
+        }
         const mine = cards[state.slot];
         const note = [
           rec.rank ? `第 ${rec.rank} 名` : '',

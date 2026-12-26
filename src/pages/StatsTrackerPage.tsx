@@ -1,4 +1,5 @@
 import { SummaryMonitor } from "../components/SummaryMonitor";
+import { getSummarySessionState, startSummarySession } from "../lib/summarySession";
 import { copyTextSafe } from '../lib/clipboard';
 import {
   DndContext,
@@ -427,7 +428,18 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
         autoCapture,
       );
       setTrackerStatus(st);
-      onToast(`已开启后台自动追分（${targetUid} · 每 ${Math.max(20, settings.autoTrackIntervalSec || 45)}s 轮询）`, 'success');
+      if (autoCapture && isTauri() && navigator.userAgent.includes('Windows') && !getSummarySessionState().active) {
+        const acct = `${targetPlatform}:${targetUid}`;
+        const savedSlot = localStorage.getItem('apex-summary:v1:' + acct + ':slot');
+        const slot = savedSlot === '0' ? 0 : savedSlot === '2' ? 2 : 1;
+        void startSummarySession({ account: acct, slot, automatic: true });
+      }
+      onToast(
+        autoCapture
+          ? `已开启自动追分与结算页 OCR 哨兵（${targetUid} · 每 ${Math.max(20, settings.autoTrackIntervalSec || 45)}s 轮询 RP）`
+          : `已开启后台自动追分（${targetUid} · 每 ${Math.max(20, settings.autoTrackIntervalSec || 45)}s 轮询）`,
+        'success',
+      );
     } catch (e) {
       onToast(`切换自动追分失败：${String(e)}`, 'warning');
     } finally {
@@ -582,10 +594,10 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                   localStorage.setItem('apex-auto-capture', String(e.target.checked));
                   setAutoCapture(e.target.checked);
                 }} />
-              追分时另存主屏幕截图
+              追分时联动开启结算页 OCR 抓图
             </label>
-            <p className="text-[11px] text-[var(--text-muted)]">Windows · 保存整个主屏幕到本机 · 停止追分后可修改</p>
-            <p className="text-[11px] text-[var(--text-muted)]">推荐将游戏设为「无边框窗口」以避免全屏黑屏</p>
+            <p className="text-[11px] text-[var(--text-muted)]">仅在 OCR 确认真结算页时抓拍（停用旧版盲抓主屏）· 停止追分后可修改</p>
+            <p className="text-[11px] text-[var(--text-muted)]">推荐设为「无边框窗口」以避免全屏黑屏</p>
           </div>
           <div className="flex items-center gap-2">
             <button

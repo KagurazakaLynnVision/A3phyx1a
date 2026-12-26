@@ -427,12 +427,12 @@ export function App() {
       }`}
     >
       <TitleBar onMaximizedChange={setWindowMaximized} />
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative isolate flex min-h-0 flex-1 overflow-hidden">
       {/* Subtle stationary light blobs behind the floating glass sidebar so refraction reads clearly even at scroll top */}
       {!isGameMode && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-[340px] overflow-hidden lg:block"
+          className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[340px] overflow-hidden lg:block"
         >
           <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/22" />
           <div className="absolute left-12 top-[38%] h-64 w-64 rounded-full bg-cyan-300/18 blur-3xl dark:bg-indigo-500/18" />
@@ -466,7 +466,7 @@ export function App() {
       />
 
       <main
-        className={`app-scroll relative z-10 min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28 ${
+        className={`app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28 ${
           sidebarFocusMode ? 'lg:pl-[94px]' : 'lg:pl-[282px]'
         }`}
       >

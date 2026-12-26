@@ -305,7 +305,11 @@ export function loadEffectiveBuiltinPresets(): PlayerPresetProfile[] {
           // Only let remote cache override bundled JSON when remote verifiedDate is a valid
           // ISO date strictly newer than bundled, preserving bundled optional fields.
           if (ISO_DATE_RE.test(remoteDate) && ISO_DATE_RE.test(bundledDate) && remoteDate > bundledDate) {
-            merged.set(p.id, { ...bundled, ...p });
+            merged.set(p.id, {
+              ...bundled,
+              ...p,
+              inGameSettingsTabs: p.inGameSettingsTabs ?? bundled.inGameSettingsTabs,
+            });
           }
         }
       }

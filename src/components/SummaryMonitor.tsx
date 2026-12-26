@@ -234,7 +234,12 @@ export function SummaryMonitor({account, player = null, history, attach}: {
       {active && <strong className="text-[var(--accent-text)]">{automatic ? '自动检测已开启' : '手动抓拍模式'}</strong>}
       <span role="status" aria-live="polite" aria-atomic="true">{status}</span>
     </div>
-    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · <strong>开启后切去其他页面也会持续在后台运行</strong>（点「停止识别」或退出软件才停止）。平时每 3.5 秒用复用的 960px 缩略缓冲做低内存哨兵检查，检测到淘汰后切到 2 秒高频窗口抓全分辨率结算图，并同步识别大厅开箱出货与右上角货币。F9 可手动抓拍；本机保留最近 100 张截图与每账号 500 条记录。</p>
+    <p className="leading-relaxed text-[var(--text-muted)]">Windows 桌面版 · {account || '请先选择账号'} · <strong>开启后切去其他页面也会持续在后台运行</strong>（点「停止识别」或退出软件才停止）。平时每 1.5 秒用复用的 1280px HALFTONE 无损缓冲检查，命中灭队 / 观战 / 结算标签页后立刻切到 <strong>400ms 高频窗口</strong>并做稳帧择优抓拍（过滤刚灭队红条与选人/重排弹窗），同步识别开箱出货与右上角货币。F9 可手动抓拍；本机保留最近 100 张截图与每账号 500 条记录。</p>
+    {active && session.langs.length > 0 && !session.langs.some((l) => l.toLowerCase().startsWith('en')) && (
+      <div role="note" className="rounded-xl border px-3 py-2 text-xs leading-relaxed" style={{ borderColor: 'var(--warning)', backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}>
+        当前 Windows 仅检测到 OCR 语言包 <span className="font-mono">{session.langs.join(' / ')}</span>，缺少英语识别包。如果你玩的是<strong>英文版 Apex</strong>，建议前往 Windows「设置 → 时间和语言 → 语言 → 添加英语（美国）」后重启识别，结算页命中率会明显更高。
+      </div>
+    )}
     <AudioElimTriggerCard
       onTrigger={(score, source) => setStatus(`命中全队阵亡音效声纹（${source} · 相似度 ${score}%）！已发出定向结算检查信号`)}
     />

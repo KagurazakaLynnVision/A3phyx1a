@@ -80,6 +80,7 @@ impl TrackerState {
         interval_sec: u64,
         auto_capture: bool,
     ) {
+        let _ = auto_capture;
         let platform = platform.trim().to_owned();
         let uid = uid.trim().to_owned();
         let cancel = Arc::new(AtomicBool::new(false));
@@ -137,8 +138,7 @@ impl TrackerState {
                                 .map(|row| row.rp_after);
                         }
                         if let Some(old_rp) = prev_rp {
-                            let ended = prev_state == "inMatch" && cur_state != "inMatch";
-                            if cur_rp != old_rp || (auto_capture && ended) {
+                            if cur_rp != old_rp {
                                 if prev_state != "inMatch" && cur_state == "inMatch" {
                                     // Defer this delta without advancing the persisted baseline.
                                     prev_state = cur_state;
@@ -157,25 +157,7 @@ impl TrackerState {
                                     damage_delta: None,
                                 };
                                 let conn = db::open_db(&app_dir)?;
-                                let id = db::insert_match(&conn, &platform, &uid, &rec)?;
-                                if auto_capture {
-                                    let (dir, platform, uid, stop) =
-                                        (app_dir.clone(), platform.clone(), uid.clone(), cancel.clone());
-                                    tauri::async_runtime::spawn(async move {
-                                        tokio::time::sleep(Duration::from_millis(1500)).await;
-                                        if stop.load(Ordering::SeqCst) { return; }
-                                        let _ = tauri::async_runtime::spawn_blocking(move || {
-                                            if stop.load(Ordering::SeqCst) { return; }
-                                            if let Ok(name) = crate::screenshot::capture(&dir) {
-                                                if let Ok(conn) = db::open_db(&dir) {
-                                                    let _ = db::attach_match_screenshot(
-                                                        &conn, &platform, &uid, id, &name,
-                                                    );
-                                                }
-                                            }
-                                        }).await;
-                                    });
-                                }
+                                db::insert_match(&conn, &platform, &uid, &rec)?;
                             }
                         }
                         prev_rp = Some(cur_rp);

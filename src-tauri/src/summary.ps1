@@ -14,17 +14,20 @@ public static class SummaryWindow {
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out Rect r);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref Rect point);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
   [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h,int id,uint flags,uint key);
   [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr h,int id);
   [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr h);
   [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr h, IntPtr hdc);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
   [DllImport("gdi32.dll")] public static extern int SetStretchBltMode(IntPtr hdc, int mode);
+  [DllImport("gdi32.dll")] public static extern bool SetBrushOrgEx(IntPtr hdc, int x, int y, IntPtr prev);
   [DllImport("gdi32.dll")] public static extern bool StretchBlt(IntPtr dest, int dx, int dy, int dw, int dh, IntPtr src, int sx, int sy, int sw, int sh, int rop);
   [DllImport("user32.dll")] static extern bool PeekMessage(out Message m,IntPtr h,uint a,uint b,uint remove);
   public static bool Pressed() { Message m; return PeekMessage(out m, IntPtr.Zero, 786, 786, 1); }
 }
 '@
-  [void][SummaryWindow]::SetProcessDPIAware()
+  try { [void][SummaryWindow]::SetProcessDpiAwarenessContext([IntPtr](-4)) } catch { [void][SummaryWindow]::SetProcessDPIAware() }
   $null = [Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]
   $null = [Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
   $null = [Windows.Graphics.Imaging.SoftwareBitmap,Windows.Graphics.Imaging,ContentType=WindowsRuntime]
@@ -34,9 +37,9 @@ public static class SummaryWindow {
   $ocrEngines = @($engine)
   $installedLangs = @($engine.RecognizerLanguage.LanguageTag)
   $primaryTag = $engine.RecognizerLanguage.LanguageTag.ToLowerInvariant()
-  $preferredPrefixes = @('ja','ko','ru','en','zh-hans','zh-hant','fr','de','es','pt','it')
+  $preferredPrefixes = @('en','zh-hans','zh-hant','ja','ko','ru','fr','de','es','pt','it')
   foreach ($lang in [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages) {
-    if ($ocrEngines.Count -ge 3) { break }
+    if ($ocrEngines.Count -ge 4) { break }
     $tag = $lang.LanguageTag.ToLowerInvariant()
     if ($tag -eq $primaryTag) { continue }
     $wanted = $false
@@ -52,6 +55,9 @@ public static class SummaryWindow {
       }
     } catch {}
   }
+  $jpegCodec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
+  $jpegParams = [Drawing.Imaging.EncoderParameters]::new(1)
+  $jpegParams.Param[0] = [Drawing.Imaging.EncoderParameter]::new([Drawing.Imaging.Encoder]::Quality, [long]92)
   $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and
     $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
@@ -60,21 +66,64 @@ public static class SummaryWindow {
     $task = $asTask.MakeGenericMethod($type).Invoke($null,@($op))
     $task.GetAwaiter().GetResult()
   }
-  $summaryPattern = 'MATCHSUMMARY|CHAMPIONS|SQUADPLACED|对局总结|比赛总结|比赛摘要|对局摘要|小队排名|小隊排名|對局總結|比賽總結|冠军|冠軍|マッチサマリー|試合サマリー|チャンピオン|部隊順位|매치요약|챔피언|스쿼드순위|ИТОГИМАТЧА|ЧЕМПИОНЫ|МЕСТООТРЯДА|ЗАНЯТОЕМЕСТО|RÉSUMÉ|RESUMEDUMATCH|MATCHZUSAMMENFASSUNG|RESUMENDELAPARTIDA|RESUMODAPARTIDA|RIEPILOGOPARTITA|CAMPEONES|CAMPEÕES|CAMPIONI'
-  $summaryStatPattern = 'DAMAGE|SURVIVAL|ASSISTS|伤害|生存|助攻|傷害|与ダメージ|ダメージ|生存時間|アシスト|가한피해량|피해량|생존시간|생존|어시스트|УРОН|ВЫЖИВАНИЕ|ПОМОЩИ|DÉGÂTS|DEGATS|SCHADEN|DAÑO|DANO|DANNI'
+
+  # Multi-signal patterns calibrated against real Apex S20+ English & Chinese screens (including 4:3 stretched).
+  $summaryHeadingPattern = 'MATCHSUMMARY|MATCHSUMM4RY|SUMMARV|MATOHSUMMARY|MAICHSUMMARY|对局总结|比赛总结|比赛摘要|对局摘要|小队排名|小隊排名|對局總結|比賽總結|SQUADPLACED|マッチサマリー|試合サマリー|部隊順位|매치요약|스쿼드순위|ИТОГИМАТЧА|МЕСТООТРЯДА|ЗАНЯТОЕМЕСТО|RÉSUMÉ|RESUMEDUMATCH|MATCHZUSAMMENFASSUNG|RESUMENDELAPARTIDA|RESUMODAPARTIDA|RIEPILOGOPARTITA'
+  $summaryTabPattern = 'RANKED.*SUMMARY|LIVE.*SUMMARY|TRIOS.*SUMMARY|DUOS.*SUMMARY|PUBS.*SUMMARY|SPECTATE.*SUMMARY'
+  $championPattern = 'CHAMPIONS|CHAMPION|冠军|冠軍|チャンピオン|챔피언|ЧЕМПИОНЫ|CAMPEONES|CAMPEÕES|CAMPIONI'
+  $hardNonSummaryPattern = 'WAITINGFORPLAYERS|HALLOFCHAMPIONS|EXITTODESKTOP|NOWSELECTING|WAITINGFORTURN|SELECTLEGEND'
+  $liveRejectPattern = 'SQUADELIMINAT|小队已被淘汰|队伍已被淘汰|你已被淘汰|部隊全滅|분대전멸|ОТРЯДУНИЧТОЖЕН|NEXTTEAMMATE|SPECTAT|观战中|観戦中|관전중|НАБЛЮДЕНИЕ|REQUEUED'
+  $statPatterns = @(
+    'DAMAGE|DAMA6E|DAMAGF|DAM4GE|伤害|傷害|与ダメージ|ダメージ|피해량|УРОН|DÉGÂTS|DEGATS|SCHADEN|DAÑO|DANO|DANNI',
+    'SURVIVAL|SURV1VAL|SURVIVALTIME|生存|生存時間|생존|ВЫЖИВАНИЕ|SURVIE|ÜBERLEBENSZEIT|SUPERVIVENCIA|SOBREVIVÊNCIA|SOPRAVVIVENZA',
+    'KILLS|击杀|擊殺|キル|킬|УБИЙСТВА|ÉLIMINATIONS|ELIMINACIONES|ABATES|UCCISIONI',
+    'ASSISTS|A5SISTS|助攻|アシスト|어시스트|ПОМОЩИ|ASSISTANCES|ASISTENCIAS|ASSISTÊNCIAS',
+    'KNOCKDOWNS|KNOCKD0WNS|KNOCKS|击倒|擊倒|ノックダウン|기절|НОКДАУНЫ',
+    'REVIVES|RESPAWNS|复活|重生|復活',
+    '\d{1,2}/\d{1,2}/\d{1,2}'
+  )
   $packPattern = '打开下一个组合包|开启下一个组合包|打開下一個組合包|再开一个|OPENNEXTPACK|OPENNEXT|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS|获得新物品|獲得新物品|NEWITEM|次のパックを開く|すべて装備|スーパーレジェンドシャード|新アイテム|다음팩열기|모두장착|가보파편|새아이템|ОТКРЫТЬСЛЕДУЮЩИЙНАБОР|ЭКИПИРОВАТЬВСЁ|ЭКИПИРОВАТЬВСЕ|ОСКОЛКИРЕЛИКВИИ|НОВЫЙПРЕДМЕТ|OUVRIRUNAUTREPACK|TOUTÉQUIPER|TOUTEQUIPER|NÄCHSTESPAKETÖFFNEN|ALLESAUSRÜSTEN|ABRIRSIGUIENTEPACK|EQUIPARTODO|ABRIRPRÓXIMOPACOTE|EQUIPARTUDO|APRIPROSSIMOPACCHETTO|EQUIPAGGIATUTTO'
-  $deadPattern = '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|擊殺回放|击杀回放|观战中|觀戰中|SQUADELIMINATED|ELIMINATED|KILLRECAP|SPECTATING|部隊排除|部隊全滅|観戦中|観戦|キルレポート|排除されました|분대전멸|분대가전멸|관전중|처치요약|제거되었습니다|ОТРЯДУНИЧТОЖЕН|УНИЧТОЖЕН|НАБЛЮДЕНИЕ|СВОДКАУБИЙСТВ|ВАСУБИЛИ|ESCOUADEÉLIMINÉE|ESCOUADEELIMINEE|ÉLIMINÉ|ELIMINÉ|SQUADELIMINIERT|ELIMINIERT|ESCUADRÓNELIMINADO|ESCUADRONELIMINADO|ELIMINADO|ESQUADRÃOELIMINADO|ESQUADRAOELIMINADO|SQUADRAELIMINATA|ELIMINATI'
+  $deadPattern = '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|擊殺回放|击杀回放|观战中|觀戰中|SQUADELIMINAT|ELIMINAT|KILLRECAP|SPECTAT|PLACED#?\d{1,2}|部隊排除|部隊全滅|観戦中|観戦|キルレポート|排除されました|분대전멸|분대가전멸|관전중|처치요약|제거되었습니다|ОТРЯДУНИЧТОЖЕН|УНИЧТОЖЕН|НАБЛЮДЕНИЕ|СВОДКАУБИЙСТВ|ВАСУБИЛИ|ESCOUADEÉLIMINÉE|ESCOUADEELIMINEE|ÉLIMINÉ|ELIMINÉ|SQUADELIMINIERT|ELIMINIERT|ESCUADRÓNELIMINADO|ESCUADRONELIMINADO|ELIMINADO|ESQUADRÃOELIMINADO|ESQUADRAOELIMINADO|SQUADRAELIMINATA|ELIMINATI'
   $lobbyPattern = '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS|準備完了|プレイ|ロビー|ストア|レジェンド|ロードアウト|パック|준비|플레이|로비|상점|레전드|로드아웃|팩|ГОТОВ|ИГРАТЬ|ЛОББИ|МАГАЗИН|ЛЕГЕНДЫ|СНАРЯЖЕНИЕ|НАБОРЫ|PRÊT|JOUER|BEREIT|SPIELEN|LISTO|JUGAR'
+  $matchCodeRegex = '[a-fA-F0-9]{8}:\d+:\d+:\d+|\d+:\d+:\d+:[a-fA-F0-9]{8}'
+
   function Parse-OcrHit($result, $bmpW, $bmpH, $includeBoxes) {
-    $text = $result.Text -replace '\s',''
-    $summary = ($text -match $summaryPattern) -and ($text -match $summaryStatPattern)
+    $rawLines = @(foreach ($line in $result.Lines) { [string]$line.Text })
+    $rawText = ($rawLines -join "`n")
+    # Chinese Windows OCR misreads English capital glyphs as CJK lookalikes (seen in real 4:3 English captures).
+    $normText = $rawText -replace '[丨｜∣]', 'I'
+    $text = ($normText -replace '\s','').ToUpperInvariant() -replace '凵', 'U' -replace '匚', 'C' -replace '囗', 'O' -replace 'LJ', 'U' -replace 'RANKEO', 'RANKED' -replace 'ECTATE', 'SPECTATE'
+    $hasHardNon = ($text -match $hardNonSummaryPattern)
+    $hasLiveReject = ($text -match $liveRejectPattern)
+    $hasSummaryHeading = ($text -match $summaryHeadingPattern)
+    $hasSummaryTab = ($text -match $summaryTabPattern)
+    $hasChampion = ($text -match $championPattern)
+    $statHits = 0
+    foreach ($sp in $statPatterns) {
+      if ($text -match $sp) { $statHits++ }
+    }
+    $tripleCount = ([regex]::Matches($normText, '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')).Count
+    $hasRank = ($text -match 'SQUADPLACED#?\d{1,2}|PLACED#?\d{1,2}|小[队隊]排名#?\d{1,2}|#\d{1,2}') -or ($hasChampion -and $statHits -ge 2)
+    $hasId = ($normText -match '\bID\s*[:：]\s*(?:\d[ \t]*){15,22}')
+    $codeMatch = [regex]::Match(($normText -replace '[ \t]*[:：][ \t]*', ':'), $matchCodeRegex)
+    $matchCode = if ($codeMatch.Success) { $codeMatch.Value.ToLowerInvariant() } else { '' }
+
+    # High-precision summary rule: reject LIVE/ELIMINATED/SELECT/REQUEUE false positives,
+    # while catching real Match Summary even if the heading is partially occluded or OCR-mangled.
+    $summary = (!$hasHardNon) -and (
+      ($statHits -ge 3) -or
+      ($statHits -ge 2 -and ($hasSummaryHeading -or $hasChampion -or $hasSummaryTab) -and !$hasLiveReject) -or
+      ($tripleCount -ge 3 -and $statHits -ge 2)
+    )
     $pack = (!$summary) -and ($text -match $packPattern)
     $deadMatch = if (!$pack) { [regex]::Match($text, $deadPattern) } else { $null }
     $dead = [bool]($deadMatch -and $deadMatch.Success)
     $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
+    $armBurst = (!$summary -and !$pack -and !$hasHardNon) -and ($dead -or $hasSummaryTab -or ($text -match 'REQUEUE'))
+    $score = ($tripleCount * 4) + ($statHits * 2) + $(if ($hasSummaryHeading) { 3 } else { 0 }) + $(if ($hasRank) { 2 } else { 0 }) + $(if ($hasId) { 2 } else { 0 }) + $(if ($matchCode) { 3 } else { 0 })
+
     $boxes = @()
     if ($summary -or $includeBoxes) {
-      # WinRT collections can surface as a single pipeline object in Windows PowerShell.
       $boxes = @(foreach ($line in $result.Lines) {
         foreach ($word in $line.Words) {
           $rect = $word.BoundingRect
@@ -83,37 +132,90 @@ public static class SummaryWindow {
         }
       })
     }
-    return @{summary=$summary;pack=$pack;dead=$dead;deadKeyword=$deadKeyword;boxes=$boxes;lines=@(foreach ($line in $result.Lines) { [string]$line.Text })}
+    return @{
+      summary=$summary; pack=$pack; dead=$dead; deadKeyword=$deadKeyword; armBurst=$armBurst;
+      statHits=$statHits; tripleCount=$tripleCount; score=$score; matchCode=$matchCode;
+      boxes=$boxes; lines=$rawLines
+    }
   }
-  function Read-Summary($bmp,$stream,$useAllLangs=$false) {
-    $soft = $random = $null
+
+  function Read-Summary($bmp,$unusedStream,$useAllLangs=$false,$format=[Drawing.Imaging.ImageFormat]::Bmp) {
+    $ms = $soft = $random = $null
     try {
-      $stream.SetLength(0)
-      $stream.Position = 0
-      $bmp.Save($stream,[Drawing.Imaging.ImageFormat]::Jpeg)
-      $stream.Position = 0
-      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($stream)
+      # Allocate a fresh MemoryStream per call because disposing AsRandomAccessStream closes the backing stream.
+      $ms = [IO.MemoryStream]::new()
+      $bmp.Save($ms,$format)
+      $ms.Position = 0
+      $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($ms)
       $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
       $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-      $first = $null
+      $best = $null
       $idx = 0
       foreach ($eng in $ocrEngines) {
         if ($idx -gt 0 -and !$useAllLangs) { break }
         $result = Wait-WinRT ($eng.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
         $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual)
-        if ($null -eq $first) { $first = $parsed }
-        if ($parsed.summary -or $parsed.pack -or $parsed.dead) {
-          if (!$parsed.boxes.Count -and $manual) { $parsed.boxes = $first.boxes }
+        if ($null -eq $best -or $parsed.score -gt $best.score) { $best = $parsed }
+        if ($parsed.summary -and $parsed.score -ge 14) {
+          if (!$parsed.boxes.Count -and $manual) { $parsed.boxes = $best.boxes }
           return $parsed
+        }
+        if (!$parsed.summary -and $parsed.pack) {
+          $best = $parsed
+          break
         }
         $idx++
       }
-      return $first
+      return $best
     } finally {
       if ($soft) { $soft.Dispose() }
       if ($random) { $random.Dispose() }
+      if ($ms) { $ms.Dispose() }
     }
   }
+
+  function Encode-JpegBase64($bmp) {
+    $ms = [IO.MemoryStream]::new()
+    try {
+      if ($jpegCodec) { $bmp.Save($ms, $jpegCodec, $jpegParams) }
+      else { $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Jpeg) }
+      return [Convert]::ToBase64String($ms.ToArray())
+    } finally {
+      $ms.Dispose()
+    }
+  }
+
+  function Test-IsLitFrame($bmp) {
+    $lit = 0
+    $w = $bmp.Width; $h = $bmp.Height
+    for ($i = 0; $i -lt 16; $i++) {
+      for ($j = 0; $j -lt 9; $j++) {
+        $p = $bmp.GetPixel([int](($i + 0.5) * $w / 16), [int](($j + 0.5) * $h / 9))
+        if ($p.R -gt 18 -or $p.G -gt 18 -or $p.B -gt 18) { $lit++ }
+        if ($lit -ge 6) { return $true }
+      }
+    }
+    return $false
+  }
+
+  function Capture-FullFrame($hwnd, $left, $top, $width, $height) {
+    $bmp = [Drawing.Bitmap]::new($width, $height)
+    $g = [Drawing.Graphics]::FromImage($bmp)
+    try {
+      $g.CopyFromScreen($left, $top, 0, 0, $bmp.Size)
+      if (!(Test-IsLitFrame $bmp)) {
+        $hdc = $g.GetHdc()
+        try { [void][SummaryWindow]::PrintWindow($hwnd, $hdc, 2) } finally { $g.ReleaseHdc($hdc) }
+      }
+      return $bmp
+    } catch {
+      $bmp.Dispose()
+      throw
+    } finally {
+      $g.Dispose()
+    }
+  }
+
   function Read-CurrencyStrip($left,$top,$width,$height) {
     $crop = $soft = $random = $cs = $g = $null
     try {
@@ -142,7 +244,6 @@ public static class SummaryWindow {
           }
         }
       }
-      # Merge comma-split numbers like "2," + "465" -> "2465" using horizontal gap
       $merged = @()
       foreach ($tk in ($tokens | Sort-Object x)) {
         if ($merged.Count -gt 0) {
@@ -162,7 +263,6 @@ public static class SummaryWindow {
         if ($clean -match '^\d{1,8}$') { $vals += [int64]$clean }
       }
       if ($vals.Count -lt 3 -or $vals.Count -gt 5) { return $null }
-      # Ignore unrealistic OCR artifacts for crafting metals / coins if all zeros
       if ($vals[0] -eq 0 -and $vals[1] -eq 0 -and $vals[2] -eq 0) { return $null }
       $exotics = if ($vals.Count -ge 4) { $vals[3] } else { $null }
       return @{ metals = $vals[0]; tokens = $vals[1]; coins = $vals[2]; exotics = $exotics }
@@ -176,6 +276,7 @@ public static class SummaryWindow {
       if ($crop) { $crop.Dispose() }
     }
   }
+
   if ($env:APEX_SUMMARY_TEST -eq '1') {
     if (![SummaryWindow]::RegisterHotKey([IntPtr]::Zero,1,16384,120)) { throw 'F9 unavailable' }
     if (![SummaryWindow]::UnregisterHotKey([IntPtr]::Zero,1)) { throw 'F9 release failed' }
@@ -184,8 +285,9 @@ public static class SummaryWindow {
     $font = [Drawing.Font]::new('Arial',34)
     $stream = [IO.MemoryStream]::new()
     try {
+      # Positive synthetic Match Summary test
       $graphics.Clear([Drawing.Color]::White)
-      $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,35)
+      $graphics.DrawString("MATCH SUMMARY`nSQUAD PLACED #2`nDAMAGE DEALT 1200`nSURVIVAL TIME 14:22`n2/1/3`nID: 01234567890123456789",$font,[Drawing.Brushes]::Black,35,20)
       $ocr = Read-Summary $bmp $stream $true
       if (!$ocr.summary -or $ocr.boxes.Count -lt 2) { throw 'Synthetic summary not detected' }
       foreach ($box in $ocr.boxes) {
@@ -193,6 +295,12 @@ public static class SummaryWindow {
           throw 'Invalid normalized OCR coordinates'
         }
       }
+      # Negative synthetic SQUAD ELIMINATED / LIVE tab test (must arm burst, NOT trigger summary!)
+      $graphics.Clear([Drawing.Color]::White)
+      $graphics.DrawString("RANKED  LIVE  SUMMARY`nSQUAD ELIMINATED`nPLACED #19`nNEXT TEAMMATE",$font,[Drawing.Brushes]::Black,35,35)
+      $neg = Read-Summary $bmp $stream $true
+      if ($neg.summary) { throw 'False positive on SQUAD ELIMINATED LIVE screen' }
+      if (!$neg.armBurst) { throw 'SQUAD ELIMINATED did not arm burst window' }
       Write-Output 'SUMMARY_TEST_OK'
       return
     } finally {
@@ -202,6 +310,7 @@ public static class SummaryWindow {
       $stream.Dispose()
     }
   }
+
   $parent = Get-Process -Id ([int]$env:APEX_PARENT)
   $deathOnly = ($env:APEX_DEATH_ONLY -eq '1')
   $hotkey = $false
@@ -212,6 +321,7 @@ public static class SummaryWindow {
   Send-Result @{ready=$true;hotkey=$hotkey;deathOnly=$deathOnly;langs=$installedLangs}
   $next = [datetime]::MinValue
   $last = [datetime]::MinValue
+  $lastMatchCode = ''
   $lastPack = [datetime]::MinValue
   $lastPackSig = ''
   $lastDead = [datetime]::MinValue
@@ -227,22 +337,21 @@ public static class SummaryWindow {
   $guardBmp = $guardGraphics = $guardStream = $null
   $guardW = 0
   $guardH = 0
-  $guardPollIndex = 0
+  $manual = $false
   try {
   while (!$parent.HasExited) {
-    Start-Sleep -Milliseconds 100
+    Start-Sleep -Milliseconds 80
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
     $now = [datetime]::UtcNow
-    # External trigger (e.g. elimination audio fingerprint) wakes Stage 1 immediately for an 18s burst window.
     if (Test-Path $burstFlag) {
       Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue
-      $burstUntil = $now.AddSeconds(18)
+      $burstUntil = $now.AddSeconds(30)
       $next = [datetime]::MinValue
     }
     if (!$manual -and ($env:APEX_AUTO -ne '1' -or $now -lt $next)) { continue }
-    # Idle guard polls every 3.5s; post-elimination burst window polls every 2.0s to catch Match Summary.
     $inBurst = ($now -lt $burstUntil)
-    $next = if ($inBurst) { $now.AddSeconds(2) } else { $now.AddMilliseconds(3500) }
+    # Idle: 1500ms; Burst (after death/LIVE/SUMMARY tab/Requeue): 400ms to catch brief Match Summary glances.
+    $next = if ($inBurst) { $now.AddMilliseconds(400) } else { $now.AddMilliseconds(1500) }
     $window = [SummaryWindow]::GetForegroundWindow()
     [uint32]$owner = 0
     [void][SummaryWindow]::GetWindowThreadProcessId($window,[ref]$owner)
@@ -259,11 +368,12 @@ public static class SummaryWindow {
     if (![SummaryWindow]::GetClientRect($window,[ref]$r) -or ![SummaryWindow]::ClientToScreen($window,[ref]$r)) { continue }
     if ($r.right -lt 640 -or $r.bottom -lt 360) { continue }
 
-    # Stage 1 (low-memory guard): StretchBlt straight into a single reused 960px-wide bitmap (~2 MB vs ~15 MB).
+    # Stage 1: reused 1280px HALFTONE lossless BMP buffer for crisp English/Chinese small text.
     $needFull = $manual
+    $gPack = $false
     $guardOcr = $null
     if (!$manual) {
-      $tw = [Math]::Min(960, $r.right)
+      $tw = [Math]::Min(1280, $r.right)
       $th = [Math]::Max(360, [int]($tw * $r.bottom / $r.right))
       if (!$guardBmp -or $guardW -ne $tw -or $guardH -ne $th) {
         if ($guardGraphics) { $guardGraphics.Dispose() }
@@ -277,22 +387,21 @@ public static class SummaryWindow {
       $dstDc = [IntPtr]::Zero
       try {
         $dstDc = $guardGraphics.GetHdc()
-        [void][SummaryWindow]::SetStretchBltMode($dstDc, 3)
+        [void][SummaryWindow]::SetStretchBltMode($dstDc, 4)
+        [void][SummaryWindow]::SetBrushOrgEx($dstDc, 0, 0, [IntPtr]::Zero)
         [void][SummaryWindow]::StretchBlt($dstDc, 0, 0, $guardW, $guardH, $srcDc, $r.left, $r.top, $r.right, $r.bottom, 0x00CC0020)
       } finally {
         if ($dstDc -ne [IntPtr]::Zero) { $guardGraphics.ReleaseHdc($dstDc) }
         if ($srcDc -ne [IntPtr]::Zero) { [void][SummaryWindow]::ReleaseDC([IntPtr]::Zero, $srcDc) }
       }
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
-      $guardPollIndex++
-      # Try additional installed OCR language packs on burst polls and every 2nd idle poll (near-zero CPU impact).
-      $scanAllLangs = $inBurst -or (($guardPollIndex % 2) -eq 0)
+      $scanAllLangs = $inBurst -or ($ocrEngines.Count -le 2)
       $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs
       $gSummary = $guardOcr.summary
       $gPack = $guardOcr.pack
       $gDead = $guardOcr.dead
       $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
-      $gIsLobby = (!$gSummary -and !$gDead) -and ($gLobbyText -match $lobbyPattern)
+      $gIsLobby = (!$gSummary -and !$gDead -and !$guardOcr.armBurst) -and ($gLobbyText -match $lobbyPattern)
       if (($gIsLobby -or $gPack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $gPack)) {
         $lastCurrencyCheck = $now
         $cur = Read-CurrencyStrip $r.left $r.top $r.right $r.bottom
@@ -307,14 +416,16 @@ public static class SummaryWindow {
       }
       if (!$gPack) { $lastPackSig = '' }
       if (!$gDead) { $lastDeadSig = '' }
-      if ($gDead -and !$gSummary -and !$gPack) {
-        # Start targeted post-elimination burst window so Match Summary is captured promptly.
-        $burstUntil = $now.AddSeconds(16)
-        $deadSig = $guardOcr.deadKeyword + '|' + (($guardOcr.lines | Select-Object -First 4) -join '|')
-        if ((($now - $lastDead).TotalSeconds -ge 12) -and ($deadSig -ne $lastDeadSig)) {
-          $lastDead = $now
-          $lastDeadSig = $deadSig
-          Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$guardOcr.deadKeyword}
+      if ($guardOcr.armBurst -and !$gSummary -and !$gPack) {
+        $burstUntil = $now.AddSeconds(30)
+        $next = $now.AddMilliseconds(400)
+        if ($gDead) {
+          $deadSig = $guardOcr.deadKeyword + '|' + (($guardOcr.lines | Select-Object -First 4) -join '|')
+          if ((($now - $lastDead).TotalSeconds -ge 12) -and ($deadSig -ne $lastDeadSig)) {
+            $lastDead = $now
+            $lastDeadSig = $deadSig
+            Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$guardOcr.deadKeyword}
+          }
         }
         continue
       }
@@ -327,7 +438,8 @@ public static class SummaryWindow {
       }
       if (!$gSummary -and !$gPack) { continue }
       if ($deathOnly) { continue }
-      if ($gSummary -and (($now - $last).TotalSeconds -lt 45)) { continue }
+      $isNewCode = ($guardOcr.matchCode -and $guardOcr.matchCode -ne $lastMatchCode)
+      if ($gSummary -and !$isNewCode -and (($now - $last).TotalSeconds -lt 30)) { continue }
       if ($gPack) {
         $gPackSig = ($guardOcr.lines -join '|')
         if ((($now - $lastPack).TotalSeconds -lt 4) -or ($gPackSig -eq $lastPackSig)) { continue }
@@ -336,15 +448,38 @@ public static class SummaryWindow {
     }
     if (!$needFull) { continue }
 
-    # Stage 2 (triggered full capture): allocate full-res bitmap ONLY for F9, Match Summary, or Pack Opening.
-    $bmp = [Drawing.Bitmap]::new($r.right,$r.bottom)
-    $graphics = [Drawing.Graphics]::FromImage($bmp)
-    $stream = [IO.MemoryStream]::new()
+    # Stage 2: full-res capture with PrintWindow black-screen fallback & best-frame stabilization.
+    $bmp = $stream = $null
     try {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
-      $graphics.CopyFromScreen($r.left,$r.top,0,0,$bmp.Size)
-      if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
+      $bmp = Capture-FullFrame $window $r.left $r.top $r.right $r.bottom
+      if (!(Test-IsLitFrame $bmp)) {
+        if ($manual) { Send-Result @{error='检测到黑屏（独占全屏拦截截图），请将 Apex 设为「无边框窗口」';blackScreen=$true} }
+        continue
+      }
+      $stream = [IO.MemoryStream]::new()
       $ocr = Read-Summary $bmp $stream $true
+      # Best-frame stabilization: if score looks incomplete (e.g. fade-in animation), grab 1 follow-up frame 420ms later.
+      if (!$manual -and $ocr.summary -and $ocr.score -lt 14) {
+        Start-Sleep -Milliseconds 420
+        if ([SummaryWindow]::GetForegroundWindow() -eq $window) {
+          $bmp2 = $null
+          try {
+            $bmp2 = Capture-FullFrame $window $r.left $r.top $r.right $r.bottom
+            if (Test-IsLitFrame $bmp2) {
+              $ocr2 = Read-Summary $bmp2 $stream $true
+              if ($ocr2.summary -and $ocr2.score -ge $ocr.score) {
+                $bmp.Dispose()
+                $bmp = $bmp2
+                $bmp2 = $null
+                $ocr = $ocr2
+              }
+            }
+          } catch {} finally {
+            if ($bmp2) { $bmp2.Dispose() }
+          }
+        }
+      }
       $summary = $ocr.summary
       $pack = $ocr.pack -or (!$summary -and $gPack)
       $dead = $ocr.dead
@@ -355,31 +490,41 @@ public static class SummaryWindow {
         if (!$manual -and $packRepeat) { continue }
         $lastPack = $now
         $lastPackSig = $packSig
-        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$false;pack=$true}
+        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=(Encode-JpegBase64 $bmp);manual=$manual;summary=$false;pack=$true}
         continue
       }
-      $repeat = ($now-$last).TotalSeconds -lt 45
-      if ($summary) { $last = $now; $burstUntil = [datetime]::MinValue }
+      $isNewMatch = ($ocr.matchCode -and $ocr.matchCode -ne $lastMatchCode)
+      $repeat = !$isNewMatch -and (($now - $last).TotalSeconds -lt 30)
+      if ($summary) {
+        $last = $now
+        if ($ocr.matchCode) { $lastMatchCode = $ocr.matchCode }
+        $burstUntil = [datetime]::MinValue
+      }
       if (!$manual -and $repeat) { continue }
-      # A second pass uses the same frame, never the desktop after the game loses focus.
       $retry = @()
       if ($summary -and $bmp.Width -ne 1280) {
-        $small = $tempStream = $null
+        $small = $smallG = $null
         try {
-          $small = [Drawing.Bitmap]::new($bmp,1280,[int](1280*$bmp.Height/$bmp.Width))
-          $tempStream = [IO.MemoryStream]::new()
-          $retry = (Read-Summary $small $tempStream $true).boxes
+          $sh = [int](1280 * $bmp.Height / $bmp.Width)
+          $small = [Drawing.Bitmap]::new(1280, $sh)
+          $smallG = [Drawing.Graphics]::FromImage($small)
+          $smallG.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $smallG.DrawImage($bmp, 0, 0, 1280, $sh)
+          $retry = (Read-Summary $small $null $true).boxes
         } catch { $retry = @() }
         finally {
+          if ($smallG) { $smallG.Dispose() }
           if ($small) { $small.Dispose() }
-          if ($tempStream) { $tempStream.Dispose() }
         }
       }
-      Send-Result @{lines=$ocr.lines;boxes=$ocr.boxes;retry=$retry;image=[Convert]::ToBase64String($stream.ToArray());manual=$manual;summary=$summary;dead=$dead;keyword=$ocr.deadKeyword}
+      Send-Result @{
+        lines=$ocr.lines; boxes=$ocr.boxes; retry=$retry;
+        image=(Encode-JpegBase64 $bmp);
+        manual=$manual; summary=$summary; dead=$dead; keyword=$ocr.deadKeyword
+      }
     } finally {
-      $stream.Dispose()
-      $graphics.Dispose()
-      $bmp.Dispose()
+      if ($stream) { $stream.Dispose() }
+      if ($bmp) { $bmp.Dispose() }
     }
   }
   } finally {
