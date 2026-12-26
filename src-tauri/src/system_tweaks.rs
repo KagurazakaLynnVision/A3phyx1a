@@ -43,11 +43,46 @@ fn run(_: tauri::AppHandle, action: Action) -> Result<SystemTweaksStatus, String
 #[cfg(windows)]
 use windows_settings::run;
 
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DebloatStatus {
+    supported: bool,
+    backup_date: Option<String>,
+    states: std::collections::BTreeMap<&'static str, &'static str>,
+    warnings: Vec<String>,
+}
+
+#[tauri::command]
+pub fn get_debloat_status(app: tauri::AppHandle) -> Result<DebloatStatus, String> {
+    run_debloat(app, Action::Status, Vec::new())
+}
+
+#[tauri::command]
+pub fn apply_safe_debloat_tweaks(app: tauri::AppHandle, selected: Vec<String>) -> Result<DebloatStatus, String> {
+    run_debloat(app, Action::Apply, selected)
+}
+
+#[tauri::command]
+pub fn restore_safe_debloat_tweaks(app: tauri::AppHandle) -> Result<DebloatStatus, String> {
+    run_debloat(app, Action::Restore, Vec::new())
+}
+
+#[cfg(not(windows))]
+fn run_debloat(_: tauri::AppHandle, action: Action, _: Vec<String>) -> Result<DebloatStatus, String> {
+    match action {
+        Action::Status => Ok(DebloatStatus::default()),
+        _ => Err("仅 Windows 桌面端支持降噪设置".into()),
+    }
+}
+
+#[cfg(windows)]
+use windows_settings::run_debloat;
+
 #[cfg(windows)]
 mod windows_settings {
     use super::*;
     use serde::Deserialize;
-    use std::{fs, io, sync::Mutex};
+    use std::{collections::BTreeMap, fs, io, os::windows::fs::OpenOptionsExt, path::Path, sync::Mutex};
     use tauri::Manager;
     use winreg::{enums::*, RegKey};
 
@@ -73,21 +108,44 @@ mod windows_settings {
 
     type Values = [Option<u32>; 3];
 
+    #[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+    enum Original {
+        MissingKey,
+        MissingValue,
+        Dword(u32),
+    }
+
+    impl Original {
+        fn value(self) -> Option<u32> {
+            match self {
+                Self::Dword(n) => Some(n),
+                Self::MissingKey | Self::MissingValue => None,
+            }
+        }
+    }
+
+    fn read_value(root: &RegKey, path: &str, name: &str) -> Result<Original, String> {
+        let key = match root.open_subkey_with_flags(path, KEY_QUERY_VALUE) {
+            Ok(key) => key,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Original::MissingKey),
+            Err(e) => return Err(format!("读取 {name} 失败：{e}")),
+        };
+        match key.get_raw_value(name) {
+            Ok(raw) if raw.vtype == REG_DWORD && raw.bytes.len() == 4 => {
+                let mut bytes = [0; 4];
+                bytes.copy_from_slice(&raw.bytes);
+                Ok(Original::Dword(u32::from_le_bytes(bytes)))
+            }
+            Ok(_) => Err(format!("{name} 不是标准 DWORD，已停止操作")),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Original::MissingValue),
+            Err(e) => Err(format!("读取 {name} 失败：{e}")),
+        }
+    }
+
     fn read(root: &RegKey) -> Result<Values, String> {
         let mut values = [None; 3];
         for (i, (path, name)) in SETTINGS.into_iter().enumerate() {
-            match root.open_subkey_with_flags(path, KEY_QUERY_VALUE)
-                .and_then(|key| key.get_raw_value(name))
-            {
-                Ok(raw) if raw.vtype == REG_DWORD && raw.bytes.len() == 4 => {
-                    let mut bytes = [0; 4];
-                    bytes.copy_from_slice(&raw.bytes);
-                    values[i] = Some(u32::from_le_bytes(bytes));
-                }
-                Ok(_) => return Err(format!("{name} 不是标准 DWORD，已停止操作")),
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-                Err(e) => return Err(format!("读取 {name} 失败：{e}")),
-            }
+            values[i] = read_value(root, path, name)?.value();
         }
         Ok(values)
     }
@@ -167,6 +225,201 @@ mod windows_settings {
             auto_game_mode_enabled: target[2],
         })
     }
+
+    // Only this table supplies registry paths, names and disable values. Neither
+    // IPC nor a backup file may introduce an arbitrary registry destination.
+    const ADVANCED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+    const CONTENT: &str = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager";
+    type Entry = (&'static str, &'static str);
+    const GROUPS: &[(&str, u32, &[Entry])] = &[
+        ("advertising_id", 0, &[
+            (r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled"),
+        ]),
+        ("start_bing_search", 0, &[
+            (r"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled"),
+            (r"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled"),
+        ]),
+        ("start_recommendations", 0, &[(ADVANCED, "Start_IrisRecommendations")]),
+        ("taskbar_widgets", 0, &[(ADVANCED, "TaskbarDa")]),
+        ("taskbar_chat", 0, &[(ADVANCED, "TaskbarMn")]),
+        ("content_delivery_suggestions", 0, &[
+            (CONTENT, "SubscribedContent-338388Enabled"),
+            (CONTENT, "SubscribedContent-338389Enabled"),
+            (CONTENT, "SystemPaneSuggestionsEnabled"),
+            (CONTENT, "SilentInstalledAppsEnabled"),
+        ]),
+        ("background_apps", 1, &[
+            (r"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled"),
+        ]),
+        ("tailored_experiences", 0, &[
+            (r"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled"),
+        ]),
+    ];
+
+    #[derive(Clone, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct DebloatBackup {
+        timestamp: String,
+        // Value names are unique across GROUPS. Unlisted values are never restored.
+        originals: BTreeMap<String, Original>,
+    }
+
+    fn load_debloat(path: &Path) -> Result<Option<DebloatBackup>, String> {
+        let bytes = match fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(format!("无法读取降噪备份：{e}")),
+        };
+        let saved: DebloatBackup = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("降噪备份无效，已停止操作：{e}"))?;
+        if saved.originals.is_empty() || saved.timestamp.is_empty() ||
+            saved.originals.keys().any(|name| !GROUPS.iter().any(|&(_, _, entries)| {
+                entries.iter().any(|&(_, n)| n == name.as_str())
+            }))
+        {
+            return Err("降噪备份内容不受支持，已保留文件并停止操作".into());
+        }
+        Ok(Some(saved))
+    }
+
+    fn save_debloat(path: &Path, backup: Option<&DebloatBackup>) -> Result<(), String> {
+        if let Some(saved) = backup {
+            let bytes = serde_json::to_vec_pretty(saved).map_err(|e| e.to_string())?;
+            crate::videoconfig::atomic_write(path, &bytes)
+        } else {
+            fs::remove_file(path).map_err(|e| format!("无法清除降噪还原点：{e}"))
+        }
+    }
+
+    fn group_state(root: &RegKey, entries: &[Entry], off: u32) -> Result<&'static str, String> {
+        let mut values = Vec::new();
+        for &(path, name) in entries {
+            values.push(read_value(root, path, name)?.value());
+        }
+        Ok(if values.iter().all(Option::is_none) {
+            "unset"
+        } else if values.iter().all(|&v| v == Some(off)) {
+            "off"
+        } else if values.iter().all(|&v| v == Some(1 - off)) {
+            "on"
+        } else {
+            "mixed"
+        })
+    }
+
+    fn set_verified(root: &RegKey, (path, name): Entry, target: Original) -> Result<(), String> {
+        let value = target.value();
+        if read_value(root, path, name)?.value() == value {
+            return Ok(());
+        }
+        match value {
+            Some(n) => root.create_subkey_with_flags(path, KEY_SET_VALUE)
+                .and_then(|(key, _)| key.set_value(name, &n)),
+            // Never remove a shared key, even if it did not exist at snapshot time.
+            None => root.open_subkey_with_flags(path, KEY_SET_VALUE)
+                .and_then(|key| key.delete_value(name)),
+        }.map_err(|e| format!("修改 {name} 失败：{e}"))?;
+        if read_value(root, path, name)?.value() != value {
+            return Err(format!("{name} 回读校验失败"));
+        }
+        Ok(())
+    }
+
+    pub(super) fn run_debloat(
+        app: tauri::AppHandle,
+        action: Action,
+        selected: Vec<String>,
+    ) -> Result<DebloatStatus, String> {
+        let _guard = LOCK.lock().map_err(|_| "请重启软件后重试")?;
+        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        let file = dir.join("debloat_backup.json");
+        // Serialize read/merge/write across multiple desktop instances as well.
+        let _file_guard = if matches!(action, Action::Status) {
+            None
+        } else {
+            fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            Some(fs::OpenOptions::new().write(true).create(true).truncate(false)
+                .share_mode(0).open(dir.join("debloat.lock"))
+                .map_err(|e| format!("无法锁定降噪备份，请稍后重试：{e}"))?)
+        };
+        let mut backup = load_debloat(&file)?;
+        let root = RegKey::predef(HKEY_CURRENT_USER);
+        if matches!(action, Action::Apply) && (selected.is_empty() ||
+            selected.iter().any(|id| !GROUPS.iter().any(|&(key, _, _)| key == id.as_str())))
+        {
+            return Err("请选择有效的降噪项".into());
+        }
+        if matches!(action, Action::Restore) && backup.is_none() {
+            return Err("没有可还原的降噪备份".into());
+        }
+
+        let mut changes = Vec::new();
+        let previous = backup.clone();
+        for &(id, off, entries) in GROUPS {
+            for &(path, name) in entries {
+                let target = match action {
+                    Action::Apply if selected.iter().any(|s| s == id) => Original::Dword(off),
+                    Action::Restore => match backup.as_ref().and_then(|b| b.originals.get(name)) {
+                        Some(&original) => original,
+                        None => continue,
+                    },
+                    _ => continue,
+                };
+                let before = read_value(&root, path, name)?;
+                if before.value() == target.value() {
+                    continue;
+                }
+                if matches!(action, Action::Apply) {
+                    let saved = backup.get_or_insert_with(|| DebloatBackup {
+                        timestamp: chrono::Local::now().to_rfc3339(),
+                        originals: BTreeMap::new(),
+                    });
+                    saved.originals.entry(name.to_owned()).or_insert(before);
+                }
+                changes.push(((path, name), before, target));
+            }
+        }
+        let applying = matches!(action, Action::Apply);
+        if applying && !changes.is_empty() {
+            save_debloat(&file, backup.as_ref()).map_err(|e| format!("降噪备份失败，未修改设置：{e}"))?;
+        }
+        for (i, &(entry, _, target)) in changes.iter().enumerate() {
+            if let Err(error) = set_verified(&root, entry, target) {
+                // Include the failing write: the write may have succeeded before readback failed.
+                let mut failures = Vec::new();
+                for &(key, before, _) in changes[..=i].iter().rev() {
+                    if let Err(e) = set_verified(&root, key, before) {
+                        failures.push(e);
+                    }
+                }
+                if !failures.is_empty() {
+                    return Err(format!("{error}。回退未完成，已保留降噪备份：{}", failures.join("；")));
+                }
+                if applying {
+                    save_debloat(&file, previous.as_ref())
+                        .map_err(|e| format!("{error}。已回退设置，但无法还原备份文件：{e}"))?;
+                }
+                return Err(format!("{error}。已回退至操作前状态"));
+            }
+        }
+        if matches!(action, Action::Restore) {
+            save_debloat(&file, None).map_err(|e| format!("已还原设置，{e}"))?;
+            backup = None;
+        }
+        let mut status = DebloatStatus {
+            supported: true,
+            backup_date: backup.map(|b| b.timestamp),
+            ..DebloatStatus::default()
+        };
+        for &(id, off, entries) in GROUPS {
+            let state = group_state(&root, entries, off).unwrap_or_else(|e| {
+                status.warnings.push(e);
+                "unavailable"
+            });
+            status.states.insert(id, state);
+        }
+        Ok(status)
+    }
 }
 
 #[derive(Serialize)]
@@ -207,6 +460,18 @@ fn classify(process_name: &str) -> Option<DetectedProcessItem> {
             ("Wallpaper Engine", "动态壁纸", "medium", "设置全屏游戏时暂停壁纸。", startup),
         "obs64" => ("OBS Studio", "录制", "high", "检查编码负载，避免同时开启系统后台录制。", Some(DVR)),
         "gamebar" => ("Xbox Game Bar", "录制", "medium", "检查是否开启后台录制。", Some(DVR)),
+        "widgets" | "widgetservice" =>
+            ("Windows 小组件", "资讯", "low", "可在任务栏设置中手动隐藏小组件入口。", None),
+        "gamebarpresencewriter" =>
+            ("Game Bar 游戏检测", "游戏检测", "low", "可手动检查后台录制设置，无需结束系统进程。", Some(DVR)),
+        "onedrive" =>
+            ("OneDrive", "云同步", "medium", "同步可能占用带宽。可在托盘手动暂停同步，或按需禁用自启。", startup),
+        "teams" | "msteams" | "ms-teams" =>
+            ("Microsoft Teams", "会议", "low", "不用时可从托盘退出或禁用自启，可能错过来电。", startup),
+        "copilot" | "microsoft.copilot" =>
+            ("Copilot", "助手", "low", "不用时可手动关闭窗口或检查自启项。", startup),
+        "searchhost" =>
+            ("Windows 搜索", "系统搜索", "low", "可手动关闭搜索面板，保留系统搜索进程。", None),
         "nvidia share" | "nvcontainer" | "nvidia overlay" =>
             ("NVIDIA", "驱动与叠加层", "low", "容器运行不代表叠加层开启。按需关闭即时回放，保留驱动服务。", None),
         "discord" => ("Discord", "语音", "medium", "在应用内分别测试游戏叠加层和硬件加速开关。", startup),

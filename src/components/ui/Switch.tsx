@@ -29,7 +29,8 @@ export function Switch({ checked, onChange, disabled = false, label }: SwitchPro
         animate={{ x: checked ? 20 : 0 }}
         whileTap={{ scaleX: 1.14, scaleY: 0.9 }}
         transition={MOTION_SPRINGS.switchFlip}
-        className="block h-5 w-5 rounded-full bg-white shadow-sm will-change-transform"
+        className="block h-5 w-5 rounded-full shadow-sm will-change-transform"
+        style={{ backgroundColor: checked ? 'var(--accent-fg)' : '#ffffff' }}
       />
     </button>
   );
