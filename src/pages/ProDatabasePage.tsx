@@ -5,7 +5,7 @@ import { SocialPlatformLinks } from '../components/SocialPlatformLinks';
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MOTION_SPRINGS } from '../lib/motion';
@@ -65,10 +65,7 @@ import {
   calcCm360,
 } from '../components/SensitivityCalculator';
 import { PlayerAvatar } from '../components/PlayerAvatar';
-import { PlayerCompareModal, getCompareKey } from '../components/PlayerCompareModal';
-import { PlayerDetailModal, PlayerDetailTarget } from '../components/PlayerDetailModal';
-import { GearCatalogPanel } from '../components/GearCatalogPanel';
-import { PeripheralDetailModal } from '../components/PeripheralDetailModal';
+import type { PlayerDetailTarget } from '../components/PlayerDetailModal';
 import {
   PERIPHERAL_CATALOG,
   PeripheralCatalogItem,
@@ -76,15 +73,28 @@ import {
   getPeripheralImageUrl,
   matchPeripheralCatalog,
 } from '../data/peripheralCatalog';
-import { TeamRosterModal, type TeamSelection } from '../components/TeamRosterModal';
+import type { TeamSelection } from '../components/TeamRosterModal';
 import { buildTeamDirectory, canonicalPlayerKey, findCuratedPresetForWiki, formatPlayerStatusZh, isNonTeamStatus } from '../data/teamHistoryData';
 import { collectPlayerAliases, resolveUnifiedHonors } from '../data/unifiedPlayer';
-import { TeamsDirectoryPanel } from '../components/TeamsDirectoryPanel';
-import { PredatorLeaderboardPanel } from '../components/PredatorLeaderboardPanel';
 
 declare const __ALGS_COUNT__: number;
 const officialCount = __ALGS_COUNT__;
 const AlgsDirectory = loadView(async () => (await import('../components/AlgsDirectory')).AlgsDirectory);
+
+const GearCatalogPanel = lazy(() => import('../components/GearCatalogPanel').then((m) => ({ default: m.GearCatalogPanel })));
+const TeamsDirectoryPanel = lazy(() => import('../components/TeamsDirectoryPanel').then((m) => ({ default: m.TeamsDirectoryPanel })));
+const PredatorLeaderboardPanel = lazy(() => import('../components/PredatorLeaderboardPanel').then((m) => ({ default: m.PredatorLeaderboardPanel })));
+const PlayerDetailModal = lazy(() => import('../components/PlayerDetailModal').then((m) => ({ default: m.PlayerDetailModal })));
+const PlayerCompareModal = lazy(() => import('../components/PlayerCompareModal').then((m) => ({ default: m.PlayerCompareModal })));
+const TeamRosterModal = lazy(() => import('../components/TeamRosterModal').then((m) => ({ default: m.TeamRosterModal })));
+const PeripheralDetailModal = lazy(() => import('../components/PeripheralDetailModal').then((m) => ({ default: m.PeripheralDetailModal })));
+
+const DYNAMIC_PAGE_SIZE = 18;
+
+// Keep the comparison modal out of the initial bundle. Match its exported key format.
+function getCompareKey(target: PlayerDetailTarget) {
+  return target.kind === 'dynamic' ? `d:${target.profile.id}` : `w:${target.entry.id}`;
+}
 
 interface ProDatabasePageProps {
   activePlayerId: string;
@@ -185,8 +195,10 @@ export function ProDatabasePage({
 }: ProDatabasePageProps) {
   const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
-  const dynamicQuery = sourceTab === 'dynamic' ? query : '';
-  const wikiQuery = sourceTab === 'wiki' ? query : '';
+  const deferredQuery = useDeferredValue(query);
+  const dynamicQuery = sourceTab === 'dynamic' ? deferredQuery : '';
+  const wikiQuery = sourceTab === 'wiki' ? deferredQuery : '';
+  const [dynamicVisibleCount, setDynamicVisibleCount] = useState(DYNAMIC_PAGE_SIZE);
   const [regionFilter, setRegionFilter] = useState<'all' | AlgsRegion>('all');
   const [teamFilter, setTeamFilter] = useState<string>('all');
   const [onlyFullHw, setOnlyFullHw] = useState(false);
@@ -267,6 +279,10 @@ export function ProDatabasePage({
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
   const [checkingLive, setCheckingLive] = useState(false);
 
+  useEffect(() => {
+    setDynamicVisibleCount(DYNAMIC_PAGE_SIZE);
+  }, [dynamicQuery, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, sortMode]);
+
   const biliUids = useMemo(() => {
     const set = new Set<string>();
     for (const p of [...BUILTIN_PLAYER_PRESETS, ...customStreamers]) {
@@ -276,7 +292,7 @@ export function ProDatabasePage({
     return Array.from(set);
   }, [customStreamers]);
 
-  const handleCheckLive = async (silent = false) => {
+  const handleCheckLive = useCallback(async (silent = false) => {
     if (biliUids.length === 0) return;
     setCheckingLive(true);
     try {
@@ -293,10 +309,17 @@ export function ProDatabasePage({
     } finally {
       setCheckingLive(false);
     }
-  };
+  }, [biliUids, settings.workerUrl, onToast]);
 
   useEffect(() => {
     void handleCheckLive(true);
+  }, []);
+
+  const detailRequest = useRef(0);
+  const setSelectedDetail = useCallback((target: PlayerDetailTarget | null) => {
+    detailRequest.current++;
+    setRefreshingSingle(false);
+    updateDetail(target);
   }, []);
 
   useEffect(() => {
@@ -330,14 +353,7 @@ export function ProDatabasePage({
     setQuery(name);
     onToast(`「${name}」未能唯一匹配，请核对搜索结果`, 'info');
     onConsumeInitialPlayer?.();
-  }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast]);
-
-  const detailRequest = useRef(0);
-  function setSelectedDetail(target: PlayerDetailTarget | null) {
-    detailRequest.current++;
-    setRefreshingSingle(false);
-    updateDetail(target);
-  }
+  }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast, setSelectedDetail]);
 
   function openStreamerProfile(playerId: string) {
     const profile = [...customStreamers, ...BUILTIN_PLAYER_PRESETS].find(p => p.id === playerId);
@@ -373,9 +389,9 @@ export function ProDatabasePage({
     }
   };
 
-  const recordVisit = (key: string) => {
+  const recordVisit = useCallback((key: string) => {
     setVisits(incrementPlayerVisitCount(key));
-  };
+  }, []);
 
   // Source 1: Dynamic / Live-stream streamers (all 25 verified CN + Global streamers/pros + custom imports)
   const dynamicStreamers = useMemo(() => {
@@ -489,16 +505,18 @@ export function ProDatabasePage({
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
+    if (sourceTab !== 'wiki') return {} as Record<string, number>;
     const map: Record<string, number> = { all: liquipediaDb.players.length };
     for (const r of REGION_ORDER) map[r] = 0;
     for (const p of liquipediaDb.players) {
       map[p.region] = (map[p.region] || 0) + 1;
     }
     return map;
-  }, [liquipediaDb]);
+  }, [liquipediaDb, sourceTab]);
 
   // Team list scoped to currently selected region
   const teamOptions = useMemo(() => {
+    if (sourceTab !== 'wiki') return { teams: [], freeAgents: 0 };
     const counts: Record<string, number> = {};
     let freeAgents = 0;
     for (const p of liquipediaDb.players) {
@@ -511,7 +529,7 @@ export function ProDatabasePage({
     }
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return { teams: sorted, freeAgents };
-  }, [liquipediaDb, regionFilter]);
+  }, [liquipediaDb, regionFilter, sourceTab]);
 
   // Source 2: Liquipedia Wiki players filtered by region / team / query & sorted
   const filteredWiki = useMemo(() => {
@@ -626,24 +644,22 @@ export function ProDatabasePage({
     return sorted;
   }, [liquipediaDb, sourceTab, wikiQuery, regionFilter, teamFilter, onlyFullHw, onlyRecent, sortMode, visits]);
 
-  const visibleWiki = filteredWiki.slice(0, visibleCount);
-
-  const handleUseWikiEntry = (entry: LiquipediaPlayerEntry) => {
+  const handleUseWikiEntry = useCallback((entry: LiquipediaPlayerEntry) => {
     const visitKey = `lp_${entry.id}`;
     recordVisit(visitKey);
     const profile = liquipediaToPlayerProfile(entry);
     onSelectAsReference(profile);
     onToast(`已将 ${entry.name} 设为当前参考（已累计访问 ${(visits[visitKey] || 0) + 1} 次）`, 'success');
-  };
+  }, [recordVisit, onSelectAsReference, onToast, visits]);
 
-  const handleUseDynamicEntry = (profile: PlayerPresetProfile) => {
+  const handleUseDynamicEntry = useCallback((profile: PlayerPresetProfile) => {
     recordVisit(profile.id);
     onSelectAsReference(profile);
     onToast(`已将 ${profile.name} 设为当前参考`, 'success');
-  };
+  }, [recordVisit, onSelectAsReference, onToast]);
 
-  return (
-    <div className="space-y-6">
+  const controls = (
+    <>
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -759,192 +775,198 @@ export function ProDatabasePage({
         </>}
       </div>
 
-      {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setQuery} onWiki={name => {
-        setQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki'); setVisibleCount(30);
-      }}/> : sourceTab === 'gear' ? (
-        <GearCatalogPanel
-          query={query}
-          setQuery={setQuery}
-          curatedPlayers={customStreamers}
-          wikiPlayers={liquipediaDb.players}
-          onSelectGear={setSelectedPeripheral}
-        />
-      ) : sourceTab === 'teams' ? (
-        <TeamsDirectoryPanel
-          query={query}
-          setQuery={setQuery}
-          onOpenTeam={openTeamModal}
-          onOpenPlayer={openPlayerByName}
-        />
-      ) : sourceTab === 'predator' ? (
-        <PredatorLeaderboardPanel
-          localPlayers={[...BUILTIN_PLAYER_PRESETS, ...customStreamers].filter(
-            (p, idx, arr) => arr.findIndex((x) => x.id === p.id) === idx,
-          )}
-          wikiPlayers={liquipediaDb.players}
-          onOpenDynamic={(profile) => {
-            setSelectedDetail({ kind: 'dynamic', profile });
-            setVisits(incrementPlayerVisitCount(profile.id));
-          }}
-          onOpenWiki={(entry) => {
-            setSelectedDetail({ kind: 'wiki', entry });
-            setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
-          }}
-        />
-      ) : (
-      <div className="gemini-surface space-y-3 rounded-3xl p-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisibleCount(30);
-              }}
-              placeholder={
-                sourceTab === 'dynamic'
-                  ? '搜索动态/直播间主播、鼠标、键盘、显示器…'
-                  : '搜索选手 ID、战队、国家、鼠标、鼠标垫、显示器…'
-              }
-              className="w-full rounded-2xl border py-2.5 pl-10 pr-10 text-xs outline-none focus:border-[var(--accent)]"
-              style={{
-                backgroundColor: 'var(--bg-input)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-primary)',
-              }}
-            />
-            <AnimatePresence>
-              {query.length > 0 && (
-                <motion.button
-                  key="prodb-search-clear"
-                  type="button"
-                  aria-label="清空搜索"
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.4, opacity: 0 }}
-                  whileTap={{ scale: 0.86 }}
-                  transition={MOTION_SPRINGS.pinch}
-                  onClick={() => {
-                    setQuery('');
+      <Suspense fallback={<div role="status" className="p-5 text-sm text-[var(--text-muted)]">正在加载模块…</div>}>
+        {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setQuery} onWiki={name => {
+          setQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki'); setVisibleCount(30);
+        }}/> : sourceTab === 'gear' ? (
+          <GearCatalogPanel
+            query={query}
+            setQuery={setQuery}
+            curatedPlayers={customStreamers}
+            wikiPlayers={liquipediaDb.players}
+            onSelectGear={setSelectedPeripheral}
+          />
+        ) : sourceTab === 'teams' ? (
+          <TeamsDirectoryPanel
+            query={query}
+            setQuery={setQuery}
+            onOpenTeam={openTeamModal}
+            onOpenPlayer={openPlayerByName}
+          />
+        ) : sourceTab === 'predator' ? (
+          <PredatorLeaderboardPanel
+            localPlayers={[...BUILTIN_PLAYER_PRESETS, ...customStreamers].filter(
+              (p, idx, arr) => arr.findIndex((x) => x.id === p.id) === idx,
+            )}
+            wikiPlayers={liquipediaDb.players}
+            onOpenDynamic={(profile) => {
+              setSelectedDetail({ kind: 'dynamic', profile });
+              setVisits(incrementPlayerVisitCount(profile.id));
+            }}
+            onOpenWiki={(entry) => {
+              setSelectedDetail({ kind: 'wiki', entry });
+              setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
+            }}
+          />
+        ) : (
+          <div className="gemini-surface space-y-3 rounded-3xl p-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
                     setVisibleCount(30);
                   }}
-                  className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </motion.button>
+                  placeholder={
+                    sourceTab === 'dynamic'
+                      ? '搜索动态/直播间主播、鼠标、键盘、显示器…'
+                      : '搜索选手 ID、战队、国家、鼠标、鼠标垫、显示器…'
+                  }
+                  className="w-full rounded-2xl border py-2.5 pl-10 pr-10 text-xs outline-none focus:border-[var(--accent)]"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+                <AnimatePresence>
+                  {query.length > 0 && (
+                    <motion.button
+                      key="prodb-search-clear"
+                      type="button"
+                      aria-label="清空搜索"
+                      initial={{ scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.4, opacity: 0 }}
+                      whileTap={{ scale: 0.86 }}
+                      transition={MOTION_SPRINGS.pinch}
+                      onClick={() => {
+                        setQuery('');
+                        setVisibleCount(30);
+                      }}
+                      className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {sourceTab === 'wiki' && (
+                <>
+                  <select
+                    value={teamFilter}
+                    onChange={(e) => {
+                      setTeamFilter(e.target.value);
+                      setVisibleCount(30);
+                    }}
+                    aria-label="按战队筛选"
+                    className="max-w-[220px] cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <option value="all">全部战队 ({filteredWiki.length})</option>
+                    <option value="__free__">战队未标注 ({teamOptions.freeAgents})</option>
+                    {teamOptions.teams.map(([team, count]) => (
+                      <option key={team} value={team}>
+                        {team} ({count}人)
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnlyFullHw((v) => !v);
+                      setVisibleCount(30);
+                    }}
+                    className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
+                    style={{
+                      borderColor: onlyFullHw ? 'var(--success)' : 'var(--border-subtle)',
+                      backgroundColor: onlyFullHw ? 'var(--success-soft)' : 'var(--bg-card)',
+                      color: onlyFullHw ? 'var(--success)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    仅看含外设详情
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOnlyRecent((v) => !v);
+                      setVisibleCount(30);
+                    }}
+                    className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
+                    style={{
+                      borderColor: onlyRecent ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: onlyRecent ? 'var(--accent-soft)' : 'var(--bg-card)',
+                      color: onlyRecent ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    只看近一年更新
+                  </button>
+                </>
               )}
-            </AnimatePresence>
-          </div>
+            </div>
 
-          {sourceTab === 'wiki' && (
-            <>
-              <select
-                value={teamFilter}
-                onChange={(e) => {
-                  setTeamFilter(e.target.value);
-                  setVisibleCount(30);
-                }}
-                aria-label="按战队筛选"
-                className="max-w-[220px] cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
-                style={{
-                  backgroundColor: 'var(--bg-input)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <option value="all">全部战队 ({filteredWiki.length})</option>
-                <option value="__free__">战队未标注 ({teamOptions.freeAgents})</option>
-                {teamOptions.teams.map(([team, count]) => (
-                  <option key={team} value={team}>
-                    {team} ({count}人)
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlyFullHw((v) => !v);
-                  setVisibleCount(30);
-                }}
-                className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
-                style={{
-                  borderColor: onlyFullHw ? 'var(--success)' : 'var(--border-subtle)',
-                  backgroundColor: onlyFullHw ? 'var(--success-soft)' : 'var(--bg-card)',
-                  color: onlyFullHw ? 'var(--success)' : 'var(--text-secondary)',
-                }}
-              >
-                仅看含外设详情
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlyRecent((v) => !v);
-                  setVisibleCount(30);
-                }}
-                className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
-                style={{
-                  borderColor: onlyRecent ? 'var(--accent)' : 'var(--border-subtle)',
-                  backgroundColor: onlyRecent ? 'var(--accent-soft)' : 'var(--bg-card)',
-                  color: onlyRecent ? 'var(--accent-text)' : 'var(--text-secondary)',
-                }}
-              >
-                只看近一年更新
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Region pills (wiki tab only) */}
-        {sourceTab === 'wiki' && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setRegionFilter('all');
-                setTeamFilter('all');
-                setVisibleCount(30);
-              }}
-              className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
-              style={{
-                borderColor: regionFilter === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
-                backgroundColor: regionFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)',
-                color: regionFilter === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)',
-              }}
-            >
-              全部赛区 ({regionCounts.all})
-            </button>
-            {REGION_ORDER.map((r) => {
-              const active = regionFilter === r;
-              return (
+            {/* Region pills (wiki tab only) */}
+            {sourceTab === 'wiki' && (
+              <div className="flex flex-wrap gap-2">
                 <button
-                  key={r}
                   type="button"
                   onClick={() => {
-                    setRegionFilter(r);
+                    setRegionFilter('all');
                     setTeamFilter('all');
                     setVisibleCount(30);
                   }}
                   className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
                   style={{
-                    borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                    backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                    color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    borderColor: regionFilter === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
+                    backgroundColor: regionFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)',
+                    color: regionFilter === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)',
                   }}
                 >
-                  {REGION_LABELS[r]} ({regionCounts[r] || 0})
+                  全部赛区 ({regionCounts.all})
                 </button>
-              );
-            })}
+                {REGION_ORDER.map((r) => {
+                  const active = regionFilter === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        setRegionFilter(r);
+                        setTeamFilter('all');
+                        setVisibleCount(30);
+                      }}
+                      className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
+                        color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {REGION_LABELS[r]} ({regionCounts[r] || 0})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
-      </div>
+      </Suspense>
+    </>
+  );
 
-      )}
-      {/* ===== TAB 1: 动态 / 直播间 ===== */}
-      {sourceTab === 'dynamic' && (
+  // Keep large card trees stable during the immediate input render.
+  const dynamicContent = useMemo(() => {
+    if (sourceTab !== 'dynamic') return null;
+    return (
         <div className="space-y-4">
           {/* Scope & Live status toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1075,7 +1097,7 @@ export function ProDatabasePage({
             </div>
           )}
 
-          {dynamicStreamers.map((p) => {
+          {dynamicStreamers.slice(0, dynamicVisibleCount).map((p) => {
             const isSelected = activePlayerId === p.id;
             const vc = visits[p.id] || 0;
             const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
@@ -1614,6 +1636,18 @@ export function ProDatabasePage({
             );
           })}
 
+          {dynamicStreamers.length > dynamicVisibleCount && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setDynamicVisibleCount((count) => count + DYNAMIC_PAGE_SIZE)}
+                className="cursor-pointer rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
+              >
+                展开更多（剩余 {dynamicStreamers.length - dynamicVisibleCount} 位）
+              </button>
+            </div>
+          )}
+
           <div
             className="rounded-3xl border border-dashed p-5 text-center text-xs leading-relaxed"
             style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}
@@ -1622,10 +1656,16 @@ export function ProDatabasePage({
             可将整理好的 <code className="font-mono">.json</code> 在「设置与动态同步 → 社区主播预设导入/导出」中导入，或截图发给我帮你录入预设库。
           </div>
         </div>
-      )}
+    );
+  }, [
+    sourceTab, liveScope, roleFilter, onlyLiveNow, onlyChampions, onlyPredator, checkingLive, handleCheckLive,
+    dynamicStreamers, dynamicVisibleCount, activePlayerId, visits, liveMap, recordVisit, setSelectedDetail, handleUseDynamicEntry,
+  ]);
 
-      {/* ===== TAB 2: 液体百科 (Liquipedia) ===== */}
-      {sourceTab === 'wiki' && (
+  const wikiContent = useMemo(() => {
+    if (sourceTab !== 'wiki') return null;
+    const visibleWiki = filteredWiki.slice(0, visibleCount);
+    return (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {visibleWiki.map((p) => {
@@ -1993,68 +2033,32 @@ export function ProDatabasePage({
             注：被访问次数统计当前客户端本地热度（开源无后端追踪）；以后接入 Cloudflare Worker 后可升级为全网访问排行榜。
           </p>
         </>
-      )}
+    );
+  }, [
+    sourceTab, filteredWiki, visibleCount, visits, activePlayerId, customStreamers, myDpi,
+    recordVisit, setSelectedDetail, onOpenSensitivityCalc, onToast, handleUseWikiEntry,
+  ]);
 
-      <PlayerDetailModal
-        target={selectedDetail}
-        allPresets={[...customStreamers, ...BUILTIN_PLAYER_PRESETS]}
-        wikiPlayers={liquipediaDb.players}
-        onClose={() => setSelectedDetail(null)}
-        myDpi={myDpi}
-        visitCount={
-          selectedDetail
-            ? visits[
-                selectedDetail.kind === 'dynamic'
-                  ? selectedDetail.profile.id
-                  : `lp_${selectedDetail.entry.id}`
-              ] || 0
-            : 0
-        }
-        isSelected={
-          selectedDetail
-            ? activePlayerId ===
-              (selectedDetail.kind === 'dynamic'
-                ? selectedDetail.profile.id
-                : `lp_${selectedDetail.entry.id}`)
-            : false
-        }
-        onSetAsReference={(t) => {
-          if (t.kind === 'dynamic') {
-            handleUseDynamicEntry(t.profile);
-          } else {
-            handleUseWikiEntry(t.entry);
-          }
-        }}
-        onLoadCalculator={(src) => {
-          onOpenSensitivityCalc?.(src);
-          onToast(`已将 ${src.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
-        }}
-        onRefreshSingle={handleRefreshSingle}
-        refreshing={refreshingSingle}
-        onOpenTeam={openTeamModal}
-        onOpenPeripheral={setSelectedPeripheral}
-        onFilterByGear={(gear) => {
-          setSourceTab('wiki');
-          setRegionFilter('all');
-          setTeamFilter('all');
-          setOnlyFullHw(false);
-          setOnlyRecent(false);
-          setQuery(gear);
-          setVisibleCount(30);
-          onToast(`已筛选使用「${gear}」的选手`, 'info');
-        }}
-        isInCompare={selectedDetail ? compareItems.some((x) => getCompareKey(x) === getCompareKey(selectedDetail)) : false}
-        onToggleCompare={toggleCompare}
-        onToast={onToast}
-      />
+  function filterByGear(gear: string) {
+    setSourceTab('wiki');
+    setRegionFilter('all');
+    setTeamFilter('all');
+    setOnlyFullHw(false);
+    setOnlyRecent(false);
+    setQuery(gear);
+    setVisibleCount(30);
+    onToast(`已筛选使用「${gear}」的选手`, 'info');
+  }
 
-      <PlayerCompareModal
-        open={compareOpen}
-        items={compareItems}
-        onClose={() => setCompareOpen(false)}
-        onRemove={(k) => setCompareItems((prev) => prev.filter((x) => getCompareKey(x) !== k))}
-        onClear={() => setCompareItems([])}
-      />
+  const detailId = !selectedDetail ? '' : selectedDetail.kind === 'dynamic'
+    ? selectedDetail.profile.id
+    : `lp_${selectedDetail.entry.id}`;
+
+  return (
+    <div className="space-y-6">
+      {controls}
+      {dynamicContent}
+      {wikiContent}
 
       {compareItems.length > 0 && !compareOpen && !selectedDetail && (
         <button
@@ -2067,40 +2071,76 @@ export function ProDatabasePage({
         </button>
       )}
 
-      {selectedTeam && (
-        <TeamRosterModal
-          key={selectedTeam.team}
-          selection={selectedTeam}
-          onClose={() => setSelectedTeam(null)}
-          onOpenPlayerProfile={openPlayerByName}
-          onSelectTeam={openTeamModal}
-        />
-      )}
+      <Suspense fallback={null}>
+        {selectedDetail && (
+          <PlayerDetailModal
+            target={selectedDetail}
+            allPresets={[...customStreamers, ...BUILTIN_PLAYER_PRESETS]}
+            wikiPlayers={liquipediaDb.players}
+            onClose={() => setSelectedDetail(null)}
+            myDpi={myDpi}
+            visitCount={visits[detailId] || 0}
+            isSelected={activePlayerId === detailId}
+            onSetAsReference={(t) => {
+              if (t.kind === 'dynamic') {
+                handleUseDynamicEntry(t.profile);
+              } else {
+                handleUseWikiEntry(t.entry);
+              }
+            }}
+            onLoadCalculator={(src) => {
+              onOpenSensitivityCalc?.(src);
+              onToast(`已将 ${src.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
+            }}
+            onRefreshSingle={handleRefreshSingle}
+            refreshing={refreshingSingle}
+            onOpenTeam={openTeamModal}
+            onOpenPeripheral={setSelectedPeripheral}
+            onFilterByGear={filterByGear}
+            isInCompare={compareItems.some((x) => getCompareKey(x) === getCompareKey(selectedDetail))}
+            onToggleCompare={toggleCompare}
+            onToast={onToast}
+          />
+        )}
 
-      <PeripheralDetailModal
-        item={selectedPeripheral}
-        curatedPlayers={customStreamers}
-        wikiPlayers={liquipediaDb.players}
-        onClose={() => setSelectedPeripheral(null)}
-        onOpenCuratedPlayer={(profile) => {
-          setSelectedDetail({ kind: 'dynamic', profile });
-          setVisits(incrementPlayerVisitCount(profile.id));
-        }}
-        onOpenWikiPlayer={(entry) => {
-          setSelectedDetail({ kind: 'wiki', entry });
-          setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
-        }}
-        onFilterByGear={(gear) => {
-          setSourceTab('wiki');
-          setRegionFilter('all');
-          setTeamFilter('all');
-          setOnlyFullHw(false);
-          setOnlyRecent(false);
-          setQuery(gear);
-          setVisibleCount(30);
-          onToast(`已筛选使用「${gear}」的选手`, 'info');
-        }}
-      />
+        {compareOpen && (
+          <PlayerCompareModal
+            open={compareOpen}
+            items={compareItems}
+            onClose={() => setCompareOpen(false)}
+            onRemove={(k) => setCompareItems((prev) => prev.filter((x) => getCompareKey(x) !== k))}
+            onClear={() => setCompareItems([])}
+          />
+        )}
+
+        {selectedTeam && (
+          <TeamRosterModal
+            key={selectedTeam.team}
+            selection={selectedTeam}
+            onClose={() => setSelectedTeam(null)}
+            onOpenPlayerProfile={openPlayerByName}
+            onSelectTeam={openTeamModal}
+          />
+        )}
+
+        {selectedPeripheral && (
+          <PeripheralDetailModal
+            item={selectedPeripheral}
+            curatedPlayers={customStreamers}
+            wikiPlayers={liquipediaDb.players}
+            onClose={() => setSelectedPeripheral(null)}
+            onOpenCuratedPlayer={(profile) => {
+              setSelectedDetail({ kind: 'dynamic', profile });
+              setVisits(incrementPlayerVisitCount(profile.id));
+            }}
+            onOpenWikiPlayer={(entry) => {
+              setSelectedDetail({ kind: 'wiki', entry });
+              setVisits(incrementPlayerVisitCount(`lp_${entry.id}`));
+            }}
+            onFilterByGear={filterByGear}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
