@@ -22,6 +22,7 @@ export interface TeamArchiveProfile {
   region?: string;
   photoUrl?: string;
   photoCaption?: string;
+  photoPosition?: string;
   isChampion?: boolean;
   honors?: TeamHonorEntry[];
   renames?: TeamRenameStep[];
@@ -149,6 +150,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'APAC-S / CN',
     photoUrl: 'team_photos/vkgaming.webp',
     photoCaption: 'VK Gaming 夺得 ALGS 2025 Midseason Playoffs (EWC 利雅得) 世界冠军现场',
+    photoPosition: '50% 28%',
     isChampion: true,
     honors: [
       {
@@ -170,6 +172,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'APAC-S / CN',
     photoUrl: 'team_photos/dreamfire.webp',
     photoCaption: 'DreamFire 出征 ALGS 伯明翰锦标赛全队现场合照',
+    photoPosition: '50% 26%',
     isChampion: false,
     honors: [
       { event: 'ALGS 2023 Championship (伯明翰)', result: '季军 (#3) · CN 历史突破', roster: ['Roieee', '3Mz', 'Pite'] },
@@ -189,6 +192,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'APAC-S / CN',
     photoUrl: 'team_photos/dreamfire.webp',
     photoCaption: '2025 EWC 赛季与 DreamFire 核心班底联名出征',
+    photoPosition: '50% 26%',
     renames: [
       { name: 'DreamFire', period: '2020 – 2025-05', note: '原班底' },
       { name: 'EDward Gaming', period: '2025-05 – 2025-08', note: 'EWC 联名期' },
@@ -202,6 +206,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'EMEA',
     photoUrl: 'team_photos/alliance.webp',
     photoCaption: 'Alliance 夺得 2024 Esports World Cup (EWC 利雅得) 世界冠军',
+    photoPosition: '50% 34%',
     isChampion: true,
     honors: [
       { event: '2024 Esports World Cup (EWC 利雅得)', result: '世界冠军', prize: '$600,000', roster: ['Hakis', 'Effect', 'Unlucky'] },
@@ -217,6 +222,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'NA',
     photoUrl: 'team_photos/tsm.webp',
     photoCaption: 'TSM 夺得 ALGS 2023 Championship (伯明翰) 世界冠军',
+    photoPosition: '50% 30%',
     isChampion: true,
     honors: [
       { event: 'ALGS 2023 Championship (伯明翰)', result: '世界冠军', prize: '$600,000', roster: ['ImperialHal', 'Reps', 'Verhulst'] },
@@ -236,6 +242,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'NA / APAC-S',
     photoUrl: 'team_photos/darkzeroesports.webp',
     photoCaption: 'DarkZero Esports 夺得 ALGS 2022 Championship (罗利) 世界冠军',
+    photoPosition: '50% 15%',
     isChampion: true,
     honors: [
       { event: 'ALGS 2023 Split 2 Playoffs (伦敦)', result: '世界冠军', prize: '$300,000', roster: ['Zer0', 'Genburten', 'Xynew'] },
@@ -268,6 +275,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'NA',
     photoUrl: 'team_photos/spacestationgaming.webp',
     photoCaption: 'Spacestation Gaming 夺得 ALGS 2024 Split 2 Playoffs (曼海姆) 世界冠军',
+    photoPosition: '50% 18%',
     isChampion: true,
     honors: [
       { event: 'ALGS 2024 Split 2 Playoffs (曼海姆)', result: '世界冠军', prize: '$300,000', roster: ['Phony', 'Xynew', 'Koyful'] },
@@ -283,6 +291,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'Americas',
     photoUrl: 'team_photos/teamliquid.webp',
     photoCaption: 'Team Liquid 出征 ALGS 2026 Split 2 Playoffs (拉斯维加斯) 全队合照',
+    photoPosition: '50% 16%',
     isChampion: true,
     honors: [
       { event: 'ALGS 2026 Split 2 Playoffs (拉斯维加斯)', result: '世界冠军', prize: '$600,000' },
@@ -299,6 +308,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     region: 'APAC-N',
     photoUrl: 'team_photos/unlimit.webp',
     photoCaption: 'UNLIMIT 夺得 ALGS 2026 Split 1 Playoffs (EWC 巴黎) 世界冠军',
+    photoPosition: '50% 34%',
     isChampion: true,
     honors: [
       { event: 'ALGS 2026 Split 1 Playoffs (EWC 巴黎)', result: '世界冠军', prize: '$600,000' },

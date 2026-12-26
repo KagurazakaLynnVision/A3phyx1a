@@ -180,69 +180,68 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
       onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}
       className="gemini-surface m-auto max-h-[88dvh] w-[min(94vw,60rem)] overflow-y-auto rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
-      {archive?.photoUrl ? (
-        <div className="relative overflow-hidden">
+      {archive?.photoUrl && (
+        <div className="relative h-64 w-full overflow-hidden bg-neutral-950 sm:h-80 md:h-[360px]">
           <img
             src={`${import.meta.env.BASE_URL}${archive.photoUrl}`}
             alt={archive.photoCaption || selection.team}
-            className="h-48 w-full object-cover object-center sm:h-56"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: 'linear-gradient(180deg, rgba(12,12,14,0.22) 0%, rgba(12,12,14,0.68) 58%, rgba(12,12,14,0.94) 100%)',
-            }}
+            style={{ objectPosition: archive.photoPosition || '50% 25%' }}
+            className="h-full w-full object-cover"
           />
           <button
             type="button"
             aria-label="关闭阵容"
             onClick={dismiss}
-            className="absolute right-4 top-4 z-20 cursor-pointer rounded-full bg-black/50 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/75"
+            className="absolute right-4 top-4 z-20 cursor-pointer rounded-full bg-black/55 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/80"
           >
             <X size={18} />
           </button>
-          <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white">
-            <div className="flex flex-wrap items-center gap-2.5">
+        </div>
+      )}
+      <div className="border-b border-[var(--border-subtle)] px-5 py-4">
+        <header className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
               {logoSrc && (
                 <img
                   src={logoSrc}
                   alt=""
-                  className={`h-10 w-10 bg-transparent object-contain drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)] ${isMonoDarkTeamLogo(logoSrc) ? 'invert' : ''}`}
+                  className={`h-9 w-9 bg-transparent object-contain ${isMonoDarkTeamLogo(logoSrc) ? 'team-logo-mono-dark' : ''}`}
                 />
               )}
               {selection.rank > 0 && (
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-black">
+                <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--accent-fg)]">
                   #{selection.rank}
                 </span>
               )}
-              <h2 id="team-roster-title" className="text-2xl font-bold tracking-tight">
-                {archive.displayName || selection.team}
+              <h2 id="team-roster-title" className="text-xl font-bold tracking-tight">
+                {archive?.displayName || selection.team}
               </h2>
-              {archive.isChampion && (
+              {archive?.isChampion && (
                 <span
                   className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
                   style={{
-                    borderColor: 'rgba(251, 191, 36, 0.55)',
-                    background: 'rgba(251, 191, 36, 0.22)',
-                    color: '#fde68a',
+                    borderColor: 'rgba(217, 119, 6, 0.35)',
+                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    color: 'var(--warning)',
                   }}
                 >
-                  <Trophy className="h-3.5 w-3.5 text-amber-300" />
-                  ALGS 世界冠军
+                  <Trophy className="h-3 w-3" /> ALGS 世界冠军
                 </span>
               )}
             </div>
-            {archive.photoCaption && (
-              <p className="mt-1.5 text-xs text-white/80">{archive.photoCaption}</p>
-            )}
-            {archive.honors && archive.honors.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+              {archive?.photoCaption || selection.eventTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">{rosterSummary(players)}</p>
+            {archive?.honors && archive.honors.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {archive.honors.map((h) => (
                   <span
                     key={h.event}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md"
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-card-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
                   >
-                    <Trophy className="h-3 w-3 text-amber-300" />
+                    <Trophy className="h-3 w-3 text-amber-500" />
                     {h.event} · {h.result}
                     {h.prize ? ` (${h.prize})` : ''}
                   </span>
@@ -250,56 +249,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
               </div>
             )}
           </div>
-        </div>
-      ) : (
-        <div className="border-b border-[var(--border-subtle)] p-5 pb-4">
-          <header className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                {logoSrc && (
-                  <img
-                    src={logoSrc}
-                    alt=""
-                    className={`h-9 w-9 bg-transparent object-contain ${isMonoDarkTeamLogo(logoSrc) ? 'team-logo-mono-dark' : ''}`}
-                  />
-                )}
-                {selection.rank > 0 && (
-                  <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--accent-fg)]">
-                    #{selection.rank}
-                  </span>
-                )}
-                <h2 id="team-roster-title" className="text-xl font-bold tracking-tight">
-                  {archive?.displayName || selection.team}
-                </h2>
-                {archive?.isChampion && (
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                    style={{
-                      borderColor: 'rgba(217, 119, 6, 0.35)',
-                      backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                      color: 'var(--warning)',
-                    }}
-                  >
-                    <Trophy className="h-3 w-3" /> ALGS 世界冠军
-                  </span>
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{selection.eventTitle}</p>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">{rosterSummary(players)}</p>
-              {archive?.honors && archive.honors.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {archive.honors.map((h) => (
-                    <span
-                      key={h.event}
-                      className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-card-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]"
-                    >
-                      <Trophy className="h-3 w-3 text-amber-500" />
-                      {h.event} · {h.result}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+          {!archive?.photoUrl && (
             <button
               type="button"
               aria-label="关闭阵容"
@@ -308,9 +258,9 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
             >
               <X size={18} />
             </button>
+          )}
           </header>
         </div>
-      )}
 
       <div className="space-y-5 p-5">
         {/* Rename lineage */}
