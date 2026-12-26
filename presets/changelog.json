@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.1.15",
+    "label": "0.1.15-beta",
+    "date": "2026-12-26",
+    "title": "启动自动同步 ALGS 官方转会、自动纠偏选手归属与自有域名加速支持",
+    "items": [
+      "桌面端启动与定时全局刷新正式接入 **ALGS 官方转会与更名**（`algs_transactions.json`），支持 `localStorage` 持久化缓存与多镜像自动兜底（自定义 / Worker → jsDelivr → GitHub Raw）",
+      "`sync_algs_transactions.py` 扩展至保留 `1500` 条转会并新增 `reconcile_players_json()` 自动纠偏 `players.json` 战队归属（首轮已自动更新 `bubblegum`：`Pixel Lumina` → `Made In Heaven`）",
+      "加固全部 **11 个定时同步工作流**：加入 `git pull --rebase` 防止并发冲突失败，补齐 jsDelivr 缓存刷新；ALGS 转会提频至 **每 6 小时**、Liquipedia 提频至 **每天**",
+      "内置 `cloudflare-worker/` 轻量单仓库反代与 `site/index.html` 同源镜像检测，绑定自有域名后无需网盘即可在墙内直连下载页、数据与 `.exe` 更新"
+    ]
+  },
+  {
     "version": "0.1.14",
     "label": "0.1.14-beta",
     "date": "2026-12-26",
