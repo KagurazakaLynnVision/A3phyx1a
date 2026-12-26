@@ -1,6 +1,32 @@
+import { motion } from 'framer-motion';
 import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
+import { MOTION_SPRINGS } from '../lib/motion';
 import { GlassMarkdown } from './ui/GlassMarkdown';
+import { StepProgress, type StepItem } from './ui/StepProgress';
+
+const UPDATE_STEPS: StepItem[] = [
+  { id: 'connecting', label: '连接源' },
+  { id: 'downloading', label: '下载包' },
+  { id: 'verifying', label: 'SHA-256 校验' },
+  { id: 'installing', label: '静默重启' },
+];
+
+function getStepIndex(phase?: UpdateProgressEvent['phase']): number {
+  switch (phase) {
+    case 'connecting':
+      return 0;
+    case 'downloading':
+      return 1;
+    case 'verifying':
+      return 2;
+    case 'installing':
+    case 'done':
+      return 3;
+    default:
+      return 0;
+  }
+}
 
 function fmtMb(bytes?: number) {
   if (!bytes || bytes <= 0) return '';
@@ -82,7 +108,10 @@ export function UpdateBanner({
             : '';
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: -6, scale: 0.99 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={MOTION_SPRINGS.slide}
       className="gemini-surface rounded-2xl border px-4 py-3 text-xs"
       style={{ borderColor: error ? 'var(--warning)' : 'var(--accent)', color: 'var(--text-primary)' }}
     >
@@ -176,17 +205,26 @@ export function UpdateBanner({
         </div>
       </div>
 
-      {busy && progress && (
-        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-          <div
-            className="h-full origin-left rounded-full transition-transform duration-150 will-change-transform"
-            style={{
-              transform: `scaleX(${Math.max(0.06, Math.min(1, (progress.percent ?? 15) / 100))})`,
-              backgroundColor: 'var(--accent)',
-            }}
+      {(busy || error) && (
+        <div className="mt-2.5 space-y-2">
+          <StepProgress
+            steps={UPDATE_STEPS}
+            activeIndex={error ? 1 : getStepIndex(progress?.phase)}
+            failed={Boolean(error)}
           />
+          {busy && progress && (
+            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+              <div
+                className="h-full origin-left rounded-full transition-transform duration-150 will-change-transform"
+                style={{
+                  transform: `scaleX(${Math.max(0.06, Math.min(1, (progress.percent ?? 15) / 100))})`,
+                  backgroundColor: 'var(--accent)',
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

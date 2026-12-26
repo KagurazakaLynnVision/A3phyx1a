@@ -432,7 +432,7 @@ button:disabled, [aria-disabled="true"] {
 @media (prefers-reduced-motion: no-preference) {
   html:not(.game-mode) button:enabled,
   html:not(.game-mode) [role="button"]:not([aria-disabled="true"]) {
-    transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
+    transition-property: color, background-color, border-color, opacity, transform, scale;
     transition-duration: 120ms;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -567,7 +567,7 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   transition: opacity 150ms ease-out;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  html:not(.game-mode) .tilt-card:hover { transition: transform 90ms ease-out; }
+  /* TiltCard interpolates transform smoothly via ola; only fade the glow in CSS. */
   html:not(.game-mode) .tilt-card:hover .tilt-light { opacity: 1; }
 }
 .game-mode .tilt-card { transform: none !important; }
@@ -826,10 +826,33 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   color: var(--text-muted);
 }
 
+@keyframes home-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .home-feat-card {
+    animation: home-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html:not(.game-mode) .home-feat-card:nth-child(2) { animation-delay: 40ms; }
+  html:not(.game-mode) .home-feat-card:nth-child(3) { animation-delay: 80ms; }
+  html:not(.game-mode) .home-feat-card:nth-child(4) { animation-delay: 120ms; }
+  html:not(.game-mode) .home-feat-card:nth-child(5) { animation-delay: 160ms; }
+  html:not(.game-mode) .home-feat-card:nth-child(6) { animation-delay: 200ms; }
+}
+
 .game-mode .home-feat-card,
 .game-mode .home-feat-card::before,
 .game-mode .home-feat-head,
 .game-mode .home-feat-hint,
 .game-mode .home-feat-detail {
   transition: none !important;
+  animation: none !important;
 }
