@@ -1,61 +1,31 @@
 {
   "source": "ApexRanked (实时 S31+ & 近 36 局 RP) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点)",
   "sourceUrl": "https://apexranked.com/?platform=PC",
-  "updatedAt": "2026-12-26 21:00:40 +08:00",
+  "updatedAt": "2026-12-27 05:48:43 +08:00",
   "currentSeason": "S31",
   "currentSplit": "Split 2",
-  "cutoffRp": 17448,
+  "cutoffRp": 17546,
   "liveTop": [
     {
       "rank": 1,
       "name": "Twitch.tv/HikaruEU",
-      "rp": 68373,
-      "legend": "Octane",
+      "rp": 69315,
+      "legend": "Loba",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-hikarueu~pc-f1a9",
       "twitchUrl": "https://www.twitch.tv/HikaruEU",
-      "delta24h": 10848,
-      "games7d": 257,
-      "netRp7d": 41630,
-      "avgRp7d": 162.0,
+      "delta24h": 9024,
+      "games7d": 247,
+      "netRp7d": 41231,
+      "avgRp7d": 166.9,
       "bestGame7d": 589,
       "worstGame7d": -90,
-      "posRate7d": 75.6,
-      "posGames7d": 198,
-      "negGames7d": 64,
+      "posRate7d": 76.7,
+      "posGames7d": 191,
+      "negGames7d": 58,
       "level": 1256,
-      "lastObserved": "Dec 26, 5:00 AM PST",
+      "lastObserved": "Dec 26, 1:48 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 1:50 pm",
-          "delta": 160,
-          "rp": 61077
-        },
-        {
-          "time": "Dec 25 2:11 pm",
-          "delta": 194,
-          "rp": 61271
-        },
-        {
-          "time": "Dec 25 2:53 pm",
-          "delta": 276,
-          "rp": 61415
-        },
-        {
-          "time": "Dec 25 3:05 pm",
-          "delta": 304,
-          "rp": 61719
-        },
-        {
-          "time": "Dec 25 3:38 pm",
-          "delta": 207,
-          "rp": 61926
-        },
-        {
-          "time": "Dec 25 3:53 pm",
-          "delta": 382,
-          "rp": 62308
-        },
         {
           "time": "Dec 25 4:10 pm",
           "delta": 316,
@@ -198,13 +168,43 @@
         },
         {
           "time": "Dec 26 4:38 am",
-          "delta": 213,
-          "rp": 68222
-        },
-        {
-          "time": "Dec 26 4:53 am",
           "delta": 364,
           "rp": 68373
+        },
+        {
+          "time": "Dec 26 5:13 am",
+          "delta": 426,
+          "rp": 68799
+        },
+        {
+          "time": "Dec 26 5:53 am",
+          "delta": -45,
+          "rp": 68754
+        },
+        {
+          "time": "Dec 26 6:36 am",
+          "delta": 165,
+          "rp": 68796
+        },
+        {
+          "time": "Dec 26 6:57 am",
+          "delta": -30,
+          "rp": 68766
+        },
+        {
+          "time": "Dec 26 7:23 am",
+          "delta": 315,
+          "rp": 69081
+        },
+        {
+          "time": "Dec 26 7:32 am",
+          "delta": 6,
+          "rp": 69087
+        },
+        {
+          "time": "Dec 26 8:24 am",
+          "delta": 228,
+          "rp": 69315
         }
       ],
       "splitFinishes": [
@@ -243,58 +243,23 @@
     {
       "rank": 2,
       "name": "twitch.tv/rreaa_",
-      "rp": 64024,
+      "rp": 65255,
       "legend": "Revenant",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-rreaa~pc-b01d",
       "twitchUrl": "https://www.twitch.tv/rreaa_",
-      "delta24h": 9332,
-      "games7d": 240,
-      "netRp7d": 48321,
-      "avgRp7d": 201.3,
+      "delta24h": 8120,
+      "games7d": 238,
+      "netRp7d": 47988,
+      "avgRp7d": 201.6,
       "bestGame7d": 582,
       "worstGame7d": -89,
-      "posRate7d": 86.1,
-      "posGames7d": 210,
-      "negGames7d": 34,
+      "posRate7d": 85.5,
+      "posGames7d": 207,
+      "negGames7d": 35,
       "level": 1679,
-      "lastObserved": "Dec 26, 4:59 AM PST",
+      "lastObserved": "Dec 26, 1:48 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 1:05 pm",
-          "delta": -45,
-          "rp": 58218
-        },
-        {
-          "time": "Dec 25 1:20 pm",
-          "delta": 243,
-          "rp": 58461
-        },
-        {
-          "time": "Dec 25 1:47 pm",
-          "delta": 24,
-          "rp": 58485
-        },
-        {
-          "time": "Dec 25 2:08 pm",
-          "delta": 258,
-          "rp": 58743
-        },
-        {
-          "time": "Dec 25 2:29 pm",
-          "delta": 306,
-          "rp": 59049
-        },
-        {
-          "time": "Dec 25 2:51 pm",
-          "delta": 305,
-          "rp": 59354
-        },
-        {
-          "time": "Dec 25 3:43 pm",
-          "delta": 493,
-          "rp": 59646
-        },
         {
           "time": "Dec 25 4:29 pm",
           "delta": 88,
@@ -439,6 +404,41 @@
           "time": "Dec 26 4:59 am",
           "delta": 265,
           "rp": 64024
+        },
+        {
+          "time": "Dec 26 5:29 am",
+          "delta": 88,
+          "rp": 64112
+        },
+        {
+          "time": "Dec 26 10:39 am",
+          "delta": 143,
+          "rp": 64255
+        },
+        {
+          "time": "Dec 26 11:15 am",
+          "delta": 152,
+          "rp": 64142
+        },
+        {
+          "time": "Dec 26 11:34 am",
+          "delta": 506,
+          "rp": 64648
+        },
+        {
+          "time": "Dec 26 12:12 pm",
+          "delta": -18,
+          "rp": 64630
+        },
+        {
+          "time": "Dec 26 12:31 pm",
+          "delta": 530,
+          "rp": 65160
+        },
+        {
+          "time": "Dec 26 1:46 pm",
+          "delta": 95,
+          "rp": 65255
         }
       ],
       "splitFinishes": [
@@ -477,53 +477,23 @@
     {
       "rank": 3,
       "name": "twitch.tv/xLily_s",
-      "rp": 61469,
+      "rp": 62579,
       "legend": "Loba",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-xlily-s~pc-941c",
       "twitchUrl": "https://www.twitch.tv/xLily_s",
-      "delta24h": 7112,
-      "games7d": 228,
-      "netRp7d": 45692,
-      "avgRp7d": 200.4,
+      "delta24h": 6298,
+      "games7d": 224,
+      "netRp7d": 44948,
+      "avgRp7d": 200.7,
       "bestGame7d": 595,
       "worstGame7d": -89,
-      "posRate7d": 87.0,
-      "posGames7d": 200,
-      "negGames7d": 30,
+      "posRate7d": 86.3,
+      "posGames7d": 196,
+      "negGames7d": 31,
       "level": 1280,
-      "lastObserved": "Dec 26, 5:00 AM PST",
+      "lastObserved": "Dec 26, 1:48 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 12:19 am",
-          "delta": 253,
-          "rp": 55282
-        },
-        {
-          "time": "Dec 25 12:26 am",
-          "delta": 392,
-          "rp": 55421
-        },
-        {
-          "time": "Dec 25 1:06 am",
-          "delta": 253,
-          "rp": 55674
-        },
-        {
-          "time": "Dec 25 10:36 am",
-          "delta": -53,
-          "rp": 55621
-        },
-        {
-          "time": "Dec 25 10:54 am",
-          "delta": 276,
-          "rp": 55897
-        },
-        {
-          "time": "Dec 25 11:48 am",
-          "delta": 579,
-          "rp": 56361
-        },
         {
           "time": "Dec 25 12:09 pm",
           "delta": 200,
@@ -673,6 +643,36 @@
           "time": "Dec 25 11:59 pm",
           "delta": -47,
           "rp": 61469
+        },
+        {
+          "time": "Dec 26 10:39 am",
+          "delta": 166,
+          "rp": 61635
+        },
+        {
+          "time": "Dec 26 11:15 am",
+          "delta": 165,
+          "rp": 61535
+        },
+        {
+          "time": "Dec 26 11:34 am",
+          "delta": 505,
+          "rp": 62040
+        },
+        {
+          "time": "Dec 26 12:12 pm",
+          "delta": -18,
+          "rp": 62022
+        },
+        {
+          "time": "Dec 26 12:32 pm",
+          "delta": 502,
+          "rp": 62524
+        },
+        {
+          "time": "Dec 26 1:46 pm",
+          "delta": 55,
+          "rp": 62579
         }
       ],
       "splitFinishes": [
@@ -715,17 +715,17 @@
       "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/%E9%BB%91%E7%A5%9E%E8%A9%B1_%E6%B3%A2%E9%A2%A8%E6%B0%B4%E9%96%80",
-      "delta24h": 10675,
-      "games7d": 209,
-      "netRp7d": 39719,
-      "avgRp7d": 190.0,
+      "delta24h": 5474,
+      "games7d": 202,
+      "netRp7d": 37615,
+      "avgRp7d": 186.2,
       "bestGame7d": 596,
       "worstGame7d": -90,
-      "posRate7d": 84.9,
-      "posGames7d": 180,
+      "posRate7d": 84.4,
+      "posGames7d": 173,
       "negGames7d": 32,
       "level": 4422,
-      "lastObserved": "Dec 26, 4:59 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
         {
           "time": "Dec 25 9:03 am",
@@ -944,53 +944,23 @@
     {
       "rank": 5,
       "name": "twitch.tv/Apollonia",
-      "rp": 51122,
-      "legend": "Lifeline",
+      "rp": 52329,
+      "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-apollonia~pc-4285",
       "twitchUrl": "https://www.twitch.tv/Apollonia",
-      "delta24h": 7037,
-      "games7d": 176,
-      "netRp7d": 34801,
-      "avgRp7d": 197.7,
+      "delta24h": 7218,
+      "games7d": 172,
+      "netRp7d": 34090,
+      "avgRp7d": 198.2,
       "bestGame7d": 590,
       "worstGame7d": -90,
-      "posRate7d": 87.7,
-      "posGames7d": 157,
-      "negGames7d": 22,
+      "posRate7d": 86.9,
+      "posGames7d": 153,
+      "negGames7d": 23,
       "level": 4839,
-      "lastObserved": "Dec 26, 4:59 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 10:54 am",
-          "delta": 243,
-          "rp": 45296
-        },
-        {
-          "time": "Dec 25 12:09 pm",
-          "delta": 195,
-          "rp": 45994
-        },
-        {
-          "time": "Dec 25 12:32 pm",
-          "delta": 446,
-          "rp": 46245
-        },
-        {
-          "time": "Dec 25 12:50 pm",
-          "delta": 239,
-          "rp": 46484
-        },
-        {
-          "time": "Dec 25 1:05 pm",
-          "delta": -38,
-          "rp": 46446
-        },
-        {
-          "time": "Dec 25 1:20 pm",
-          "delta": 249,
-          "rp": 46695
-        },
         {
           "time": "Dec 25 1:47 pm",
           "delta": 16,
@@ -1140,6 +1110,36 @@
           "time": "Dec 26 2:38 am",
           "delta": 150,
           "rp": 51122
+        },
+        {
+          "time": "Dec 26 10:39 am",
+          "delta": 176,
+          "rp": 51298
+        },
+        {
+          "time": "Dec 26 11:15 am",
+          "delta": 170,
+          "rp": 51203
+        },
+        {
+          "time": "Dec 26 11:34 am",
+          "delta": 528,
+          "rp": 51731
+        },
+        {
+          "time": "Dec 26 12:12 pm",
+          "delta": -18,
+          "rp": 51713
+        },
+        {
+          "time": "Dec 26 12:32 pm",
+          "delta": 541,
+          "rp": 52254
+        },
+        {
+          "time": "Dec 26 1:46 pm",
+          "delta": 75,
+          "rp": 52329
         }
       ],
       "splitFinishes": [
@@ -1178,77 +1178,22 @@
     {
       "rank": 6,
       "name": "Fabu",
-      "rp": 43403,
+      "rp": 44850,
       "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/Fabu",
-      "delta24h": 6347,
-      "games7d": 133,
-      "netRp7d": 23434,
-      "avgRp7d": 176.2,
+      "delta24h": 4682,
+      "games7d": 127,
+      "netRp7d": 23975,
+      "avgRp7d": 188.8,
       "bestGame7d": 588,
       "worstGame7d": -90,
-      "posRate7d": 81.5,
-      "posGames7d": 110,
-      "negGames7d": 25,
+      "posRate7d": 83.1,
+      "posGames7d": 108,
+      "negGames7d": 22,
       "level": 4457,
-      "lastObserved": "Dec 26, 4:59 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 24 4:39 am",
-          "delta": 333,
-          "rp": 36996
-        },
-        {
-          "time": "Dec 24 5:14 am",
-          "delta": -18,
-          "rp": 36978
-        },
-        {
-          "time": "Dec 24 5:36 am",
-          "delta": 236,
-          "rp": 37232
-        },
-        {
-          "time": "Dec 24 5:56 am",
-          "delta": 286,
-          "rp": 37518
-        },
-        {
-          "time": "Dec 24 6:21 am",
-          "delta": -45,
-          "rp": 37383
-        },
-        {
-          "time": "Dec 24 6:54 am",
-          "delta": 243,
-          "rp": 37526
-        },
-        {
-          "time": "Dec 24 7:11 am",
-          "delta": 305,
-          "rp": 37831
-        },
-        {
-          "time": "Dec 24 7:36 am",
-          "delta": -26,
-          "rp": 37781
-        },
-        {
-          "time": "Dec 25 5:39 am",
-          "delta": 210,
-          "rp": 37991
-        },
-        {
-          "time": "Dec 25 6:03 am",
-          "delta": 21,
-          "rp": 37914
-        },
-        {
-          "time": "Dec 25 6:30 am",
-          "delta": 166,
-          "rp": 38080
-        },
         {
           "time": "Dec 25 7:00 am",
           "delta": 249,
@@ -1370,9 +1315,64 @@
           "rp": 43032
         },
         {
-          "time": "Dec 26 4:53 am",
-          "delta": 371,
+          "time": "Dec 26 4:38 am",
+          "delta": 202,
+          "rp": 43234
+        },
+        {
+          "time": "Dec 26 4:56 am",
+          "delta": 169,
           "rp": 43403
+        },
+        {
+          "time": "Dec 26 5:13 am",
+          "delta": 546,
+          "rp": 43780
+        },
+        {
+          "time": "Dec 26 5:53 am",
+          "delta": -45,
+          "rp": 43735
+        },
+        {
+          "time": "Dec 26 6:36 am",
+          "delta": 282,
+          "rp": 43786
+        },
+        {
+          "time": "Dec 26 11:11 am",
+          "delta": 28,
+          "rp": 43814
+        },
+        {
+          "time": "Dec 26 11:35 am",
+          "delta": 249,
+          "rp": 44063
+        },
+        {
+          "time": "Dec 26 11:54 am",
+          "delta": 264,
+          "rp": 44327
+        },
+        {
+          "time": "Dec 26 12:17 pm",
+          "delta": 470,
+          "rp": 44533
+        },
+        {
+          "time": "Dec 26 12:36 pm",
+          "delta": -10,
+          "rp": 44523
+        },
+        {
+          "time": "Dec 26 1:03 pm",
+          "delta": 381,
+          "rp": 44769
+        },
+        {
+          "time": "Dec 26 1:42 pm",
+          "delta": 210,
+          "rp": 44850
         }
       ],
       "splitFinishes": [
@@ -1419,7 +1419,7 @@
       "posGames7d": 118,
       "negGames7d": 28,
       "level": 4378,
-      "lastObserved": "Dec 26, 5:00 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
         {
           "time": "Dec 24 8:39 pm",
@@ -1638,62 +1638,22 @@
     {
       "rank": 8,
       "name": "Twitch Slab",
-      "rp": 40809,
+      "rp": 40692,
       "legend": "Octane",
       "platform": "PC",
       "url": "https://apexranked.com/Twitch%20Slab",
       "twitchUrl": "https://www.twitch.tv/Slab",
-      "delta24h": 1286,
-      "games7d": 121,
-      "netRp7d": 18946,
-      "avgRp7d": 156.6,
+      "delta24h": 362,
+      "games7d": 114,
+      "netRp7d": 18046,
+      "avgRp7d": 158.3,
       "bestGame7d": 513,
-      "worstGame7d": -89,
-      "posRate7d": 82.4,
-      "posGames7d": 103,
-      "negGames7d": 22,
-      "lastObserved": "Dec 26, 5:00 AM PST",
+      "worstGame7d": -90,
+      "posRate7d": 82.2,
+      "posGames7d": 97,
+      "negGames7d": 21,
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 23 12:07 pm",
-          "delta": 293,
-          "rp": 35117
-        },
-        {
-          "time": "Dec 23 12:26 pm",
-          "delta": 308,
-          "rp": 35425
-        },
-        {
-          "time": "Dec 23 12:47 pm",
-          "delta": 336,
-          "rp": 35761
-        },
-        {
-          "time": "Dec 23 1:34 pm",
-          "delta": 410,
-          "rp": 36069
-        },
-        {
-          "time": "Dec 23 1:55 pm",
-          "delta": 478,
-          "rp": 36327
-        },
-        {
-          "time": "Dec 23 2:21 pm",
-          "delta": 328,
-          "rp": 36655
-        },
-        {
-          "time": "Dec 23 2:26 pm",
-          "delta": 193,
-          "rp": 36520
-        },
-        {
-          "time": "Dec 23 2:41 pm",
-          "delta": -75,
-          "rp": 36445
-        },
         {
           "time": "Dec 23 2:59 pm",
           "delta": -71,
@@ -1833,6 +1793,46 @@
           "time": "Dec 25 10:15 am",
           "delta": 120,
           "rp": 40809
+        },
+        {
+          "time": "Dec 26 6:57 am",
+          "delta": -15,
+          "rp": 40794
+        },
+        {
+          "time": "Dec 26 11:52 am",
+          "delta": 309,
+          "rp": 41103
+        },
+        {
+          "time": "Dec 26 12:00 pm",
+          "delta": 220,
+          "rp": 41014
+        },
+        {
+          "time": "Dec 26 12:23 pm",
+          "delta": -38,
+          "rp": 40976
+        },
+        {
+          "time": "Dec 26 12:36 pm",
+          "delta": 14,
+          "rp": 40990
+        },
+        {
+          "time": "Dec 26 12:51 pm",
+          "delta": -65,
+          "rp": 40880
+        },
+        {
+          "time": "Dec 26 1:02 pm",
+          "delta": 27,
+          "rp": 40907
+        },
+        {
+          "time": "Dec 26 1:30 pm",
+          "delta": -90,
+          "rp": 40692
         }
       ],
       "splitFinishes": [
@@ -1871,62 +1871,22 @@
     {
       "rank": 9,
       "name": "Alfnzy",
-      "rp": 39171,
-      "legend": "Pathfinder",
+      "rp": 40650,
+      "legend": "Mad Maggie",
       "platform": "PC",
       "url": "https://apexranked.com/Alfnzy",
-      "delta24h": 6384,
-      "games7d": 137,
-      "netRp7d": 20008,
-      "avgRp7d": 146.0,
+      "delta24h": 7668,
+      "games7d": 138,
+      "netRp7d": 22020,
+      "avgRp7d": 159.6,
       "bestGame7d": 600,
       "worstGame7d": -90,
-      "posRate7d": 76.4,
-      "posGames7d": 107,
-      "negGames7d": 33,
+      "posRate7d": 78.6,
+      "posGames7d": 110,
+      "negGames7d": 30,
       "level": 1682,
-      "lastObserved": "Dec 26, 4:56 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
-        {
-          "time": "Dec 24 1:41 pm",
-          "delta": -85,
-          "rp": 33651
-        },
-        {
-          "time": "Dec 24 2:18 pm",
-          "delta": 14,
-          "rp": 33486
-        },
-        {
-          "time": "Dec 25 12:17 pm",
-          "delta": 227,
-          "rp": 33713
-        },
-        {
-          "time": "Dec 25 12:44 pm",
-          "delta": 259,
-          "rp": 33972
-        },
-        {
-          "time": "Dec 25 1:11 pm",
-          "delta": -89,
-          "rp": 33883
-        },
-        {
-          "time": "Dec 25 1:32 pm",
-          "delta": 342,
-          "rp": 34225
-        },
-        {
-          "time": "Dec 25 1:50 pm",
-          "delta": 145,
-          "rp": 34370
-        },
-        {
-          "time": "Dec 25 2:11 pm",
-          "delta": 158,
-          "rp": 34528
-        },
         {
           "time": "Dec 25 2:53 pm",
           "delta": 271,
@@ -2066,6 +2026,46 @@
           "time": "Dec 26 1:35 am",
           "delta": -26,
           "rp": 39171
+        },
+        {
+          "time": "Dec 26 10:47 am",
+          "delta": 471,
+          "rp": 39642
+        },
+        {
+          "time": "Dec 26 11:17 am",
+          "delta": 10,
+          "rp": 39652
+        },
+        {
+          "time": "Dec 26 11:35 am",
+          "delta": 253,
+          "rp": 39895
+        },
+        {
+          "time": "Dec 26 11:54 am",
+          "delta": 270,
+          "rp": 40165
+        },
+        {
+          "time": "Dec 26 12:17 pm",
+          "delta": 482,
+          "rp": 40377
+        },
+        {
+          "time": "Dec 26 12:36 pm",
+          "delta": -38,
+          "rp": 40339
+        },
+        {
+          "time": "Dec 26 1:03 pm",
+          "delta": 375,
+          "rp": 40579
+        },
+        {
+          "time": "Dec 26 1:42 pm",
+          "delta": 200,
+          "rp": 40650
         }
       ],
       "splitFinishes": [
@@ -2108,7 +2108,7 @@
       "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/ST_Gqzeln",
-      "delta24h": 2131,
+      "delta24h": 1391,
       "games7d": 121,
       "netRp7d": 18774,
       "avgRp7d": 155.2,
@@ -2118,7 +2118,7 @@
       "posGames7d": 97,
       "negGames7d": 26,
       "level": 4876,
-      "lastObserved": "Dec 26, 4:56 AM PST",
+      "lastObserved": "Dec 26, 1:46 PM PST",
       "recentTape": [
         {
           "time": "Dec 24 3:42 pm",
