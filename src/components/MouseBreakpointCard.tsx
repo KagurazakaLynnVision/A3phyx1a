@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, MousePointerClick, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Check, Copy, ExternalLink, MousePointerClick, Radio, RotateCcw, ShieldAlert, ZapOff } from 'lucide-react';
+import { bridge, isTauri } from '../lib/tauriBridge';
+import { copyTextSafe } from '../lib/clipboard';
 
 interface Point {
   x: number;
@@ -14,13 +16,25 @@ interface MouseStats {
   liveHz: number;
   avgHz: number;
   peakHz: number;
+  avgDtMs: number;
+  jitterMs: number;
+  p99Ms: number;
   maxGapMs: number;
   breaks: number;
+  stallDrops: number;
   peakSpeedPx: number;
   doubleClicks: number;
+  holdDrops: number;
+  minHoldMs: number | null;
   minLeftGapMs: number | null;
   minRightGapMs: number | null;
   scrollReversals: number;
+}
+
+interface PowerEvent {
+  time: string;
+  level: 'ok' | 'warn' | 'drop';
+  text: string;
 }
 
 const EMPTY_STATS: MouseStats = {
@@ -28,10 +42,16 @@ const EMPTY_STATS: MouseStats = {
   liveHz: 0,
   avgHz: 0,
   peakHz: 0,
+  avgDtMs: 0,
+  jitterMs: 0,
+  p99Ms: 0,
   maxGapMs: 0,
   breaks: 0,
+  stallDrops: 0,
   peakSpeedPx: 0,
   doubleClicks: 0,
+  holdDrops: 0,
+  minHoldMs: null,
   minLeftGapMs: null,
   minRightGapMs: null,
   scrollReversals: 0,
@@ -44,13 +64,29 @@ export const MouseBreakpointCard: React.FC = () => {
   const lastEventRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const lastLeftDownRef = useRef<number | null>(null);
   const lastRightDownRef = useRef<number | null>(null);
+  const holdStartRef = useRef<number | null>(null);
+  const lastHoldUpRef = useRef<number | null>(null);
   const lastScrollDirRef = useRef<{ dir: number; t: number } | null>(null);
   const statsRef = useRef<MouseStats>({ ...EMPTY_STATS });
+  const activeRef = useRef(false);
+  const thresholdRef = useRef(4);
+  const prevPowerRef = useRef<{ connected: boolean | null; mv: number | null }>({ connected: null, mv: null });
 
   const [expectedHz, setExpectedHz] = useState<number>(1000);
   const [thresholdMs, setThresholdMs] = useState<number>(4);
   const [stats, setStats] = useState<MouseStats>({ ...EMPTY_STATS });
   const [active, setActive] = useState(false);
+  const [copiedReport, setCopiedReport] = useState(false);
+  const [powerWatch, setPowerWatch] = useState(false);
+  const [powerEvents, setPowerEvents] = useState<PowerEvent[]>([]);
+
+  useEffect(() => {
+    activeRef.current = active;
+  }, [active]);
+
+  useEffect(() => {
+    thresholdRef.current = thresholdMs;
+  }, [thresholdMs]);
 
   const drawCanvas = () => {
     const canvas = canvasRef.current;
@@ -123,11 +159,63 @@ export const MouseBreakpointCard: React.FC = () => {
     lastEventRef.current = null;
     lastLeftDownRef.current = null;
     lastRightDownRef.current = null;
+    holdStartRef.current = null;
+    lastHoldUpRef.current = null;
     lastScrollDirRef.current = null;
     statsRef.current = { ...EMPTY_STATS };
     setStats({ ...EMPTY_STATS });
     drawCanvas();
   };
+
+  const handleCopyReport = async () => {
+    const s = statsRef.current;
+    const text = `小水怪鼠标体检｜目标 ${expectedHz}Hz｜实测均 ${s.avgHz}Hz (峰 ${s.peakHz}Hz)｜平均间隔 ${s.avgDtMs.toFixed(2)}ms｜抖动σ ${s.jitterMs.toFixed(2)}ms｜P99 ${s.p99Ms.toFixed(2)}ms｜断点 ${s.breaks}｜疑断电停滞(>25ms) ${s.stallDrops}｜双击异常 ${s.doubleClicks}｜按住断触 ${s.holdDrops}｜回滚 ${s.scrollReversals}`;
+    if (await copyTextSafe(text)) {
+      setCopiedReport(true);
+      window.setTimeout(() => setCopiedReport(false), 1800);
+    }
+  };
+
+  useEffect(() => {
+    if (!powerWatch || !isTauri()) return;
+    let cancelled = false;
+    const push = (level: PowerEvent['level'], text: string) => {
+      const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setPowerEvents((prev) => [{ time, level, text }, ...prev].slice(0, 8));
+    };
+    const poll = async () => {
+      try {
+        const res = await bridge.getPeripheralTelemetry();
+        if (cancelled) return;
+        const m = res.mouse;
+        const prev = prevPowerRef.current;
+        if (prev.connected === true && !m.connected) {
+          push('drop', '检测到无线接收器 / 鼠标断连或断电！');
+        } else if (prev.connected !== true && m.connected) {
+          push('ok', `已连接 ${m.model}（${m.batteryPercent ?? '--'}% · ${m.pollingRateHz ?? '--'}Hz）`);
+        }
+        if (m.connected && typeof m.batteryVoltageMv === 'number') {
+          if (prev.mv !== null && prev.mv - m.batteryVoltageMv >= 180) {
+            push('warn', `电压骤降：${prev.mv}mV → ${m.batteryVoltageMv}mV（请检查接触或电池老化）`);
+          } else if (m.batteryVoltageMv < 3650 || (typeof m.batteryPercent === 'number' && m.batteryPercent <= 15)) {
+            push('warn', `低电预警：${m.batteryPercent ?? '--'}%（${m.batteryVoltageMv}mV）`);
+          }
+          prev.mv = m.batteryVoltageMv;
+        }
+        prev.connected = m.connected;
+      } catch {
+        if (!cancelled) push('warn', 'HID 轮询异常（可能正在休眠或被 XPANEL 占用）');
+      }
+    };
+    void poll();
+    const timer = window.setInterval(() => {
+      if (!document.documentElement.classList.contains('game-mode')) void poll();
+    }, 5000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [powerWatch]);
 
   useEffect(() => {
     const syncTimer = window.setInterval(() => {
@@ -137,7 +225,7 @@ export const MouseBreakpointCard: React.FC = () => {
   }, []);
 
   const handlePointerSamples = (e: PointerEvent) => {
-    if (!active) return;
+    if (!activeRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -145,6 +233,7 @@ export const MouseBreakpointCard: React.FC = () => {
     const scaleY = canvas.height / Math.max(1, rect.height);
     const coalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
     const events = coalesced.length > 0 ? coalesced : [e];
+    const thr = thresholdRef.current;
 
     for (const ev of events) {
       const x = (ev.clientX - rect.left) * scaleX;
@@ -156,7 +245,7 @@ export const MouseBreakpointCard: React.FC = () => {
 
       if (prev) {
         dt = t - prev.t;
-        if (dt > 0.05 && dt < 250) {
+        if (dt > 0.05 && dt < 400) {
           const dist = Math.hypot(x - prev.x, y - prev.y);
           const speed = (dist / dt) * 1000;
           const s = statsRef.current;
@@ -167,14 +256,22 @@ export const MouseBreakpointCard: React.FC = () => {
           if (speed > s.peakSpeedPx) s.peakSpeedPx = Math.round(speed);
 
           // Flag breakpoint when gap exceeds threshold AND cursor actually moved
-          if (dt >= thresholdMs && dist >= 4) {
+          if (dt >= thr && dist >= 4) {
             isBreak = true;
             s.breaks += 1;
+            if (dt >= 25) s.stallDrops += 1;
           }
 
           dtsRef.current.push(dt);
           if (dtsRef.current.length > 300) dtsRef.current.shift();
-          const avgDt = dtsRef.current.reduce((a, b) => a + b, 0) / dtsRef.current.length;
+          const n = dtsRef.current.length;
+          const avgDt = dtsRef.current.reduce((a, b) => a + b, 0) / n;
+          const variance = dtsRef.current.reduce((acc, v) => acc + (v - avgDt) ** 2, 0) / n;
+          const sorted = [...dtsRef.current].sort((a, b) => a - b);
+          const p99 = sorted[Math.min(n - 1, Math.floor(n * 0.99))] ?? 0;
+          s.avgDtMs = avgDt;
+          s.jitterMs = Math.sqrt(variance);
+          s.p99Ms = p99;
           s.avgHz = avgDt > 0 ? Math.round(1000 / avgDt) : 0;
         }
       }
@@ -195,12 +292,16 @@ export const MouseBreakpointCard: React.FC = () => {
       canvas.removeEventListener('pointerrawupdate', onMove);
       canvas.removeEventListener('pointermove', onMove);
     };
-  });
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     const now = performance.now();
     const s = statsRef.current;
     if (e.button === 0) {
+      if (lastHoldUpRef.current !== null && now - lastHoldUpRef.current < 35) {
+        s.holdDrops += 1;
+      }
+      holdStartRef.current = now;
       if (lastLeftDownRef.current !== null) {
         const gap = Math.round(now - lastLeftDownRef.current);
         if (gap < 1500) {
@@ -219,6 +320,19 @@ export const MouseBreakpointCard: React.FC = () => {
       }
       lastRightDownRef.current = now;
     }
+    setStats({ ...s });
+  };
+
+  const handleMouseUp = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || holdStartRef.current === null) return;
+    const now = performance.now();
+    const dur = Math.round(now - holdStartRef.current);
+    const s = statsRef.current;
+    if (dur > 0 && dur < 10_000) {
+      s.minHoldMs = s.minHoldMs === null ? dur : Math.min(s.minHoldMs, dur);
+    }
+    holdStartRef.current = null;
+    lastHoldUpRef.current = now;
     setStats({ ...s });
   };
 
@@ -319,6 +433,16 @@ export const MouseBreakpointCard: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => void handleCopyReport()}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-2xl border px-3 py-2 text-xs font-medium hover:bg-[var(--bg-hover)]"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          >
+            {copiedReport ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedReport ? '已复制' : '复制报告'}
+          </button>
+
+          <button
+            type="button"
             onClick={reset}
             className="inline-flex cursor-pointer items-center gap-1 rounded-2xl border px-3 py-2 text-xs font-medium hover:bg-[var(--bg-hover)]"
             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
@@ -332,12 +456,12 @@ export const MouseBreakpointCard: React.FC = () => {
       {/* KPI Tiles */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: '实时回报率', val: `${stats.liveHz} Hz`, sub: `期望 ~${expectedDt} ms` },
-          { label: '平均回报率', val: `${stats.avgHz} Hz`, sub: `峰值 ${stats.peakHz} Hz` },
-          { label: '断触 / 丢帧', val: String(stats.breaks), sub: `密度 ${breakRate}%`, danger: stats.breaks > 0 },
-          { label: '最大间隔', val: `${stats.maxGapMs.toFixed(1)} ms`, sub: `阈值 ${thresholdMs} ms`, danger: stats.maxGapMs >= thresholdMs },
-          { label: '峰值移速', val: `${stats.peakSpeedPx} px/s`, sub: `采样 ${stats.samples} 点` },
-          { label: '双击 / 回滚', val: `${stats.doubleClicks} / ${stats.scrollReversals}`, sub: '微动 / 编码器参考', danger: stats.doubleClicks > 0 || stats.scrollReversals > 0 },
+          { label: '实测回报率', val: `${stats.avgHz} Hz`, sub: `实时 ${stats.liveHz} · 峰 ${stats.peakHz}` },
+          { label: '间隔 / 抖动 σ', val: `${stats.avgDtMs.toFixed(2)} ms`, sub: `σ ${stats.jitterMs.toFixed(2)} · 期望 ${expectedDt}` },
+          { label: 'P99 延迟尖峰', val: `${stats.p99Ms.toFixed(2)} ms`, sub: `最大 ${stats.maxGapMs.toFixed(1)} ms`, danger: stats.p99Ms >= thresholdMs },
+          { label: '断点 / 疑断电', val: `${stats.breaks} / ${stats.stallDrops}`, sub: `>25ms 停滞 · ${breakRate}%`, danger: stats.breaks > 0 || stats.stallDrops > 0 },
+          { label: '双击 / 按住断触', val: `${stats.doubleClicks} / ${stats.holdDrops}`, sub: stats.minHoldMs !== null ? `最短按住 ${stats.minHoldMs}ms` : '微动健康检查', danger: stats.doubleClicks > 0 || stats.holdDrops > 0 },
+          { label: '回滚 / 移速', val: `${stats.scrollReversals} 次`, sub: `峰值 ${stats.peakSpeedPx} px/s`, danger: stats.scrollReversals > 0 },
         ].map((k) => (
           <div
             key={k.label}
@@ -425,29 +549,77 @@ export const MouseBreakpointCard: React.FC = () => {
 
         <div
           onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
           onWheel={handleWheel}
           onContextMenu={(e) => e.preventDefault()}
           className="gemini-surface flex select-none flex-col justify-between gap-2 rounded-3xl border border-dashed p-4"
           style={{ borderColor: 'var(--border-strong)' }}
         >
           <div className="space-y-1">
-            <div className="text-xs font-semibold">微动双击 & 滚轮回滚速测区</div>
+            <div className="text-xs font-semibold">微动双击、按住断触 & 滚轮回滚速测区</div>
             <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              在此框内快速左/右键点击或连续滚动滚轮。若最小点击间隔 &lt; 60 ms 会计入疑似双击；高速同向滚动中出现反向脉冲会计入疑似回滚。
+              快速连点测双击（&lt;60ms），<strong>按住左键拖动或长按</strong>测松脱回弹断触（&lt;35ms），连续滚动测编码器回滚。
             </div>
           </div>
           <div className="flex flex-wrap gap-3 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-            <span>左键最小间隔：{stats.minLeftGapMs !== null ? `${stats.minLeftGapMs} ms` : '—'}</span>
-            <span>右键最小间隔：{stats.minRightGapMs !== null ? `${stats.minRightGapMs} ms` : '—'}</span>
-            <span>回滚脉冲：{stats.scrollReversals}</span>
+            <span>左键最小：{stats.minLeftGapMs !== null ? `${stats.minLeftGapMs} ms` : '—'}</span>
+            <span>右键最小：{stats.minRightGapMs !== null ? `${stats.minRightGapMs} ms` : '—'}</span>
+            <span>最短按住：{stats.minHoldMs !== null ? `${stats.minHoldMs} ms` : '—'}</span>
+            <span>回滚：{stats.scrollReversals}</span>
           </div>
           <div className="flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             <ShieldAlert className="mt-0.5 h-3 w-3 shrink-0" />
             <span>
-              浏览器会受系统调度与屏幕刷新率影响（4K/8K 回报率通常受 Chromium 事件合并影响）；若需驱动级 Raw Input 精确测定，建议同时对照上方 GitHub 开源桌面工具。
+              浏览器受系统调度与刷新率影响（4K/8K 会被部分合并）；如需驱动级 Raw Input 精确测定，可对照上方开源桌面工具。
             </span>
           </div>
         </div>
+      </div>
+
+      {/* Wireless Disconnect / Power-Drop Monitor (ULX HID live watch on desktop) */}
+      <div className="gemini-surface rounded-3xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold">
+              <ZapOff className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              无线断连 / 断电与电压骤降实时监测（桌面端 Finalmouse ULX）
+            </div>
+            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              每 5 秒只读检查接收器在线状态与电池电压，自动记录断连、低电（≤15% / &lt;3.65V）或电压骤降事件（游戏中自动暂停）。
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!isTauri()}
+            aria-pressed={powerWatch}
+            onClick={() => setPowerWatch((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50"
+            style={{
+              borderColor: powerWatch ? 'var(--accent)' : 'var(--border-subtle)',
+              backgroundColor: powerWatch ? 'var(--accent)' : 'var(--bg-card)',
+              color: powerWatch ? 'var(--accent-fg)' : 'var(--text-secondary)',
+            }}
+          >
+            <Radio className="h-3.5 w-3.5" />
+            {!isTauri() ? '仅桌面端可用' : powerWatch ? '监测中（点击停止）' : '开启断电监测'}
+          </button>
+        </div>
+        {powerEvents.length > 0 && (
+          <ul className="mt-3 space-y-1 border-t pt-2.5 text-[11px]" style={{ borderColor: 'var(--border-subtle)' }}>
+            {powerEvents.map((ev, i) => (
+              <li key={`${ev.time}-${i}`} className="flex items-center gap-2 font-mono tabular-nums">
+                <span className="text-[var(--text-muted)]">{ev.time}</span>
+                <span
+                  style={{
+                    color: ev.level === 'drop' ? 'var(--danger)' : ev.level === 'warn' ? 'var(--warning)' : 'var(--success)',
+                  }}
+                >
+                  {ev.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

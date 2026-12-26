@@ -4,6 +4,7 @@ import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tau
 import { showToast } from './ui/Toast';
 import { GlassMarkdown } from './ui/GlassMarkdown';
 import { StepProgress, type StepItem } from './ui/StepProgress';
+import { CrossfadeLabel } from './ui/CrossfadeLabel';
 
 const UPDATE_STEPS: StepItem[] = [
   { id: 'connecting', label: '连接源' },
@@ -128,15 +129,19 @@ export function UpdateBanner({
             ) : (
               <ArrowDownToLine className="h-3.5 w-3.5" />
             )}
-            {busy
-              ? progress?.phase === 'installing'
-                ? '正在重启…'
-                : '自动更新中…'
-              : error
-                ? '重试更新'
-                : direct
-                  ? '一键更新并重启'
-                  : update.downloadUrl ? '前往下载' : '暂无下载地址'}
+            <CrossfadeLabel
+              value={
+                busy
+                  ? progress?.phase === 'installing'
+                    ? '正在重启…'
+                    : '自动更新中…'
+                  : error
+                    ? '重试更新'
+                    : direct
+                      ? '一键更新并重启'
+                      : update.downloadUrl ? '前往下载' : '暂无下载地址'
+              }
+            />
           </button>
           {update.downloadUrl && direct && !busy && error && (
             <button
