@@ -351,7 +351,7 @@ export function LegendPickRates() {
       {/* Legend Perk Detail Modal */}
       <AnimatePresence>
         {activeLegend && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+          <div data-glass-skip="" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

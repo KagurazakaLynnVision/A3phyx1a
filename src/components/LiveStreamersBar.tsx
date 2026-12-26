@@ -6,7 +6,6 @@ import { getBuiltinAvatarUrl } from '../data/playerPresets';
 import { bridge, type BiliLiveInfo } from '../lib/tauriBridge';
 import { MOTION_SPRINGS } from '../lib/motion';
 import { SlidingNumber } from './ui/SlidingNumber';
-import { GlassBadge, GlassCard } from './liquid-glass';
 
 interface Props {
   liveMap: Record<string, BiliLiveInfo>;
@@ -123,19 +122,16 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
   const visibleCards = showOffline ? cards : live;
 
   return (
-    <GlassCard
-      surface="hybrid"
-      adaptive={false}
-      className="rounded-3xl p-5 text-[var(--text-primary)]"
-    >
+    <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 text-[var(--text-primary)]">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="flex items-center gap-2 font-semibold">
           <Radio size={18} className="text-[var(--accent-text)]" />谁开播了 · 直播间直达栏
         </h2>
         {live.length > 0 && (
-          <GlassBadge className="bg-[var(--danger)] px-2 py-0.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[11px] font-bold">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--danger)]" />
             LIVE
-          </GlassBadge>
+          </span>
         )}
         <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
           <SlidingNumber value={live.length} className="font-semibold text-[var(--text-primary)]" />
@@ -281,6 +277,6 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
       <p className="mt-1 text-[10.5px] text-[var(--text-muted)]">
         仅提供各平台外链直达，不内置转播或代理海外直播画面。
       </p>
-    </GlassCard>
+    </section>
   );
 }

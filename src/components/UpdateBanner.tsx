@@ -69,7 +69,7 @@ export function UpdateBanner({
 
   return (
     <div
-      className="page-view gemini-surface rounded-2xl border px-4 py-3 text-xs"
+      className="page-view bg-[var(--bg-canvas)] rounded-2xl border px-4 py-3 text-xs"
       style={{ borderColor: error ? 'var(--warning)' : 'var(--accent)', color: 'var(--text-primary)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">

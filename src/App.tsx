@@ -1,7 +1,7 @@
 import { loadView } from './components/ui/loadView';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { GlassSurfaceProvider } from './components/liquid-glass';
+import { GlassSurfaceProvider } from './components/liquid-glass/glass-surface';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -9,19 +9,21 @@ import { OnboardingGuide } from './components/OnboardingGuide';
 import { UpdateBanner } from './components/UpdateBanner';
 import { buildInstallerCandidates, canAutoInstall } from './lib/appUpdate';
 import { TitleBar } from './components/TitleBar';
-import { SettingsModal } from './components/SettingsModal';
-import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
-import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
+import type { ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
 import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
-import { refreshAlgsTransactionsWithMeta } from './data/algsTransactions';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
-import { CommandPalette } from './components/CommandPalette';
-import { GraphicsHubPage, type GraphicsSection } from './pages/GraphicsHubPage';
-import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
+import type { GraphicsSection } from './pages/GraphicsHubPage';
 import { HomePage } from './pages/HomePage';
+
+const GraphicsHubPage = loadView(async () => (await import('./pages/GraphicsHubPage')).GraphicsHubPage);
+const LaunchOptionsPage = loadView(async () => (await import('./pages/LaunchOptionsPage')).LaunchOptionsPage);
+const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const FeedbackModal = lazy(() => import('./components/FeedbackModal').then((m) => ({ default: m.FeedbackModal })));
+const ChangelogModal = lazy(() => import('./components/ChangelogModal').then((m) => ({ default: m.ChangelogModal })));
+const CommandPalette = lazy(() => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })));
 
 const KeybindsPage = loadView(async () => (await import('./pages/KeybindsPage')).KeybindsPage);
 const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabasePage')).ProDatabasePage);
@@ -39,6 +41,7 @@ const MapServerPage = loadView(async () => (await import('./pages/MapServerPage'
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
 
 const SystemTweaksPage = loadView(async () => (await import('./pages/SystemTweaksPage')).SystemTweaksPage);
+import { useGlassPreference } from './hooks/useGlassPreference';
 import { useTheme } from './hooks/useTheme';
 import {
   AppSettings,
@@ -66,6 +69,8 @@ import {
 } from './data/playerPresets';
 
 const VIEW_PRELOADERS: Partial<Record<NavTab, () => Promise<void>>> = {
+  video: GraphicsHubPage.preload,
+  launch: LaunchOptionsPage.preload,
   keybinds: KeybindsPage.preload,
   prodb: ProDatabasePage.preload,
   matches: MatchesPage.preload,
@@ -193,6 +198,7 @@ export function App() {
     });
   };
   const isGameMode = gameRunning || manualGameMode;
+  const glassMode = useGlassPreference(isGameMode);
 
   useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
   useEffect(() => subscribeBolinSession((s) => setBolinActive(s.active)), []);
@@ -200,6 +206,22 @@ export function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('game-mode', isGameMode);
   }, [isGameMode]);
+
+  useEffect(() => {
+    document.documentElement.dataset.glassMode = glassMode;
+  }, [glassMode]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const check = () => {
@@ -228,7 +250,9 @@ export function App() {
           bridge.checkRemoteNonamePreset(settings.presetSyncUrl),
           bridge.syncStreamersRemote(settings.streamersSyncUrl),
           bridge.syncLiquipediaRemote(settings.liquipediaSyncUrl),
-          refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl),
+          import('./data/algsTransactions').then((m) =>
+            m.refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl),
+          ),
         ]);
         setRemotePreset(presetInfo);
         const now = Date.now();
@@ -275,7 +299,8 @@ export function App() {
       bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl).then((info) => {
         if (epoch === updateEpoch.current) setAppUpdate(info);
       }).catch(() => {});
-      refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl)
+      import('./data/algsTransactions')
+        .then((m) => m.refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl))
         .then((res) => {
           if (res.updated) setDbRefreshVersion((v) => v + 1);
         })
@@ -417,24 +442,7 @@ export function App() {
     ensureSoundboardListeners();
   }, []);
 
-  // Warm lazy route chunks during idle time so first tab switches feel instant (skipped in game mode).
-  useEffect(() => {
-    if (isGameMode) return;
-    const warm = () => {
-      if (document.documentElement.classList.contains('game-mode')) return;
-      Object.values(VIEW_PRELOADERS).forEach((fn) => void fn?.());
-    };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(warm, { timeout: 2500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(warm, 1400);
-    return () => window.clearTimeout(timer);
-  }, [isGameMode]);
+  // Route chunks preload on demand via Sidebar / LiquidGlassDock hover & focus (onPreload).
 
   const handleSelectPlayer = (id: string) => {
     setActivePlayerId(id);
@@ -526,8 +534,9 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
-    <GlassSurfaceProvider surface={isGameMode ? "frosted" : "hybrid"}>
+    <GlassSurfaceProvider surface="hybrid" disabled={glassMode !== 'auto'}>
     <div
+      data-glass-mode={glassMode}
       className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
         useRoundedFrame && !windowMaximized
           ? 'rounded-[28px] border border-black/10 dark:border-white/15'
@@ -536,17 +545,6 @@ export function App() {
     >
       <TitleBar onMaximizedChange={setWindowMaximized} />
       <div className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden">
-      {/* Subtle stationary light blobs behind the floating glass sidebar so refraction reads clearly even at scroll top */}
-      {!isGameMode && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[340px] overflow-hidden lg:block"
-        >
-          <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/22" />
-          <div className="absolute left-12 top-[38%] h-64 w-64 rounded-full bg-cyan-300/18 blur-3xl dark:bg-slate-400/16" />
-          <div className="absolute -left-12 bottom-10 h-72 w-72 rounded-full bg-slate-300/18 blur-3xl dark:bg-cyan-500/14" />
-        </div>
-      )}
       <Sidebar
         active={activeTab}
         focusMode={sidebarFocusMode}
@@ -729,6 +727,9 @@ export function App() {
       </main>
 
       <LiquidGlassDock
+        disabled={glassMode !== 'auto'}
+        isGameMode={isGameMode}
+        onOpenPalette={() => setPaletteOpen(true)}
         active={activeTab}
         onSelect={navigate}
         onPreload={preloadTab}
@@ -739,35 +740,74 @@ export function App() {
       />
       </div>
 
-      <FeedbackModal
-        open={feedbackOpen}
-        onClose={() => setFeedbackOpen(false)}
-        activeTab={activeTab}
-        resolvedTheme={resolvedTheme}
-        onToast={pushToast}
-      />
-
-      <SettingsModal
-        accent={accent}
-        onChangeAccent={setAccent}
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        themeMode={themeMode}
-        onChangeThemeMode={setThemeMode}
-        settings={settings}
-        onSaveSettings={handleSaveSettings}
-        onToast={pushToast}
-        appUpdate={appUpdate}
-        onAppUpdateChange={acceptCheck}
-        onStartAppUpdate={handleStartAppUpdate}
-        checkingUpdate={checkingAppUpdate}
-        updateBusy={updateBusy}
-        updateProgress={updateProgress}
-        remotePreset={remotePreset}
-        onRemotePresetChange={setRemotePreset}
-        activePlayer={activePlayer}
-        onImportPlayerPreset={handleImportPlayerPreset}
-      />
+      <Suspense fallback={null}>
+        {feedbackOpen && (
+          <FeedbackModal
+            open={feedbackOpen}
+            onClose={() => setFeedbackOpen(false)}
+            activeTab={activeTab}
+            resolvedTheme={resolvedTheme}
+            onToast={pushToast}
+          />
+        )}
+        {settingsOpen && (
+          <SettingsModal
+            accent={accent}
+            onChangeAccent={setAccent}
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            themeMode={themeMode}
+            onChangeThemeMode={setThemeMode}
+            settings={settings}
+            onSaveSettings={handleSaveSettings}
+            onToast={pushToast}
+            appUpdate={appUpdate}
+            onAppUpdateChange={acceptCheck}
+            onStartAppUpdate={handleStartAppUpdate}
+            checkingUpdate={checkingAppUpdate}
+            updateBusy={updateBusy}
+            updateProgress={updateProgress}
+            remotePreset={remotePreset}
+            onRemotePresetChange={setRemotePreset}
+            activePlayer={activePlayer}
+            onImportPlayerPreset={handleImportPlayerPreset}
+            isGameMode={isGameMode}
+          />
+        )}
+        {changelogOpen && (
+          <ChangelogModal
+            open={changelogOpen}
+            onClose={() => setChangelogOpen(false)}
+            entries={changelogEntries}
+            currentVersion={APP_VERSION}
+          />
+        )}
+        {paletteOpen && (
+          <CommandPalette
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            onNavigate={navigate}
+            onNavigateGraphics={(sec) => {
+              setSection(sec);
+              setActiveTab('video');
+            }}
+            onNavigateTool={(tool) => {
+              setToolSection(tool);
+              setActiveTab('tools');
+            }}
+            onCheckUpdate={() => void handleCheckAndDownloadUpdate()}
+            onToggleTheme={cycleQuick}
+            resolvedTheme={resolvedTheme}
+            onToggleGameMode={() => setManualGameMode((v) => !v)}
+            manualGameMode={manualGameMode}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenChangelog={() => setChangelogOpen(true)}
+            onOpenFeedback={() => setFeedbackOpen(true)}
+            playerPresets={playerPresets}
+            onSelectPlayer={handleSelectPlayer}
+          />
+        )}
+      </Suspense>
 
       <ConfirmActionModal
         open={confirmVisuals}
@@ -795,37 +835,6 @@ export function App() {
             void executeApplyVisuals();
           }
         }}
-      />
-
-      <ChangelogModal
-        open={changelogOpen}
-        onClose={() => setChangelogOpen(false)}
-        entries={changelogEntries}
-        currentVersion={APP_VERSION}
-      />
-
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        onNavigate={navigate}
-        onNavigateGraphics={(sec) => {
-          setSection(sec);
-          setActiveTab('video');
-        }}
-        onNavigateTool={(tool) => {
-          setToolSection(tool);
-          setActiveTab('tools');
-        }}
-        onCheckUpdate={() => void handleCheckAndDownloadUpdate()}
-        onToggleTheme={cycleQuick}
-        resolvedTheme={resolvedTheme}
-        onToggleGameMode={() => setManualGameMode((v) => !v)}
-        manualGameMode={manualGameMode}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onOpenChangelog={() => setChangelogOpen(true)}
-        onOpenFeedback={() => setFeedbackOpen(true)}
-        playerPresets={playerPresets}
-        onSelectPlayer={handleSelectPlayer}
       />
 
       <AppToaster theme={resolvedTheme} />

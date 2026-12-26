@@ -1,8 +1,20 @@
-import { motion } from 'framer-motion';
-import { Fragment } from 'react';
-import { Sun, Moon, Settings } from 'lucide-react';
+import { motion, useSpring } from 'framer-motion';
+import { Fragment, Suspense, lazy, useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { Sun, Moon, Search, Settings } from 'lucide-react';
 import { NAV_GROUPS, type NavTab } from './Sidebar';
+import type { GlassOptics } from './liquid-glass/glass-layer';
+
+const LazyGlassLayer = lazy(() =>
+  import('./liquid-glass/glass-layer').then((m) => ({ default: m.GlassLayer })),
+);
+import { useMotionDisabled } from '../hooks/useMotionDisabled';
 import { MOTION_SPRINGS } from '../lib/motion';
+
+const optics: GlassOptics = {
+  bendMode: 'bezel', bendDepth: 0.36, refraction: 1.48, dispersion: 0.04,
+  zoom: 1.02, rimShine: 0.34, saturation: 1.08, light: 0.2, mirror: 0.15,
+  borderAlpha: 0, outlineAlpha: 0, dark: { tintColor: '#14161e', tint: 0.28 },
+};
 
 interface LiquidGlassDockProps {
   active: NavTab;
@@ -11,106 +23,189 @@ interface LiquidGlassDockProps {
   resolvedTheme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenSettings: () => void;
+  onOpenPalette: () => void;
   hasUpdate: boolean;
+  disabled: boolean;
+  isGameMode: boolean;
 }
 
 export function LiquidGlassDock({
-  active,
-  onSelect,
-  onPreload,
-  resolvedTheme,
-  onToggleTheme,
-  onOpenSettings,
-  hasUpdate,
+  active, onSelect, onPreload, resolvedTheme, onToggleTheme, onOpenSettings,
+  onOpenPalette, hasUpdate, disabled, isGameMode,
 }: LiquidGlassDockProps) {
+  const motionDisabled = useMotionDisabled();
+  const instant = motionDisabled || isGameMode;
+  const themeLabel = resolvedTheme === 'light' ? '切换黑夜模式' : '切换白天模式';
+  const track = useRef<HTMLDivElement>(null);
+  const selected = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ id: number; start: number; left: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const x = useSpring(0, MOTION_SPRINGS.slide);
+  const width = useSpring(0, MOTION_SPRINGS.slide);
+  const scaleX = useSpring(1, MOTION_SPRINGS.liquidHoverX);
+
+  useLayoutEffect(() => {
+    const row = track.current;
+    const button = selected.current;
+    if (!row || !button) return;
+    const align = () => {
+      row.toggleAttribute('data-overflow', row.scrollWidth > row.clientWidth);
+      if (drag.current) return;
+      const left = button.offsetLeft;
+      const right = left + button.offsetWidth;
+      if (instant || !width.get()) {
+        x.jump(left);
+        width.jump(button.offsetWidth);
+      } else {
+        x.set(left);
+        width.set(button.offsetWidth);
+      }
+      if (left < row.scrollLeft) row.scrollLeft = left;
+      else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
+    };
+    align();
+    const resize = new ResizeObserver(align);
+    resize.observe(row);
+    resize.observe(button);
+    return () => {
+      resize.disconnect();
+      drag.current = null;
+      scaleX.jump(1);
+    };
+  }, [active, instant, x, width, scaleX]);
+
+  function begin(e: PointerEvent<HTMLButtonElement>) {
+    if (!e.isPrimary || e.button !== 0 || drag.current) return;
+    suppressClick.current = false;
+    const row = track.current;
+    if (!row || e.currentTarget !== selected.current) return;
+    if (e.pointerType !== 'mouse' && row.scrollWidth > row.clientWidth) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, start: e.clientX, left: e.currentTarget.offsetLeft, moved: false };
+  }
+
+  function finish(e: PointerEvent<HTMLButtonElement>, cancel = false) {
+    const press = drag.current;
+    const row = track.current;
+    if (!press || press.id !== e.pointerId || !row) return;
+    drag.current = null;
+    if (e.currentTarget.hasPointerCapture(press.id)) e.currentTarget.releasePointerCapture(press.id);
+    suppressClick.current = cancel || press.moved;
+    if (!press.moved) return;
+    if (!instant) scaleX.set(1);
+
+    let target = active;
+    if (!cancel) {
+      const bounds = row.getBoundingClientRect();
+      const pointerX = e.clientX <= bounds.left ? 0
+        : e.clientX >= bounds.right ? row.scrollWidth
+        : e.clientX - bounds.left + row.scrollLeft;
+      let nearest = Infinity;
+      for (const button of row.querySelectorAll<HTMLButtonElement>('[data-tab]')) {
+        if (!button.offsetWidth) continue;
+        const distance = Math.abs(button.offsetLeft + button.offsetWidth / 2 - pointerX);
+        if (distance < nearest) {
+          nearest = distance;
+          target = button.dataset.tab as NavTab;
+        }
+      }
+    }
+    if (target !== active) onSelect(target);
+    else if (instant) x.jump(press.left);
+    else x.set(press.left);
+  }
+
+  function move(e: PointerEvent<HTMLButtonElement>) {
+    const press = drag.current;
+    const row = track.current;
+    if (!press || press.id !== e.pointerId || !row) return;
+    const bounds = row.parentElement!.getBoundingClientRect();
+    // Pointer capture keeps delivering moves after the pointer exits the strip.
+    if (e.clientY < bounds.top - 48 || e.clientY > bounds.bottom + 48) {
+      finish(e, true);
+      return;
+    }
+    const dx = e.clientX - press.start;
+    if (!press.moved && Math.abs(dx) <= 6) return;
+    press.moved = true;
+    if (instant) return;
+    x.jump(Math.max(row.scrollLeft, Math.min(row.scrollLeft + row.clientWidth - width.get(), press.left + dx)));
+    scaleX.set(1 + Math.min(0.09, Math.abs(dx) / 800));
+  }
+
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-74">
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-[calc(var(--sidebar-width,256px)+40px)]">
       <nav
+        data-glass-host=""
+        data-state={active}
         aria-label="液态玻璃快捷导航"
-        className="liquid-glass-pill pointer-events-auto flex w-full max-w-full sm:w-auto items-center gap-0 rounded-full px-2 sm:gap-1.5 md:gap-2 py-1.5"
+        className="liquid-glass-pill pointer-events-auto flex min-w-0 max-w-full select-none items-center gap-1 rounded-full px-2 py-1.5"
       >
-        {NAV_GROUPS.map(({ title, items }, index) => (
-          <Fragment key={title}>
-            {index > 0 && (
-              <div aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-subtle)] sm:mx-1" />
-            )}
-            {items.map((item) => {
-              const Icon = item.icon;
-              const isActive = active === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onPointerEnter={() => onPreload?.(item.id)}
-                  onFocus={() => onPreload?.(item.id)}
-                  onClick={() => onSelect(item.id)}
-                  title={item.label}
-                  className="group relative flex h-10 min-w-0 flex-1 sm:flex-none cursor-pointer items-center justify-center rounded-full px-0.5 transition-colors sm:px-2 md:px-3"
-                  style={{
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="liquid-dock-lens"
-                      transition={{
-                        ...MOTION_SPRINGS.slide,
-                        scaleX: MOTION_SPRINGS.liquidHoverX,
-                        scaleY: MOTION_SPRINGS.liquidHoverY,
-                      }}
-                      whileHover={{ scaleX: 1.045, scaleY: 1.035 }}
-                      whileTap={{ scale: 0.96, transition: MOTION_SPRINGS.press }}
-                      className="liquid-glass-lens absolute inset-0 rounded-full"
-                    />
-                  )}
-                  <Icon
-                    className="relative z-10 h-[18px] w-[18px] transition-transform duration-150 group-hover:scale-110"
-                    strokeWidth={isActive ? 2.2 : 1.85}
-                    style={{ color: isActive ? 'var(--accent-text)' : undefined }}
-                  />
-                  {isActive && (
-                    <span
-                      className="relative z-10 ml-1.5 hidden whitespace-nowrap text-[11.5px] font-semibold tracking-tight sm:inline"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {item.label}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </Fragment>
-        ))}
-
-        <div
-          className="mx-1 h-5 w-px shrink-0"
-          style={{ backgroundColor: 'var(--border-strong)' }}
-        />
-
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          title={resolvedTheme === 'light' ? '切换黑夜模式' : '切换白天模式'}
-          className="flex h-10 w-6 sm:w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {resolvedTheme === 'light' ? <Moon className="h-[17px] w-[17px]" /> : <Sun className="h-[17px] w-[17px]" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          title="设置与更新端口"
-          className="relative flex h-10 w-6 sm:w-10 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)]"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <Settings className="h-[17px] w-[17px]" />
-          {hasUpdate && (
-            <span
-              className="absolute right-2 top-2 h-2 w-2 rounded-full ring-2 ring-[var(--bg-card)]"
-              style={{ backgroundColor: 'var(--accent)' }}
+        {!disabled && (
+          <Suspense fallback={null}>
+            <LazyGlassLayer
+              material="clear" surface="liquid" backdrop=".gemini-ambient"
+              except="aside, [data-glass-skip], [role='dialog']"
+              live={false} swell={false} pull={false}
+              blur={1.5} tint={0.16} optics={optics}
             />
-          )}
+          </Suspense>
+        )}
+        <div aria-hidden="true" className="dock-mist pointer-events-none absolute rounded-full" />
+        <div ref={track} className="dock-tabs min-w-0 overflow-x-auto overscroll-x-contain">
+          {/* Keep spring overshoot out of the scrollable width. */}
+          <div className="relative flex w-max items-center gap-1 overflow-clip">
+            <motion.div
+              aria-hidden="true"
+              className="liquid-glass-lens pointer-events-none absolute inset-y-0 left-0 rounded-full"
+              style={{ x, width, scaleX }}
+            />
+            {NAV_GROUPS.map(({ title, items }, index) => (
+              <Fragment key={title}>
+                {index > 0 && <div aria-hidden="true" className="h-5 w-px shrink-0 bg-[var(--border-subtle)]" />}
+                {items.map(({ id, label, icon: Icon }) => {
+                  const isActive = active === id;
+                  return (
+                    <button
+                      key={id}
+                      ref={isActive ? selected : undefined}
+                      data-tab={id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={label}
+                      title={label}
+                      onPointerEnter={() => onPreload?.(id)}
+                      onFocus={() => onPreload?.(id)}
+                      onPointerDown={begin}
+                      onPointerMove={move}
+                      onPointerUp={e => finish(e)}
+                      onPointerCancel={e => finish(e, true)}
+                      onLostPointerCapture={e => finish(e, true)}
+                      onClick={e => {
+                        const suppressed = suppressClick.current;
+                        suppressClick.current = false;
+                        if (!e.detail || !suppressed) onSelect(id);
+                      }}
+                    >
+                      <Icon size={18} strokeWidth={isActive ? 2.2 : 1.85} />
+                      {isActive && <span className="ml-1.5 hidden whitespace-nowrap text-xs font-semibold min-[832px]:max-lg:inline min-[1120px]:inline">{label}</span>}
+                    </button>
+                  );
+                })}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+        <div aria-hidden="true" className="relative h-5 w-px shrink-0 bg-[var(--border-strong)]" />
+        <button type="button" onClick={onOpenPalette} title="搜索与命令" aria-label="搜索与命令">
+          <Search size={17} />
+        </button>
+        <button type="button" onClick={onToggleTheme} title={themeLabel} aria-label={themeLabel}>
+          {resolvedTheme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+        </button>
+        <button type="button" onClick={onOpenSettings} title="设置与更新端口" aria-label="设置与更新端口">
+          <Settings size={17} />
+          {hasUpdate && <span className="absolute right-2 top-2 size-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg-card)]" />}
         </button>
       </nav>
     </div>

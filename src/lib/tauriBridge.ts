@@ -1,7 +1,7 @@
 import { saveCachedLiquipediaDb } from '../data/liquipediaCache';
 import { isValidWeaponTtk } from './weaponStats';
 export { isValidWeaponTtk };
-import { invoke } from '@tauri-apps/api/core';
+import { Channel, invoke } from '@tauri-apps/api/core';
 import nonamePresetJson from '../../presets/noname.json';
 import {
   APP_VERSION,
@@ -1827,7 +1827,6 @@ export const bridge = {
     fallbackUrls: string[] = [],
   ): Promise<string> {
     if (isTauri()) {
-      const { Channel } = await import('@tauri-apps/api/core');
       const events = new Channel<UpdateProgressEvent>();
       events.onmessage = onProgress;
       return invoke<string>('install_app_update', {
