@@ -721,7 +721,7 @@
       <!-- Hero Download Card -->
       <section class="glass hero">
         <div class="badge-row">
-          <span class="pill mono" id="verPill">v0.1.11-beta</span>
+          <span class="pill mono" id="verPill">v0.1.14-beta</span>
           <span class="pill success">MIT 开源 · 永久免费</span>
           <span class="pill warn">零游戏注入 · 不读写内存</span>
         </div>
@@ -735,7 +735,7 @@
             <a
               id="exeLink"
               class="btn-primary"
-              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.11/XiaoShuiGuaiLab_0.1.11_x64-setup.exe"
+              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.14/XiaoShuiGuaiLab_0.1.14_x64-setup.exe"
               target="_blank"
               rel="noreferrer"
             >
@@ -744,7 +744,7 @@
             <a
               id="msiLink"
               class="btn-secondary"
-              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.11/XiaoShuiGuaiLab_0.1.11_x64_en-US.msi"
+              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.14/XiaoShuiGuaiLab_0.1.14_x64_en-US.msi"
               target="_blank"
               rel="noreferrer"
             >
@@ -753,7 +753,7 @@
             <a
               id="releaseLink"
               class="btn-secondary"
-              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.11"
+              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.14"
               target="_blank"
               rel="noreferrer"
             >
@@ -762,13 +762,13 @@
           </div>
 
           <div id="mirrorContainer" class="mirror-row" aria-live="polite">
-            <p class="mirror-hint">提示：官方直链托管在 GitHub；如国内网络下载缓慢，可联系作者获取蓝奏云 / 123云盘分流，或使用科学上网工具拉取。</p>
+            <p class="mirror-hint" id="mirrorHint">官方直链托管在 GitHub；绑上自有域名反代后，页面与安装包会自动切到同源高速直连。</p>
           </div>
 
           <div class="dl-meta">
             <span>适用系统：Windows 10 / 11（64 位）</span>
             <span>体积：约 12 MB</span>
-            <span id="pubDate">更新日期：2026-12-25</span>
+            <span id="pubDate">更新日期：2026-12-26</span>
             <span id="syncStatus">版本信息已就绪</span>
           </div>
         </div>
@@ -927,14 +927,14 @@
         <div class="hash-box">
           <div style="min-width: 0; flex: 1;">
             <div style="font-size: 12px; color: var(--text-3); margin-bottom: 2px;">当前 .exe 安装包 SHA-256</div>
-            <div class="mono hash-value" id="shaText">fc1d09cbc02c3d98274dfad6aed4ff460562b1aa425a0a59a6fd9e74154bf05a</div>
+            <div class="mono hash-value" id="shaText">a3096ef70be6b7dfd01e9c43b5aa2a5679722104260560843e2afb83cf8a6ebb</div>
           </div>
           <button class="chip-btn" type="button" id="copyShaBtn">复制 SHA-256</button>
         </div>
 
         <details class="verify-cmd">
           <summary>展开 PowerShell 一行校验命令（核对文件是否被篡改）</summary>
-          <pre class="cmd mono" id="verifyCmd">Get-FileHash .\XiaoShuiGuaiLab_0.1.11_x64-setup.exe -Algorithm SHA256</pre>
+          <pre class="cmd mono" id="verifyCmd">Get-FileHash .\XiaoShuiGuaiLab_0.1.14_x64-setup.exe -Algorithm SHA256</pre>
         </details>
 
         <div class="grid-2" style="margin-top: 14px;">
@@ -995,15 +995,27 @@
   <script>
     (function () {
       const REPO = 'KagurazakaLynnVision/A3phyx1a';
+      const GH_DL_BASE = `https://github.com/${REPO}/releases/download/`;
+      const isGithubPages = /\.github\.io$/i.test(location.hostname);
       const SOURCES = {
         latest: [
+          ...(!isGithubPages ? [`${location.origin}/presets/latest.json`] : []),
           `https://cdn.jsdelivr.net/gh/${REPO}@main/presets/latest.json`,
           `https://raw.githubusercontent.com/${REPO}/main/presets/latest.json`,
         ],
         changelog: [
+          ...(!isGithubPages ? [`${location.origin}/presets/changelog.json`] : []),
           `https://cdn.jsdelivr.net/gh/${REPO}@main/presets/changelog.json`,
           `https://raw.githubusercontent.com/${REPO}/main/presets/changelog.json`,
         ],
+      };
+      let activeProxyBase = !isGithubPages ? location.origin : '';
+      const applyProxy = (rawUrl) => {
+        if (!activeProxyBase || typeof rawUrl !== 'string') return rawUrl;
+        if (rawUrl.startsWith(GH_DL_BASE)) {
+          return `${activeProxyBase.replace(/\/$/, '')}/releases/download/${rawUrl.slice(GH_DL_BASE.length)}`;
+        }
+        return rawUrl;
       };
 
       const $ = (id) => document.getElementById(id);
@@ -1090,10 +1102,23 @@
         if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
       };
 
-      // Load optional domestic netdisk mirrors from ./mirrors.json
-      fetch('./mirrors.json', { cache: 'no-store' })
+      // Load optional custom proxyBase / mirrors from ./mirrors.json
+      const mirrorConfigPromise = fetch('./mirrors.json', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
+          if (data && safeUrl(data.proxyBase)) {
+            activeProxyBase = data.proxyBase.trim().replace(/\/$/, '');
+            SOURCES.latest.unshift(`${activeProxyBase}/presets/latest.json`);
+            SOURCES.changelog.unshift(`${activeProxyBase}/presets/changelog.json`);
+          }
+          if (activeProxyBase) {
+            const hint = $('mirrorHint');
+            if (hint) hint.textContent = '已启用加速域名直连：页面信息与安装包均通过当前镜像域名下载。';
+            const exeEl = $('exeLink');
+            const msiEl = $('msiLink');
+            if (exeEl) exeEl.href = applyProxy(exeEl.href);
+            if (msiEl) msiEl.href = applyProxy(msiEl.href);
+          }
           const valid = (data && Array.isArray(data.mirrors) ? data.mirrors : []).filter((m) => safeUrl(m.url));
           if (!valid.length) return;
           const wrap = $('mirrorContainer');
@@ -1119,14 +1144,15 @@
         .catch(() => {});
 
       // Sync latest release manifest
-      fetchFirstOk(SOURCES.latest).then((m) => {
+      mirrorConfigPromise.then(() => fetchFirstOk(SOURCES.latest)).then((m) => {
         if (!m || typeof m.version !== 'string') return;
         const ver = m.version.replace(/^v/i, '');
         $('verPill').textContent = `v${ver}-beta`;
         if (safeUrl(m.download_url)) {
-          $('exeLink').href = m.download_url;
-          const msiUrl = m.download_url.replace(/_x64-setup\.exe$/i, '_x64_en-US.msi');
-          if (msiUrl !== m.download_url) $('msiLink').href = msiUrl;
+          const exeUrl = applyProxy(m.download_url);
+          $('exeLink').href = exeUrl;
+          const msiUrl = exeUrl.replace(/_x64-setup\.exe$/i, '_x64_en-US.msi');
+          if (msiUrl !== exeUrl) $('msiLink').href = msiUrl;
           const fileName = m.download_url.split('/').pop() || `XiaoShuiGuaiLab_${ver}_x64-setup.exe`;
           $('verifyCmd').textContent = `Get-FileHash .\\${fileName} -Algorithm SHA256`;
         }
@@ -1137,11 +1163,11 @@
         if (typeof m.pub_date === 'string' && m.pub_date.length >= 10) {
           $('pubDate').textContent = `更新日期：${m.pub_date.slice(0, 10)}`;
         }
-        $('syncStatus').textContent = '已自动同步最新版';
+        $('syncStatus').textContent = activeProxyBase ? '已通过加速域名同步最新版' : '已自动同步最新版';
       });
 
       // Sync latest 4 changelog entries
-      fetchFirstOk(SOURCES.changelog).then((entries) => {
+      mirrorConfigPromise.then(() => fetchFirstOk(SOURCES.changelog)).then((entries) => {
         if (!Array.isArray(entries) || !entries.length) return;
         const list = $('changelogList');
         list.textContent = '';

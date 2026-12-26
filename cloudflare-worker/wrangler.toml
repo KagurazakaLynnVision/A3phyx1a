@@ -1,0 +1,15 @@
+name = "xiaoshuiguai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Deploy once your domain is added to Cloudflare DNS:
+# Replace `apex.example.com` with your real domain, then run `npx wrangler deploy`.
+# Cloudflare Pages hosts `site/` at https://apex.example.com/, and these Worker
+# routes transparently accelerate data JSON & installer downloads on the same domain.
+#
+# routes = [
+#   { pattern = "apex.example.com/update/*", zone_name = "example.com" },
+#   { pattern = "apex.example.com/presets/*", zone_name = "example.com" },
+#   { pattern = "apex.example.com/releases/download/*", zone_name = "example.com" },
+#   { pattern = "apex.example.com/health", zone_name = "example.com" },
+# ]

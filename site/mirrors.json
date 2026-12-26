@@ -1,17 +1,5 @@
 {
-  "note": "在这里填入蓝奏云 / 123云盘 / 夸克等国内网盘直链后，下载页会自动在主下载区显示分流按钮。url 为空字符串时自动隐藏。",
-  "mirrors": [
-    {
-      "label": "蓝奏云分流",
-      "url": "",
-      "code": "",
-      "desc": "免登录高速直下"
-    },
-    {
-      "label": "123云盘分流",
-      "url": "",
-      "code": "",
-      "desc": "不限速备用下载"
-    }
-  ]
+  "note": "proxyBase 可填自有域名反代前缀（例如 https://apex.example.com），填写后下载页的数据与 .exe/.msi 安装包都会走该域名加速。mirrors 仅作可选备用。",
+  "proxyBase": "",
+  "mirrors": []
 }
