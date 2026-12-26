@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
+import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { GlassMarkdown } from './ui/GlassMarkdown';
 
@@ -12,68 +11,80 @@ export function isDirectInstallerUrl(url: string) {
   return /^https:\/\/.+\.(exe|msi)(\?.*)?$/i.test(url.trim());
 }
 
-interface UpdateBannerProps {
-  update: AppUpdateInfo;
-  autoStart?: boolean;
-  onAutoStartConsumed?: () => void;
-  onDismiss: () => void;
-  onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
-}
+/**
+ * Given a primary installer URL and optional Cloudflare Worker URL, build an ordered
+ * list of unique HTTPS installer candidates (Worker proxy mirror + manifest fallbacks).
+ */
+export function buildInstallerCandidates(
+  primaryUrl: string,
+  workerUrl: string,
+  manifestFallbacks: string[] = [],
+): { primary: string; fallbacks: string[] } {
+  const candidates: string[] = [];
+  const cleanPrimary = primaryUrl.trim();
+  const cleanWorker = workerUrl.trim().replace(/\/$/, '');
 
-export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, onDismiss, onToast }: UpdateBannerProps) {
-  const [progress, setProgress] = useState<UpdateProgressEvent | null>(null);
-  const [busy, setBusy] = useState(false);
-  const autoStartedRef = useRef(false);
-  const direct = isDirectInstallerUrl(update.downloadUrl);
-
-  const handleInstall = async () => {
-    if (!direct) {
-      await bridge.openExternalUrl(update.downloadUrl);
-      return;
-    }
-    setBusy(true);
-    setProgress({ phase: 'connecting', percent: 0 });
-    try {
-      const msg = await bridge.installAppUpdate(
-        update.downloadUrl,
-        update.sha256 ?? '',
-        (ev) => setProgress(ev),
-      );
-      onToast(msg, 'success');
-    } catch (e) {
-      setProgress(null);
-      onToast(`自动更新失败：${String(e)}`, 'warning');
-    } finally {
-      setBusy(false);
+  const pushUnique = (u: string) => {
+    const trimmed = u.trim();
+    if (isDirectInstallerUrl(trimmed) && !candidates.includes(trimmed)) {
+      candidates.push(trimmed);
     }
   };
 
-  useEffect(() => {
-    if (!autoStart) {
-      autoStartedRef.current = false;
-      return;
+  if (cleanWorker && /^https:\/\//i.test(cleanWorker)) {
+    const match = cleanPrimary.match(/^https:\/\/github\.com\/[^/]+\/[^/]+(\/releases\/download\/.+)$/i);
+    if (match) {
+      pushUnique(`${cleanWorker}${match[1]}`);
     }
-    if (autoStartedRef.current || !direct || busy) return;
-    autoStartedRef.current = true;
-    onAutoStartConsumed?.();
-    void handleInstall();
-  }, [autoStart, direct, busy]);
+  }
+  pushUnique(cleanPrimary);
+  for (const extra of manifestFallbacks) {
+    pushUnique(extra);
+  }
+
+  if (candidates.length === 0) {
+    return { primary: cleanPrimary, fallbacks: [] };
+  }
+  return {
+    primary: candidates[0],
+    fallbacks: candidates.slice(1),
+  };
+}
+
+interface UpdateBannerProps {
+  update: AppUpdateInfo;
+  busy: boolean;
+  progress: UpdateProgressEvent | null;
+  error: string | null;
+  onStartUpdate: (info: AppUpdateInfo) => void;
+  onDismiss: () => void;
+}
+
+export function UpdateBanner({
+  update,
+  busy,
+  progress,
+  error,
+  onStartUpdate,
+  onDismiss,
+}: UpdateBannerProps) {
+  const direct = isDirectInstallerUrl(update.downloadUrl);
 
   const phaseText =
     progress?.phase === 'connecting'
-      ? '正在连接下载源…'
+      ? progress.message ?? '正在连接下载源…'
       : progress?.phase === 'downloading'
-        ? `正在下载安装包… ${progress.percent ?? 0}%${progress.total ? ` (${fmtMb(progress.downloaded)} / ${fmtMb(progress.total)})` : ''}`
+        ? `正在下载更新… ${progress.percent ?? 0}%${progress.total ? ` (${fmtMb(progress.downloaded)} / ${fmtMb(progress.total)})` : ''}`
         : progress?.phase === 'verifying'
-          ? '正在校验 SHA-256 完整性…'
+          ? progress.message ?? '正在校验安装包完整性…'
           : progress?.phase === 'installing'
-            ? '校验通过，正在启动安装器并重启…'
+            ? progress.message ?? '正在静默安装并自动重启，完成后立即可用…'
             : '';
 
   return (
     <div
       className="gemini-surface rounded-2xl border px-4 py-3 text-xs"
-      style={{ borderColor: 'var(--accent)', color: 'var(--text-primary)' }}
+      style={{ borderColor: error ? 'var(--warning)' : 'var(--accent)', color: 'var(--text-primary)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -98,14 +109,19 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
               </span>
             )}
           </div>
-          {update.notes && !busy && (
+          {update.notes && !busy && !error && (
             <div className="line-clamp-2 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
               <GlassMarkdown inline>{update.notes}</GlassMarkdown>
             </div>
           )}
-          {phaseText && (
+          {busy && phaseText && (
             <p className="text-[11.5px] font-medium" style={{ color: 'var(--accent-text)' }}>
               {phaseText}
+            </p>
+          )}
+          {!busy && error && (
+            <p className="text-[11.5px] font-medium" style={{ color: 'var(--warning)' }}>
+              {error}
             </p>
           )}
         </div>
@@ -114,21 +130,35 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
           <button
             type="button"
             disabled={busy}
-            onClick={() => void handleInstall()}
+            onClick={() => onStartUpdate(update)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowDownToLine className="h-3.5 w-3.5" />}
-            {busy ? '更新中…' : direct ? '立即更新' : '前往下载'}
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : error ? (
+              <RefreshCw className="h-3.5 w-3.5" />
+            ) : (
+              <ArrowDownToLine className="h-3.5 w-3.5" />
+            )}
+            {busy
+              ? progress?.phase === 'installing'
+                ? '正在重启…'
+                : '自动更新中…'
+              : error
+                ? '重试更新'
+                : direct
+                  ? '一键更新并重启'
+                  : '前往下载'}
           </button>
-          {update.downloadUrl && direct && !busy && (
+          {update.downloadUrl && direct && !busy && error && (
             <button
               type="button"
               onClick={() => void bridge.openExternalUrl(update.downloadUrl)}
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
             >
-              网页下载
+              改用网页下载
               <ExternalLink className="h-3 w-3" />
             </button>
           )}

@@ -6,14 +6,14 @@ import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
-import { UpdateBanner } from './components/UpdateBanner';
+import { UpdateBanner, buildInstallerCandidates, isDirectInstallerUrl } from './components/UpdateBanner';
 import { TitleBar } from './components/TitleBar';
 import { SettingsModal } from './components/SettingsModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
-import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
+import { APP_VERSION, buildChannelEndpoints, compareSemver } from './config/endpoints';
 import { refreshAlgsTransactionsWithMeta } from './data/algsTransactions';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
@@ -43,6 +43,7 @@ import {
   AppSettings,
   AppUpdateInfo,
   RemotePresetInfo,
+  UpdateProgressEvent,
   bridge,
   isTauri,
   loadCachedHotJson,
@@ -119,7 +120,15 @@ export function App() {
 
   useEffect(() => {
     const key = 'apex-studio-last-seen-version';
+    const pendingKey = 'apex-studio-pending-update-version';
     try {
+      const pending = localStorage.getItem(pendingKey);
+      if (pending) {
+        localStorage.removeItem(pendingKey);
+        if (compareSemver(APP_VERSION, pending) >= 0) {
+          showToast(`已自动更新至 v${APP_VERSION}，现已就绪！`, 'success');
+        }
+      }
       const seen = localStorage.getItem(key);
       if (seen !== APP_VERSION) {
         setChangelogOpen(true);
@@ -132,7 +141,9 @@ export function App() {
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
-  const [autoStartUpdate, setAutoStartUpdate] = useState(false);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
   const [windowMaximized, setWindowMaximized] = useState(false);
 
   const useRoundedFrame = isTauri() && settings.transparentRoundedCorners !== false;
@@ -255,7 +266,7 @@ export function App() {
   useEffect(() => {
     if (settings.autoCheckUpdatesOnLaunch) {
       bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
-      bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
+      bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl).then(setAppUpdate).catch(() => {});
       refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl)
         .then((res) => {
           if (res.updated) setDbRefreshVersion((v) => v + 1);
@@ -293,16 +304,62 @@ export function App() {
     saveSettings(next);
   };
 
+  const handleStartAppUpdate = useCallback(async (info: AppUpdateInfo) => {
+    if (!isDirectInstallerUrl(info.downloadUrl)) {
+      await bridge.openExternalUrl(info.downloadUrl);
+      return;
+    }
+    if (updateBusy) return;
+    setUpdateBannerDismissed(false);
+    setUpdateError(null);
+    setUpdateBusy(true);
+    setUpdateProgress({ phase: 'connecting', percent: 0, message: '正在连接更新源…' });
+    const { primary, fallbacks } = buildInstallerCandidates(
+      info.downloadUrl,
+      settings.workerUrl,
+      info.fallbackUrls ?? [],
+    );
+    try {
+      if (isTauri()) {
+        try {
+          localStorage.setItem('apex-studio-pending-update-version', info.latestVersion);
+        } catch {
+          /* ignore restricted storage */
+        }
+      }
+      const msg = await bridge.installAppUpdate(
+        primary,
+        info.sha256 ?? '',
+        (ev) => setUpdateProgress(ev),
+        fallbacks,
+      );
+      pushToast(msg, 'success');
+    } catch (e) {
+      try {
+        localStorage.removeItem('apex-studio-pending-update-version');
+      } catch {
+        /* ignore */
+      }
+      const errMsg = String(e);
+      setUpdateError(errMsg);
+      setUpdateProgress(null);
+      pushToast(`自动更新失败：${errMsg}`, 'warning');
+    } finally {
+      setUpdateBusy(false);
+    }
+  }, [settings.workerUrl, updateBusy, pushToast]);
+
   const handleCheckAndDownloadUpdate = useCallback(async () => {
+    if (updateBusy) return;
     setCheckingAppUpdate(true);
     try {
-      const info = await bridge.checkAppUpdate(settings.appUpdateUrl);
+      const info = await bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl);
       setAppUpdate(info);
       if (info.hasUpdate) {
         setUpdateBannerDismissed(false);
-        if (/^https:\/\/.+\.(exe|msi)(\?.*)?$/i.test(info.downloadUrl.trim())) {
-          setAutoStartUpdate(true);
-          pushToast(`发现新版本 v${info.latestVersion}，正在自动下载并校验 SHA-256…`, 'info');
+        if (isDirectInstallerUrl(info.downloadUrl)) {
+          pushToast(`发现新版本 v${info.latestVersion}，正在自动下载并静默更新…`, 'info');
+          void handleStartAppUpdate(info);
         } else {
           pushToast(`发现新版本 v${info.latestVersion}，请点击顶部「前往下载」`, 'info');
         }
@@ -314,7 +371,7 @@ export function App() {
     } finally {
       setCheckingAppUpdate(false);
     }
-  }, [settings.appUpdateUrl, pushToast]);
+  }, [settings.appUpdateUrl, settings.workerUrl, updateBusy, handleStartAppUpdate, pushToast]);
 
   useEffect(() => {
     initDeathDouyinGlobal();
@@ -463,7 +520,7 @@ export function App() {
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenCommandPalette={() => setPaletteOpen(true)}
         onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
-        checkingAppUpdate={checkingAppUpdate}
+        checkingAppUpdate={checkingAppUpdate || updateBusy}
         latestAvailableVersion={appUpdate?.hasUpdate ? appUpdate.latestVersion : null}
         playerPresets={playerPresets}
         plan={plan}
@@ -559,10 +616,11 @@ export function App() {
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
             <UpdateBanner
               update={appUpdate}
-              autoStart={autoStartUpdate}
-              onAutoStartConsumed={() => setAutoStartUpdate(false)}
+              busy={updateBusy}
+              progress={updateProgress}
+              error={updateError}
+              onStartUpdate={(info) => void handleStartAppUpdate(info)}
               onDismiss={() => setUpdateBannerDismissed(true)}
-              onToast={pushToast}
             />
           )}
           {showGuide && activeTab !== 'home' && (
@@ -663,6 +721,9 @@ export function App() {
         onToast={pushToast}
         appUpdate={appUpdate}
         onAppUpdateChange={setAppUpdate}
+        onStartAppUpdate={(info) => void handleStartAppUpdate(info)}
+        updateBusy={updateBusy}
+        updateProgress={updateProgress}
         remotePreset={remotePreset}
         onRemotePresetChange={setRemotePreset}
         activePlayer={activePlayer}

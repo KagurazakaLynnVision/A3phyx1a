@@ -344,9 +344,17 @@ async fn install_app_update(
     app: tauri::AppHandle,
     url: String,
     expected_sha256: String,
+    fallback_urls: Option<Vec<String>>,
     events: tauri::ipc::Channel<serde_json::Value>,
 ) -> Result<String, String> {
-    updater::download_and_install_update(app, url, expected_sha256, events).await
+    updater::download_and_install_update(
+        app,
+        url,
+        expected_sha256,
+        fallback_urls.unwrap_or_default(),
+        events,
+    )
+    .await
 }
 
 #[tauri::command]

@@ -577,7 +577,7 @@ export function Sidebar({
         )}
 
         {onCheckAndDownloadUpdate && wrapTip(
-          latestAvailableVersion ? `下载更新 v${latestAvailableVersion}` : '检测并自动更新',
+          latestAvailableVersion ? `一键更新 v${latestAvailableVersion}` : '检测并自动更新',
           <button
             type="button"
             disabled={checkingAppUpdate}
@@ -593,9 +593,9 @@ export function Sidebar({
             <span className="flex items-center gap-2.5">
               <RefreshCw className={`h-4 w-4 shrink-0 ${checkingAppUpdate ? 'animate-spin' : ''}`} />
               {!focusMode && (checkingAppUpdate
-                ? '正在检测更新…'
+                ? '正在更新中…'
                 : latestAvailableVersion
-                  ? `下载更新 v${latestAvailableVersion}`
+                  ? `一键更新 v${latestAvailableVersion}`
                   : '检测并自动更新')}
             </span>
             {!focusMode && latestAvailableVersion && !checkingAppUpdate && (

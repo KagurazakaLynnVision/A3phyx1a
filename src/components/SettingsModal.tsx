@@ -36,6 +36,9 @@ interface SettingsModalProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   appUpdate: AppUpdateInfo | null;
   onAppUpdateChange: (info: AppUpdateInfo) => void;
+  onStartAppUpdate: (info: AppUpdateInfo) => void;
+  updateBusy: boolean;
+  updateProgress: UpdateProgressEvent | null;
   remotePreset: RemotePresetInfo | null;
   onRemotePresetChange: (info: RemotePresetInfo) => void;
   activePlayer: PlayerPresetProfile;
@@ -77,6 +80,9 @@ export function SettingsModal({
   onToast,
   appUpdate,
   onAppUpdateChange,
+  onStartAppUpdate,
+  updateBusy,
+  updateProgress,
   remotePreset,
   onRemotePresetChange,
   activePlayer,
@@ -86,29 +92,14 @@ export function SettingsModal({
   const [showAlsKey, setShowAlsKey] = useState(false);
   const [checkingApp, setCheckingApp] = useState(false);
   const [syncingData, setSyncingData] = useState(false);
-  const [installingUpdate, setInstallingUpdate] = useState(false);
-  const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
 
-  const handleInstallUpdate = async (info: AppUpdateInfo) => {
+  const handleInstallUpdate = (info: AppUpdateInfo) => {
     if (!isDirectInstallerUrl(info.downloadUrl)) {
-      await bridge.openExternalUrl(info.downloadUrl);
+      void bridge.openExternalUrl(info.downloadUrl);
       return;
     }
-    setInstallingUpdate(true);
-    setUpdateProgress({ phase: 'connecting', percent: 0 });
-    try {
-      const msg = await bridge.installAppUpdate(
-        info.downloadUrl,
-        info.sha256 ?? '',
-        (ev) => setUpdateProgress(ev),
-      );
-      onToast(msg, 'success');
-    } catch (e) {
-      setUpdateProgress(null);
-      onToast(`自动更新失败：${String(e)}`, 'warning');
-    } finally {
-      setInstallingUpdate(false);
-    }
+    onClose();
+    onStartAppUpdate(info);
   };
 
   useEffect(() => {
@@ -176,10 +167,10 @@ export function SettingsModal({
   const handleCheckAppUpdate = async () => {
     setCheckingApp(true);
     try {
-      const info = await bridge.checkAppUpdate(draft.appUpdateUrl);
+      const info = await bridge.checkAppUpdate(draft.appUpdateUrl, draft.workerUrl);
       onAppUpdateChange(info);
       if (info.hasUpdate) {
-        onToast(`发现新版本 v${info.latestVersion}，可点击前往下载！`, 'info');
+        onToast(`发现新版本 v${info.latestVersion}，点击「一键更新并重启」即可自动完成！`, 'info');
       } else if (info.status === 'up_to_date') {
         onToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
       } else {
@@ -617,17 +608,17 @@ export function SettingsModal({
                   {appUpdate.hasUpdate && appUpdate.downloadUrl && (
                     <button
                       type="button"
-                      disabled={installingUpdate}
-                      onClick={() => void handleInstallUpdate(appUpdate)}
+                      disabled={updateBusy}
+                      onClick={() => handleInstallUpdate(appUpdate)}
                       className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-65"
                       style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
-                      {installingUpdate
-                        ? `${updateProgress?.phase === 'verifying' ? '校验中…' : `下载中 ${updateProgress?.percent ?? 0}%`}`
+                      {updateBusy
+                        ? `${updateProgress?.phase === 'installing' ? '正在重启…' : updateProgress?.phase === 'verifying' ? '校验中…' : `更新中 ${updateProgress?.percent ?? 0}%`}`
                         : isDirectInstallerUrl(appUpdate.downloadUrl)
-                          ? '立即更新'
+                          ? '一键更新并重启'
                           : '前往下载'}
-                      {!installingUpdate && !isDirectInstallerUrl(appUpdate.downloadUrl) && (
+                      {!updateBusy && !isDirectInstallerUrl(appUpdate.downloadUrl) && (
                         <ExternalLink className="h-3 w-3" />
                       )}
                     </button>

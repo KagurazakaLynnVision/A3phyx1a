@@ -295,6 +295,7 @@ export interface AppUpdateInfo {
   notes: string;
   downloadUrl: string;
   sha256?: string;
+  fallbackUrls?: string[];
   sourceUrl: string;
   status: string;
   error?: string | null;
@@ -1635,7 +1636,7 @@ export const bridge = {
     return invoke<void>('open_mic_settings');
   },
 
-  async checkAppUpdate(manifestUrl: string): Promise<AppUpdateInfo> {
+  async checkAppUpdate(manifestUrl: string, workerUrl = ''): Promise<AppUpdateInfo> {
     const fetchOne = async (url: string): Promise<AppUpdateInfo> => {
       const trimmed = url.trim();
       if (!trimmed) {
@@ -1703,6 +1704,10 @@ export const bridge = {
         const sha256 = String(
           data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? '',
         ).trim().toLowerCase();
+        const rawFallbacks = data.platforms?.['windows-x86_64']?.fallback_urls ?? data.fallback_urls ?? data.mirrors;
+        const fallbackUrls = Array.isArray(rawFallbacks)
+          ? rawFallbacks.filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+          : undefined;
         const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
         return {
           currentVersion: APP_VERSION,
@@ -1712,6 +1717,7 @@ export const bridge = {
           notes: String(data.notes ?? data.body ?? ''),
           downloadUrl: String(downloadUrl),
           sha256,
+          fallbackUrls,
           sourceUrl: trimmed,
           status: hasUpdate ? 'update_available' : 'up_to_date',
           error: null,
@@ -1733,24 +1739,45 @@ export const bridge = {
     };
 
     const primary = await fetchOne(manifestUrl);
-    // Guard against stale jsDelivr @main cache by double-checking GitHub raw when primary shows no update.
-    if (manifestUrl.includes('cdn.jsdelivr.net') && !primary.hasUpdate) {
-      const fallbackUrl = buildChannelEndpoints('github', '').appManifestUrl;
-      const fallback = await fetchOne(fallbackUrl);
-      if (fallback.hasUpdate || (fallback.status === 'up_to_date' && compareSemver(fallback.latestVersion, primary.latestVersion) > 0)) {
-        return fallback;
-      }
-      if (primary.status !== 'up_to_date' && fallback.status === 'up_to_date') {
-        return fallback;
+    const cleanWorker = workerUrl.trim().replace(/\/$/, '');
+    const candidates: string[] = [];
+    if (cleanWorker) {
+      candidates.push(buildChannelEndpoints('worker', cleanWorker).appManifestUrl);
+    }
+    candidates.push(buildChannelEndpoints('jsdelivr', '').appManifestUrl);
+    candidates.push(buildChannelEndpoints('github', '').appManifestUrl);
+
+    const uniqueFallbacks = candidates.filter((u, idx) => u !== manifestUrl.trim() && candidates.indexOf(u) === idx);
+    let best = primary;
+    if (!best.hasUpdate) {
+      for (const fallbackUrl of uniqueFallbacks) {
+        const fallback = await fetchOne(fallbackUrl);
+        if (
+          fallback.hasUpdate &&
+          (!best.hasUpdate || compareSemver(fallback.latestVersion, best.latestVersion) > 0)
+        ) {
+          best = fallback;
+          break;
+        }
+        if (best.status !== 'up_to_date' && fallback.status === 'up_to_date') {
+          best = fallback;
+        } else if (
+          fallback.status === 'up_to_date' &&
+          best.status === 'up_to_date' &&
+          compareSemver(fallback.latestVersion, best.latestVersion) > 0
+        ) {
+          best = fallback;
+        }
       }
     }
-    return primary;
+    return best;
   },
 
   async installAppUpdate(
     url: string,
     sha256: string,
     onProgress: (ev: UpdateProgressEvent) => void,
+    fallbackUrls: string[] = [],
   ): Promise<string> {
     if (isTauri()) {
       const { Channel } = await import('@tauri-apps/api/core');
@@ -1759,6 +1786,7 @@ export const bridge = {
       return invoke<string>('install_app_update', {
         url,
         expectedSha256: sha256,
+        fallbackUrls,
         events,
       });
     }
@@ -1766,8 +1794,10 @@ export const bridge = {
     await new Promise((r) => setTimeout(r, 250));
     onProgress({ phase: 'verifying', downloaded: 9_600_000, total: 9_600_000, percent: 100 });
     await new Promise((r) => setTimeout(r, 200));
+    onProgress({ phase: 'installing', downloaded: 9_600_000, total: 9_600_000, percent: 100, message: '正在静默安装并自动重启，完成后立即可用…' });
+    await new Promise((r) => setTimeout(r, 200));
     onProgress({ phase: 'done', percent: 100 });
-    return '预览模式：Windows 桌面版会自动下载安装包、校验 SHA-256 并启动覆盖安装。';
+    return '预览模式：Windows 桌面版会自动下载、校验 SHA-256、静默覆盖安装并自动重启到最新可用状态。';
   },
 
   async syncStreamersRemote(syncUrl: string): Promise<StreamersSyncResult> {

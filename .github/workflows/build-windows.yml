@@ -88,7 +88,7 @@ jobs:
           $manifest = [ordered]@{
             version = $ver
             pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-            notes = "小水怪实验室 $tag：包含最新功能修复与优化，支持应用内校验 SHA-256 一键下载安装更新。"
+            notes = "小水怪实验室 $tag：包含最新功能修复与优化，支持应用内 SHA-256 校验、静默覆盖安装并自动重启至可用状态。"
             download_url = $directUrl
             sha256 = $sha256
             min_required_version = "0.1.0"
