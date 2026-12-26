@@ -26,6 +26,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add presets/.gear_watch_state.json
             git commit -m "chore(watch): update bilibili gear watch snapshot"
+            git pull --rebase origin main
             git push
           fi
       - name: Open issue when gear changes are detected

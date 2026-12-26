@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "presets" / "algs_transactions.json"
+PLAYERS_PATH = ROOT / "presets" / "players.json"
 
 API_BASE = "https://prod-api.algstools.com/v1"
 USER_AGENT = "XiaoShuiGuaiLab/0.1 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
@@ -51,6 +54,168 @@ def norm_region(raw: str | None) -> str:
         return "Global"
     key = raw.strip().lower()
     return REGION_MAP.get(key, raw.strip())
+
+
+def norm_key(s: str | None) -> str:
+    if not s:
+        return ""
+    cleaned = re.sub(r"\([^()]*\)", "", s).lower()
+    return re.sub(r"[^\w]", "", cleaned, flags=re.UNICODE)
+
+
+def extract_lp_slug(url: str | None) -> str:
+    if not url or "/apexlegends/" not in url:
+        return ""
+    tail = url.split("/apexlegends/", 1)[1].split("#", 1)[0].split("?", 1)[0]
+    return urllib.parse.unquote(tail)
+
+
+TEAM_KEY_ALIASES = {
+    "vkg": "vkgaming",
+    "wol": "wolvesesports",
+    "guangzhouwolves": "wolvesesports",
+    "gzwol": "wolvesesports",
+    "df": "dreamfire",
+    "dcg": "deepcrossgaming",
+    "flcn": "teamfalcons",
+    "tl": "teamliquid",
+    "all": "alliance",
+    "e36": "enterforce36",
+    "zeta": "zetadivision",
+    "tsmftx": "tsm",
+    "dz": "darkzeroesports",
+    "ssg": "spacestationgaming",
+    "rrq": "rexregumqeon",
+    "edg": "edwardgaming",
+    "rc": "reject",
+    "unl": "unlimit",
+}
+
+
+def canon_team(name: str | None) -> str:
+    k = norm_key(name)
+    return TEAM_KEY_ALIASES.get(k, k)
+
+
+def reconcile_players_json(roster_moves: list[dict]) -> int:
+    """Apply unambiguous official ALGS drop/add moves to presets/players.json."""
+    if not PLAYERS_PATH.exists():
+        return 0
+    raw = json.loads(PLAYERS_PATH.read_text(encoding="utf-8"))
+    players = raw if isinstance(raw, list) else raw.get("players", [])
+    if not isinstance(players, list):
+        return 0
+
+    by_player: dict[str, list[dict]] = {}
+    for mv in roster_moves:
+        pk = norm_key(mv.get("playerName"))
+        if pk:
+            by_player.setdefault(pk, []).append(mv)
+
+    changed = 0
+    for p in players:
+        bio = p.get("bio")
+        if not isinstance(bio, dict):
+            continue
+        cur_team = str(bio.get("team") or "").strip()
+        if not cur_team:
+            continue
+        cur_status = str(bio.get("status") or "").lower()
+        if "retired" in cur_status:
+            continue
+
+        keys: set[str] = set()
+        for a in (p.get("algsAliases") or []) + (bio.get("alternateIds") or []):
+            ak = norm_key(a)
+            if len(ak) >= 2:
+                keys.add(ak)
+        slug = norm_key(extract_lp_slug((p.get("links") or {}).get("liquipedia")))
+        if len(slug) >= 2:
+            keys.add(slug)
+        pid = norm_key(p.get("id"))
+        if len(pid) >= 3:
+            keys.add(pid)
+        for part in re.split(r"[·|/]", str(p.get("name") or "")):
+            pk = norm_key(part)
+            if len(pk) >= 3:
+                keys.add(pk)
+
+        matched: list[dict] = []
+        seen_mv: set[int] = set()
+        for k in keys:
+            for mv in by_player.get(k, []):
+                mid = mv.get("id")
+                if mid not in seen_mv:
+                    seen_mv.add(mid)
+                    matched.append(mv)
+        if not matched:
+            continue
+
+        matched.sort(key=lambda x: (str(x.get("resolvedAt") or x.get("date") or ""), int(x.get("id") or 0)), reverse=True)
+        cur_ck = canon_team(cur_team)
+        on_cur = [m for m in matched if canon_team(m.get("teamName")) == cur_ck]
+        latest_on_cur = on_cur[0] if on_cur else None
+        latest_add = next((m for m in matched if m.get("action") == "add"), None)
+        cur_stamp = str(latest_on_cur.get("resolvedAt") or latest_on_cur.get("date") or "") if latest_on_cur else ""
+        add_stamp = str(latest_add.get("resolvedAt") or latest_add.get("date") or "") if latest_add else ""
+
+        dropped_cur = bool(latest_on_cur and latest_on_cur.get("action") == "drop")
+        history = list(bio.get("teamHistory") or [])
+        last_cur_hist = next((h for h in reversed(history) if canon_team(h.get("team")) == cur_ck), None)
+        hist_start = ""
+        if last_cur_hist:
+            mdate = re.search(r"\d{4}-\d{2}-\d{2}", str(last_cur_hist.get("period") or ""))
+            hist_start = mdate.group(0) if mdate else ""
+
+        moved_other = bool(
+            latest_add
+            and canon_team(latest_add.get("teamName")) != cur_ck
+            and add_stamp > cur_stamp
+            and (not hist_start or str(latest_add.get("date") or "") > hist_start)
+            and (dropped_cur or cur_stamp != "")
+        )
+        if not (dropped_cur or moved_other):
+            continue
+
+        drop_date = str(latest_on_cur.get("date") or "") if dropped_cur else str(latest_add.get("date") or "")
+        new_hist = []
+        for h in history:
+            if canon_team(h.get("team")) == cur_ck:
+                period = str(h.get("period") or "")
+                note = str(h.get("note") or "").lower()
+                if note == "inactive" and drop_date and period.strip() == drop_date:
+                    continue
+                if "present" in period.lower() and drop_date:
+                    h = dict(h)
+                    start_part = re.split(r"\s*[–-]\s*", period)[0].strip()
+                    h["period"] = f"{start_part} – {drop_date}" if start_part != drop_date else drop_date
+            new_hist.append(h)
+
+        if latest_add and canon_team(latest_add.get("teamName")) != cur_ck and add_stamp >= cur_stamp:
+            new_team = str(latest_add["teamName"]).strip()
+            add_date = str(latest_add.get("date") or "")
+            new_role = str(latest_add.get("role") or "player").lower()
+            entry: dict[str, str] = {"period": f"{add_date} – Present", "team": new_team}
+            if new_role in ("sub", "substitute"):
+                entry["note"] = "Substitute"
+            elif new_role == "coach":
+                entry["note"] = "Coach"
+            new_hist.append(entry)
+            bio["team"] = new_team
+            print(f"[reconcile] {p.get('id')}: {cur_team} -> {new_team} (add {add_date})")
+        else:
+            bio.pop("team", None)
+            if cur_status == "active":
+                bio["status"] = "Inactive"
+            print(f"[reconcile] {p.get('id')}: dropped from {cur_team} ({drop_date})")
+
+        bio["teamHistory"] = new_hist
+        changed += 1
+
+    if changed:
+        PLAYERS_PATH.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"reconcile_players_json: {changed} player(s) updated.")
+    return changed
 
 
 def main() -> int:
@@ -176,6 +341,7 @@ def main() -> int:
         f"Wrote {OUT_PATH} ({OUT_PATH.stat().st_size / 1024:.1f} KB): "
         f"{len(team_name_changes)} teamNameChanges, {len(kept_moves)}/{len(roster_moves)} rosterMoves."
     )
+    reconcile_players_json(roster_moves)
     return 0
 
 

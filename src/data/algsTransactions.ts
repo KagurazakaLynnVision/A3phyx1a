@@ -1,5 +1,5 @@
 import bundledRaw from '../../presets/algs_transactions.json';
-import { buildChannelEndpoints } from '../config/endpoints';
+import { buildChannelEndpoints, type UpdateChannel } from '../config/endpoints';
 
 export interface AlgsTeamNameChange {
   id: number;
@@ -46,25 +46,80 @@ export interface AlgsTransactionsDataset {
 
 export const BUNDLED_ALGS_TRANSACTIONS = bundledRaw as unknown as AlgsTransactionsDataset;
 
-let cachedDataset: AlgsTransactionsDataset = BUNDLED_ALGS_TRANSACTIONS;
+const ALGS_TX_CACHE_KEY = 'apex_studio_algs_tx_v1';
+
+function isValidTxDataset(data: unknown): data is AlgsTransactionsDataset {
+  const d = data as Partial<AlgsTransactionsDataset> | null;
+  return Boolean(
+    d &&
+    typeof d.fetchedAt === 'string' &&
+    Array.isArray(d.teamNameChanges) &&
+    Array.isArray(d.rosterMoves)
+  );
+}
+
+function loadInitialDataset(): AlgsTransactionsDataset {
+  try {
+    const raw = window.localStorage.getItem(ALGS_TX_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (isValidTxDataset(parsed) && parsed.fetchedAt > (BUNDLED_ALGS_TRANSACTIONS.fetchedAt || '')) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage errors and fall back to bundled dataset.
+  }
+  return BUNDLED_ALGS_TRANSACTIONS;
+}
+
+let cachedDataset: AlgsTransactionsDataset = loadInitialDataset();
 
 export function getAlgsTransactions(): AlgsTransactionsDataset {
   return cachedDataset;
 }
 
-export async function refreshAlgsTransactions(): Promise<AlgsTransactionsDataset> {
-  const url = buildChannelEndpoints('jsdelivr', '').algsTransactionsUrl;
-  const resp = await fetch(url);
-  if (!resp.ok) return cachedDataset;
-  const remote = (await resp.json()) as AlgsTransactionsDataset;
-  if (
-    remote &&
-    Array.isArray(remote.teamNameChanges) &&
-    Array.isArray(remote.rosterMoves)
-  ) {
-    cachedDataset = remote;
+export async function refreshAlgsTransactionsWithMeta(
+  channel: UpdateChannel = 'jsdelivr',
+  workerUrl = '',
+): Promise<{ dataset: AlgsTransactionsDataset; updated: boolean }> {
+  const urls = Array.from(
+    new Set([
+      buildChannelEndpoints(channel, workerUrl).algsTransactionsUrl,
+      buildChannelEndpoints('jsdelivr', '').algsTransactionsUrl,
+      buildChannelEndpoints('github', '').algsTransactionsUrl,
+    ].filter(Boolean)),
+  );
+  for (const url of urls) {
+    try {
+      const resp = await fetch(url, { cache: 'no-store' });
+      if (!resp.ok) continue;
+      const remote = await resp.json();
+      if (!isValidTxDataset(remote)) continue;
+      const prevStamp = cachedDataset.fetchedAt || '';
+      const updated = remote.fetchedAt > prevStamp;
+      if (updated || remote.fetchedAt === prevStamp) {
+        cachedDataset = remote;
+        try {
+          window.localStorage.setItem(ALGS_TX_CACHE_KEY, JSON.stringify(remote));
+        } catch {
+          // Ignore quota errors in private/restricted WebView modes.
+        }
+      }
+      return { dataset: cachedDataset, updated };
+    } catch {
+      // Try next mirror URL.
+    }
   }
-  return cachedDataset;
+  return { dataset: cachedDataset, updated: false };
+}
+
+export async function refreshAlgsTransactions(
+  channel: UpdateChannel = 'jsdelivr',
+  workerUrl = '',
+): Promise<AlgsTransactionsDataset> {
+  const { dataset } = await refreshAlgsTransactionsWithMeta(channel, workerUrl);
+  return dataset;
 }
 
 function normKey(s: string): string {

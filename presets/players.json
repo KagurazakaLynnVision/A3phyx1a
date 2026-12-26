@@ -6008,10 +6008,16 @@
     "verifiedDate": "2026-11-20",
     "bio": {
       "input": "Controller",
-      "team": "Pixel Lumina",
+      "team": "Made In Heaven",
       "nationality": "Germany",
       "status": "Active",
-      "approxTotalWinnings": "$375"
+      "approxTotalWinnings": "$375",
+      "teamHistory": [
+        {
+          "period": "2026-11-10 – Present",
+          "team": "Made In Heaven"
+        }
+      ]
     },
     "autoApply": {
       "videoPresetId": "",

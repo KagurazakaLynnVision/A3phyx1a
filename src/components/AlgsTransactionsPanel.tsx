@@ -3,8 +3,8 @@ import Select from 'react-select';
 import { ArrowRight, ExternalLink, History, Search, UserMinus, UserPlus, Users } from 'lucide-react';
 import { buildGlassSelectStyles, type SelectOption } from './ui/glassSelectStyles';
 import {
-  BUNDLED_ALGS_TRANSACTIONS,
   formatAlgsRoleZh,
+  getAlgsTransactions,
   refreshAlgsTransactions,
   type AlgsTransactionsDataset,
 } from '../data/algsTransactions';
@@ -45,7 +45,7 @@ export function AlgsTransactionsPanel({
   onSelectTeam,
   onOpenPlayerProfile,
 }: AlgsTransactionsPanelProps) {
-  const [data, setData] = useState<AlgsTransactionsDataset>(BUNDLED_ALGS_TRANSACTIONS);
+  const [data, setData] = useState<AlgsTransactionsDataset>(() => getAlgsTransactions());
   const [tab, setTab] = useState<TabMode>('renames');
   const [region, setRegion] = useState<(typeof REGIONS)[number]>('all');
   const [season, setSeason] = useState<string>('all');

@@ -28,6 +28,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add presets/news.json
             git commit -m "chore(news): sync Apex Legends official news & leaks"
+            git pull --rebase origin main
             git push
             curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/news.json" || true
             curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/weapon_ttk.json" || true

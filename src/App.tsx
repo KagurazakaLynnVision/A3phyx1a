@@ -14,6 +14,7 @@ import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
 import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
+import { refreshAlgsTransactionsWithMeta } from './data/algsTransactions';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
 import { CommandPalette } from './components/CommandPalette';
@@ -206,34 +207,39 @@ export function App() {
     async (silent = false) => {
       setRefreshingAllDb(true);
       try {
-        const [presetInfo, streamersRes, wikiRes] = await Promise.all([
+        const [presetInfo, streamersRes, wikiRes, txRes] = await Promise.all([
           bridge.checkRemoteNonamePreset(settings.presetSyncUrl),
           bridge.syncStreamersRemote(settings.streamersSyncUrl),
           bridge.syncLiquipediaRemote(settings.liquipediaSyncUrl),
+          refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl),
         ]);
         setRemotePreset(presetInfo);
         const now = Date.now();
-        if (streamersRes.updated || wikiRes.updated || !silent) {
+        if (streamersRes.updated || wikiRes.updated || txRes.updated || !silent) {
           if (streamersRes.updated) {
             setPlayerPresets(loadAllPlayerPresets());
           }
-          if (wikiRes.updated) {
+          if (wikiRes.updated || txRes.updated) {
             setDbRefreshVersion((v) => v + 1);
           }
-          if (streamersRes.updated || wikiRes.updated) {
+          if (streamersRes.updated || wikiRes.updated || txRes.updated) {
             saveLastDbRefreshAt(now);
             setLastDbRefreshAt(now);
           }
         }
         if (!silent) {
-          if (streamersRes.updated || wikiRes.updated) {
+          if (streamersRes.updated || wikiRes.updated || txRes.updated) {
             pushToast(
-              `选手库已刷新：${streamersRes.updated ? `主播 ${streamersRes.total} 位` : ''}${streamersRes.updated && wikiRes.updated ? ' · ' : ''}${wikiRes.updated ? `百科 ${wikiRes.total} 位` : ''}`,
+              `资料库已刷新：${[
+                streamersRes.updated ? `主播 ${streamersRes.total} 位` : '',
+                wikiRes.updated ? `百科 ${wikiRes.total} 位` : '',
+                txRes.updated ? 'ALGS 官方转会已更新' : '',
+              ].filter(Boolean).join(' · ')}`,
               'success',
             );
           } else {
             pushToast(
-              `远程全量端口暂未连接（待绑定真实仓库后生效）；百科选手可点开详情页「实时刷新百科」直连更新。`,
+              '当前已是最新资料（网络恢复后会自动增量同步，也可在选手详情页单人实时刷新百科）。',
               'info',
             );
           }
@@ -242,13 +248,18 @@ export function App() {
         setRefreshingAllDb(false);
       }
     },
-    [settings.presetSyncUrl, settings.streamersSyncUrl, settings.liquipediaSyncUrl, pushToast],
+    [settings.presetSyncUrl, settings.streamersSyncUrl, settings.liquipediaSyncUrl, settings.updateChannel, settings.workerUrl, pushToast],
   );
 
   useEffect(() => {
     if (settings.autoCheckUpdatesOnLaunch) {
       bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
       bridge.checkAppUpdate(settings.appUpdateUrl).then(setAppUpdate).catch(() => {});
+      refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl)
+        .then((res) => {
+          if (res.updated) setDbRefreshVersion((v) => v + 1);
+        })
+        .catch(() => {});
       const endpoints = buildChannelEndpoints(settings.updateChannel, settings.workerUrl);
       bridge
         .fetchHotJson<ChangelogEntry[]>(
