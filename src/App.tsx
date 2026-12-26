@@ -92,20 +92,20 @@ export function App() {
   const [section, setSection] = useState<GraphicsSection>('cfg');
   const [toolSection, setToolSection] = useState<MysteryToolTab>('heirloom');
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
+  const [navHistory, setNavHistory] = useState<{ stack: NavTab[]; idx: number }>({ stack: ['home'], idx: 0 });
+  const activeTab = navHistory.stack[navHistory.idx];
+
   function navigate(tab: NavTab | 'nvidia') {
-    if (tab === 'nvidia') {
-      setSection('nvidia');
-      setActiveTab('video');
-      return;
-    }
-    if (tab === 'warmup') {
-      setToolSection('schulte');
-      setActiveTab('tools');
-      return;
-    }
-    setActiveTab(tab);
+    if (tab === 'nvidia') setSection('nvidia');
+    if (tab === 'warmup') setToolSection('schulte');
+    const next = tab === 'nvidia' ? 'video' : tab === 'warmup' ? 'tools' : tab;
+    setNavHistory((prev) => {
+      if (prev.stack[prev.idx] === next) return prev;
+      const stack = prev.stack.slice(0, prev.idx + 1).concat(next).slice(-30);
+      return { stack, idx: stack.length - 1 };
+    });
   }
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+
   const [showGuide, setShowGuide] = useState(() => {
     try { return localStorage.getItem('apex-studio-onboarding-v1') !== 'hidden'; }
     catch { return true; }
@@ -213,15 +213,28 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
+      if (e.isComposing || settingsOpen || feedbackOpen || changelogOpen || confirmVisuals) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        if (!e.repeat) setPaletteOpen((prev) => !prev);
+        return;
       }
+      if (paletteOpen || e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable ||
+        target.closest('input, textarea, select, [role="textbox"], [role="combobox"]'))) return;
+
+      e.preventDefault();
+      const step = e.key === 'ArrowLeft' ? -1 : 1;
+      setNavHistory((prev) => {
+        const idx = prev.idx + step;
+        return idx < 0 || idx >= prev.stack.length ? prev : { stack: prev.stack, idx };
+      });
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [paletteOpen, settingsOpen, feedbackOpen, changelogOpen, confirmVisuals]);
 
   useEffect(() => {
     const check = () => {
@@ -688,7 +701,7 @@ export function App() {
                 onOpenSensitivityCalc={(src) => {
                   setCalcSource(src);
                   setToolSection('sensitivity');
-                  setActiveTab('tools');
+                  navigate('tools');
                 }}
               />
             )}
@@ -696,7 +709,7 @@ export function App() {
               <MatchesPage
                 onOpenPlayerProfile={(name) => {
                   setPendingPlayerJump(name);
-                  setActiveTab('prodb');
+                  navigate('prodb');
                 }}
               />
             )}
@@ -789,11 +802,11 @@ export function App() {
             onNavigate={navigate}
             onNavigateGraphics={(sec) => {
               setSection(sec);
-              setActiveTab('video');
+              navigate('video');
             }}
             onNavigateTool={(tool) => {
               setToolSection(tool);
-              setActiveTab('tools');
+              navigate('tools');
             }}
             onCheckUpdate={() => void handleCheckAndDownloadUpdate()}
             onToggleTheme={cycleQuick}
@@ -830,7 +843,7 @@ export function App() {
           if (empty) {
             setConfirmVisuals(false);
             setPendingPlayerJump(activePlayerId);
-            setActiveTab('prodb');
+            navigate('prodb');
           } else {
             void executeApplyVisuals();
           }
