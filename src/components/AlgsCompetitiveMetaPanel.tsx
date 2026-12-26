@@ -416,7 +416,7 @@ export function AlgsCompetitiveMetaPanel({
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/15">
                     <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }} />
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-x-2 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                  <div className="mt-1 flex flex-wrap gap-x-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                     <span>胜率 {l.winRatePct.toFixed(1)}%</span>
                     <span>团战 {l.fwrPct.toFixed(1)}%</span>
                     <span>均名 {l.avgPlacement.toFixed(1)}</span>
@@ -471,7 +471,7 @@ export function AlgsCompetitiveMetaPanel({
                         {local?.nameZh || g.legend}
                       </span>
                     </button>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
                       样本 {g.totalPick} 局次
                     </span>
                   </div>
@@ -481,7 +481,7 @@ export function AlgsCompetitiveMetaPanel({
                       { label: '紫甲 (L2)', color: '#c084fc', rows: g.l2 },
                     ].map((tier) => (
                       <div key={tier.label} className="space-y-1 rounded-xl bg-[var(--bg-card)] p-2">
-                        <div className="text-[10px] font-semibold" style={{ color: tier.color }}>
+                        <div className="text-[11px] font-semibold" style={{ color: tier.color }}>
                           {tier.label}
                         </div>
                         {tier.rows.length ? (
@@ -496,7 +496,7 @@ export function AlgsCompetitiveMetaPanel({
                             </div>
                           ))
                         ) : (
-                          <div className="text-[10px] text-[var(--text-muted)]">暂无样本</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">暂无样本</div>
                         )}
                       </div>
                     ))}
@@ -542,7 +542,7 @@ export function AlgsCompetitiveMetaPanel({
                 <div className="h-1.5 overflow-hidden rounded-full bg-black/15">
                   <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }} />
                 </div>
-                <div className="flex flex-wrap justify-between gap-x-2 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                <div className="flex flex-wrap justify-between gap-x-2 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                   <span>倒地占比 {w.downSharePct.toFixed(1)}%</span>
                   <span>命中 {w.accuracyPct.toFixed(1)}%</span>
                   <span>伤 {(w.damage / 10000).toFixed(1)} 万</span>
@@ -568,7 +568,7 @@ export function AlgsCompetitiveMetaPanel({
                     <span className="mr-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">#{idx + 1}</span>
                     {s.comp}
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                     胜率 {s.winRatePct.toFixed(1)}% · Top5 {s.top5Pct.toFixed(1)}% · 团战 {s.fwrPct.toFixed(1)}% · 均名 {s.avgPlacement.toFixed(1)}
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export function AlgsCompetitiveMetaPanel({
                       className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
                       {local?.nameZh || b.legend}{' '}
-                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
                         {b.banCount}次 · 均#{b.avgBanGame.toFixed(1)}局
                       </span>
                     </span>
@@ -657,7 +657,7 @@ export function AlgsCompetitiveMetaPanel({
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/15">
                     <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }} />
                   </div>
-                  <div className="mt-1 flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                  <div className="mt-1 flex items-center justify-between font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                     <span>伤害 {(l.damage / 10000).toFixed(1)} 万</span>
                     {l.killSharePct !== undefined && <span>击杀占比 {l.killSharePct}%</span>}
                   </div>
@@ -698,7 +698,7 @@ export function AlgsCompetitiveMetaPanel({
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-black/15">
                     <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: dotColor }} />
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+                  <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dotColor }} />
                     <span>{GUN_TYPE_ZH[w.gunType] || w.gunType}</span>
                   </div>

@@ -92,7 +92,7 @@ function PerkTierBlock({
                     </span>
                     {isTop && (
                       <span
-                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold"
+                        className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold"
                         style={{ backgroundColor: badgeColor, color: '#0f172a' }}
                       >
                         <Sparkles className="h-2.5 w-2.5" /> 推荐
@@ -100,7 +100,7 @@ function PerkTierBlock({
                     )}
                   </div>
                   {perk.nameZh && perk.nameZh !== perk.name && (
-                    <div className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                    <div className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
                       {perk.name}
                     </div>
                   )}
@@ -122,7 +122,7 @@ function PerkTierBlock({
                 {perk.descZh || perk.desc}
               </p>
               {perk.descZh && perk.desc && perk.descZh !== perk.desc && (
-                <p className="mt-1 font-mono text-[10px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1 font-mono text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                   {perk.desc}
                 </p>
               )}
@@ -188,7 +188,7 @@ export function LegendPickRates() {
           ))}
           <a
             href="#legend-ref-1"
-            className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline"
+            className="ml-1 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline"
             style={{ color: 'var(--accent-text)' }}
             title="查看数据来源"
           >
@@ -265,7 +265,7 @@ export function LegendPickRates() {
                       <h3 className="truncate text-sm font-semibold">{legend.nameZh}</h3>
                       {perk?.classZh && (
                         <span
-                          className="shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-medium"
+                          className="shrink-0 rounded-full px-1.5 py-0.5 text-[10.5px] font-medium"
                           style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
                         >
                           {perk.classZh}
@@ -300,7 +300,7 @@ export function LegendPickRates() {
                         <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-sky-400 align-middle" />
                         蓝甲：{l2Top.nameZh || l2Top.name}
                       </span>
-                      <span className="shrink-0 font-mono font-semibold text-sky-400 tabular-nums">
+                      <span className="shrink-0 font-mono font-semibold text-sky-700 tabular-nums dark:text-sky-300">
                         {l2Top.pct}%
                       </span>
                     </div>
@@ -308,10 +308,10 @@ export function LegendPickRates() {
                   {l3Top && (
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate" style={{ color: 'var(--text-secondary)' }}>
-                        <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-purple-400 align-middle" />
+                        <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-purple-600 align-middle dark:bg-purple-400" />
                         紫甲：{l3Top.nameZh || l3Top.name}
                       </span>
-                      <span className="shrink-0 font-mono font-semibold text-purple-400 tabular-nums">
+                      <span className="shrink-0 font-mono font-semibold text-purple-700 tabular-nums dark:text-purple-300">
                         {l3Top.pct}%
                       </span>
                     </div>
@@ -333,14 +333,14 @@ export function LegendPickRates() {
       >
         <div className="font-semibold" style={{ color: 'var(--text-secondary)' }}>参考资料</div>
         <div>
-          <span className="mr-1.5 font-mono text-[10px]">[1]</span>
+          <span className="mr-1.5 font-mono text-[11px]">[1]</span>
           <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--accent-text)' }}>
             Apex Legends Status — Legends Pick Rates
           </a>
           {' · '}更新于 {data.updatedAt}
         </div>
         <div>
-          <span className="mr-1.5 font-mono text-[10px]">[2]</span>
+          <span className="mr-1.5 font-mono text-[11px]">[2]</span>
           <a href={perksData.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: 'var(--accent-text)' }}>
             Apex Perks — Legend Upgrades & Community Votes
           </a>
@@ -434,7 +434,7 @@ export function LegendPickRates() {
                             { title: '紫甲 (L2)', color: '#c084fc', rows: l2 },
                           ].map((tier) => (
                             <div key={tier.title} className="space-y-1 rounded-xl bg-[var(--bg-card)] p-2.5 text-[11px]">
-                              <div className="text-[10px] font-bold" style={{ color: tier.color }}>{tier.title}</div>
+                              <div className="text-[11px] font-bold" style={{ color: tier.color }}>{tier.title}</div>
                               {tier.rows.length ? tier.rows.map((u) => (
                                 <div key={`${u.level}-${u.upgrade}`} className="flex items-center justify-between gap-2">
                                   <span className="truncate text-[var(--text-primary)]">{u.upgrade}</span>
@@ -443,7 +443,7 @@ export function LegendPickRates() {
                                   </span>
                                 </div>
                               )) : (
-                                <div className="text-[10px] text-[var(--text-muted)]">暂无样本</div>
+                                <div className="text-[11px] text-[var(--text-muted)]">暂无样本</div>
                               )}
                             </div>
                           ))}

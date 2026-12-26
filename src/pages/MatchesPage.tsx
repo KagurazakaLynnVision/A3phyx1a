@@ -56,7 +56,7 @@ function TeamLogoMini({ team }: { team: string }) {
     );
   }
   return (
-    <span className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded bg-[var(--bg-card)] font-mono text-[8.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+    <span className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded bg-[var(--bg-card)] font-mono text-[10.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
       {team.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || '?'}
     </span>
   );
@@ -202,7 +202,7 @@ function TeamRow({ selection, detail, mvp, onSelect, onOpenPlayerProfile }: Team
                   e.stopPropagation();
                   onOpenPlayerProfile?.(playerName);
                 }}
-                className="relative z-10 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors hover:bg-[var(--accent-soft)]"
+                className="relative z-10 inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--accent-soft)]"
                 style={
                   isMvp
                     ? {
@@ -220,7 +220,7 @@ function TeamRow({ selection, detail, mvp, onSelect, onOpenPlayerProfile }: Team
               >
                 <span>{playerName}</span>
                 {isMvp && (
-                  <span className="rounded bg-amber-500/20 px-1 py-px font-mono text-[8.5px] font-bold leading-none tracking-wide text-[var(--warning)]">
+                  <span className="rounded bg-amber-500/20 px-1 py-px font-mono text-[10.5px] font-bold leading-none tracking-wide text-[var(--warning)]">
                     MVP
                   </span>
                 )}
@@ -311,7 +311,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                   key={year}
                   type="button"
                   onClick={() => setSelectedYear(year)}
-                  className="cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors"
+                  className="min-h-[28px] cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                     backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
@@ -326,7 +326,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
             <button
               type="button"
               onClick={() => setSelectedYear('all')}
-              className="cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors"
+              className="min-h-[28px] cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
               style={{
                 borderColor: selectedYear === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
                 backgroundColor: selectedYear === 'all' ? 'var(--accent)' : 'var(--bg-card)',
@@ -414,7 +414,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                       target="_blank"
                       rel="noreferrer"
                       title="查看 Liquipedia 原始赛果引用"
-                      className="ml-1 whitespace-nowrap align-super font-mono text-[10px] font-semibold hover:underline"
+                      className="ml-1 whitespace-nowrap align-super font-mono text-[11px] font-semibold hover:underline"
                       style={{ color: 'var(--accent-text)' }}
                     >
                       [{evIdx + 1}]
@@ -439,7 +439,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                         />
                         {s.rank === 1 && externalMvp && (
                           <div className="flex flex-wrap items-center gap-1.5 px-2 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--warning)]">
+                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--warning)]">
                               赛事 MVP
                             </span>
                             <button

@@ -448,7 +448,7 @@ export function SettingsModal({
                   <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                     软件与数据更新端口
                     <span
-                      className="rounded-full px-2 py-0.5 font-mono text-[10px] font-medium"
+                      className="rounded-full px-2 py-0.5 font-mono text-[11px] font-medium"
                       style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                     >
                       v{APP_VERSION}-beta

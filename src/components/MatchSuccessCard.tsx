@@ -87,7 +87,7 @@ export function MatchSuccessCard({
               </div>
             )}
             <span
-              className="absolute bottom-0 inset-x-0 truncate bg-black/65 px-1 py-0.5 text-center text-[9.5px] font-medium text-white"
+              className="absolute bottom-0 inset-x-0 truncate bg-black/65 px-1 py-0.5 text-center text-[10.5px] font-medium text-white"
             >
               {legendName}
             </span>
@@ -145,7 +145,7 @@ export function MatchSuccessCard({
               size={34}
             />
             <div className="leading-tight">
-              <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>当前段位</div>
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>当前段位</div>
               <div className="whitespace-nowrap text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
                 {tierLabelZh(rankName)} {rankDiv}
               </div>

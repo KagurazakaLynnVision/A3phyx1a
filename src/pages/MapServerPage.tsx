@@ -304,7 +304,7 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
         className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3">
         <div className="flex flex-wrap items-center justify-between gap-1">
           <strong>{row.name}</strong>
-          <div className="flex items-center gap-1.5 text-[10px]">
+          <div className="flex items-center gap-1.5 text-[11px]">
             <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5">{row.regionGroup}</span>
             {als && (
               <span title={als.detail} className="inline-flex items-center gap-1 whitespace-nowrap">
@@ -324,7 +324,7 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
               {delta > 0 ? '+' : ''}{delta} ms
             </span>
           )}
-          {isBest && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] text-emerald-500">当前最优</span>}
+          {isBest && <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-500">当前最优</span>}
         </div>
         <div className="flex flex-wrap justify-between gap-1 text-[11px] text-[var(--text-muted)]">
           <span>抖动 {row.jitterMs === null ? '—' : `±${row.jitterMs} ms`}</span>

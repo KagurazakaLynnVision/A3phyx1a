@@ -39,7 +39,7 @@ function StackedAvatar({
       animate={{ x: shift, scale: fanned ? 1.04 : 1 }}
       transition={MOTION_SPRINGS.slide}
       style={{ zIndex: 20 - index }}
-      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--bg-card)] bg-[var(--bg-card-subtle)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-sm"
+      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--bg-card)] bg-[var(--bg-card-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] shadow-sm"
       title={name}
     >
       {avatar && !failed ? (
@@ -133,7 +133,7 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
           <Radio size={18} className="text-[var(--accent-text)]" />谁开播了 · 直播间直达栏
         </h2>
         {live.length > 0 && (
-          <GlassBadge className="bg-[var(--danger)] px-2 py-0.5 text-[10px] font-bold text-white">
+          <GlassBadge className="bg-[var(--danger)] px-2 py-0.5 text-[11px] font-bold text-white">
             LIVE
           </GlassBadge>
         )}
@@ -195,7 +195,7 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
                 <motion.span
                   animate={{ x: stackHovered ? previewAvatars.length * 4 : -previewAvatars.length * 8 }}
                   transition={MOTION_SPRINGS.slide}
-                  className="relative z-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[var(--bg-card)] bg-[var(--accent-soft)] font-mono text-[10px] font-bold text-[var(--accent-text)]"
+                  className="relative z-0 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[var(--bg-card)] bg-[var(--accent-soft)] font-mono text-[11px] font-bold text-[var(--accent-text)]"
                 >
                   +{overflowCount}
                 </motion.span>

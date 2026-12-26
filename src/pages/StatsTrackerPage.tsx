@@ -785,7 +785,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                     <button
                       type="button"
                       onClick={() => bridge.openExternalUrl(`https://apexlegendsstatus.com/profile/uid/PC/${s64}`)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-sans font-medium hover:bg-[var(--bg-hover)]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-sans font-medium hover:bg-[var(--bg-hover)]"
                       style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                       title="在 ALS 官网打开该 Steam 账号主页，查看对应的 EA 名称或 EA UID"
                     >
@@ -1194,14 +1194,14 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[var(--bg-card)]">
               <tr style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
                 <th className="px-5 py-2.5 font-medium">时间</th>
                 <th className="px-4 py-2.5 font-medium">地图</th>
                 <th className="px-4 py-2.5 font-medium">传奇</th>
-                <th className="px-4 py-2.5 font-medium">变动</th>
-                <th className="px-4 py-2.5 font-medium">结算 RP</th>
-                <th className="px-5 py-2.5 font-medium">击杀 / 伤害增量</th>
+                <th className="px-4 py-2.5 text-right font-medium">变动</th>
+                <th className="px-4 py-2.5 text-right font-medium">结算 RP</th>
+                <th className="px-5 py-2.5 text-right font-medium">击杀 / 伤害增量</th>
                 <th className="px-4 py-2.5 font-medium">同排好友</th>
                 <th className="px-4 py-2.5 font-medium">截图</th>
               </tr>
@@ -1212,16 +1212,16 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
               )}
               {rows.map((m) => (
                 <tr key={m.id} className="border-t" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-                  <td className="px-5 py-2.5 font-mono">{m.timestamp}</td>
+                  <td className="px-5 py-2.5 font-mono tabular-nums">{m.timestamp}</td>
                   <td className="px-4 py-2.5">{m.mapName}</td>
                   <td className="px-4 py-2.5">{m.legend}</td>
-                  <td className="px-4 py-2.5 font-mono font-semibold" style={{ color: m.rpDelta >= 0 ? 'var(--success)' : 'var(--danger)' }}>
+                  <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums" style={{ color: m.rpDelta >= 0 ? 'var(--success)' : 'var(--danger)' }}>
                     {m.rpDelta >= 0 ? `+${m.rpDelta}` : m.rpDelta}
                   </td>
-                  <td className="px-4 py-2.5 font-mono font-medium" style={{ color: 'var(--text-primary)' }}>
+                  <td className="px-4 py-2.5 text-right font-mono font-medium tabular-nums" style={{ color: 'var(--text-primary)' }}>
                     {m.rpAfter}
                   </td>
-                  <td className="px-5 py-2.5 font-mono">
+                  <td className="px-5 py-2.5 text-right font-mono tabular-nums">
                     {m.killsDelta ?? '--'} / {m.damageDelta ?? '--'}
                   </td>
                   <td className="px-4 py-2.5">
@@ -1236,7 +1236,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                               key={name}
                               type="button"
                               onClick={() => toggleMatchTeammate(m.id, name)}
-                              className={`cursor-pointer rounded-full px-2 py-0.5 text-[10px] transition-colors ${
+                              className={`cursor-pointer rounded-full px-2 py-0.5 text-[11px] transition-colors ${
                                 tagged
                                   ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-text)]'
                                   : 'bg-black/5 text-[var(--text-muted)] hover:text-[var(--text-primary)] dark:bg-white/10'

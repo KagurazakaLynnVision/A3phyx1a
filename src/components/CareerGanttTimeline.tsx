@@ -54,7 +54,7 @@ function TeamMark({ name, logoPath }: { name: string; logoPath?: string }) {
     );
   }
   return (
-    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--bg-card-subtle)] text-[9px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--bg-card-subtle)] text-[10.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -167,7 +167,7 @@ export function CareerGanttTimeline({
       <div className="overflow-x-auto pb-1">
         <div className="min-w-[520px]">
           {/* Axis row */}
-          <div className="mb-1.5 grid grid-cols-[148px_1fr_64px] items-center gap-3 text-[10px] font-mono tabular-nums text-[var(--text-muted)] sm:grid-cols-[164px_1fr_68px]">
+          <div className="mb-1.5 grid grid-cols-[148px_1fr_64px] items-center gap-3 text-[11px] font-mono tabular-nums text-[var(--text-muted)] sm:grid-cols-[164px_1fr_68px]">
             <span className="pl-1 font-sans text-[10.5px]">{labelCol}</span>
             <div className="relative h-4 px-1">
               {model.years.map((year, idx) => {
@@ -232,7 +232,7 @@ export function CareerGanttTimeline({
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--success)]" title="现役" />
                       )}
                       {row.stints.length > 1 && (
-                        <span className="shrink-0 font-mono text-[9.5px] text-[var(--text-muted)]">
+                        <span className="shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
                           ×{row.stints.length}
                         </span>
                       )}
@@ -327,7 +327,7 @@ export function CareerGanttTimeline({
               <span className={`h-2 w-2 rounded-full ${LEGEND_DOT[selected.stint.roleTone]}`} />
               <strong className="font-semibold text-[var(--text-primary)]">{selected.row.label}</strong>
               {selected.stint.label !== selected.row.label && (
-                <span className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+                <span className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
                   {selected.stint.label}
                 </span>
               )}
@@ -338,7 +338,7 @@ export function CareerGanttTimeline({
               <span className="font-mono tabular-nums text-[var(--text-muted)]">
                 · {formatDurationShort(selected.stint.endMs - selected.stint.startMs)}
               </span>
-              <span className="rounded-full bg-[var(--bg-card)] px-2 py-0.5 text-[10px] text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+              <span className="rounded-full bg-[var(--bg-card)] px-2 py-0.5 text-[11px] text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
                 {selected.stint.note || ROLE_LABELS[selected.stint.roleTone]}
               </span>
             </div>

@@ -71,7 +71,7 @@ function TeamLogo({ team }: { team: string }) {
   }
 
   return (
-    <span aria-hidden="true" className="h-5 w-5 shrink-0 inline-flex items-center justify-center rounded-md bg-[var(--accent-soft)] text-[9px] font-bold text-[var(--accent-text)]">
+    <span aria-hidden="true" className="h-5 w-5 shrink-0 inline-flex items-center justify-center rounded-md bg-[var(--accent-soft)] text-[10.5px] font-bold text-[var(--accent-text)]">
       {team.match(/[a-zA-Z0-9\p{Script=Han}]/gu)?.slice(0, 2).join('').toUpperCase()}
     </span>
   );
@@ -533,7 +533,7 @@ export function PlayerDetailModal({
                             <button
                               type="button"
                               onClick={() => jumpToRef(refs[0].num)}
-                              className="ml-0.5 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                              className="ml-0.5 cursor-pointer align-super font-mono text-[11px] hover:underline"
                               style={{ color: 'var(--accent-text)' }}
                               title={`跳转到来源 [${refs[0].num}]：${refs[0].title}`}
                             >
@@ -580,7 +580,7 @@ export function PlayerDetailModal({
                               <button
                                 type="button"
                                 onClick={() => scrollToSection('wiki-refs')}
-                                className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                className="ml-1 cursor-pointer align-super font-mono text-[11px] hover:underline"
                                 style={{ color: 'var(--accent-text)' }}
                               >
                                 [{refs[0].num}]
@@ -759,7 +759,7 @@ export function PlayerDetailModal({
                                           <button
                                             type="button"
                                             onClick={() => scrollToSection('wiki-refs')}
-                                            className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                            className="ml-1 cursor-pointer align-super font-mono text-[11px] hover:underline"
                                             style={{ color: 'var(--accent-text)' }}
                                           >
                                             [{refMatch.num}]
@@ -803,7 +803,7 @@ export function PlayerDetailModal({
                               <button
                                 type="button"
                                 onClick={() => jumpToRef((refs[1] ?? refs[0]).num)}
-                                className="ml-1 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                className="ml-1 cursor-pointer align-super font-mono text-[11px] hover:underline"
                                 style={{ color: 'var(--accent-text)' }}
                                 title={`跳转到来源 [${(refs[1] ?? refs[0]).num}]：${(refs[1] ?? refs[0]).title}`}
                               >
@@ -983,7 +983,7 @@ export function PlayerDetailModal({
                               {linkedWiki.gearHistory.slice(0, 6).map((gh, idx) => (
                                 <li key={`${gh.date}-${gh.field}-${idx}`} className="flex flex-wrap items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                                   <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>{gh.date}</span>
-                                  <span className="rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>{gh.field}</span>
+                                  <span className="rounded px-1.5 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>{gh.field}</span>
                                   <span className="line-through opacity-65">{gh.from}</span>
                                   <span>→</span>
                                   <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{gh.to}</span>
@@ -1062,7 +1062,7 @@ export function PlayerDetailModal({
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <span
-                                      className="rounded-md px-1.5 py-0.5 text-[10px] font-medium"
+                                      className="rounded-md px-1.5 py-0.5 text-[11px] font-medium"
                                       style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
                                     >
                                       {item.category}
@@ -1102,7 +1102,7 @@ export function PlayerDetailModal({
                                   <button
                                     type="button"
                                     onClick={() => jumpToRef(wikiRef.num)}
-                                    className="ml-0.5 cursor-pointer align-super font-mono text-[10px] hover:underline"
+                                    className="ml-0.5 cursor-pointer align-super font-mono text-[11px] hover:underline"
                                     style={{ color: 'var(--accent-text)' }}
                                     title={`跳转到来源 [${wikiRef.num}]：${wikiRef.title}`}
                                   >
@@ -1133,7 +1133,7 @@ export function PlayerDetailModal({
                             <span className="min-w-0">{secNum('wiki-honors')}. 荣誉与大赛战绩</span>
                             {honors.sourceUrl && (
                               <a href={honors.sourceUrl} target="_blank" rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] text-[var(--accent-text)] hover:underline">
+                                className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] text-[var(--accent-text)] hover:underline">
                                 Liquipedia <ExternalLink size={11} />
                               </a>
                             )}
@@ -1292,7 +1292,7 @@ export function PlayerDetailModal({
                                     alt={`${name} 比赛定妆照`}
                                     className="max-h-64 w-full rounded-2xl object-cover object-top"
                                   />
-                                  <figcaption className="mt-1.5 text-center text-[10px] text-[var(--text-muted)]">
+                                  <figcaption className="mt-1.5 text-center text-[11px] text-[var(--text-muted)]">
                                     Liquipedia 赛事图
                                   </figcaption>
                                 </figure>
@@ -1366,7 +1366,7 @@ export function PlayerDetailModal({
                               </div>
                             ))}
                           </dl>
-                          <div className="mt-2 flex flex-wrap justify-between gap-1 text-[10px] tabular-nums text-[var(--text-muted)]">
+                          <div className="mt-2 flex flex-wrap justify-between gap-1 text-[11px] tabular-nums text-[var(--text-muted)]">
                             <span className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-1.5">
                               <Calendar className="h-3 w-3" /> 更新 {updatedAt}
                             </span>
@@ -1415,7 +1415,7 @@ export function PlayerDetailModal({
                                   event.preventDefault();
                                   scrollToSection('wiki-honors');
                                 }}>
-                                <span className={infoHeading}>大赛荣誉摘要</span> <span className="text-[10px]">查看详情 ↓</span>
+                                <span className={infoHeading}>大赛荣誉摘要</span> <span className="text-[11px]">查看详情 ↓</span>
                               </a>
                             </h4>
                             <dl>
@@ -1442,12 +1442,12 @@ export function PlayerDetailModal({
                                   <button
                                     type="button"
                                     onClick={() => scrollToSection('wiki-careers')}
-                                    className="cursor-pointer rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-text)] hover:underline"
+                                    className="cursor-pointer rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-text)] hover:underline"
                                   >
                                     时间轴 ↓
                                   </button>
                                 )}
-                                <span className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                <span className="rounded-full bg-[var(--bg-card-subtle)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
                                   {bio.teamHistory.length} 段
                                 </span>
                               </div>
@@ -1467,7 +1467,7 @@ export function PlayerDetailModal({
                                         <div className="flex flex-wrap items-center gap-1 break-words">
                                           <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
                                           {item.note && (
-                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
                                               {item.note}
                                             </span>
                                           )}
@@ -1481,7 +1481,7 @@ export function PlayerDetailModal({
                                           ) : item.period}
                                         </span>
                                       </div>
-                                      <span className="shrink-0 text-[10px] font-medium text-[var(--accent-text)]">详情 →</span>
+                                      <span className="shrink-0 text-[11px] font-medium text-[var(--accent-text)]">详情 →</span>
                                     </button>
                                   ) : (
                                     <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-card-subtle)] px-2.5 py-2">
@@ -1490,7 +1490,7 @@ export function PlayerDetailModal({
                                         <div className="flex flex-wrap items-center gap-1 break-words">
                                           <span className="min-w-0 font-semibold text-[var(--text-primary)]">{item.team}</span>
                                           {item.note && (
-                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+                                            <span className="min-w-0 rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
                                               {item.note}
                                             </span>
                                           )}

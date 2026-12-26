@@ -132,7 +132,7 @@ export function CommandPalette({
                   style={{ color: 'var(--text-primary)' }}
                 />
                 <kbd
-                  className="rounded-md border px-1.5 py-0.5 font-mono text-[10px]"
+                  className="rounded-md border px-1.5 py-0.5 font-mono text-[11px]"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     color: 'var(--text-muted)',
@@ -149,7 +149,7 @@ export function CommandPalette({
 
           <Command.Group
             heading="快捷操作"
-            className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
+            className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
           >
             <Command.Item value="检测并自动更新 check update" className={itemCls} onSelect={() => run(onCheckUpdate)}>
               <RefreshCw className="h-4 w-4 shrink-0" />
@@ -179,7 +179,7 @@ export function CommandPalette({
 
           <Command.Group
             heading="页面导航"
-            className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
+            className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
           >
             {NAV_GROUPS.flatMap((g) => g.items).map((item) => {
               const Icon = item.icon;
@@ -208,7 +208,7 @@ export function CommandPalette({
 
           <Command.Group
             heading="神秘小工具直达"
-            className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
+            className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
           >
             {TOOL_ITEMS.map(({ id, label, keywords, icon: Icon }) => (
               <Command.Item
@@ -226,7 +226,7 @@ export function CommandPalette({
           {playerPresets.length > 0 && (
             <Command.Group
               heading="切换主播 / 职业选手参考预设"
-              className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
+              className="mt-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
             >
               {playerPresets.slice(0, 12).map((p) => (
                 <Command.Item

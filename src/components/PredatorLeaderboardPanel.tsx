@@ -118,7 +118,7 @@ function InteractiveTapeChart({ tape }: { tape?: PredatorTapePoint[] }) {
   return (
     <div className="space-y-2">
       <div
-        className="flex h-24 items-center gap-[3px]"
+        className="flex h-24 items-center gap-1"
         onMouseLeave={() => setHoverIdx(null)}
         role="img"
         aria-label={`最近 ${tape.length} 局 RP 波动柱状图`}
@@ -620,7 +620,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         rounded="xl"
                       />
                       <span
-                        className="absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full font-mono text-[9.5px] font-black text-white shadow-sm"
+                        className="absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full font-mono text-[10.5px] font-black text-white shadow-sm"
                         style={{ backgroundColor: accentColor }}
                       >
                         {row.rank}
@@ -663,7 +663,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         <button
                           type="button"
                           onClick={() => openResolved(resolved)}
-                          className="inline-flex cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0 text-[9.5px] font-semibold"
+                          className="inline-flex cursor-pointer items-center gap-0.5 rounded-full px-1.5 py-0 text-[10.5px] font-semibold"
                           style={{
                             backgroundColor: 'var(--accent-soft)',
                             color: 'var(--accent-text)',
@@ -684,7 +684,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   >
                     {row.rp.toLocaleString()}
                   </div>
-                  <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     {isFirst ? '领跑中' : `距 #1 ${fmtSigned(gapToOne)}`}
                   </div>
                 </div>
@@ -699,7 +699,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                 }}
               >
                 <div className="px-1">
-                  <div className="font-sans text-[9.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="font-sans text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                     24h 涨分
                   </div>
                   <div className="text-[11.5px] font-bold" style={{ color: 'var(--success)' }}>
@@ -707,7 +707,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   </div>
                 </div>
                 <div className="px-1" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <div className="font-sans text-[9.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="font-sans text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                     7D 场均
                   </div>
                   <div className="text-[11.5px] font-bold" style={{ color: 'var(--text-primary)' }}>
@@ -715,7 +715,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   </div>
                 </div>
                 <div className="px-1" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <div className="font-sans text-[9.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <div className="font-sans text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                     正分率
                   </div>
                   <div className="text-[11.5px] font-bold" style={{ color: 'var(--text-primary)' }}>
@@ -796,7 +796,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   key={opt.id}
                   type="button"
                   onClick={() => setSortKey(opt.id)}
-                  className="cursor-pointer rounded-full border px-2.5 py-0.5 text-[10px] font-medium"
+                  className="cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                     backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
@@ -906,7 +906,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                     />
                     {resolved.localMatch && (
                       <span
-                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold"
+                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold"
                         style={{
                           backgroundColor: 'var(--accent-soft)',
                           color: 'var(--accent-text)',
@@ -917,7 +917,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                     )}
                     {row.legend && (
                       <span
-                        className="hidden shrink-0 truncate rounded-md px-1.5 py-0.5 text-[10px] lg:inline"
+                        className="hidden shrink-0 truncate rounded-md px-1.5 py-0.5 text-[11px] lg:inline"
                         style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
                       >
                         {row.legend}
@@ -934,7 +934,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                       >
                         {row.rp.toLocaleString()}
                       </span>
-                      <span className="text-[9.5px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                         {isFirst ? '领跑' : fmtSigned(gapToOne)}
                       </span>
                     </div>
@@ -963,7 +963,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                     <div className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {fmtAvg(row.avgRp7d)}
                     </div>
-                    <div className="text-[9.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                       {row.games7d ? `${row.games7d} 局` : '—'}
                     </div>
                   </div>
@@ -1296,7 +1296,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   <span className="font-mono text-sm font-extrabold" style={{ color: 'var(--danger)' }}>
                     {PREDATOR_DATA.currentSeason}
                   </span>
-                  <span className="text-[10px] font-semibold" style={{ color: 'var(--danger)' }}>
+                  <span className="text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>
                     下半进行中
                   </span>
                 </div>
@@ -1305,7 +1305,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold"
                       style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
                     >
                       <Sparkles className="h-2.5 w-2.5" />
@@ -1341,7 +1341,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
 
             {/* Column labels for desktop timeline */}
             <div
-              className="hidden grid-cols-[72px_1fr] gap-2.5 px-5 py-1.5 text-[10px] font-medium md:grid"
+              className="hidden grid-cols-[72px_1fr] gap-2.5 px-5 py-1.5 text-[11px] font-medium md:grid"
               style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
             >
               <div>赛季</div>
@@ -1387,7 +1387,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="shrink-0 text-[10px] font-medium md:hidden"
+                          className="shrink-0 text-[11px] font-medium md:hidden"
                           style={{ color: 'var(--text-muted)' }}
                         >
                           {splitTag}
@@ -1402,7 +1402,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         />
                         {resolved.localMatch && (
                           <span
-                            className="shrink-0 rounded px-1 py-0 text-[9.5px] font-semibold"
+                            className="shrink-0 rounded px-1 py-0 text-[10.5px] font-semibold"
                             style={{
                               backgroundColor: 'var(--accent-soft)',
                               color: 'var(--accent-text)',
@@ -1413,7 +1413,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         )}
                         {isBanNote && (
                           <span
-                            className="inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0 text-[9.5px] font-semibold"
+                            className="inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0 text-[10.5px] font-semibold"
                             style={{
                               backgroundColor: 'var(--warning-soft)',
                               color: 'var(--warning)',
@@ -1426,7 +1426,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         )}
                       </div>
                       {isBanNote && entry.note && (
-                        <div className="mt-0.5 truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
                           {entry.note.split('· 来源')[0].trim()}
                         </div>
                       )}
@@ -1439,7 +1439,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
                         title={`打开 ${primaryExt.label}`}
-                        className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border px-2 py-1 text-[10px] font-medium transition-colors hover:bg-[var(--bg-input)]"
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--bg-input)]"
                         style={{
                           borderColor: 'var(--border-subtle)',
                           color: 'var(--text-secondary)',
@@ -1462,7 +1462,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                     <span className="font-mono text-[13px] font-extrabold tabular-nums" style={{ color: 'var(--text-primary)' }}>
                       {season}
                     </span>
-                    <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                       {full ? '单赛段' : '双赛段'}
                     </span>
                   </div>
@@ -1511,7 +1511,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         />
                         {item.resolved.localMatch && (
                           <span
-                            className="shrink-0 rounded px-1 py-0 text-[9.5px] font-semibold"
+                            className="shrink-0 rounded px-1 py-0 text-[10.5px] font-semibold"
                             style={{
                               backgroundColor: 'var(--accent-soft)',
                               color: 'var(--accent-text)',
@@ -1525,7 +1525,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         {item.seasons.map((s) => (
                           <span
                             key={s.label}
-                            className="rounded-md px-1.5 py-0.5 font-mono text-[10px]"
+                            className="rounded-md px-1.5 py-0.5 font-mono text-[11px]"
                             style={{
                               backgroundColor: 'var(--bg-input)',
                               color: 'var(--text-secondary)',
@@ -1552,7 +1552,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                           href={primaryExt.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-0.5 text-[10px] hover:underline"
+                          className="inline-flex items-center gap-0.5 text-[11px] hover:underline"
                           style={{ color: 'var(--text-muted)' }}
                         >
                           {primaryExt.label}

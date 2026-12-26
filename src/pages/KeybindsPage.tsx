@@ -442,7 +442,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                   </div>
                   {p.isReferenceOnly && (
                     <span
-                      className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                      className="mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
                       style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
                     >
                       仅参考 · 暂不支持一键写入
@@ -480,7 +480,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                 href={activePreset.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline"
+                className="ml-1 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline"
                 style={{ color: 'var(--accent-text)' }}
                 title="查看出处链接"
               >
@@ -515,7 +515,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                 音频参考（纯展示，不覆盖音量）
               </span>
               <span
-                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                 style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
               >
                 需游戏内手动设置
@@ -551,7 +551,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
               基础鼠标设置（{activePreset.name}）
             </span>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
               style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}
             >
               需游戏内手动设置
@@ -608,7 +608,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-medium" style={{ color: 'var(--text-primary)' }}>{b.note}</span>
                         {b.isInitial && (
-                          <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
+                          <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}>
                             受保护
                           </span>
                         )}
@@ -669,7 +669,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                         <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{row.labelCn}</span>
                         <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{row.labelEn}</span>
                         {row.note && (
-                          <span className="rounded-full px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                          <span className="rounded-full px-1.5 py-0.5 text-[11px]" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                             {row.note}
                           </span>
                         )}

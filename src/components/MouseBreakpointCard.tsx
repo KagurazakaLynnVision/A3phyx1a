@@ -347,7 +347,7 @@ export const MouseBreakpointCard: React.FC = () => {
               backgroundColor: k.danger ? 'var(--danger-soft)' : undefined,
             }}
           >
-            <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               {k.label}
             </div>
             <div
@@ -356,7 +356,7 @@ export const MouseBreakpointCard: React.FC = () => {
             >
               {k.val}
             </div>
-            <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
               {k.sub}
             </div>
           </div>
@@ -370,7 +370,7 @@ export const MouseBreakpointCard: React.FC = () => {
           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
         >
           <span>{active ? '采集中：快速画圆 / 左右甩动测试丢帧断点（红圈 = 断点）' : '将鼠标移入下方画布即可开始实时采样'}</span>
-          <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
             蓝色轨迹 = 正常 · 红色虚线/圆环 = 丢帧/断触
           </span>
         </div>
@@ -393,7 +393,7 @@ export const MouseBreakpointCard: React.FC = () => {
         <div className="gemini-surface rounded-3xl p-4">
           <div className="mb-2 flex items-center justify-between text-xs font-semibold">
             <span>最近 100 次采样间隔（ms）</span>
-            <span className="font-mono text-[10px]" style={{ color: 'var(--danger)' }}>
+            <span className="font-mono text-[11px]" style={{ color: 'var(--danger)' }}>
               虚线阈值 {thresholdMs} ms
             </span>
           </div>
@@ -441,7 +441,7 @@ export const MouseBreakpointCard: React.FC = () => {
             <span>右键最小间隔：{stats.minRightGapMs !== null ? `${stats.minRightGapMs} ms` : '—'}</span>
             <span>回滚脉冲：{stats.scrollReversals}</span>
           </div>
-          <div className="flex items-start gap-1.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="flex items-start gap-1.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
             <ShieldAlert className="mt-0.5 h-3 w-3 shrink-0" />
             <span>
               浏览器会受系统调度与屏幕刷新率影响（4K/8K 回报率通常受 Chromium 事件合并影响）；若需驱动级 Raw Input 精确测定，建议同时对照上方 GitHub 开源桌面工具。

@@ -300,7 +300,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               帧率上限 (+fps_max)
             </h2>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
             >
               实测有效 · 必选推荐
@@ -578,14 +578,14 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                           </span>
                           {statusPill && (
                             <span
-                              className="shrink-0 rounded-full px-1.5 py-px text-[9.5px] font-semibold leading-tight"
+                              className="shrink-0 rounded-full px-1.5 py-px text-[10.5px] font-semibold leading-tight"
                               style={{ backgroundColor: statusPill.bg, color: statusPill.fg }}
                             >
                               {statusPill.label}
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 min-h-3.5 text-[10px] leading-tight" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
+                        <div className="mt-0.5 min-h-3.5 text-[11px] leading-tight" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
                           {res.badge ?? (res.stretched ? '拉伸去黑边' : '原生比例')}
                         </div>
                       </button>
@@ -697,7 +697,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               onChange={(e) => setState((prev) => ({ ...prev, fov: Number(e.target.value) }))}
               className="gemini-slider w-full disabled:opacity-40"
             />
-            <div className="mt-1.5 flex justify-between font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="mt-1.5 flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span>110</span>
               <span>116 (无名)</span>
               <span>120</span>
@@ -752,7 +752,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     ? '高亮品红 (255 0 255)'
                     : `${state.crosshair.r} ${state.crosshair.g} ${state.crosshair.b}`}
                 </div>
-                <div className="mt-0.5 truncate font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                <div className="mt-0.5 truncate font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   {state.crosshairMode === 'black'
                     ? BLACK_CROSSHAIR_LAUNCH
                     : state.crosshairMode === 'noname'
@@ -921,20 +921,20 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                           </span>
                           {item.inNoname && (
                             <span
-                              className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                              className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
                               style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
                             >
                               无名
                             </span>
                           )}
                           <span
-                            className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
                             style={{ backgroundColor: relColor.bg, color: relColor.fg }}
                           >
                             {item.reliability}
                           </span>
                           <span
-                            className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
                             style={{ backgroundColor: usageColor.bg, color: usageColor.fg }}
                           >
                             {item.usageLevel}
@@ -994,7 +994,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               手柄（手把）玩家专属适配与参数参考
             </h2>
             <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
             >
               零注入 · 纯参数指南

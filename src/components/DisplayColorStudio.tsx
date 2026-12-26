@@ -204,7 +204,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         <div className="flex items-center justify-between gap-1.5">
           <strong className="truncate">{item.name}</strong>
           <span
-            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
               item.kind === 'pro'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                 : 'bg-slate-500/10 text-[var(--text-muted)]'
@@ -287,7 +287,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
                 <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
                   经典地图 / 场景还原滤镜
                 </span>
-                <span className="text-[10px] text-[var(--text-muted)]">老版本残月冷钢蓝 · 全走 N 卡实效</span>
+                <span className="text-[11px] text-[var(--text-muted)]">老版本残月冷钢蓝 · 全走 N 卡实效</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {sceneIds.map(renderPresetCard)}
@@ -301,7 +301,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
                 <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
                   Sony INZONE M10S 预设档位
                 </span>
-                <span className="text-[10px] text-[var(--text-muted)]">FPS Pro+ / FPS Pro (TN 模拟) / Game 1</span>
+                <span className="text-[11px] text-[var(--text-muted)]">FPS Pro+ / FPS Pro (TN 模拟) / Game 1</span>
               </div>
               <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                 {m10sIds.map(renderPresetCard)}
@@ -315,7 +315,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
                 <span className="text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
                   ZOWIE 卓威 XL 系列预设档位
                 </span>
-                <span className="text-[10px] text-[var(--text-muted)]">Gamer 2 / FPS 1 / FPS 2 / Standard</span>
+                <span className="text-[11px] text-[var(--text-muted)]">Gamer 2 / FPS 1 / FPS 2 / Standard</span>
               </div>
               <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                 {zowieIds.map(renderPresetCard)}
@@ -403,7 +403,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
                   <ChevronsLeftRight size={18} />
                 </span>
               </div>
-              <div className="absolute inset-x-2 top-2 flex justify-between text-[10px] font-medium">
+              <div className="absolute inset-x-2 top-2 flex justify-between text-[11px] font-medium">
                 <span className="rounded-md bg-black/70 px-2 py-1">
                   {image.startsWith('blob:') ? '原图（sRGB）' : '原图（S21 新残月 / sRGB）'}
                 </span>

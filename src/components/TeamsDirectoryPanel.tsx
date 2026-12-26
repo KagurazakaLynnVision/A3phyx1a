@@ -235,7 +235,7 @@ export function TeamsDirectoryPanel({
                           </h3>
                           {team.isChampion && (
                             <span
-                              className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold"
+                              className="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold"
                               style={{
                                 borderColor: 'rgba(217, 119, 6, 0.35)',
                                 backgroundColor: 'rgba(245, 158, 11, 0.12)',
@@ -308,7 +308,7 @@ export function TeamsDirectoryPanel({
                         </button>
                       ))}
                       {team.totalMembers > previewActive.length + previewFormer.length && (
-                        <span className="px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                        <span className="px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
                           +{team.totalMembers - previewActive.length - previewFormer.length}
                         </span>
                       )}

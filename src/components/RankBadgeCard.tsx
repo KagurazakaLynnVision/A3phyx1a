@@ -207,7 +207,7 @@ export function SeasonRankChip({ record }: { record: SeasonRankRecord }) {
     >
       <RankCrest rankName={record.rankName} rankImg={record.rankImg} seasonLabel={record.seasonLabel} size={30} />
       <div className="min-w-0 leading-tight">
-        <div className="font-mono text-[10px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+        <div className="font-mono text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
           {record.seasonLabel}
         </div>
         <div className="whitespace-nowrap text-[11.5px] font-semibold" style={{ color: pal.labelColor }}>
@@ -215,7 +215,7 @@ export function SeasonRankChip({ record }: { record: SeasonRankRecord }) {
           {record.ladderPos && record.ladderPos > 0 ? ` #${record.ladderPos}` : ''}
         </div>
         {record.rp > 0 && (
-          <div className="font-mono text-[10px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+          <div className="font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
             {record.rp.toLocaleString()} RP
           </div>
         )}

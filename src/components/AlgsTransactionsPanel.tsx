@@ -35,7 +35,7 @@ function OfficialLogo({ name, url }: { name: string; url?: string }) {
     );
   }
   return (
-    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--bg-card)] font-mono text-[8.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
+    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--bg-card)] font-mono text-[10.5px] font-bold text-[var(--text-muted)] ring-1 ring-[var(--border-subtle)]">
       {name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || '?'}
     </span>
   );
@@ -229,8 +229,7 @@ export function AlgsTransactionsPanel({
             {shownRenames.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
-                style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--bg-card-subtle)] px-3.5 py-2.5 text-xs"
               >
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                   <button
@@ -251,7 +250,7 @@ export function AlgsTransactionsPanel({
                     <span className="truncate">{r.newName}</span>
                   </button>
                 </div>
-                <div className="shrink-0 text-right font-mono text-[10px] leading-tight text-[var(--text-muted)]">
+                <div className="shrink-0 text-right font-mono text-[11px] leading-tight text-[var(--text-muted)]">
                   <div>{r.date}</div>
                   <div>{r.region}</div>
                 </div>
@@ -268,8 +267,7 @@ export function AlgsTransactionsPanel({
             return (
               <div
                 key={m.id}
-                className="flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs"
-                style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
+                className="flex items-center justify-between gap-2.5 rounded-2xl bg-[var(--bg-card-subtle)] px-3.5 py-2.5 text-xs"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -291,7 +289,7 @@ export function AlgsTransactionsPanel({
                       >
                         {m.playerName}
                       </button>
-                      <span className="rounded bg-[var(--bg-card)] px-1.5 py-px text-[9.5px] text-[var(--text-muted)]">
+                      <span className="rounded bg-[var(--bg-card)] px-1.5 py-px text-[10.5px] text-[var(--text-muted)]">
                         {formatAlgsRoleZh(m.role)}
                       </span>
                       <span className="text-[11px]" style={{ color: isAdd ? 'var(--success)' : 'var(--warning)' }}>
@@ -311,7 +309,7 @@ export function AlgsTransactionsPanel({
                     </div>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                   {m.date}
                 </span>
               </div>

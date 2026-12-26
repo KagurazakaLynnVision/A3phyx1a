@@ -339,7 +339,7 @@ export function SystemTweaksPage({ onToast }: Props) {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <strong className="text-sm text-[var(--text-primary)]">{item.title}</strong>
-                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-text)]">
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                       {item.badge}
                     </span>
                   </div>

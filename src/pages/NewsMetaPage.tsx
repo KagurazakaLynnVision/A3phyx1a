@@ -726,7 +726,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                               <WeaponSilhouette name={w.name} />
                               {w.name}
                             </span>
-                            <span className="rounded-md px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                            <span className="rounded-md px-1.5 py-0.5 text-[11px]" style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}>
                               {w.category}
                             </span>
                           </span>
@@ -771,22 +771,22 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               TTK 排行参考与数据引用
-              <a href="#weapon-ref-1" className="ml-1 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看 ApexLens 数据来源">[1]</a>
-              <a href="#weapon-ref-2" className="ml-0.5 font-mono text-[10px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看武器轮廓来源">[2]</a>
+              <a href="#weapon-ref-1" className="ml-1 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看 ApexLens 数据来源">[1]</a>
+              <a href="#weapon-ref-2" className="ml-0.5 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看武器轮廓来源">[2]</a>
             </h3>
             <WeaponTtkTable ttkData={weaponTtk} healthBaseline={healthBaseline} open={setSelected} />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
               <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>参考资料与致谢</h4>
               <ol className="space-y-1 text-[11px]">
                 <li id="weapon-ref-1">
-                  <span className="mr-1.5 font-mono text-[10px]">[1]</span>
+                  <span className="mr-1.5 font-mono text-[11px]">[1]</span>
                   <a href={weaponTtk.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
                     {weaponTtk.sourceName} · {weaponTtk.patchCovered} ({weaponTtk.sourceUpdatedAt})
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </li>
                 <li id="weapon-ref-2">
-                  <span className="mr-1.5 font-mono text-[10px]">[2]</span>
+                  <span className="mr-1.5 font-mono text-[11px]">[2]</span>
                   <a href="https://apexlegends.wiki.gg/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
                     Apex Legends Wiki (`wiki.gg`) — 武器侧边轮廓图标
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -794,7 +794,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   （版权归 Electronic Arts / Respawn Entertainment 所有）
                 </li>
                 <li id="weapon-ref-3">
-                  <span className="mr-1.5 font-mono text-[10px]">[3]</span>
+                  <span className="mr-1.5 font-mono text-[11px]">[3]</span>
                   <a href="https://www.ea.com/games/apex-legends/news" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
                     EA Official Apex Legends News — S30 / S31 平衡补丁与轮换记录
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />

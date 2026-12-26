@@ -205,7 +205,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-[var(--bg-card)]">
               <tr style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
                 <th className="px-5 py-2.5 font-medium">选项名称</th>
                 <th className="px-4 py-2.5 font-medium">官方默认</th>

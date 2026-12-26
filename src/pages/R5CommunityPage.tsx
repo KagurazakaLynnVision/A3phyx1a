@@ -592,13 +592,13 @@ export function R5CommunityPage({ onToast }: Props) {
 
         <div className="max-h-72 overflow-y-auto overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
           <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
-                <th className="px-4 py-2 font-medium">服务器名称 / 简介</th>
-                <th className="px-3 py-2 font-medium">地区</th>
-                <th className="px-3 py-2 font-medium">在线</th>
-                <th className="px-3 py-2 font-medium">地图</th>
-                <th className="px-4 py-2 font-medium">模式</th>
+            <thead className="sticky top-0 z-10 bg-[var(--bg-card)]">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
+                <th className="px-4 py-2.5 font-medium">服务器名称 / 简介</th>
+                <th className="px-3 py-2.5 font-medium">地区</th>
+                <th className="px-3 py-2.5 text-right font-medium">在线</th>
+                <th className="px-3 py-2.5 font-medium">地图</th>
+                <th className="px-4 py-2.5 font-medium">模式</th>
               </tr>
             </thead>
             <tbody>
@@ -607,13 +607,13 @@ export function R5CommunityPage({ onToast }: Props) {
                   <td className="px-4 py-2">
                     <div className="font-medium text-[var(--text-primary)]">{s.name}</div>
                     {s.description && (
-                      <div className="mt-0.5 line-clamp-1 max-w-md text-[10.5px] text-[var(--text-muted)]" title={s.description}>
+                      <div className="mt-0.5 line-clamp-1 max-w-md text-[11px] text-[var(--text-muted)]" title={s.description}>
                         {s.description}
                       </div>
                     )}
                   </td>
                   <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
-                  <td className="px-3 py-2 font-mono font-semibold" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
+                  <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
                     {s.online}
                   </td>
                   <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>

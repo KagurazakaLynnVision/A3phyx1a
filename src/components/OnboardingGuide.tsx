@@ -39,7 +39,7 @@ export function OnboardingGuide({ onNavigate, onDismiss }: OnboardingGuideProps)
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
             style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
           >
             快速上手

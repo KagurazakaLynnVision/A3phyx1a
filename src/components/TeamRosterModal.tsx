@@ -345,7 +345,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                       }`}
                     >
                       <div className="font-semibold">{step.name}</div>
-                      <div className={`font-mono text-[10px] tabular-nums ${isCurrent ? 'opacity-80' : 'text-[var(--text-muted)]'}`}>
+                      <div className={`font-mono text-[11px] tabular-nums ${isCurrent ? 'opacity-80' : 'text-[var(--text-muted)]'}`}>
                         {step.period}{step.note ? ` · ${step.note}` : ''}
                       </div>
                     </button>
@@ -388,12 +388,12 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                   {official.renames.slice(0, 6).map((r) => (
                     <span
                       key={r.id}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-card)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
                       <span className="text-[var(--text-secondary)]">{r.oldName}</span>
                       <ArrowRight className="h-3 w-3 text-[var(--text-muted)]" />
                       <strong className="font-semibold">{r.newName}</strong>
-                      <span className="font-mono text-[9.5px] text-[var(--text-muted)]">{r.date}</span>
+                      <span className="font-mono text-[10.5px] text-[var(--text-muted)]">{r.date}</span>
                     </span>
                   ))}
                 </div>
@@ -416,7 +416,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                         >
                           {m.playerName}
                         </button>
-                        <span className="ml-1 text-[10px] text-[var(--text-muted)]">({formatAlgsRoleZh(m.role)})</span>
+                        <span className="ml-1 text-[11px] text-[var(--text-muted)]">({formatAlgsRoleZh(m.role)})</span>
                         <span
                           className="ml-1.5 font-medium"
                           style={{ color: m.action === 'add' ? 'var(--success)' : 'var(--warning)' }}
@@ -424,7 +424,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                           {m.action === 'add' ? '加入' : '离队'}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-[var(--text-muted)]">
+                      <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
                         {m.date}
                       </span>
                     </div>
@@ -466,7 +466,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                   <div key={label}>
                     <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
                       <span>{label}</span>
-                      <span className="rounded-full bg-[var(--bg-card-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                      <span className="rounded-full bg-[var(--bg-card-subtle)] px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
                         {group.length}
                       </span>
                     </div>
@@ -479,7 +479,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                             dismiss();
                             onOpenPlayerProfile?.(player.jumpName);
                           }}
-                          className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/75 p-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]${
+                          className={`flex cursor-pointer items-center gap-3 rounded-2xl border border-transparent bg-[var(--bg-card-subtle)]/75 p-3 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]${
                             isFormer ? ' opacity-70' : ''
                           }`}
                         >
@@ -488,7 +488,7 @@ export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSel
                             <span className="flex flex-wrap items-center gap-1.5">
                               <strong className="truncate text-sm text-[var(--text-primary)]">{player.jumpName}</strong>
                               {player.roleBadge && (
-                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${badgeStyles[player.roleBadge.tone]}`}>
+                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${badgeStyles[player.roleBadge.tone]}`}>
                                   {player.roleBadge.label}
                                 </span>
                               )}

@@ -144,7 +144,7 @@ export function GearCatalogPanel({
                   className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.24)] transition-transform duration-200 group-hover:scale-105"
                 />
                 <span
-                  className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                  className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-medium"
                   style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
                 >
                   {PERIPHERAL_CATEGORY_LABELS[item.category]}

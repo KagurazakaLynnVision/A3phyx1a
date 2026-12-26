@@ -1088,7 +1088,7 @@ export function ProDatabasePage({
                     />
                     {pred && (
                       <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
-                        <div className="font-mono text-[10px] font-bold tracking-[0.24em] text-red-200/85 drop-shadow">
+                        <div className="font-mono text-[11px] font-bold tracking-[0.24em] text-red-200/85 drop-shadow">
                           {pred.isLiveOne || pred.isHistoricalOne ? 'APEX PREDATOR #1' : `PREDATOR #${pred.liveRank}`}
                         </div>
                         <div className="mt-0.5 font-mono text-[11px] font-semibold text-white/80 drop-shadow">
@@ -1127,7 +1127,7 @@ export function ProDatabasePage({
                       />
                       {champ && (
                         <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
-                          <div className="font-mono text-[10px] font-bold tracking-[0.26em] text-amber-200/80 drop-shadow">
+                          <div className="font-mono text-[11px] font-bold tracking-[0.26em] text-amber-200/80 drop-shadow">
                             {champ.watermark}
                           </div>
                           {p.bio?.team && (
@@ -1187,7 +1187,7 @@ export function ProDatabasePage({
                           <>
                             {isPro && (
                               <span
-                                className="rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider"
+                                className="rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider"
                                 style={{
                                   borderColor: isDarkHero ? 'rgba(255,255,255,0.4)' : 'var(--accent)',
                                   backgroundColor: isDarkHero ? 'rgba(255,255,255,0.16)' : 'var(--accent)',
@@ -1200,7 +1200,7 @@ export function ProDatabasePage({
                             )}
                             {isCC && (
                               <span
-                                className="rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider"
+                                className="rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider"
                                 style={{
                                   borderColor: isDarkHero ? 'rgba(255,255,255,0.32)' : 'var(--border-strong)',
                                   backgroundColor: isDarkHero ? 'rgba(255,255,255,0.1)' : 'var(--bg-card-subtle)',
@@ -1217,7 +1217,7 @@ export function ProDatabasePage({
                             )}
                             {isCreator && (
                               <span
-                                className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                                className="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
                                 style={{
                                   borderColor: isDarkHero ? 'rgba(255,255,255,0.24)' : 'var(--border-subtle)',
                                   backgroundColor: isDarkHero ? 'rgba(255,255,255,0.08)' : 'var(--bg-card-subtle)',
@@ -1618,14 +1618,14 @@ export function ProDatabasePage({
                             {p.name}
                           </span>
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                             style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
                           >
                             {p.region}
                           </span>
                           {(curatedRole?.isPro || (!curated && !p.former && (Boolean(validTeam) || (p.bio?.status || '').toLowerCase() === 'active'))) && (
                             <span
-                              className="rounded-full px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-wider"
+                              className="rounded-full px-1.5 py-0.5 font-mono text-[10.5px] font-bold tracking-wider"
                               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                               title="职业选手 / 替补 PRO"
                             >
@@ -1634,7 +1634,7 @@ export function ProDatabasePage({
                           )}
                           {curated && (
                             <span
-                              className="rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold"
+                              className="rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold"
                               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                               title="已合并精编个人介绍、设置与外设"
                             >
@@ -1642,27 +1642,27 @@ export function ProDatabasePage({
                             </span>
                           )}
                           {(wikiHonors?.championCount ?? 0) > 0 && (
-                            <span className="rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[9.5px] font-bold text-[#1a1200]">
+                            <span className="rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[10.5px] font-bold text-[#1a1200]">
                               🏆 {wikiHonors!.championCount}冠
                             </span>
                           )}
                           {(wikiHonors?.mvpCount ?? 0) > 0 && (
-                            <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--warning)]">
+                            <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-bold text-[var(--warning)]">
                               {wikiHonors!.mvpCount}MVP
                             </span>
                           )}
                           {validTeam && (
                             <span
-                              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                             >
                               {validTeam}
                             </span>
                           )}
-                          {p.former && <span className="text-[10px] text-[var(--text-muted)]">工作人员分类</span>}
+                          {p.former && <span className="text-[11px] text-[var(--text-muted)]">工作人员分类</span>}
                           {(p.hasFullHardware || Boolean(curated?.peripherals?.mouse)) && (
                             <span
-                              className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
                             >
                               外设详情
@@ -1673,7 +1673,7 @@ export function ProDatabasePage({
                             if (!pred) return null;
                             return (
                               <span
-                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold"
                                 style={{
                                   borderColor: 'rgba(239, 68, 68, 0.5)',
                                   backgroundColor: 'rgba(239, 68, 68, 0.14)',
@@ -1693,7 +1693,7 @@ export function ProDatabasePage({
                             return (
                               <>
                                 <span
-                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
+                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px]"
                                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                                   title={formatFollowerBreakdown(f)}
                                 >
@@ -1702,7 +1702,7 @@ export function ProDatabasePage({
                                 </span>
                                 {traffic && (
                                   <span
-                                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px]"
+                                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px]"
                                     style={{
                                       borderColor: 'var(--border-subtle)',
                                       backgroundColor: 'var(--bg-card-subtle)',
@@ -1723,7 +1723,7 @@ export function ProDatabasePage({
                             const fresh = getFreshnessInfo(effUpdated);
                             return (
                               <span
-                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px]"
+                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px]"
                                 style={{
                                   backgroundColor:
                                     fresh.tone === 'stale'

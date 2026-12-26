@@ -446,8 +446,8 @@ export function App() {
           className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden w-[340px] overflow-hidden lg:block"
         >
           <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/22" />
-          <div className="absolute left-12 top-[38%] h-64 w-64 rounded-full bg-cyan-300/18 blur-3xl dark:bg-indigo-500/18" />
-          <div className="absolute -left-12 bottom-10 h-72 w-72 rounded-full bg-violet-300/16 blur-3xl dark:bg-cyan-500/14" />
+          <div className="absolute left-12 top-[38%] h-64 w-64 rounded-full bg-cyan-300/18 blur-3xl dark:bg-slate-400/16" />
+          <div className="absolute -left-12 bottom-10 h-72 w-72 rounded-full bg-slate-300/18 blur-3xl dark:bg-cyan-500/14" />
         </div>
       )}
       <Sidebar
@@ -478,7 +478,7 @@ export function App() {
 
       <main
         className={`app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28 ${
-          sidebarFocusMode ? 'lg:pl-[94px]' : 'lg:pl-[282px]'
+          sidebarFocusMode ? 'lg:pl-[92px]' : 'lg:pl-[280px]'
         }`}
       >
         <div className="mx-auto max-w-5xl space-y-6">
@@ -491,7 +491,7 @@ export function App() {
           >
             <div className="flex items-center gap-2">
               <span
-                className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
               >
                 BETA
@@ -508,7 +508,7 @@ export function App() {
                     setToolSection('bolin');
                     navigate('tools');
                   }}
-                  className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                  className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                   style={{
                     borderColor: 'rgba(239,68,68,0.55)',
                     backgroundColor: 'rgba(239,68,68,0.12)',
@@ -524,7 +524,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => navigate('stats')}
-                  className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                  className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                   style={{
                     borderColor: 'var(--success)',
                     backgroundColor: 'var(--success-soft)',
@@ -539,7 +539,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setManualGameMode((v) => !v)}
-                className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors"
+                className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                 style={{
                   borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
                   backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',

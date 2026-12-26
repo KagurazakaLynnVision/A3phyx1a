@@ -318,7 +318,7 @@ export function TeammateImpactCard({
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               好友带飞 / 坑比统计榜
             </h2>
-            <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent-text)]">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-text)]">
               UID 自动归并 · {seasonLabel}
             </span>
           </div>
@@ -517,7 +517,7 @@ export function TeammateImpactCard({
                 </span>
                 {bestCarry && (
                   <span
-                    className="rounded-full bg-white/60 px-2 py-0.5 text-[10px] font-medium dark:bg-black/25"
+                    className="rounded-full bg-white/60 px-2 py-0.5 text-[11px] font-medium dark:bg-black/25"
                     style={{ color: 'var(--success)' }}
                   >
                     {titleFor(bestCarry).text}
@@ -564,7 +564,7 @@ export function TeammateImpactCard({
                 </span>
                 {biggestGriefer && (
                   <span
-                    className="rounded-full bg-white/60 px-2 py-0.5 text-[10px] font-medium dark:bg-black/25"
+                    className="rounded-full bg-white/60 px-2 py-0.5 text-[11px] font-medium dark:bg-black/25"
                     style={{ color: 'var(--danger)' }}
                   >
                     {titleFor(biggestGriefer).text}
@@ -660,7 +660,7 @@ export function TeammateImpactCard({
                           </strong>
                           {item.uids.length > 0 && (
                             <span
-                              className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--text-muted)]"
+                              className="rounded-md bg-[var(--bg-card)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)]"
                               title={`匹配 UID：${item.uids.join(', ')}`}
                             >
                               UID ·{item.uids[0].slice(-4)}
@@ -668,7 +668,7 @@ export function TeammateImpactCard({
                             </span>
                           )}
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                             style={{
                               backgroundColor:
                                 badge.tone === 'carry'
@@ -687,12 +687,12 @@ export function TeammateImpactCard({
                             {badge.text}
                           </span>
                           {item.autoOcrGames > 0 && (
-                            <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[9.5px] text-[var(--accent-text)]">
+                            <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10.5px] text-[var(--accent-text)]">
                               自动 {item.autoOcrGames}
                             </span>
                           )}
                           {item.manualGames > 0 && (
-                            <span className="rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[9.5px] text-[var(--text-muted)]">
+                            <span className="rounded-full bg-[var(--bg-card)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-muted)]">
                               手动 {item.manualGames}
                             </span>
                           )}
@@ -735,7 +735,7 @@ export function TeammateImpactCard({
                         className="border-t px-3.5 py-2.5"
                         style={{ borderColor: 'var(--border-subtle)' }}
                       >
-                        <div className="grid grid-cols-[1fr_56px_72px_72px_78px] gap-2 pb-1 text-[10px] text-[var(--text-muted)]">
+                        <div className="grid grid-cols-[1fr_56px_72px_72px_78px] gap-2 pb-1 text-[11px] text-[var(--text-muted)]">
                           <span>赛季</span>
                           <span className="text-right">局数</span>
                           <span className="text-right">累计加分</span>

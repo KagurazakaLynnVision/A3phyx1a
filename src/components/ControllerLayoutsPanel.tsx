@@ -380,7 +380,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
           {/* Left Preset Rail: Pro players FIRST, then divider, then generic layouts & custom */}
           <div className="flex flex-col gap-1.5" role="listbox" aria-label="手柄布局预设列表">
             {/* Group 1: Pro Players */}
-            <div className="px-1 pt-0.5 text-[10px] font-semibold tracking-wider text-white/45">
+            <div className="px-1 pt-0.5 text-[11px] font-semibold tracking-wider text-white/45">
               职业选手（{proPresets.length}）
             </div>
             {proPresets.map((p) => {
@@ -403,7 +403,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
                 >
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-semibold">{p.name}</div>
-                    <div className="truncate font-mono text-[10px] text-white/50">
+                    <div className="truncate font-mono text-[11px] text-white/50">
                       {p.region ? `${p.region} · ` : ''}
                       {p.enName}
                     </div>
@@ -416,7 +416,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
             {/* Divider */}
             <div className="my-1.5 flex items-center gap-2 px-1" role="separator">
               <span className="h-px flex-1 bg-white/12" />
-              <span className="shrink-0 text-[10px] font-medium tracking-wider text-white/40">
+              <span className="shrink-0 text-[11px] font-medium tracking-wider text-white/40">
                 其他预设
               </span>
               <span className="h-px flex-1 bg-white/12" />
@@ -444,7 +444,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
                 >
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-semibold">{p.name}</div>
-                    <div className="truncate font-mono text-[10px] text-white/45">
+                    <div className="truncate font-mono text-[11px] text-white/45">
                       {p.enName}
                       {diffs > 0 ? ` · 改${diffs}` : ''}
                     </div>
@@ -470,7 +470,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
             >
               <div className="min-w-0">
                 <div className="truncate text-[12.5px] font-semibold">自定义改键</div>
-                <div className="truncate font-mono text-[10px] text-white/50">
+                <div className="truncate font-mono text-[11px] text-white/50">
                   Custom · 改{countDiffs(customMap)}
                 </div>
               </div>
@@ -487,7 +487,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[15px] font-bold text-white">{activeProPreset.name}</span>
                       {activeProPreset.region && (
-                        <span className="rounded-full border border-[#f5a623]/40 bg-[#f5a623]/15 px-2 py-0.5 text-[10px] font-semibold text-[#fbbf24]">
+                        <span className="rounded-full border border-[#f5a623]/40 bg-[#f5a623]/15 px-2 py-0.5 text-[11px] font-semibold text-[#fbbf24]">
                           {activeProPreset.region}
                         </span>
                       )}
@@ -680,7 +680,7 @@ export function ControllerLayoutsPanel({ onToast }: ControllerLayoutsPanelProps)
                   <span className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
                     {p.name}
                   </span>
-                  <span className="font-mono text-[10px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
+                  <span className="font-mono text-[11px]" style={{ color: active ? 'var(--accent-text)' : 'var(--text-muted)' }}>
                     {p.enName}
                   </span>
                 </div>

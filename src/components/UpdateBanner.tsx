@@ -79,7 +79,7 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+              className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               NEW
@@ -90,7 +90,7 @@ export function UpdateBanner({ update, autoStart = false, onAutoStartConsumed, o
             </span>
             {update.sha256 && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]"
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]"
                 style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
               >
                 <ShieldCheck className="h-3 w-3" />

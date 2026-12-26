@@ -98,7 +98,7 @@ export function InGameManualChecklist({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                          className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                           style={{ backgroundColor: st.bg, color: st.fg }}
                         >
                           {st.label}

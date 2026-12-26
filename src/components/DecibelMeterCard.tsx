@@ -572,7 +572,7 @@ export function DecibelMeterCard({
               }}
             />
           </div>
-          <div className="mt-1.5 flex justify-between font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="mt-1.5 flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
             <span>{useSpl ? `${Math.max(0, -72 + splOffset)}` : '-72'}</span>
             <span>{useSpl ? `${Math.max(0, -48 + splOffset)}` : '-48'}</span>
             <span>{useSpl ? `${Math.max(0, -24 + splOffset)}` : '-24'}</span>

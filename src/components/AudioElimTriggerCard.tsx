@@ -421,7 +421,7 @@ export function AudioElimTriggerCard({
                 }}
               />
             </div>
-            <div className="flex justify-between font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span>实时相似度 {liveScore}%</span>
               <span>已触发 {triggerCount} 次 · 冷却 20s</span>
             </div>

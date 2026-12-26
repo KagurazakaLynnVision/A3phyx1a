@@ -105,7 +105,7 @@ export function WeaponRankBarChart({
                   {w.s31Note && (
                     <span
                       title={w.s31Note}
-                      className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400"
+                      className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-600 dark:text-amber-400"
                     >
                       S31 改动
                     </span>

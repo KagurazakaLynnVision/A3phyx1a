@@ -10,7 +10,7 @@ interface PlayerAvatarProps {
 }
 
 const sizes = {
-  xs: 'h-5 w-5 text-[9px]',
+  xs: 'h-5 w-5 text-[10.5px]',
   sm: 'h-8 w-8 text-xs',
   md: 'h-11 w-11 text-base',
   lg: 'h-16 w-16 text-xl',

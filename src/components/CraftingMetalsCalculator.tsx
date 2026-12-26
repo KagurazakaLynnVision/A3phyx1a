@@ -493,25 +493,25 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
             {wallet.latest && (
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
-                  <div className="text-[10px] text-[var(--text-muted)]">制造金属</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">制造金属</div>
                   <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
                     {wallet.latest.metals.toLocaleString()}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
-                  <div className="text-[10px] text-[var(--text-muted)]">传奇代币</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">传奇代币</div>
                   <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
                     {wallet.latest.tokens.toLocaleString()}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
-                  <div className="text-[10px] text-[var(--text-muted)]">Apex 金币</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Apex 金币</div>
                   <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
                     {wallet.latest.coins.toLocaleString()}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[var(--bg-card)] px-3 py-1.5">
-                  <div className="text-[10px] text-[var(--text-muted)]">异界碎片</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">异界碎片</div>
                   <div className="font-mono text-sm font-semibold text-[var(--text-primary)]">
                     {wallet.latest.exotics !== null ? wallet.latest.exotics.toLocaleString() : '—'}
                   </div>
@@ -526,7 +526,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 <div className="mt-1.5 max-h-32 space-y-1 overflow-y-auto font-mono">
                   {wallet.history.map((h) => (
                     <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--bg-card)] px-2.5 py-1">
-                      <span className="text-[10px] text-[var(--text-muted)]">
+                      <span className="text-[11px] text-[var(--text-muted)]">
                         {h.timestamp.slice(5)} · {h.source === 'pack' ? '开箱' : '大厅'}
                       </span>
                       <span>
@@ -558,7 +558,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                   <div className="flex items-center justify-between gap-1.5">
                     <strong className="text-xs font-semibold text-[var(--text-primary)]">{p.name}</strong>
                     <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
                         active
                           ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                           : 'bg-black/5 text-[var(--text-muted)] dark:bg-white/10'

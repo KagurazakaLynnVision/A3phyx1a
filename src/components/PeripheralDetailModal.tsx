@@ -177,7 +177,7 @@ export function PeripheralDetailModal({
                       className="rounded-2xl border px-3 py-2.5"
                       style={{ backgroundColor: 'var(--bg-card-subtle)', borderColor: 'var(--border-subtle)' }}
                     >
-                      <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{sp.label}</div>
+                      <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{sp.label}</div>
                       <div className="mt-0.5 text-xs font-semibold leading-snug" style={{ color: 'var(--text-primary)' }}>
                         {sp.value}
                       </div>
@@ -242,7 +242,7 @@ export function PeripheralDetailModal({
                               {player.name}
                             </span>
                             {player.bio?.team && (
-                              <span className="shrink-0 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                              <span className="shrink-0 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                                 {player.bio.team}
                               </span>
                             )}
@@ -250,7 +250,7 @@ export function PeripheralDetailModal({
                           <div className="mt-0.5 truncate font-mono text-[10.5px]" style={{ color: 'var(--accent-text)' }}>
                             {curatedSettingSummary(player)}
                           </div>
-                          <div className="truncate text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                          <div className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
                             {raw}
                           </div>
                         </div>
@@ -282,7 +282,7 @@ export function PeripheralDetailModal({
                         >
                           <span className="font-medium">{player.name}</span>
                           {player.edpi && (
-                            <span className="font-mono text-[10px] opacity-70">{player.edpi}</span>
+                            <span className="font-mono text-[11px] opacity-70">{player.edpi}</span>
                           )}
                         </button>
                       ))}

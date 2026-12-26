@@ -102,7 +102,7 @@ export const EventSoundboardCard: React.FC<EventSoundboardCardProps> = ({ onToas
                 className="h-4 w-4 accent-[var(--accent)]"
               />
               <span
-                className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-extrabold"
+                className="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-extrabold"
                 style={{
                   backgroundColor: isUlt ? 'var(--danger-soft)' : 'var(--accent-soft)',
                   color: isUlt ? 'var(--danger)' : 'var(--accent-text)',
@@ -399,11 +399,11 @@ export const EventSoundboardCard: React.FC<EventSoundboardCardProps> = ({ onToas
                         {def?.nameZh ?? sr.slug} {sr.slot === 'q' ? 'Q' : '大招'}
                       </button>
                       {sr.hotkey && (
-                        <span className="rounded bg-[var(--bg-input)] px-1 font-mono text-[10px]">
+                        <span className="rounded bg-[var(--bg-input)] px-1 font-mono text-[11px]">
                           {sr.hotkey}
                         </span>
                       )}
-                      <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                         {sr.customName || BUILTIN_PRESET_LABELS[sr.presetId]}
                       </span>
                       <button
@@ -446,7 +446,7 @@ export const EventSoundboardCard: React.FC<EventSoundboardCardProps> = ({ onToas
                     </label>
                     {rule.hotkey && (
                       <span
-                        className="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                        className="rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-bold"
                         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
                       >
                         {rule.hotkey}

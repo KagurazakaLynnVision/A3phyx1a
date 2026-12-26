@@ -56,7 +56,7 @@ export function InGameSettingsTabsCard({ data }: InGameSettingsTabsCardProps) {
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={`ml-1.5 font-mono text-[10px] tabular-nums ${active ? 'text-white/75' : 'text-white/40'}`}>
+                <span className={`ml-1.5 font-mono text-[11px] tabular-nums ${active ? 'text-white/75' : 'text-white/40'}`}>
                   {found}/{total}
                 </span>
                 {active && (
@@ -114,7 +114,7 @@ export function InGameSettingsTabsCard({ data }: InGameSettingsTabsCardProps) {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={isMissing ? 'text-white/50' : 'text-white/88'}>{item.label}</span>
                         {item.finalFrame && (
-                          <span className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[9.5px] tabular-nums text-white/50">
+                          <span className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10.5px] tabular-nums text-white/50">
                             @{item.finalFrame}
                           </span>
                         )}
@@ -130,7 +130,7 @@ export function InGameSettingsTabsCard({ data }: InGameSettingsTabsCardProps) {
                           {item.changedFrom}
                         </span>
                       )}
-                      {item.changedFrom && <span className="text-[10px] text-white/35">→</span>}
+                      {item.changedFrom && <span className="text-[11px] text-white/35">→</span>}
                       {isMissing ? (
                         <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10.5px] text-white/45">
                           <SearchX className="h-3 w-3 opacity-70" />
