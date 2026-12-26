@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, MousePointerClick, Music, Smartphone, Sparkles } from 'lucide-react';
+import { BatteryFull, Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, MousePointerClick, Music, Smartphone, Sparkles } from 'lucide-react';
 import { HeirloomCounterCard } from '../components/HeirloomCounterCard';
 import { CraftingMetalsCalculator } from '../components/CraftingMetalsCalculator';
 import { SensitivityCalculator, type CalcSourcePlayer } from '../components/SensitivityCalculator';
@@ -8,6 +8,7 @@ import { BolinVoiceCard } from '../components/BolinVoiceCard';
 import { DecibelMeterCard } from '../components/DecibelMeterCard';
 import { EventSoundboardCard } from '../components/EventSoundboardCard';
 import { MouseBreakpointCard } from '../components/MouseBreakpointCard';
+import { MouseBatteryCard } from '../components/MouseBatteryCard';
 import { SchulteGridPage } from './SchulteGridPage';
 import { loadSavedPlayers } from '../lib/tauriBridge';
 
@@ -19,6 +20,7 @@ export type MysteryToolTab =
   | 'bolin'
   | 'decibel'
   | 'mouse'
+  | 'battery'
   | 'sensitivity'
   | 'schulte';
 
@@ -37,6 +39,7 @@ const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'bolin', label: 'bolin之声', icon: Megaphone },
   { id: 'decibel', label: '分贝检测', icon: Gauge },
   { id: 'mouse', label: '鼠标断触', icon: MousePointerClick },
+  { id: 'battery', label: '鼠标续航', icon: BatteryFull },
   { id: 'sensitivity', label: '灵敏度换算', icon: Crosshair },
   { id: 'schulte', label: '舒尔特方格', icon: Grid3X3 },
 ];
@@ -132,6 +135,7 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
       {active === 'bolin' && <BolinVoiceCard onToast={onToast} />}
       {active === 'decibel' && <DecibelMeterCard onToast={onToast} />}
       {active === 'mouse' && <MouseBreakpointCard />}
+      {active === 'battery' && <MouseBatteryCard onToast={onToast} />}
       {active === 'sensitivity' && (
         <SensitivityCalculator
           myDpi={myDpi}

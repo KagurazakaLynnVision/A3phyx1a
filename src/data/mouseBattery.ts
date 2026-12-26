@@ -1,0 +1,298 @@
+export type PollingRateHz = 500 | 1000 | 2000 | 4000 | 8000;
+
+export const POLLING_RATES: PollingRateHz[] = [500, 1000, 2000, 4000, 8000];
+
+export interface MouseBatteryProfile {
+  id: string;
+  name: string;
+  brand: string;
+  /** Official or widely measured continuous battery life (hours) at 1000Hz, default mode */
+  baseHoursAt1000Hz: number;
+  capacityMah: number;
+  maxPollingHz: PollingRateHz;
+  hasRgb: boolean;
+  /** Typical extra wireless radio draw multipliers relative to 1000Hz (1.0x) */
+  pollingMultipliers: Record<PollingRateHz, number>;
+  note: string;
+  driverName: string;
+  driverUrl?: string;
+}
+
+export const MOUSE_BATTERY_PROFILES: MouseBatteryProfile[] = [
+  {
+    id: 'finalmouse_ulx',
+    name: 'Finalmouse UltralightX (ULX)',
+    brand: 'Finalmouse',
+    baseHoursAt1000Hz: 80,
+    capacityMah: 250,
+    maxPollingHz: 8000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.87, 1000: 1.0, 2000: 1.45, 4000: 2.5, 8000: 4.45 },
+    note: '碳纤维超轻无线，无 RGB；开启 4K/8K 时耗电明显上升，可在 XPANEL 实时查看电压与电量。',
+    driverName: 'Finalmouse XPANEL',
+    driverUrl: 'https://xpanel.finalmouse.com',
+  },
+  {
+    id: 'gpx_superlight_2',
+    name: 'Logitech GPX Superlight 2 / 2c',
+    brand: 'Logitech G',
+    baseHoursAt1000Hz: 95,
+    capacityMah: 300,
+    maxPollingHz: 8000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.88, 1000: 1.0, 2000: 1.42, 4000: 2.35, 8000: 4.1 },
+    note: 'HERO 2 传感器能效优秀，1000Hz 标称约 95h，开启 4K/8K 会显著缩短续航。',
+    driverName: 'Logitech G HUB',
+    driverUrl: 'https://www.logitechg.com/innovation/g-hub.html',
+  },
+  {
+    id: 'razer_viper_v3_pro',
+    name: 'Razer Viper V3 Pro',
+    brand: 'Razer',
+    baseHoursAt1000Hz: 95,
+    capacityMah: 300,
+    maxPollingHz: 8000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.88, 1000: 1.0, 2000: 1.4, 4000: 2.4, 8000: 4.75 },
+    note: '官方标称 1K 约 95h / 2K 约 62h / 4K 约 40h / 8K 约 17h。',
+    driverName: 'Razer Synapse 4',
+    driverUrl: 'https://www.razer.com/synapse-4',
+  },
+  {
+    id: 'razer_dav3_pro',
+    name: 'Razer DeathAdder V3 Pro',
+    brand: 'Razer',
+    baseHoursAt1000Hz: 90,
+    capacityMah: 300,
+    maxPollingHz: 8000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.88, 1000: 1.0, 2000: 1.45, 4000: 2.55, 8000: 4.6 },
+    note: '搭配 HyperPolling 无线接收器支持 4K / 8K；常规 1K 续航约 90h。',
+    driverName: 'Razer Synapse 4',
+    driverUrl: 'https://www.razer.com/synapse-4',
+  },
+  {
+    id: 'gpx_superlight_1',
+    name: 'Logitech GPX Superlight (一代)',
+    brand: 'Logitech G',
+    baseHoursAt1000Hz: 70,
+    capacityMah: 240,
+    maxPollingHz: 1000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.86, 1000: 1.0, 2000: 1.4, 4000: 2.4, 8000: 4.2 },
+    note: '一代最高 1000Hz，标称约 70h；若使用超过 1–2 年建议将电池健康调至 80–90%。',
+    driverName: 'Logitech G HUB',
+    driverUrl: 'https://www.logitechg.com/innovation/g-hub.html',
+  },
+  {
+    id: 'pulsar_x2',
+    name: 'Pulsar X2V2 / X2H (含 4K/8K 接收器)',
+    brand: 'Pulsar',
+    baseHoursAt1000Hz: 75,
+    capacityMah: 300,
+    maxPollingHz: 8000,
+    hasRgb: false,
+    pollingMultipliers: { 500: 0.88, 1000: 1.0, 2000: 1.5, 4000: 2.65, 8000: 4.8 },
+    note: '300mAh 电池在 1K 下表现稳定，4K/8K 建议随手插线补电。',
+    driverName: 'Pulsar Software',
+    driverUrl: 'https://www.pulsar.gg/pages/download',
+  },
+  {
+    id: 'custom',
+    name: '自定义鼠标参数',
+    brand: '自定义',
+    baseHoursAt1000Hz: 70,
+    capacityMah: 280,
+    maxPollingHz: 8000,
+    hasRgb: true,
+    pollingMultipliers: { 500: 0.87, 1000: 1.0, 2000: 1.45, 4000: 2.5, 8000: 4.5 },
+    note: '按你鼠标标称 1000Hz 续航手动填入，系统按无线回报率与功能开关估算剩余时间。',
+    driverName: '官方驱动',
+  },
+];
+
+export interface BatteryFeatureFlags {
+  /** Motion Sync / High-performance sensor tracking (+12%) */
+  motionSync: boolean;
+  /** RGB lighting enabled (+18%, only counted if profile supports or custom) */
+  rgbOn: boolean;
+  /** Continuous intense FPS play without idle sleep (+15%) */
+  continuousPlay: boolean;
+  /** Weak RF / longer receiver distance retransmission (+10%) */
+  weakSignal: boolean;
+}
+
+export interface BatteryEstimateInput {
+  profile: MouseBatteryProfile;
+  /** Custom 1000Hz baseline hours when profile.id === 'custom' */
+  customBaseHours?: number;
+  /** Remaining charge 0..100 */
+  percent: number;
+  pollingHz: PollingRateHz;
+  /** Battery health 50..100 (aging factor) */
+  healthPercent: number;
+  /** Daily gaming hours for "days left" estimate */
+  dailyHours: number;
+  features: BatteryFeatureFlags;
+}
+
+export interface BatteryBreakdownItem {
+  id: string;
+  label: string;
+  extraMultiplier: number;
+  sharePct: number;
+}
+
+export interface BatteryEstimateResult {
+  effectiveFullHours: number;
+  remainingHours: number;
+  baseFullHoursAt1000Hz: number;
+  totalDrainMultiplier: number;
+  daysLeft: number;
+  /** Estimated Apex matches remaining (assuming ~18 min avg match) */
+  approxMatches: number;
+  urgency: 'good' | 'warn' | 'critical';
+  breakdown: BatteryBreakdownItem[];
+  table: Array<{
+    hz: PollingRateHz;
+    supported: boolean;
+    fullHours: number;
+    remainingHours: number;
+    multiplier: number;
+    deltaVsCurrentHours: number;
+  }>;
+}
+
+// Piecewise 1S LiPo discharge curve (matches common wireless mouse ADC voltage readouts)
+const LIPO_CURVE: Array<[number, number]> = [
+  [4200, 100],
+  [4120, 92],
+  [4050, 84],
+  [3980, 75],
+  [3910, 65],
+  [3850, 54],
+  [3800, 44],
+  [3750, 34],
+  [3700, 24],
+  [3640, 15],
+  [3550, 8],
+  [3450, 3],
+  [3300, 0],
+];
+
+export function voltageToPercent(millivolts: number): number {
+  if (!Number.isFinite(millivolts)) return 0;
+  const mv = Math.max(3300, Math.min(4200, millivolts));
+  for (let i = 0; i < LIPO_CURVE.length - 1; i += 1) {
+    const [hiV, hiP] = LIPO_CURVE[i];
+    const [loV, loP] = LIPO_CURVE[i + 1];
+    if (mv <= hiV && mv >= loV) {
+      const ratio = (mv - loV) / (hiV - loV);
+      return Math.round(loP + ratio * (hiP - loP));
+    }
+  }
+  return mv >= 4200 ? 100 : 0;
+}
+
+export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstimateResult {
+  const baseHours = Math.max(
+    5,
+    input.profile.id === 'custom' && input.customBaseHours
+      ? input.customBaseHours
+      : input.profile.baseHoursAt1000Hz,
+  );
+  const percent = Math.max(0, Math.min(100, input.percent));
+  const health = Math.max(50, Math.min(100, input.healthPercent)) / 100;
+  const dailyHours = Math.max(0.5, Math.min(24, input.dailyHours));
+
+  const featureMultiplier =
+    1 +
+    (input.features.motionSync ? 0.12 : 0) +
+    (input.features.rgbOn && input.profile.hasRgb ? 0.18 : 0) +
+    (input.features.continuousPlay ? 0.15 : 0) +
+    (input.features.weakSignal ? 0.1 : 0);
+
+  const pollingMult = input.profile.pollingMultipliers[input.pollingHz] ?? 1;
+  const totalDrainMultiplier = pollingMult * featureMultiplier;
+
+  const effectiveFullHours = (baseHours * health) / totalDrainMultiplier;
+  const remainingHours = effectiveFullHours * (percent / 100);
+  const daysLeft = remainingHours / dailyHours;
+  const approxMatches = Math.floor((remainingHours * 60) / 18);
+
+  const urgency: 'good' | 'warn' | 'critical' =
+    percent <= 15 || remainingHours < 3
+      ? 'critical'
+      : percent <= 30 || remainingHours < 8
+        ? 'warn'
+        : 'good';
+
+  const rawParts: Array<{ id: string; label: string; extraMultiplier: number }> = [
+    { id: 'base', label: '传感器与待机基准 (1K)', extraMultiplier: 1.0 },
+  ];
+  if (pollingMult > 1) {
+    rawParts.push({
+      id: 'polling',
+      label: `${input.pollingHz}Hz 回报率开销`,
+      extraMultiplier: pollingMult - 1,
+    });
+  }
+  const featureBase = pollingMult;
+  if (input.features.motionSync) {
+    rawParts.push({ id: 'motion', label: 'Motion Sync / 竞技追踪', extraMultiplier: featureBase * 0.12 });
+  }
+  if (input.features.rgbOn && input.profile.hasRgb) {
+    rawParts.push({ id: 'rgb', label: 'RGB 灯效常亮', extraMultiplier: featureBase * 0.18 });
+  }
+  if (input.features.continuousPlay) {
+    rawParts.push({ id: 'play', label: '全时激战无休眠', extraMultiplier: featureBase * 0.15 });
+  }
+  if (input.features.weakSignal) {
+    rawParts.push({ id: 'rf', label: '远距弱信号重传', extraMultiplier: featureBase * 0.1 });
+  }
+
+  const totalParts = rawParts.reduce((s, p) => s + p.extraMultiplier, 0) || 1;
+  const breakdown: BatteryBreakdownItem[] = rawParts.map((p) => ({
+    ...p,
+    sharePct: Math.round((p.extraMultiplier / totalParts) * 100),
+  }));
+
+  const table = POLLING_RATES.map((hz) => {
+    const m = input.profile.pollingMultipliers[hz] * featureMultiplier;
+    const full = (baseHours * health) / m;
+    const rem = full * (percent / 100);
+    return {
+      hz,
+      supported: hz <= input.profile.maxPollingHz,
+      fullHours: Number(full.toFixed(1)),
+      remainingHours: Number(rem.toFixed(1)),
+      multiplier: Number(m.toFixed(2)),
+      deltaVsCurrentHours: Number((rem - remainingHours).toFixed(1)),
+    };
+  });
+
+  return {
+    effectiveFullHours: Number(effectiveFullHours.toFixed(1)),
+    remainingHours: Number(remainingHours.toFixed(1)),
+    baseFullHoursAt1000Hz: baseHours,
+    totalDrainMultiplier: Number(totalDrainMultiplier.toFixed(2)),
+    daysLeft: Number(daysLeft.toFixed(1)),
+    approxMatches,
+    urgency,
+    breakdown,
+    table,
+  };
+}
+
+export function formatHoursHuman(hours: number): string {
+  if (hours <= 0) return '0 分钟';
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} 分钟`;
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  if (h >= 24) {
+    const d = Math.floor(h / 24);
+    const remH = h % 24;
+    return remH > 0 ? `${d} 天 ${remH} 小时` : `${d} 天`;
+  }
+  return m > 0 ? `${h} 小时 ${m} 分钟` : `${h} 小时`;
+}
