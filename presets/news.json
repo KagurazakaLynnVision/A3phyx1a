@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -62,6 +62,34 @@
       "summary": "短视频（Shorts），点击原文观看。",
       "url": "https://www.youtube.com/shorts/-ANy2vVNjak",
       "authorAvatar": "avatars/hypermyst.webp"
+    },
+    {
+      "id": "yt-605dc69d5e10",
+      "title": "《Apex英雄》的新更新将令人疯狂",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-26",
+      "summary": "《Apex英雄》全新更新将令人疯狂#apexlegendsnews #apexlegendsseason31 #apexlegendsupdates",
+      "url": "https://www.youtube.com/watch?v=0TlQ9dfzbWM",
+      "originalText": "Apex Legends New Update Is Going To Be Insane\n\nApex Legends New Update Is Going To Be Insane #apexlegendsnews #apexlegendsseason31 #apexlegendsupdates"
+    },
+    {
+      "id": "yt-a343663650d9",
+      "title": "双手叉腰的小帮手可能会被加强！",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-26",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/EXP_bHXrjSM",
+      "originalText": "The Akimbo Wingman Could Be Getting BUFFED!"
     },
     {
       "id": "yt-bd124d5ce7aa",
@@ -613,38 +641,6 @@
       "summary": "反作弊更新我们想说明一下最近影响到一些玩家的两个问题。昨天部署的更新无意中导致约 1000 名玩家被错误地封禁。我们很快就发现了……",
       "url": "https://store.steampowered.com/news/app/1172470/view/1849827110430249",
       "originalText": "An Update from the Anti-Cheat Team - 11/19/2026\n\nAnti-Cheat UpdateWe want to acknowledge two issues that recently impacted some players.An update deployed yesterday inadvertently caused approximately 1,000 players to be incorrectly banned. We quickly identified the…"
-    },
-    {
-      "id": "steam-1849827110426441",
-      "title": "《Apex英雄》：最新更新 2026 年 11 月 16 日",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-11-18",
-      "summary": "已修复：解决了导致艾儿特、先知和沃森的升级在升级树中位置不当的问题。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1849827110426441",
-      "originalText": "Apex Legends: Latest Update 11/16/2026\n\nFIXED:Resolved an issue causing Alter, Seer and Wattson Upgrades being misplaced in their upgrade trees."
-    },
-    {
-      "id": "s31-godzilla-event",
-      "title": "Apex 英雄 × 哥斯拉（Godzilla）联动开启",
-      "source": "EA 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "限时活动",
-      "date": "2026-11-10",
-      "summary": "活动时间 2026-11-10 至 2026-12-01（Wildcard 风暴点场景改造）。哥斯拉定期发射热线并标记爆炸区，抢先进入可拾取特殊专注轻机枪空投；上线 10 款怪兽主题外观与「背鳍匕首」通用近战。同日补丁允许密客无人机透窗扫描，且电量耗尽不再打断队友拉人。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1848664643342057",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "Godzilla has attacked the Outlands and made Storm Point its stomping ground. You can’t defeat it, you can only survive. Gather your squad and fight your rivals in the destruction left in Godzilla’s wake, or dodge its attacks to claim a piece of its power: a custom Devotion with a heat-ray attack.\n\nWildcard: Godzilla Attacks\n\nStorm Point is in the midst of a Godzilla attack. Damaged buildings, burnt trees, fallen signs, and other destruction left by Godzilla’s rampage are littered across the map, while Godzilla itself looms above.\n\nVenture into a blast zone before Godzilla’s Heat Ray strikes and find the Care Package to claim a custom Devotion with a devastating heat ray attack that tracks enemies on hit. Now it’s your turn to leave a trail of destruction.\n\nNew Event Pass\n\nComplete the Event Pass to get even more Godzilla-themed rewards in the Free Track and a Premium Track. Finish the Free Track to get a Tracker, Badges, Crafting Metals, Event Packs, XP, and an Epic Octane \"Jet Jaguar\" Legend Skin, while the Premium Track includes an Epic Weapon Skin, a Legendary Weapon Skin, 2 Apex Packs*, a Banner Frame, Stickers, and a Tracker Set, and a new Legend Skin: Catalyst as Ghidorah 1991.\n\nNew Godzilla Cosmetics\n\nShow your love for the Godzilla universe with new Legend Skins available as possible drops in Apex Legends | Godzilla Event packs*:\n\n- Bloodhound Iconic Skin “Godzilla 2026”\n\n- Valkyrie Iconic Skin “Mothra 2003”\n\n- Wraith Iconic Skin “Godzilla 2016”\n\n- Pathfinder Iconic Skin “Mechagodzilla 1974”\n\n- Mad Maggie Iconic Skin “Destoroyah”\n\n- Loba Iconic Skin “SpaceGodzilla”\n\n- Horizon Iconic Skin “Godzilla 1995”\n\n- Revenant Iconic Skin “Super Mechagodzilla 1993”\n\nNew Universal Mythic Melee\n\nWield a piece of the King of Monsters with the Dorsal Dagger, the new Mythic Universal Melee, forged from one of Godzilla's own dorsal fins. Hunt it down as a possible drop in Apex Legends | Godzilla Event Packs*, then unlock the matching Death Box.\n\n*Not available in all regions\n\nLearn more: http://x.ea.com/apxl/godzilla-event",
-      "detailTranslation": "哥斯拉入侵外域，风暴点成了它的地盘。你无法击败它，只能设法活下来。集结小队，在哥斯拉留下的废墟中迎战对手，或躲过它的攻击，夺取一部分怪兽之力。\n\nWildcard｜哥斯拉来袭\n哥斯拉的巨大身影笼罩着风暴点。地图上到处都是受损的建筑、烧焦的树木和倒下的路牌。赶在哥斯拉的热线击中之前闯入轰炸区，找到空投补给仓，就能拿到特制的专注轻机枪。它能发射威力惊人的热线，命中后还能追踪敌人。\n\n全新活动通行证\n• 完成免费路线可获得追踪器、徽章、制造金属、活动组合包、经验值和动力小子的史诗级皮肤「Jet Jaguar」。\n• 高级路线包含史诗级和传说级武器皮肤各一款、2 个 Apex 组合包*、旗帜边框、贴纸、追踪器套装，以及卡特莉丝化身「Ghidorah 1991」的全新传奇皮肤。\n\n哥斯拉主题外观\n《Apex 英雄》× 哥斯拉活动组合包*有机会开出以下标志性皮肤。\n• 寻血猎犬「Godzilla 2026」\n• 瓦尔基里「Mothra 2003」\n• 恶灵「Godzilla 2016」\n• 探路者「Mechagodzilla 1974」\n• 疯玛吉「Destoroyah」\n• 罗芭「SpaceGodzilla」\n• 地平线「Godzilla 1995」\n• 亡灵「Super Mechagodzilla 1993」\n\n全新神话级通用近战武器\n「背鳍匕首」由怪兽之王哥斯拉的一片背鳍锻造而成。活动组合包*有机会开出这把匕首，之后还可解锁配套的死亡之箱。\n\n* 部分地区不提供。\n活动详情：http://x.ea.com/apxl/godzilla-event",
-      "image": "news/s31-godzilla-event.webp"
     }
   ]
 }
