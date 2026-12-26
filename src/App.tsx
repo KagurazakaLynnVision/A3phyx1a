@@ -20,6 +20,7 @@ import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
 import { CommandPalette } from './components/CommandPalette';
 import { GraphicsHubPage, type GraphicsSection } from './pages/GraphicsHubPage';
 import { LaunchOptionsPage } from './pages/LaunchOptionsPage';
+import { HomePage } from './pages/HomePage';
 
 const KeybindsPage = loadView(async () => (await import('./pages/KeybindsPage')).KeybindsPage);
 const ProDatabasePage = loadView(async () => (await import('./pages/ProDatabasePage')).ProDatabasePage);
@@ -97,7 +98,7 @@ export function App() {
     }
     setActiveTab(tab);
   }
-  const [activeTab, setActiveTab] = useState<NavTab>('video');
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [showGuide, setShowGuide] = useState(() => {
     try { return localStorage.getItem('apex-studio-onboarding-v1') !== 'hidden'; }
     catch { return true; }
@@ -564,14 +565,15 @@ export function App() {
               onToast={pushToast}
             />
           )}
-          {showGuide && (
+          {showGuide && activeTab !== 'home' && (
             <OnboardingGuide onNavigate={navigate} onDismiss={dismissGuide} />
           )}
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
           )}
-          <ErrorBoundary resetKey={activeTab} onGoHome={() => navigate('video')}>
+          <ErrorBoundary resetKey={activeTab} onGoHome={() => navigate('home')}>
           <div key={activeTab} className="page-view">
+            {activeTab === 'home' && <HomePage onNavigate={navigate} onPreload={preloadTab} />}
             {activeTab === 'video' && <GraphicsHubPage section={section} onChange={setSection} syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'keybinds' && <KeybindsPage onToast={pushToast} />}

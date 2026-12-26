@@ -29,6 +29,7 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Check,
+  Home,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getBuiltinAvatarUrl, getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
@@ -36,7 +37,7 @@ import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
 import { GlassTooltip } from './ui/GlassTooltip';
 
-export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5' | 'tools' | 'warmup';
+export type NavTab = 'home' | 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5' | 'tools' | 'warmup';
 
 const LS_CLEAR_GLASS = 'apex-studio-sidebar-clear-glass';
 const LS_FOCUS_MODE = 'apex-studio-sidebar-focus-mode';
@@ -86,6 +87,12 @@ interface SidebarProps {
 }
 
 export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] }[] = [
+  {
+    title: '概览',
+    items: [
+      { id: 'home', label: '主页', desc: '核心功能总览', icon: Home },
+    ],
+  },
   {
     title: '优化与设置',
     items: [
@@ -211,14 +218,19 @@ export function Sidebar({
     <aside
       data-clear-glass={clearGlass ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
-      className={`liquid-glass-sidebar sidebar-floating m-2.5 mt-0 hidden shrink-0 flex-col rounded-[22px] py-2.5 lg:flex ${
+      className={`liquid-glass-sidebar sidebar-floating m-2.5 mt-0 hidden shrink-0 flex-col rounded-[22px] pt-2.5 pb-3.5 lg:flex ${
         clearGlass ? 'liquid-glass-sidebar-clear' : ''
       } ${
         focusMode ? 'liquid-glass-sidebar-focus w-[68px] items-center px-2' : 'w-64 px-3.5'
       }`}
     >
       {/* Brand header */}
-      <div className={`mb-2 flex items-center ${focusMode ? 'justify-center px-0' : 'gap-2 px-1.5'}`}>
+      <button
+        type="button"
+        onClick={() => onSelect('home')}
+        title="返回主页"
+        className={`mb-2 flex cursor-pointer items-center rounded-xl text-left transition-colors hover:bg-[var(--bg-hover)] ${focusMode ? 'justify-center px-0 py-0.5' : 'gap-2 px-1.5 py-0.5'}`}
+      >
         <BrandIcon className="h-8 w-8 shrink-0 drop-shadow-sm" />
         {!focusMode && (
           <div className="min-w-0 flex-1">
@@ -238,7 +250,7 @@ export function Sidebar({
             </p>
           </div>
         )}
-      </div>
+      </button>
 
       {/* Player preset Glass Flyout + quick actions */}
       <div className={`mb-1.5 flex flex-col gap-1 ${focusMode ? 'w-full items-center' : ''}`}>
@@ -618,7 +630,7 @@ export function Sidebar({
         )}
 
         {!focusMode && (
-          <div className="px-3 pt-0.5 text-[10px] leading-tight" style={{ color: 'var(--text-muted)' }}>
+          <div className="px-3 pt-0.5 pb-1 text-[10px] leading-tight" style={{ color: 'var(--text-muted)' }}>
             无名参数致谢：B 站 <span className="font-medium">iHateTheWorld</span>
             <br />
             <button
