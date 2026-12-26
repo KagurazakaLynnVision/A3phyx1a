@@ -180,8 +180,31 @@ const LIPO_CURVE: Array<[number, number]> = [
   [3300, 0],
 ];
 
-export function voltageToPercent(millivolts: number): number {
-  if (!Number.isFinite(millivolts)) return 0;
+// Finalmouse ULX official XPANEL calibration curve (from OpenMouse / XPANEL)
+const FINALMOUSE_CURVE: Array<[number, number]> = [
+  [4380, 100],
+  [4170, 75],
+  [3880, 50],
+  [3740, 25],
+  [3660, 10],
+  [3620, 5],
+  [3000, 0.2],
+];
+
+export function voltageToPercent(millivolts: number, profileId?: string): number {
+  if (!Number.isFinite(millivolts) || millivolts <= 0) return 0;
+  if (profileId === 'finalmouse_ulx') {
+    if (millivolts >= 4380) return 100;
+    if (millivolts <= 3000) return 0;
+    for (let i = 0; i < FINALMOUSE_CURVE.length - 1; i += 1) {
+      const [hiV, hiP] = FINALMOUSE_CURVE[i];
+      const [loV, loP] = FINALMOUSE_CURVE[i + 1];
+      if (millivolts <= hiV && millivolts >= loV) {
+        const ratio = (millivolts - loV) / (hiV - loV);
+        return Math.round(loP + ratio * (hiP - loP));
+      }
+    }
+  }
   const mv = Math.max(3300, Math.min(4200, millivolts));
   for (let i = 0; i < LIPO_CURVE.length - 1; i += 1) {
     const [hiV, hiP] = LIPO_CURVE[i];

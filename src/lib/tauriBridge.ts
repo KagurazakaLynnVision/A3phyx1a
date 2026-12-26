@@ -287,6 +287,41 @@ export interface BiliLiveInfo {
   online: number;
 }
 
+export interface MouseTelemetry {
+  connected: boolean;
+  model: string;
+  vendorId?: number | null;
+  productId?: number | null;
+  connectionMode: 'wireless' | 'wired' | 'none';
+  batteryPercent?: number | null;
+  batteryVoltageMv?: number | null;
+  charging?: boolean | null;
+  dpi?: number | null;
+  pollingRateHz?: number | null;
+  motionSync?: boolean | null;
+  liftOffDistanceMm?: number | null;
+  rssiDbm?: number | null;
+  linkActive?: boolean | null;
+  mouseFirmware?: string | null;
+  dongleRfFirmware?: string | null;
+  dongleUsbFirmware?: string | null;
+  serial?: string | null;
+}
+
+export interface KeyboardTelemetry {
+  connected: boolean;
+  model: string;
+  vendorId?: number | null;
+  productId?: number | null;
+}
+
+export interface PeripheralTelemetryResponse {
+  supported: boolean;
+  mouse: MouseTelemetry;
+  keyboard: KeyboardTelemetry;
+  error?: string | null;
+}
+
 export interface AppUpdateInfo {
   currentVersion: string;
   latestVersion: string;
@@ -1634,6 +1669,18 @@ export const bridge = {
       throw new Error('仅 Windows 桌面端支持打开系统麦克风属性面板');
     }
     return invoke<void>('open_mic_settings');
+  },
+
+  async getPeripheralTelemetry(): Promise<PeripheralTelemetryResponse> {
+    if (!isTauri()) {
+      return {
+        supported: false,
+        mouse: { connected: false, model: '', connectionMode: 'none' },
+        keyboard: { connected: false, model: '' },
+        error: '网页预览无法直接读取 USB HID，请使用 Windows 桌面端',
+      };
+    }
+    return invoke<PeripheralTelemetryResponse>('get_peripheral_telemetry');
   },
 
   async checkAppUpdate(manifestUrl: string, workerUrl = ''): Promise<AppUpdateInfo> {

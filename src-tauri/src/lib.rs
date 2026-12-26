@@ -7,6 +7,7 @@ mod keybinds;
 mod mic;
 mod nvapi_dvc;
 mod nvidia;
+mod peripherals;
 mod ping;
 mod r5;
 mod screenshot;
@@ -368,6 +369,13 @@ fn open_external_url(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn get_peripheral_telemetry() -> Result<peripherals::PeripheralTelemetryResponse, String> {
+    tauri::async_runtime::spawn_blocking(peripherals::read_peripherals)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<serde_json::Value, String> {
     updater::check_bilibili_live_status(uids).await
 }
@@ -563,6 +571,7 @@ pub fn run() {
             install_app_update,
             fetch_remote_json,
             open_external_url,
+            get_peripheral_telemetry,
             check_bilibili_live_status,
         ])
         .build(tauri::generate_context!())

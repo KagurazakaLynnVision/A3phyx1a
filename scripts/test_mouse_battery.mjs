@@ -7,7 +7,7 @@ import {
   voltageToPercent,
 } from '../src/data/mouseBattery.ts';
 
-test('voltageToPercent maps 1S LiPo bounds and midpoint sensibly', () => {
+test('voltageToPercent maps 1S LiPo bounds and Finalmouse XPANEL curve', () => {
   assert.equal(voltageToPercent(4200), 100);
   assert.equal(voltageToPercent(4300), 100);
   assert.equal(voltageToPercent(3300), 0);
@@ -15,6 +15,10 @@ test('voltageToPercent maps 1S LiPo bounds and midpoint sensibly', () => {
   const mid = voltageToPercent(3850);
   assert.equal(mid, 54);
   assert.ok(voltageToPercent(4000) > voltageToPercent(3800));
+  // Real Finalmouse ULX XPANEL curve check
+  assert.equal(voltageToPercent(4364, 'finalmouse_ulx'), 98);
+  assert.equal(voltageToPercent(3880, 'finalmouse_ulx'), 50);
+  assert.equal(voltageToPercent(3740, 'finalmouse_ulx'), 25);
 });
 
 test('higher polling rate and features reduce remaining hours monotonically', () => {
