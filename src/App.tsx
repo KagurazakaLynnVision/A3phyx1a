@@ -1,19 +1,20 @@
 import { loadView } from './components/ui/loadView';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { GlassSurfaceProvider } from './components/liquid-glass';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
-import { UpdateBanner, buildInstallerCandidates, isDirectInstallerUrl } from './components/UpdateBanner';
+import { UpdateBanner } from './components/UpdateBanner';
+import { buildInstallerCandidates, canAutoInstall } from './lib/appUpdate';
 import { TitleBar } from './components/TitleBar';
 import { SettingsModal } from './components/SettingsModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ChangelogModal, ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
-import { APP_VERSION, buildChannelEndpoints, compareSemver } from './config/endpoints';
+import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
 import { refreshAlgsTransactionsWithMeta } from './data/algsTransactions';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
@@ -125,7 +126,7 @@ export function App() {
       const pending = localStorage.getItem(pendingKey);
       if (pending) {
         localStorage.removeItem(pendingKey);
-        if (compareSemver(APP_VERSION, pending) >= 0) {
+        if (isTauri() && APP_VERSION === pending) {
           showToast(`已自动更新至 v${APP_VERSION}，现已就绪！`, 'success');
         }
       }
@@ -138,6 +139,10 @@ export function App() {
       /* ignore restricted storage */
     }
   }, []);
+  const updateEpoch = useRef(0);
+  const installing = useRef(false);
+  const installWorker = useRef('');
+  const mainRef = useRef<HTMLElement>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
@@ -266,7 +271,10 @@ export function App() {
   useEffect(() => {
     if (settings.autoCheckUpdatesOnLaunch) {
       bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
-      bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl).then(setAppUpdate).catch(() => {});
+      const epoch = ++updateEpoch.current;
+      bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl).then((info) => {
+        if (epoch === updateEpoch.current) setAppUpdate(info);
+      }).catch(() => {});
       refreshAlgsTransactionsWithMeta(settings.updateChannel, settings.workerUrl)
         .then((res) => {
           if (res.updated) setDbRefreshVersion((v) => v + 1);
@@ -299,79 +307,110 @@ export function App() {
     }
   }, []);
 
+  const acceptCheck = (info: AppUpdateInfo | null) => {
+    if (installing.current) return;
+    updateEpoch.current++;
+    setAppUpdate(info);
+    setCheckingAppUpdate(false);
+    setUpdateError(null);
+    setUpdateProgress(null);
+    setUpdateBannerDismissed(false);
+  };
+
   const handleSaveSettings = (next: AppSettings) => {
+    if (next.appUpdateUrl !== settings.appUpdateUrl || next.workerUrl !== settings.workerUrl) {
+      acceptCheck(null);
+    }
     setSettings(next);
     saveSettings(next);
   };
 
-  const handleStartAppUpdate = useCallback(async (info: AppUpdateInfo) => {
-    if (!isDirectInstallerUrl(info.downloadUrl)) {
-      await bridge.openExternalUrl(info.downloadUrl);
+  const handleStartAppUpdate = useCallback(async (info: AppUpdateInfo, workerUrl = settings.workerUrl) => {
+    if (installing.current) return;
+    if (!canAutoInstall(info)) {
+      try {
+        await bridge.openExternalUrl(info.downloadUrl);
+      } catch (e) {
+        pushToast(`打开下载地址失败：${String(e)}`, 'warning');
+      }
       return;
     }
-    if (updateBusy) return;
+    installing.current = true;
+    installWorker.current = workerUrl;
+    const epoch = ++updateEpoch.current;
+    setCheckingAppUpdate(false);
+    setAppUpdate(info);
+    mainRef.current?.scrollTo({ top: 0 });
     setUpdateBannerDismissed(false);
     setUpdateError(null);
     setUpdateBusy(true);
     setUpdateProgress({ phase: 'connecting', percent: 0, message: '正在连接更新源…' });
     const { primary, fallbacks } = buildInstallerCandidates(
       info.downloadUrl,
-      settings.workerUrl,
+      workerUrl,
       info.fallbackUrls ?? [],
     );
     try {
+      const msg = await bridge.installAppUpdate(
+        primary,
+        info.sha256 ?? '',
+        (ev) => {
+          if (epoch === updateEpoch.current && ev.phase !== 'error') setUpdateProgress(ev);
+        },
+        fallbacks,
+      );
       if (isTauri()) {
+        // Native launch succeeded. Keep the UI locked until the scheduled exit.
         try {
           localStorage.setItem('apex-studio-pending-update-version', info.latestVersion);
         } catch {
           /* ignore restricted storage */
         }
+      } else {
+        installing.current = false;
+        setUpdateBusy(false);
       }
-      const msg = await bridge.installAppUpdate(
-        primary,
-        info.sha256 ?? '',
-        (ev) => setUpdateProgress(ev),
-        fallbacks,
-      );
-      pushToast(msg, 'success');
+      pushToast(msg, 'info');
     } catch (e) {
-      try {
-        localStorage.removeItem('apex-studio-pending-update-version');
-      } catch {
-        /* ignore */
-      }
+      updateEpoch.current++;
+      installing.current = false;
+      setUpdateBusy(false);
       const errMsg = String(e);
       setUpdateError(errMsg);
-      setUpdateProgress(null);
       pushToast(`自动更新失败：${errMsg}`, 'warning');
-    } finally {
-      setUpdateBusy(false);
     }
-  }, [settings.workerUrl, updateBusy, pushToast]);
+  }, [settings.workerUrl, pushToast]);
 
   const handleCheckAndDownloadUpdate = useCallback(async () => {
-    if (updateBusy) return;
+    if (installing.current || checkingAppUpdate) return;
+    const epoch = ++updateEpoch.current;
     setCheckingAppUpdate(true);
     try {
       const info = await bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl);
+      if (epoch !== updateEpoch.current) return;
       setAppUpdate(info);
+      setUpdateProgress(null);
+      setUpdateError(null);
       if (info.hasUpdate) {
         setUpdateBannerDismissed(false);
-        if (isDirectInstallerUrl(info.downloadUrl)) {
+        mainRef.current?.scrollTo({ top: 0 });
+        if (canAutoInstall(info)) {
           pushToast(`发现新版本 v${info.latestVersion}，正在自动下载并静默更新…`, 'info');
           void handleStartAppUpdate(info);
         } else {
-          pushToast(`发现新版本 v${info.latestVersion}，请点击顶部「前往下载」`, 'info');
+          pushToast(info.downloadUrl ? `发现新版本 v${info.latestVersion}，请点击顶部「前往下载」` : '更新清单未提供下载地址', 'info');
         }
       } else if (info.status === 'up_to_date') {
         pushToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
       } else {
         pushToast(info.error ?? '暂时无法连接到更新源，请稍后重试', 'warning');
       }
+    } catch (e) {
+      if (epoch === updateEpoch.current) pushToast(`检查更新失败：${String(e)}`, 'warning');
     } finally {
-      setCheckingAppUpdate(false);
+      if (epoch === updateEpoch.current) setCheckingAppUpdate(false);
     }
-  }, [settings.appUpdateUrl, settings.workerUrl, updateBusy, handleStartAppUpdate, pushToast]);
+  }, [settings.appUpdateUrl, settings.workerUrl, checkingAppUpdate, handleStartAppUpdate, pushToast]);
 
   useEffect(() => {
     initDeathDouyinGlobal();
@@ -496,7 +535,7 @@ export function App() {
       }`}
     >
       <TitleBar onMaximizedChange={setWindowMaximized} />
-      <div className="relative isolate flex min-h-0 flex-1 overflow-hidden">
+      <div className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden">
       {/* Subtle stationary light blobs behind the floating glass sidebar so refraction reads clearly even at scroll top */}
       {!isGameMode && (
         <div
@@ -535,9 +574,8 @@ export function App() {
       />
 
       <main
-        className={`app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28 ${
-          sidebarFocusMode ? 'lg:pl-[92px]' : 'lg:pl-[280px]'
-        }`}
+        ref={mainRef}
+        className="app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28"
       >
         <div className="mx-auto max-w-5xl space-y-6">
           <div
@@ -619,7 +657,7 @@ export function App() {
               busy={updateBusy}
               progress={updateProgress}
               error={updateError}
-              onStartUpdate={(info) => void handleStartAppUpdate(info)}
+              onStartUpdate={(info) => void handleStartAppUpdate(info, updateError ? installWorker.current : settings.workerUrl)}
               onDismiss={() => setUpdateBannerDismissed(true)}
             />
           )}
@@ -720,8 +758,9 @@ export function App() {
         onSaveSettings={handleSaveSettings}
         onToast={pushToast}
         appUpdate={appUpdate}
-        onAppUpdateChange={setAppUpdate}
-        onStartAppUpdate={(info) => void handleStartAppUpdate(info)}
+        onAppUpdateChange={acceptCheck}
+        onStartAppUpdate={handleStartAppUpdate}
+        checkingUpdate={checkingAppUpdate}
         updateBusy={updateBusy}
         updateProgress={updateProgress}
         remotePreset={remotePreset}

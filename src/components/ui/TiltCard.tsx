@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode, type MouseEvent } from 'react';
-import Ola from 'ola';
+import { useLayoutEffect, useRef, type ReactNode, type MouseEvent } from 'react';
+import Ola, { type OlaObject } from 'ola';
+import { useMotionDisabled } from '../../hooks/useMotionDisabled';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -14,24 +15,33 @@ export function TiltCard({ children, className = '', intensity = 5 }: TiltCardPr
   const light = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const target = useRef({ rx: 0, ry: 0, lx: 0, ly: 0 });
-  const smooth = useRef(Ola({ rx: 0, ry: 0, lx: 0, ly: 0 }, 160));
+  const disabled = useMotionDisabled();
+  const smooth = useRef<OlaObject<typeof target.current> | null>(null);
   const hovering = useRef(false);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const glow = light.current;
+    return () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+      hovering.current = false;
+      smooth.current = null;
+      el?.style.removeProperty('transform');
+      glow?.style.removeProperty('transform');
+    };
+  }, [disabled]);
 
   function startLoop() {
     if (frame.current) return;
     const tick = () => {
       const el = ref.current;
       const glow = light.current;
-      if (!el || !glow) {
+      if (!el || !glow || !smooth.current) {
         frame.current = 0;
         return;
       }
-      const rx = smooth.current.value.rx;
-      const ry = smooth.current.value.ry;
-      const lx = smooth.current.value.lx;
-      const ly = smooth.current.value.ly;
+      const { rx, ry, lx, ly } = smooth.current;
       const t = target.current;
 
       el.style.transform = `perspective(900px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
@@ -45,6 +55,8 @@ export function TiltCard({ children, className = '', intensity = 5 }: TiltCardPr
 
       if (settled && !hovering.current) {
         el.style.removeProperty('transform');
+        glow.style.removeProperty('transform');
+        smooth.current = null;
         frame.current = 0;
         return;
       }
@@ -58,12 +70,6 @@ export function TiltCard({ children, className = '', intensity = 5 }: TiltCardPr
   }
 
   function handleMove(e: MouseEvent<HTMLDivElement>) {
-    if (
-      document.documentElement.classList.contains('game-mode') ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -74,11 +80,13 @@ export function TiltCard({ children, className = '', intensity = 5 }: TiltCardPr
     const ry = (x / rect.width - 0.5) * intensity;
     hovering.current = true;
     target.current = { rx, ry, lx: x, ly: y };
-    smooth.current.set({ rx, ry, lx: x, ly: y }, 140);
+    smooth.current ??= Ola({ rx: 0, ry: 0, lx: x, ly: y }, 140);
+    smooth.current.set(target.current, 140);
     startLoop();
   }
 
   function handleLeave() {
+    if (!smooth.current || !hovering.current) return;
     hovering.current = false;
     target.current = { ...target.current, rx: 0, ry: 0 };
     smooth.current.set({ rx: 0, ry: 0 }, 240);
@@ -88,8 +96,8 @@ export function TiltCard({ children, className = '', intensity = 5 }: TiltCardPr
   return (
     <div
       ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
+      onMouseMove={disabled ? undefined : handleMove}
+      onMouseLeave={disabled ? undefined : handleLeave}
       className={`tilt-card relative overflow-hidden rounded-3xl gemini-surface ${className}`}
     >
       <div ref={light} aria-hidden className="tilt-light pointer-events-none absolute" />

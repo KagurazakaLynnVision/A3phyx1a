@@ -46,8 +46,8 @@ pub fn finalmouse_battery_percent(millivolts: u16) -> u8 {
     if millivolts == 0 {
         return 0;
     }
-    let v = millivolts as f64 / 1000.0;
-    let voltages = [3.0, 3.62, 3.66, 3.74, 3.88, 4.17, 4.38];
+    let v = millivolts as f64;
+    let voltages = [3000.0, 3620.0, 3660.0, 3740.0, 3880.0, 4170.0, 4380.0];
     let percents = [0.2, 5.0, 10.0, 25.0, 50.0, 75.0, 100.0];
     if v >= voltages[voltages.len() - 1] {
         return 100;
@@ -68,9 +68,14 @@ pub fn finalmouse_battery_percent(millivolts: u16) -> u8 {
     0
 }
 
-fn decode_ascii_trimmed(bytes: &[u8]) -> String {
-    let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
-    String::from_utf8_lossy(&bytes[..end]).trim().to_string()
+fn read_ascii(bytes: &[u8], field: &mut Option<String>) -> bool {
+    let len = bytes.iter().take_while(|b| matches!(**b, b' '..=b'~')).count();
+    let text = std::str::from_utf8(&bytes[..len]).unwrap_or_default().trim();
+    if text.is_empty() {
+        return false;
+    }
+    *field = Some(text.to_owned());
+    true
 }
 
 /// Decode one Finalmouse ULX input report (report ID byte included at index 0).
@@ -82,20 +87,16 @@ pub fn apply_finalmouse_report(report: &[u8], out: &mut MouseTelemetry) -> bool 
     if report_id != 0x05 && report_id != 0x03 {
         return false;
     }
-    let inner_len = (report[1] as usize).min(report.len().saturating_sub(2));
-    if inner_len < 2 {
+    let inner_len = report[1] as usize;
+    let cmd = report[2];
+    let payload_len = report[3] as usize;
+    if inner_len < 2 + payload_len || 2 + inner_len > report.len() {
         return false;
     }
-    let cmd = report[2];
-    let payload_len = (report[3] as usize).min(report.len().saturating_sub(4));
     let payload = &report[4..4 + payload_len];
 
     if report_id == 0x03 {
-        if cmd == 10 && !payload.is_empty() {
-            out.dongle_usb_firmware = Some(decode_ascii_trimmed(payload));
-            return true;
-        }
-        return false;
+        return cmd == 10 && read_ascii(payload, &mut out.dongle_usb_firmware);
     }
 
     match cmd {
@@ -120,22 +121,13 @@ pub fn apply_finalmouse_report(report: &[u8], out: &mut MouseTelemetry) -> bool 
             }
             false
         }
-        11 if !payload.is_empty() => {
-            out.dongle_rf_firmware = Some(decode_ascii_trimmed(payload));
-            true
-        }
-        12 if !payload.is_empty() => {
-            out.mouse_firmware = Some(decode_ascii_trimmed(payload));
-            true
-        }
+        11 => read_ascii(payload, &mut out.dongle_rf_firmware),
+        12 => read_ascii(payload, &mut out.mouse_firmware),
         13 if !payload.is_empty() => {
             out.rssi_dbm = Some(payload[0] as i8);
             true
         }
-        14 if !payload.is_empty() => {
-            out.serial = Some(decode_ascii_trimmed(payload));
-            true
-        }
+        14 => read_ascii(payload, &mut out.serial),
         18 if !payload.is_empty() => {
             out.motion_sync = Some(payload[0] == 1);
             true
@@ -152,8 +144,8 @@ pub fn apply_finalmouse_report(report: &[u8], out: &mut MouseTelemetry) -> bool 
             out.charging = Some(payload[0] != 0);
             true
         }
-        38 if payload.len() >= 3 => {
-            out.battery_percent = Some(payload[0].min(100));
+        38 if payload.len() >= 3 && payload[0] <= 100 => {
+            out.battery_percent = Some(payload[0]);
             let mv = u16::from_le_bytes([payload[1], payload[2]]);
             if (2800..=4600).contains(&mv) {
                 out.battery_voltage_mv = Some(mv);
@@ -182,7 +174,10 @@ mod win {
     const FILE_FLAG_OVERLAPPED: u32 = 0x4000_0000;
     const INVALID_HANDLE_VALUE: isize = -1;
     const ERROR_IO_PENDING: u32 = 997;
+    const ERROR_NO_MORE_ITEMS: u32 = 259;
     const WAIT_OBJECT_0: u32 = 0;
+    const WAIT_TIMEOUT: u32 = 258;
+    const HIDP_STATUS_SUCCESS: i32 = 0x0011_0000;
     const FINALMOUSE_VID: u16 = 0x361D;
     const WOOTING_VID: u16 = 0x31E3;
 
@@ -240,12 +235,19 @@ mod win {
         h_event: *mut c_void,
     }
 
+    const _: () = {
+        assert!(size_of::<SpDeviceInterfaceData>() == 24 + size_of::<usize>());
+        assert!(size_of::<Overlapped>() == 8 + 3 * size_of::<usize>());
+        assert!(size_of::<HiddAttributes>() == 12);
+        assert!(size_of::<HidpCaps>() == 64);
+    };
+
     #[link(name = "hid")]
     extern "system" {
         fn HidD_GetHidGuid(hid_guid: *mut Guid);
-        fn HidD_GetAttributes(handle: *mut c_void, attrs: *mut HiddAttributes) -> i32;
-        fn HidD_GetPreparsedData(handle: *mut c_void, preparsed: *mut *mut c_void) -> i32;
-        fn HidD_FreePreparsedData(preparsed: *mut c_void) -> i32;
+        fn HidD_GetAttributes(handle: *mut c_void, attrs: *mut HiddAttributes) -> u8;
+        fn HidD_GetPreparsedData(handle: *mut c_void, preparsed: *mut *mut c_void) -> u8;
+        fn HidD_FreePreparsedData(preparsed: *mut c_void) -> u8;
         fn HidP_GetCaps(preparsed: *mut c_void, caps: *mut HidpCaps) -> i32;
     }
 
@@ -319,6 +321,15 @@ mod win {
         fn GetLastError() -> u32;
     }
 
+    struct DeviceInfoSet(isize);
+    impl Drop for DeviceInfoSet {
+        fn drop(&mut self) {
+            unsafe {
+                SetupDiDestroyDeviceInfoList(self.0);
+            }
+        }
+    }
+
     struct HandleGuard(*mut c_void);
     impl Drop for HandleGuard {
         fn drop(&mut self) {
@@ -330,33 +341,42 @@ mod win {
         }
     }
 
+    unsafe fn finish_io(
+        handle: *mut c_void,
+        ov: *mut Overlapped,
+        event: *mut c_void,
+        started: i32,
+        timeout_ms: u32,
+    ) -> Option<usize> {
+        let mut transferred = 0;
+        if started == 0 {
+            if GetLastError() != ERROR_IO_PENDING {
+                return None;
+            }
+            let wait = WaitForSingleObject(event, timeout_ms);
+            if wait != WAIT_OBJECT_0 {
+                // Cancellation only requests completion. Drain even if it raced with success.
+                CancelIoEx(handle, ov);
+                GetOverlappedResult(handle, ov, &mut transferred, 1);
+                return (wait == WAIT_TIMEOUT).then_some(0);
+            }
+        }
+        if GetOverlappedResult(handle, ov, &mut transferred, 1) == 0 || transferred == 0 {
+            return None;
+        }
+        Some(transferred as usize)
+    }
+
     unsafe fn overlapped_write(handle: *mut c_void, data: &[u8], timeout_ms: u32) -> bool {
         let ev = HandleGuard(CreateEventW(null(), 1, 0, null()));
         if ev.0.is_null() {
             return false;
         }
-        let mut ov = Overlapped {
-            internal: 0,
-            internal_high: 0,
-            offset: 0,
-            offset_high: 0,
-            h_event: ev.0,
-        };
-        let mut written: u32 = 0;
-        let ok = WriteFile(handle, data.as_ptr(), data.len() as u32, &mut written, &mut ov);
-        if ok != 0 {
-            return true;
-        }
-        if GetLastError() != ERROR_IO_PENDING {
-            return false;
-        }
-        let wait = WaitForSingleObject(ev.0, timeout_ms);
-        if wait == WAIT_OBJECT_0 {
-            GetOverlappedResult(handle, &mut ov, &mut written, 0) != 0
-        } else {
-            CancelIoEx(handle, &mut ov);
-            false
-        }
+        let mut ov: Overlapped = std::mem::zeroed();
+        ov.h_event = ev.0;
+        let ptr = std::ptr::addr_of_mut!(ov);
+        let ok = WriteFile(handle, data.as_ptr(), data.len() as u32, null_mut(), ptr);
+        finish_io(handle, ptr, ev.0, ok, timeout_ms) == Some(data.len())
     }
 
     unsafe fn overlapped_read(
@@ -364,31 +384,16 @@ mod win {
         buf: &mut [u8],
         event: *mut c_void,
         timeout_ms: u32,
-    ) -> usize {
-        ResetEvent(event);
-        let mut ov = Overlapped {
-            internal: 0,
-            internal_high: 0,
-            offset: 0,
-            offset_high: 0,
-            h_event: event,
-        };
-        let mut read: u32 = 0;
-        let ok = ReadFile(handle, buf.as_mut_ptr(), buf.len() as u32, &mut read, &mut ov);
-        if ok != 0 {
-            return read as usize;
+    ) -> Option<usize> {
+        if ResetEvent(event) == 0 {
+            return None;
         }
-        if GetLastError() != ERROR_IO_PENDING {
-            return 0;
-        }
-        if WaitForSingleObject(event, timeout_ms) == WAIT_OBJECT_0 {
-            if GetOverlappedResult(handle, &mut ov, &mut read, 0) != 0 {
-                return read as usize;
-            }
-        } else {
-            CancelIoEx(handle, &mut ov);
-        }
-        0
+        let mut ov: Overlapped = std::mem::zeroed();
+        ov.h_event = event;
+        let ptr = std::ptr::addr_of_mut!(ov);
+        let len = buf.len();
+        let ok = ReadFile(handle, buf.as_mut_ptr(), len as u32, null_mut(), ptr);
+        finish_io(handle, ptr, event, ok, timeout_ms).filter(|&n| n <= len)
     }
 
     unsafe fn query_finalmouse_handle(
@@ -431,7 +436,9 @@ mod win {
         let deadline = Instant::now() + Duration::from_millis(850);
         let mut last_packet = Instant::now();
         while Instant::now() < deadline {
-            let n = overlapped_read(handle, &mut buf, ev.0, 120);
+            let Some(n) = overlapped_read(handle, &mut buf, ev.0, 120) else {
+                break;
+            };
             if n > 0 {
                 if apply_finalmouse_report(&buf[..n], telemetry) {
                     got_any = true;
@@ -479,8 +486,8 @@ mod win {
                 return res;
             }
 
+            let devices = DeviceInfoSet(dev_set);
             let mut fm_candidates: Vec<(u16, Vec<u16>, usize, usize)> = Vec::new();
-            let mut wired_fm_present = false;
             let mut idx: u32 = 0;
 
             loop {
@@ -491,24 +498,30 @@ mod win {
                     reserved: 0,
                 };
                 if SetupDiEnumDeviceInterfaces(dev_set, null(), &guid, idx, &mut di) == 0 {
+                    if GetLastError() != ERROR_NO_MORE_ITEMS {
+                        res.error = Some("枚举 USB HID 接口失败".to_string());
+                        return res;
+                    }
                     break;
                 }
                 idx += 1;
 
                 let mut req_len: u32 = 0;
                 SetupDiGetDeviceInterfaceDetailW(dev_set, &mut di, null_mut(), 0, &mut req_len, null_mut());
-                if req_len < 8 {
+                // DevicePath starts at byte 4 on both ABIs. cbSize includes padding on x64.
+                let cb_detail: u32 = if size_of::<usize>() == 8 { 8 } else { 6 };
+                if !(8..=131_072).contains(&req_len) || req_len % 2 != 0 {
                     continue;
                 }
-                let mut detail_buf = vec![0u8; req_len as usize];
-                let cb_detail: u32 = if size_of::<usize>() == 8 { 8 } else { 6 };
-                detail_buf[..4].copy_from_slice(&cb_detail.to_le_bytes());
+                let capacity = req_len;
+                let mut detail_buf = vec![0u32; (capacity as usize + 3) / 4];
+                detail_buf[0] = cb_detail;
 
                 if SetupDiGetDeviceInterfaceDetailW(
                     dev_set,
                     &mut di,
-                    detail_buf.as_mut_ptr(),
-                    req_len,
+                    detail_buf.as_mut_ptr().cast(),
+                    capacity,
                     &mut req_len,
                     null_mut(),
                 ) == 0
@@ -516,11 +529,18 @@ mod win {
                     continue;
                 }
 
-                let path_u16: Vec<u16> = detail_buf[4..]
-                    .chunks_exact(2)
-                    .map(|c| u16::from_le_bytes([c[0], c[1]]))
-                    .take_while(|&w| w != 0)
-                    .collect();
+                if !(8..=capacity).contains(&req_len) || req_len % 2 != 0 {
+                    continue;
+                }
+                // The u32 storage is initialized, aligned and at least req_len bytes long.
+                let words = std::slice::from_raw_parts(
+                    detail_buf.as_ptr().cast::<u16>(),
+                    req_len as usize / 2,
+                );
+                let Some(end) = words[2..].iter().position(|&w| w == 0) else {
+                    continue;
+                };
+                let path_u16 = words[2..2 + end].to_vec();
                 let path_lower = String::from_utf16_lossy(&path_u16).to_ascii_lowercase();
 
                 if path_lower.contains("vid_31e3") && !res.keyboard.connected {
@@ -536,11 +556,6 @@ mod win {
                 if !path_lower.contains("vid_361d") {
                     continue;
                 }
-                let pid_guess = extract_hex_after(&path_lower, "pid_");
-                if pid_guess == Some(0x0102) {
-                    wired_fm_present = true;
-                }
-
                 let mut path_z = path_u16;
                 path_z.push(0);
                 let handle = HandleGuard(CreateFileW(
@@ -591,7 +606,8 @@ mod win {
                 let ok_caps = HidP_GetCaps(preparsed, &mut caps);
                 HidD_FreePreparsedData(preparsed);
 
-                if ok_caps >= 0
+                if ok_caps == HIDP_STATUS_SUCCESS
+                    && matches!(attrs.product_id, 0x0100 | 0x0102)
                     && caps.usage_page == 0xFF00
                     && caps.input_report_byte_length >= 64
                     && caps.output_report_byte_length >= 64
@@ -605,10 +621,10 @@ mod win {
                 }
             }
 
-            SetupDiDestroyDeviceInfoList(dev_set);
+            drop(devices);
 
-            // Prefer dongle (0x0100) first since it consistently reports RSSI & wireless link state.
-            fm_candidates.sort_by_key(|(pid, _, _, _)| if *pid == 0x0100 { 0 } else { 1 });
+            // A plugged-in receiver alone does not establish a wireless link.
+            fm_candidates.sort_by_key(|(pid, _, _, _)| *pid != 0x0102);
 
             for (pid, path_z, in_len, out_len) in fm_candidates {
                 let handle = HandleGuard(CreateFileW(
@@ -628,7 +644,7 @@ mod win {
                     model: "Finalmouse UltralightX (ULX)".to_string(),
                     vendor_id: Some(FINALMOUSE_VID),
                     product_id: Some(pid),
-                    connection_mode: if pid == 0x0102 || wired_fm_present {
+                    connection_mode: if pid == 0x0102 {
                         "wired".to_string()
                     } else {
                         "wireless".to_string()
@@ -637,11 +653,13 @@ mod win {
                 };
                 let is_dongle = pid != 0x0102;
                 if query_finalmouse_handle(handle.0, in_len, out_len, is_dongle, &mut telemetry) {
-                    if wired_fm_present && telemetry.charging != Some(true) {
-                        telemetry.connection_mode = "wired".to_string();
+                    if is_dongle && telemetry.link_active == Some(false) {
+                        continue;
                     }
-                    res.mouse = telemetry;
-                    break;
+                    if telemetry.battery_percent.is_some() {
+                        res.mouse = telemetry;
+                        break;
+                    }
                 }
             }
         }
@@ -653,7 +671,18 @@ mod win {
         let pos = text.find(prefix)?;
         let start = pos + prefix.len();
         let hex = text.get(start..start + 4)?;
+        if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return None;
+        }
         u16::from_str_radix(hex, 16).ok()
+    }
+
+    #[test]
+    fn rejects_malformed_pid() {
+        assert_eq!(extract_hex_after("设备pid_132a", "pid_"), Some(0x132a));
+        for path in ["pid_12鼠", "pid_+123", "pid_0"] {
+            assert_eq!(extract_hex_after(path, "pid_"), None);
+        }
     }
 }
 
@@ -689,6 +718,18 @@ mod tests {
         assert_eq!(finalmouse_battery_percent(4170), 75);
         assert_eq!(finalmouse_battery_percent(4364), 98);
         assert_eq!(finalmouse_battery_percent(4400), 100);
+    }
+
+    #[test]
+    fn rejects_truncated_or_padded_reports_and_trims_binary_suffix() {
+        let mut t = MouseTelemetry::default();
+        for packet in [[5, 3, 5, 2, 12, 17], [5, 5, 5, 2, 12, 17], [5, 4, 5, 3, 12, 17]] {
+            assert!(!apply_finalmouse_report(&packet, &mut t));
+        }
+        assert!(!apply_finalmouse_report(&[5, 5, 38, 3, 255, 0, 0], &mut t));
+        assert_eq!(t.battery_percent, None);
+        assert!(apply_finalmouse_report(&[5, 7, 12, 5, b'8', b'.', b'1', 255, 1], &mut t));
+        assert_eq!(t.mouse_firmware.as_deref(), Some("8.1"));
     }
 
     #[test]

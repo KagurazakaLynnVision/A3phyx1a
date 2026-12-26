@@ -1708,7 +1708,7 @@ export const bridge = {
       }
 
       try {
-        const resp = await fetch(trimmed, { cache: 'no-store' });
+        const resp = await fetch(trimmed, { cache: 'no-store', signal: AbortSignal.timeout(12_000) });
         if (!resp.ok) {
           return {
             currentVersion: APP_VERSION,
@@ -1740,7 +1740,7 @@ export const bridge = {
             error: '更新清单缺少 version / tag_name 字段',
           };
         }
-        const assets: Array<{ browser_download_url?: string }> = Array.isArray(data.assets) ? data.assets : [];
+        const assets: Array<{ browser_download_url?: string; digest?: string }> = Array.isArray(data.assets) ? data.assets : [];
         const winAsset = assets.find((a) => /\.(exe|msi)$/i.test(a.browser_download_url ?? ''));
         const downloadUrl =
           data.platforms?.['windows-x86_64']?.url ??
@@ -1749,7 +1749,7 @@ export const bridge = {
           data.html_url ??
           '';
         const sha256 = String(
-          data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? '',
+          data.platforms?.['windows-x86_64']?.sha256 ?? data.sha256 ?? winAsset?.digest?.replace(/^sha256:/, '') ?? '',
         ).trim().toLowerCase();
         const rawFallbacks = data.platforms?.['windows-x86_64']?.fallback_urls ?? data.fallback_urls ?? data.mirrors;
         const fallbackUrls = Array.isArray(rawFallbacks)
@@ -2117,6 +2117,7 @@ export const bridge = {
       await invoke('open_external_url', { url: trimmed });
       return;
     }
+    if (!/^https?:\/\//i.test(trimmed)) throw new Error('仅允许打开 HTTP 或 HTTPS 链接');
     window.open(trimmed, '_blank', 'noopener,noreferrer');
   },
 

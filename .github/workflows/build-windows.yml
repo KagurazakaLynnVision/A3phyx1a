@@ -80,8 +80,8 @@ jobs:
           $exe = Get-ChildItem -Path "src-tauri/target/release/bundle/nsis/*.exe" -File | Select-Object -First 1
           if (-not $exe) { throw "NSIS .exe not found" }
           $sha256 = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLower()
-          $tag = "${{ github.ref_name }}"
-          $repo = "${{ github.repository }}"
+          $tag = $env:GITHUB_REF_NAME
+          $repo = $env:GITHUB_REPOSITORY
           $directUrl = "https://github.com/$repo/releases/download/$tag/$($exe.Name)"
           $ver = $tag.TrimStart('v', 'V')
           $manifestPath = "presets/latest.json"
@@ -100,11 +100,12 @@ jobs:
               }
             }
           }
-          $manifest | ConvertTo-Json -Depth 5 | Set-Content -Path $manifestPath -Encoding UTF8
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw "Failed to fetch main" }
           git checkout -B main origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Failed to check out main" }
           $manifest | ConvertTo-Json -Depth 5 | Set-Content -Path $manifestPath -Encoding UTF8
           git add $manifestPath
           git commit -m "chore(release): update presets/latest.json for $tag [skip ci]"

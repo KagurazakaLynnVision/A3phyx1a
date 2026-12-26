@@ -101,6 +101,8 @@ export function HomePage({ onNavigate, onPreload }: HomePageProps) {
               key={item.num}
               type="button"
               className="home-feat-card"
+              aria-label={item.title}
+              aria-describedby={`home-detail-${item.num}`}
               onClick={() => onNavigate(item.tab)}
               onPointerEnter={() => onPreload?.(item.tab)}
               onFocus={() => onPreload?.(item.tab)}
@@ -115,13 +117,13 @@ export function HomePage({ onNavigate, onPreload }: HomePageProps) {
                 <span className="home-feat-title">{item.title}</span>
               </span>
               <span className="home-feat-hint">{item.hint}</span>
-              <span className="home-feat-detail">
+              <span className="home-feat-detail" id={`home-detail-${item.num}`}>
                 <span className="home-feat-desc">
                   {item.descLine1}
                   <br />
                   {item.descLine2}
                 </span>
-                <span className="home-feat-tags" aria-label="关键特性">
+                <span className="home-feat-tags">
                   {item.tags.map((tag) => (
                     <span key={tag} className="home-feat-tag">
                       {tag}

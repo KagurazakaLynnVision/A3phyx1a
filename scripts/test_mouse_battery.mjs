@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   MOUSE_BATTERY_PROFILES,
+  batterySaverHint,
   estimateMouseBattery,
   formatHoursHuman,
   voltageToPercent,
@@ -73,4 +74,38 @@ test('formatHoursHuman handles minutes, hours, and days cleanly', () => {
   assert.equal(formatHoursHuman(0.5), '30 分钟');
   assert.equal(formatHoursHuman(3.5), '3 小时 30 分钟');
   assert.equal(formatHoursHuman(28), '1 天 4 小时');
+});
+
+const estimate = (percent, pollingHz, id = 'finalmouse_ulx') => estimateMouseBattery({
+  profile: MOUSE_BATTERY_PROFILES.find((profile) => profile.id === id),
+  percent, pollingHz, healthPercent: 100, dailyHours: 3,
+  features: { motionSync: false, rgbOn: false, continuousPlay: true, weakSignal: false },
+});
+
+test('simulation respects polling limits and 500Hz drain breakdown', () => {
+  assert.deepEqual(estimate(50, 8000, 'gpx_superlight_1'), estimate(50, 1000, 'gpx_superlight_1'));
+  const slow = estimate(70, 500);
+  assert.equal(slow.breakdown[0].extraMultiplier, 0.87);
+  assert.equal(slow.breakdown[1].sharePct, 13);
+  assert.equal(batterySaverHint(slow, 500), null);
+});
+
+test('battery suggestions require a supported rate and a visible gain', () => {
+  assert.equal(batterySaverHint(estimate(0, 8000), 8000), null);
+  assert.equal(batterySaverHint(estimate(1, 4000), 4000), null);
+  assert.equal(batterySaverHint(estimate(60, 1000), 1000), null);
+  assert.equal(batterySaverHint(estimate(60, 8000, 'gpx_superlight_1'), 8000), null);
+  const result = estimate(73, 4000);
+  const hint = batterySaverHint(result, 4000);
+  assert.equal(hint.lowerHz, 2000);
+  assert.equal(Number((hint.targetRemaining - result.remainingHours).toFixed(1)), hint.gain);
+});
+
+test('display carries rounded minutes across hours and days', () => {
+  assert.equal(formatHoursHuman(0.999), '1 小时');
+  assert.equal(formatHoursHuman(23.999), '1 天');
+  assert.equal(formatHoursHuman(24.5), '1 天 30 分钟');
+  assert.equal(formatHoursHuman(NaN), '0 分钟');
+  assert.equal(estimate(0, 8000).remainingMinutes, 0);
+  assert.equal(estimate(1, 8000).remainingMinutes, 9);
 });

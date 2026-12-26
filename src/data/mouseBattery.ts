@@ -146,6 +146,7 @@ export interface BatteryBreakdownItem {
 export interface BatteryEstimateResult {
   effectiveFullHours: number;
   remainingHours: number;
+  remainingMinutes: number;
   baseFullHoursAt1000Hz: number;
   totalDrainMultiplier: number;
   daysLeft: number;
@@ -235,7 +236,8 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
     (input.features.continuousPlay ? 0.15 : 0) +
     (input.features.weakSignal ? 0.1 : 0);
 
-  const pollingMult = input.profile.pollingMultipliers[input.pollingHz] ?? 1;
+  const hz = input.pollingHz > input.profile.maxPollingHz ? input.profile.maxPollingHz : input.pollingHz;
+  const pollingMult = input.profile.pollingMultipliers[hz] ?? 1;
   const totalDrainMultiplier = pollingMult * featureMultiplier;
 
   const effectiveFullHours = (baseHours * health) / totalDrainMultiplier;
@@ -251,12 +253,12 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
         : 'good';
 
   const rawParts: Array<{ id: string; label: string; extraMultiplier: number }> = [
-    { id: 'base', label: '传感器与待机基准 (1K)', extraMultiplier: 1.0 },
+    { id: 'base', label: pollingMult < 1 ? '传感器与待机基准 (500Hz)' : '传感器与待机基准 (1K)', extraMultiplier: Math.min(1, pollingMult) },
   ];
   if (pollingMult > 1) {
     rawParts.push({
       id: 'polling',
-      label: `${input.pollingHz}Hz 回报率开销`,
+      label: `${hz}Hz 回报率开销`,
       extraMultiplier: pollingMult - 1,
     });
   }
@@ -297,6 +299,7 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
   return {
     effectiveFullHours: Number(effectiveFullHours.toFixed(1)),
     remainingHours: Number(remainingHours.toFixed(1)),
+    remainingMinutes: remainingHours > 0 ? Math.max(1, Math.round(remainingHours * 60)) : 0,
     baseFullHoursAt1000Hz: baseHours,
     totalDrainMultiplier: Number(totalDrainMultiplier.toFixed(2)),
     daysLeft: Number(daysLeft.toFixed(1)),
@@ -307,15 +310,20 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
   };
 }
 
+export function batterySaverHint(result: BatteryEstimateResult, current: PollingRateHz) {
+  if (current <= 1000 || !result.remainingMinutes) return null;
+  const preferred = current >= 4000 ? 2000 : 1000;
+  const row = result.table.find((r) => r.hz === preferred && r.supported);
+  if (!row) return null;
+  const gain = Number((row.remainingHours - result.remainingHours).toFixed(1));
+  return gain > 0.5 ? { lowerHz: row.hz, targetRemaining: row.remainingHours, gain } : null;
+}
+
 export function formatHoursHuman(hours: number): string {
-  if (hours <= 0) return '0 分钟';
-  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} 分钟`;
-  const h = Math.floor(hours);
-  const m = Math.round((hours - h) * 60);
-  if (h >= 24) {
-    const d = Math.floor(h / 24);
-    const remH = h % 24;
-    return remH > 0 ? `${d} 天 ${remH} 小时` : `${d} 天`;
-  }
-  return m > 0 ? `${h} 小时 ${m} 分钟` : `${h} 小时`;
+  if (!Number.isFinite(hours) || hours <= 0) return '0 分钟';
+  const minutes = Math.max(1, Math.round(hours * 60));
+  const d = Math.floor(minutes / 1440);
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  return [d && `${d} 天`, h && `${h} 小时`, m && `${m} 分钟`].filter(Boolean).join(' ');
 }

@@ -18,6 +18,7 @@ pub struct AppUpdateInfo {
     pub notes: String,
     pub download_url: String,
     pub sha256: String,
+    pub fallback_urls: Vec<String>,
     pub source_url: String,
     pub status: String,
     pub error: Option<String>,
@@ -84,8 +85,9 @@ fn is_newer_version(remote: &str, current: &str) -> bool {
     }
 }
 
-fn build_client(current_version: &str) -> Result<Client, String> {
+fn build_client(current_version: &str, https_only: bool) -> Result<Client, String> {
     Client::builder()
+        .https_only(https_only)
         .timeout(Duration::from_secs(12))
         .user_agent(format!("XiaoShuiGuaiLab/{}", current_version.trim()))
         .build()
@@ -106,6 +108,7 @@ fn empty_info(
         notes: String::new(),
         download_url: String::new(),
         sha256: String::new(),
+        fallback_urls: Vec::new(),
         source_url: source_url.to_string(),
         status: status.to_string(),
         error,
@@ -118,7 +121,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         return empty_info(current_version, trimmed_url, "unconfigured", Some("未配置更新端口地址".to_string()));
     }
 
-    let client = match build_client(current_version) {
+    let client = match build_client(current_version, true) {
         Ok(c) => c,
         Err(e) => return empty_info(current_version, trimmed_url, "error", Some(e)),
     };
@@ -170,12 +173,12 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         .map(|s| s.trim().trim_start_matches(['v', 'V']).to_string())
         .unwrap_or_default();
 
-    if latest_version.is_empty() {
+    if parse_semver_parts(&latest_version).is_none() {
         return empty_info(
             current_version,
             trimmed_url,
             "invalid_manifest",
-            Some("更新清单缺少 version / tag_name 字段".to_string()),
+            Some("更新清单缺少有效的版本号".to_string()),
         );
     }
 
@@ -193,6 +196,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         .unwrap_or("")
         .to_string();
 
+    let mut asset_sha = None;
     let mut download_url = payload
         .get("platforms")
         .and_then(|p| p.get("windows-x86_64"))
@@ -207,6 +211,8 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
                 if let Some(url) = asset.get("browser_download_url").and_then(|v| v.as_str()) {
                     let lower = url.to_ascii_lowercase();
                     if lower.ends_with(".exe") || lower.ends_with(".msi") {
+                        asset_sha = asset.get("digest").and_then(Value::as_str)
+                            .and_then(|s| s.strip_prefix("sha256:"));
                         download_url = url.to_string();
                         break;
                     }
@@ -230,9 +236,21 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         .and_then(|w| w.get("sha256"))
         .or_else(|| payload.get("sha256"))
         .and_then(|v| v.as_str())
+        .or(asset_sha)
         .unwrap_or("")
         .trim()
         .to_ascii_lowercase();
+
+    let fallback_urls = payload.pointer("/platforms/windows-x86_64/fallback_urls")
+        .or_else(|| payload.get("fallback_urls"))
+        .or_else(|| payload.get("mirrors"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|s| is_supported_installer_url(s).is_some())
+        .map(str::to_owned)
+        .collect();
 
     let has_update = is_newer_version(&latest_version, current_version);
 
@@ -244,6 +262,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         notes,
         download_url,
         sha256,
+        fallback_urls,
         source_url: trimmed_url.to_string(),
         status: if has_update {
             "update_available".to_string()
@@ -262,7 +281,7 @@ pub async fn fetch_remote_json(url: &str) -> Result<Value, String> {
     if !(trimmed.starts_with("https://") || trimmed.starts_with("http://")) {
         return Err("仅支持 http:// 或 https:// 协议".to_string());
     }
-    let client = build_client(env!("CARGO_PKG_VERSION"))?;
+    let client = build_client(env!("CARGO_PKG_VERSION"), false)?;
     let resp = client
         .get(trimmed)
         .send()
@@ -280,7 +299,7 @@ pub async fn check_bilibili_live_status(uids: Vec<u64>) -> Result<Value, String>
     if uids.is_empty() {
         return Ok(serde_json::json!({ "data": {} }));
     }
-    let client = build_client(env!("CARGO_PKG_VERSION"))?;
+    let client = build_client(env!("CARGO_PKG_VERSION"), false)?;
     let resp = client
         .post("https://api.live.bilibili.com/room/v1/Room/get_status_info_by_uids")
         .json(&serde_json::json!({ "uids": uids }))
@@ -334,10 +353,6 @@ fn dedupe_installer_candidates(primary: &str, fallbacks: &[String]) -> Vec<(Stri
     out
 }
 
-fn ps_single_quote(value: &str) -> String {
-    format!("'{}'", value.replace('\'', "''"))
-}
-
 fn encode_base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(((bytes.len() + 2) / 3) * 4);
@@ -376,40 +391,44 @@ fn build_windows_update_script(
     install_dir: &str,
     target_exe: &str,
     is_msi: bool,
+    expected: &str,
 ) -> String {
-    let q_installer = ps_single_quote(installer_path);
-    let q_dir = ps_single_quote(install_dir.trim_end_matches(['\\', '/']));
-    let q_exe = ps_single_quote(target_exe);
+    // Keep paths out of PowerShell syntax, including smart quotes in user names.
+    let literal = |path: &str| format!(
+        "[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{}'))",
+        encode_utf16le_base64(path)
+    );
     let install_step = if is_msi {
-        concat!(
-            "$args = @('/i', ('\"' + $installer + '\"'), '/qn', '/norestart')\n",
-            "$p = Start-Process -FilePath 'msiexec.exe' -ArgumentList $args -Wait -PassThru\n",
-            "if ($null -eq $p -or $p.ExitCode -ne 0) {\n",
-            "  Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i', ('\"' + $installer + '\"'))\n",
-            "  exit 1\n",
-            "}\n",
-        )
+        r#"$msi = Join-Path $env:SystemRoot 'System32\msiexec.exe'
+$package = '/i "' + $installer + '"'
+$p = Start-Process -FilePath $msi -ArgumentList ($package + ' /qn /norestart') -Wait -PassThru
+if ($null -eq $p -or $p.ExitCode -notin @(0, 3010, 1641)) {
+  Start-Process -FilePath $msi -ArgumentList $package
+  exit 1
+}
+if ($p.ExitCode -eq 1641) { exit 0 }
+"#
     } else {
-        // NSIS requires /S (uppercase) and unquoted /D=<dir> as the final argument.
-        concat!(
-            "$nsisArgs = '/S'\n",
-            "if ($dir.Length -gt 2) { $nsisArgs = '/S /D=' + $dir }\n",
-            "$p = Start-Process -FilePath $installer -ArgumentList $nsisArgs -Wait -PassThru\n",
-            "if ($null -eq $p -or $p.ExitCode -ne 0) {\n",
-            "  Start-Process -FilePath $installer\n",
-            "  exit 1\n",
-            "}\n",
-        )
+        // NSIS requires /D last and unquoted, even with spaces.
+        r#"$nsisArgs = '/S /D=' + $dir
+$p = Start-Process -FilePath $installer -ArgumentList $nsisArgs -Wait -PassThru
+if ($null -eq $p -or $p.ExitCode -ne 0) {
+  Start-Process -FilePath $installer
+  exit 1
+}
+"#
     };
     format!(
         concat!(
-            "$ErrorActionPreference = 'SilentlyContinue'\n",
+            "$ErrorActionPreference = 'Stop'\n",
             "$installer = {installer}\n",
             "$dir = {dir}\n",
             "$exe = {exe}\n",
             "Wait-Process -Id {pid} -Timeout 25 -ErrorAction SilentlyContinue\n",
+            "if (Get-Process -Id {pid} -ErrorAction SilentlyContinue) {{ exit 3 }}\n",
             "Start-Sleep -Milliseconds 650\n",
             "if (-not (Test-Path -LiteralPath $installer)) {{ exit 2 }}\n",
+            "if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne '{expected}') {{ exit 4 }}\n",
             "{install_step}",
             "Start-Sleep -Milliseconds 450\n",
             "if (Test-Path -LiteralPath $exe) {{\n",
@@ -423,32 +442,37 @@ fn build_windows_update_script(
             "Start-Sleep -Seconds 2\n",
             "Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue\n",
         ),
-        installer = q_installer,
-        dir = q_dir,
-        exe = q_exe,
+        installer = literal(installer_path),
+        dir = literal(install_dir.trim_end_matches(['\\', '/'])),
+        exe = literal(target_exe),
         pid = pid,
         install_step = install_step,
+        expected = expected,
     )
 }
 
 #[cfg(target_os = "windows")]
-fn spawn_silent_installer_and_relaunch(dest_path: &std::path::Path, is_msi: bool) -> Result<(), String> {
+fn spawn_silent_installer_and_relaunch(
+    dest_path: &std::path::Path,
+    is_msi: bool,
+    expected: &str,
+) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
     let current_exe = std::env::current_exe()
         .map_err(|e| format!("无法获取当前程序路径：{}", e))?;
-    let install_dir = current_exe
-        .parent()
-        .map(|p| p.to_string_lossy().to_string())
-        .unwrap_or_default();
+    let install_dir = current_exe.parent()
+        .filter(|p| p.parent().is_some())
+        .and_then(|p| p.to_str())
+        .ok_or("无法确定安全的安装目录，请使用网页下载。")?;
     let script = build_windows_update_script(
         std::process::id(),
-        &dest_path.to_string_lossy(),
-        &install_dir,
-        &current_exe.to_string_lossy(),
+        dest_path.to_str().ok_or("安装包路径无效")?,
+        install_dir,
+        current_exe.to_str().ok_or("程序路径无效")?,
         is_msi,
+        expected,
     );
     let encoded = encode_utf16le_base64(&script);
 
@@ -461,7 +485,7 @@ fn spawn_silent_installer_and_relaunch(dest_path: &std::path::Path, is_msi: bool
                 .join("powershell.exe")
         })
         .filter(|p| p.exists())
-        .unwrap_or_else(|| std::path::PathBuf::from("powershell.exe"));
+        .ok_or("未找到系统 PowerShell，请使用网页下载。")?;
 
     Command::new(ps_exe)
         .args([
@@ -474,11 +498,31 @@ fn spawn_silent_installer_and_relaunch(dest_path: &std::path::Path, is_msi: bool
             "-EncodedCommand",
             &encoded,
         ])
-        .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
+        .creation_flags(CREATE_NO_WINDOW)
         .spawn()
         .map_err(|e| format!("启动静默更新程序失败：{}", e))?;
 
     Ok(())
+}
+
+fn valid_sha256(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+struct PartialDownload(std::path::PathBuf);
+impl Drop for PartialDownload {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+static INSTALLING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+struct InstallGuard;
+impl Drop for InstallGuard {
+    fn drop(&mut self) {
+        INSTALLING.store(false, std::sync::atomic::Ordering::Release);
+    }
 }
 
 pub async fn download_and_install_update(
@@ -488,16 +532,13 @@ pub async fn download_and_install_update(
     fallback_urls: Vec<String>,
     events: Channel<Value>,
 ) -> Result<String, String> {
-    if is_supported_installer_url(&url).is_none() && fallback_urls.iter().all(|u| is_supported_installer_url(u).is_none()) {
-        return Err("该更新地址不是安装包直链（.exe / .msi），请改用「网页下载」。".to_string());
-    }
     if !cfg!(windows) {
         return Err("仅 Windows 桌面版支持自动静默更新并重启。".to_string());
     }
 
     let expected = expected_sha256.trim().to_ascii_lowercase();
-    if !expected.is_empty() && (expected.len() != 64 || !expected.chars().all(|c| c.is_ascii_hexdigit())) {
-        return Err("更新清单中的 SHA-256 格式异常，已取消自动安装。".to_string());
+    if !valid_sha256(&expected) {
+        return Err("更新清单中的 SHA-256 缺失或格式异常，请改用网页下载。".to_string());
     }
 
     let candidates = dedupe_installer_candidates(&url, &fallback_urls);
@@ -505,7 +546,13 @@ pub async fn download_and_install_update(
         return Err("没有可用的 HTTPS 安装包直链。".to_string());
     }
 
+    if INSTALLING.swap(true, std::sync::atomic::Ordering::Acquire) {
+        return Err("已有更新正在进行。".to_string());
+    }
+    let _guard = InstallGuard;
     let client = Client::builder()
+        .https_only(true)
+        .read_timeout(Duration::from_secs(20))
         .timeout(Duration::from_secs(180))
         .connect_timeout(Duration::from_secs(12))
         .user_agent(format!("XiaoShuiGuaiLab/{}", env!("CARGO_PKG_VERSION")))
@@ -536,14 +583,13 @@ pub async fn download_and_install_update(
             "message": attempt_msg,
         }));
 
-        let file_name = if *is_msi {
-            "XiaoShuiGuaiLab_update.msi"
-        } else {
-            "XiaoShuiGuaiLab_update.exe"
-        };
-        let dest_path = update_dir.join(file_name);
+        let ext = if *is_msi { "msi" } else { "exe" };
+        let file_name = format!(
+            "XiaoShuiGuaiLab_update_{}_{}.{}",
+            std::process::id(), chrono::Utc::now().timestamp_micros(), ext
+        );
+        let dest_path = update_dir.join(&file_name);
         let part_path = update_dir.join(format!("{}.part", file_name));
-        let _ = std::fs::remove_file(&part_path);
 
         let mut resp = match client.get(candidate_url).send().await {
             Ok(r) => r,
@@ -558,14 +604,18 @@ pub async fn download_and_install_update(
         }
 
         let total = resp.content_length().unwrap_or(0);
-        let mut file = match std::fs::File::create(&part_path) {
-            Ok(f) => f,
-            Err(e) => return Err(format!("创建安装包文件失败：{}", e)),
-        };
+        // Declared first so the file closes before cleanup, including on cancellation.
+        let partial;
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&part_path)
+            .map_err(|e| format!("创建安装包文件失败：{}", e))?;
+        partial = PartialDownload(part_path);
 
         let mut hasher = Sha256::new();
         let mut downloaded: u64 = 0;
-        let mut last_percent: i64 = -1;
+        let mut last_percent: i64 = -2;
         let mut head_bytes = Vec::with_capacity(4);
         let mut stream_err: Option<String> = None;
 
@@ -585,7 +635,6 @@ pub async fn download_and_install_update(
             }
             hasher.update(&chunk);
             if let Err(e) = file.write_all(&chunk) {
-                let _ = std::fs::remove_file(&part_path);
                 return Err(format!("写入安装包失败：{}", e));
             }
             downloaded += chunk.len() as u64;
@@ -607,13 +656,11 @@ pub async fn download_and_install_update(
 
         if let Some(err) = stream_err {
             drop(file);
-            let _ = std::fs::remove_file(&part_path);
             last_err = err;
             continue;
         }
         if let Err(e) = file.flush() {
             drop(file);
-            let _ = std::fs::remove_file(&part_path);
             last_err = format!("刷新安装包失败：{}", e);
             continue;
         }
@@ -627,8 +674,11 @@ pub async fn download_and_install_update(
             "message": "正在校验安装包完整性…",
         }));
 
+        if total != 0 && downloaded != total {
+            last_err = "安装包大小与服务器声明不一致。".to_string();
+            continue;
+        }
         if downloaded < 1_000_000 {
-            let _ = std::fs::remove_file(&part_path);
             last_err = "下载文件过小（小于 1 MB），可能被网络拦截或链接失效。".to_string();
             continue;
         }
@@ -639,24 +689,20 @@ pub async fn download_and_install_update(
             head_bytes.len() >= 4 && head_bytes[..4] == [0xD0, 0xCF, 0x11, 0xE0]
         };
         if !valid_magic {
-            let _ = std::fs::remove_file(&part_path);
             last_err = "下载内容不是有效的 Windows 安装程序，已自动删除。".to_string();
             continue;
         }
 
         let actual_sha = bytes_to_hex(&hasher.finalize());
-        if !expected.is_empty() && actual_sha != expected {
-            let _ = std::fs::remove_file(&part_path);
+        if actual_sha != expected {
             last_err = format!(
-                "SHA-256 校验未通过（预期 {}…，实际 {}…），已自动删除损坏文件。",
-                &expected[..8],
-                &actual_sha[..8]
+                "SHA-256 校验未通过（预期 {:.8}…，实际 {:.8}…），已自动删除损坏文件。",
+                expected, actual_sha
             );
             continue;
         }
 
-        let _ = std::fs::remove_file(&dest_path);
-        std::fs::rename(&part_path, &dest_path)
+        std::fs::rename(&partial.0, &dest_path)
             .map_err(|e| format!("保存安装包失败：{}", e))?;
         verified_dest = Some((dest_path, *is_msi, downloaded, total));
         break;
@@ -680,11 +726,15 @@ pub async fn download_and_install_update(
 
     #[cfg(target_os = "windows")]
     {
-        spawn_silent_installer_and_relaunch(&dest_path, is_msi)?;
+        if let Err(err) = spawn_silent_installer_and_relaunch(&dest_path, is_msi, &expected) {
+            let _ = std::fs::remove_file(&dest_path);
+            return Err(err);
+        }
         let handle = app.clone();
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(550));
             handle.exit(0);
+            drop(_guard);
         });
         return Ok("校验通过，正在静默更新并自动重启…".to_string());
     }
@@ -744,8 +794,11 @@ mod tests {
     }
 
     #[test]
-    fn escapes_powershell_single_quotes() {
-        assert_eq!(ps_single_quote("C:\\Users\\O'Brien\\App"), "'C:\\Users\\O''Brien\\App'");
+    fn rejects_missing_or_invalid_digest() {
+        assert!(!valid_sha256(""));
+        assert!(!valid_sha256(&"a".repeat(63)));
+        assert!(!valid_sha256(&"汉".repeat(22)));
+        assert!(valid_sha256(&"aB01".repeat(16)));
     }
 
     #[test]
@@ -756,10 +809,15 @@ mod tests {
             "C:\\Users\\王小明 O'Brien\\AppData\\Local\\XiaoShuiGuaiLab\\",
             "C:\\Users\\王小明 O'Brien\\AppData\\Local\\XiaoShuiGuaiLab\\XiaoShuiGuaiLab.exe",
             false,
+            &"a".repeat(64),
         );
+        assert!(script.contains("Get-FileHash -LiteralPath $installer"));
         assert!(script.contains("Wait-Process -Id 4242"));
         assert!(script.contains("'/S /D=' + $dir"));
-        assert!(script.contains("O''Brien"));
+        assert!(script.contains(&encode_utf16le_base64(
+            r"C:\Users\王小明 O'Brien\AppData\Local\XiaoShuiGuaiLab"
+        )));
+        assert!(script.contains("Get-Process -Id 4242"));
         assert!(script.contains("Start-Process -FilePath $exe -WorkingDirectory $dir"));
         assert!(script.contains("if ($null -eq $p -or $p.ExitCode -ne 0)"));
         assert!(script.contains("Remove-Item -LiteralPath $installer"));
@@ -773,10 +831,13 @@ mod tests {
             "C:\\Program Files\\XiaoShuiGuaiLab",
             "C:\\Program Files\\XiaoShuiGuaiLab\\XiaoShuiGuaiLab.exe",
             true,
+            &"a".repeat(64),
         );
-        assert!(script.contains("'/qn', '/norestart'"));
+        assert!(script.contains(r#"$package = '/i "' + $installer + '"'"#));
+        assert!(script.contains("/qn /norestart"));
+        assert!(script.contains("-notin @(0, 3010, 1641)"));
         assert!(script.contains("Start-Process -FilePath $exe -WorkingDirectory $dir"));
-        assert!(script.contains("Start-Process -FilePath 'msiexec.exe' -ArgumentList @('/i'"));
+        assert!(script.contains("Start-Process -FilePath $msi -ArgumentList $package"));
     }
 
     #[test]

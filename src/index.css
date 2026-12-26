@@ -273,8 +273,17 @@ html.tauri-frameless #root {
 .liquid-glass, .liquid-glass-pill, .liquid-glass-sidebar:not(.sidebar-floating), .liquid-glass-lens:not(.absolute) {
   position: relative;
 }
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
+  .app-shell { --sidebar-width: 256px; }
+  .app-shell:has(> [data-focus-mode="true"]) { --sidebar-width: 68px; }
+  .sidebar-floating + main {
+    padding-left: calc(var(--sidebar-width) + 24px);
+  }
+  .liquid-glass-sidebar-docked + main {
+    padding-left: calc(var(--sidebar-width) + 16px);
+  }
   .sidebar-floating {
+    width: var(--sidebar-width);
     position: absolute;
     top: 0;
     bottom: 0;
@@ -301,7 +310,7 @@ html.tauri-frameless #root {
   transition: background-color 200ms ease, box-shadow 200ms ease, opacity 160ms ease;
 }
 .liquid-glass-sidebar-clear {
-  background-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.48);
   background-image: linear-gradient(
     160deg,
     rgba(255, 255, 255, 0.42) 0%,
@@ -318,7 +327,7 @@ html.tauri-frameless #root {
     0 20px 48px -16px rgba(15, 23, 42, 0.18);
 }
 .dark .liquid-glass-sidebar-clear {
-  background-color: rgba(20, 22, 30, 0.34);
+  background-color: rgba(20, 22, 30, 0.68);
   background-image: linear-gradient(
     160deg,
     rgba(255, 255, 255, 0.13) 0%,
@@ -334,7 +343,11 @@ html.tauri-frameless #root {
     0 0 0 1px rgba(0, 0, 0, 0.48),
     0 24px 56px -18px rgba(0, 0, 0, 0.78);
 }
-/* High-contrast solid active pill inside frosted glass sidebar */
+/* Keep secondary labels readable over tinted glass. */
+.liquid-glass-sidebar, .liquid-glass-sidebar-clear { --text-muted: #505056; }
+.dark :is(.liquid-glass-sidebar, .liquid-glass-sidebar-clear) { --text-muted: #c7c7cc; }
+.liquid-glass-sidebar nav button:focus-visible { outline-offset: -2px; }
+.liquid-glass-sidebar-clear .sidebar-nav-active { transition: none !important; }
 .liquid-glass-sidebar-clear .sidebar-active-pill {
   background-color: rgba(24, 24, 27, 0.92);
   box-shadow:
@@ -376,6 +389,25 @@ html.tauri-frameless #root {
 .liquid-glass-sidebar-focus button:hover .sidebar-muted-icon,
 .liquid-glass-sidebar-focus button[aria-current="page"] .sidebar-muted-icon {
   opacity: 1;
+}
+@media (max-height: 980px) {
+  .liquid-glass-sidebar nav section { gap: 0; margin-top: 0; }
+  .liquid-glass-sidebar nav .sidebar-overview { display: none; }
+  .liquid-glass-sidebar-focus nav button { height: 28px; }
+  .liquid-glass-sidebar-focus .sidebar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 28px);
+    justify-content: center;
+    gap: 4px;
+  }
+  .liquid-glass-sidebar-focus .sidebar-actions button {
+    width: 28px;
+    height: 28px;
+  }
+  .liquid-glass-sidebar-focus .sidebar-actions button:last-child {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 .liquid-glass-pill { background-color: var(--glass-pill-bg); }
 .liquid-glass-lens {
@@ -488,11 +520,10 @@ button:disabled, [aria-disabled="true"] {
     scale: 0.97;
     transition-duration: 55ms;
   }
-  html:not(.game-mode) button:enabled:focus-visible,
-  html:not(.game-mode) [role="button"]:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+}
+button:enabled:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 input[type="range"].gemini-slider {
@@ -573,8 +604,13 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   --thumb: white;
   --thumb-shadow: none;
 }
-.game-mode input[type="range"].gemini-slider::-webkit-slider-thumb,
+.game-mode input[type="range"].gemini-slider::-webkit-slider-thumb {
+  transition: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
 .game-mode input[type="range"].gemini-slider::-moz-range-thumb {
+  box-shadow: none !important;
   transition: none !important;
   transform: none !important;
 }
@@ -596,14 +632,24 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
-.game-mode .animate-pulse, .game-mode .animate-ping { animation: none; }
+html.game-mode *, html.game-mode *::before, html.game-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.game-mode :is([class*="blur-"], [class*="drop-shadow"]) { filter: none !important; }
+.game-mode :is(.liquid-glass-sidebar, .liquid-glass-sidebar-clear) {
+  background-color: var(--bg-canvas) !important;
+}
 .wiki-card { content-visibility: auto; contain-intrinsic-block-size: auto 244px; }
 
+.tilt-card { transition-property: background-color, border-color, box-shadow; }
 .tilt-light {
   top: -216px;
   left: -216px;
@@ -626,7 +672,9 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background-color: var(--bg-canvas) !important;
+    background-image: none !important;
   }
+  :is(.liquid-glass, .liquid-glass-sidebar, .liquid-glass-lens)::before { content: none; }
 }
 @media (prefers-contrast: more) {
   .gemini-surface, .liquid-glass, .liquid-glass-pill, .liquid-glass-sidebar, .liquid-glass-sidebar-clear {
@@ -681,6 +729,7 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 .home-feat-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(230px, auto);
   gap: 16px;
 }
 
@@ -698,17 +747,21 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 
 .home-feat-card {
   position: relative;
-  display: block;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
   width: 100%;
-  height: 230px;
+  appearance: none;
+  min-height: min-content;
   padding: 24px;
+  overflow-wrap: anywhere;
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   background-color: var(--bg-card);
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
   isolation: isolate;
   transform: translate3d(0, 0, 0);
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -738,20 +791,16 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  opacity: 0.55;
 }
 
 .home-feat-head {
-  position: absolute;
-  top: 72px;
-  left: 24px;
-  right: 48px;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
   transform-origin: left top;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translateY(40px);
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -776,22 +825,17 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 }
 
 .home-feat-hint {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 22px;
+  grid-area: 2 / 1;
+  align-self: end;
   font-size: 12px;
-  color: var(--text-muted);
-  opacity: 0.85;
-  transform: translate3d(0, 0, 0);
+  padding-top: 40px;
+  color: var(--text-secondary);
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-feat-detail {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 22px;
+  grid-area: 2 / 1;
+  align-self: end;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -809,9 +853,8 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 
 .home-feat-tags {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .home-feat-tag {
@@ -823,46 +866,47 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   color: var(--text-secondary);
   font-size: 11px;
   font-family: var(--font-mono);
-  white-space: nowrap;
+  max-width: 100%;
 }
 
+.home-feat-card:focus { opacity: 1 !important; }
 .home-feat-card:hover,
 .home-feat-card:focus-visible {
   transform: translate3d(0, -2px, 0);
 }
 
 .home-feat-card:hover::before,
-.home-feat-card:focus-visible::before {
+.home-feat-card:focus::before {
   opacity: 1;
 }
 
 .home-feat-card:hover .home-feat-head,
-.home-feat-card:focus-visible .home-feat-head {
-  transform: translate3d(0, -48px, 0) scale(0.76);
+.home-feat-card:focus .home-feat-head {
+  transform: scale(0.9);
 }
 
 .home-feat-card:hover .home-feat-hint,
-.home-feat-card:focus-visible .home-feat-hint {
+.home-feat-card:focus .home-feat-hint {
   opacity: 0;
   transform: translate3d(0, 4px, 0);
 }
 
 .home-feat-card:hover .home-feat-detail,
-.home-feat-card:focus-visible .home-feat-detail {
+.home-feat-card:focus .home-feat-detail {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
-@media (hover: none) {
-  .home-feat-card .home-feat-head {
-    transform: translate3d(0, -48px, 0) scale(0.76);
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .home-feat-card .home-feat-head, .home-feat-card {
+    transform: none !important;
   }
   .home-feat-card .home-feat-hint {
-    opacity: 0;
+    display: none;
   }
   .home-feat-card .home-feat-detail {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -886,7 +930,7 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.game-mode) .home-feat-card {
-    animation: home-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: home-card-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   html:not(.game-mode) .home-feat-card:nth-child(2) { animation-delay: 40ms; }
   html:not(.game-mode) .home-feat-card:nth-child(3) { animation-delay: 80ms; }
@@ -895,11 +939,8 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   html:not(.game-mode) .home-feat-card:nth-child(6) { animation-delay: 200ms; }
 }
 
-.game-mode .home-feat-card,
-.game-mode .home-feat-card::before,
-.game-mode .home-feat-head,
-.game-mode .home-feat-hint,
-.game-mode .home-feat-detail {
-  transition: none !important;
-  animation: none !important;
+.game-mode :is(.home-feat-card, .home-feat-head, .home-feat-detail) {
+  transform: none !important;
 }
+.game-mode .home-feat-hint { display: none; }
+.game-mode .home-feat-detail { opacity: 1; }

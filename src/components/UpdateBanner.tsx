@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion';
+import { canAutoInstall } from '../lib/appUpdate';
 import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
-import { MOTION_SPRINGS } from '../lib/motion';
+import { showToast } from './ui/Toast';
 import { GlassMarkdown } from './ui/GlassMarkdown';
 import { StepProgress, type StepItem } from './ui/StepProgress';
 
@@ -21,8 +21,9 @@ function getStepIndex(phase?: UpdateProgressEvent['phase']): number {
     case 'verifying':
       return 2;
     case 'installing':
-    case 'done':
       return 3;
+    case 'done':
+      return UPDATE_STEPS.length;
     default:
       return 0;
   }
@@ -31,50 +32,6 @@ function getStepIndex(phase?: UpdateProgressEvent['phase']): number {
 function fmtMb(bytes?: number) {
   if (!bytes || bytes <= 0) return '';
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-export function isDirectInstallerUrl(url: string) {
-  return /^https:\/\/.+\.(exe|msi)(\?.*)?$/i.test(url.trim());
-}
-
-/**
- * Given a primary installer URL and optional Cloudflare Worker URL, build an ordered
- * list of unique HTTPS installer candidates (Worker proxy mirror + manifest fallbacks).
- */
-export function buildInstallerCandidates(
-  primaryUrl: string,
-  workerUrl: string,
-  manifestFallbacks: string[] = [],
-): { primary: string; fallbacks: string[] } {
-  const candidates: string[] = [];
-  const cleanPrimary = primaryUrl.trim();
-  const cleanWorker = workerUrl.trim().replace(/\/$/, '');
-
-  const pushUnique = (u: string) => {
-    const trimmed = u.trim();
-    if (isDirectInstallerUrl(trimmed) && !candidates.includes(trimmed)) {
-      candidates.push(trimmed);
-    }
-  };
-
-  if (cleanWorker && /^https:\/\//i.test(cleanWorker)) {
-    const match = cleanPrimary.match(/^https:\/\/github\.com\/[^/]+\/[^/]+(\/releases\/download\/.+)$/i);
-    if (match) {
-      pushUnique(`${cleanWorker}${match[1]}`);
-    }
-  }
-  pushUnique(cleanPrimary);
-  for (const extra of manifestFallbacks) {
-    pushUnique(extra);
-  }
-
-  if (candidates.length === 0) {
-    return { primary: cleanPrimary, fallbacks: [] };
-  }
-  return {
-    primary: candidates[0],
-    fallbacks: candidates.slice(1),
-  };
 }
 
 interface UpdateBannerProps {
@@ -94,13 +51,15 @@ export function UpdateBanner({
   onStartUpdate,
   onDismiss,
 }: UpdateBannerProps) {
-  const direct = isDirectInstallerUrl(update.downloadUrl);
+  const direct = canAutoInstall(update);
 
   const phaseText =
     progress?.phase === 'connecting'
       ? progress.message ?? '正在连接下载源…'
       : progress?.phase === 'downloading'
-        ? `正在下载更新… ${progress.percent ?? 0}%${progress.total ? ` (${fmtMb(progress.downloaded)} / ${fmtMb(progress.total)})` : ''}`
+        ? progress.total
+          ? `正在下载更新… ${progress.percent ?? 0}% (${fmtMb(progress.downloaded)} / ${fmtMb(progress.total)})`
+          : `正在下载更新… ${fmtMb(progress.downloaded)}`
         : progress?.phase === 'verifying'
           ? progress.message ?? '正在校验安装包完整性…'
           : progress?.phase === 'installing'
@@ -108,11 +67,8 @@ export function UpdateBanner({
             : '';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6, scale: 0.99 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={MOTION_SPRINGS.slide}
-      className="gemini-surface rounded-2xl border px-4 py-3 text-xs"
+    <div
+      className="page-view gemini-surface rounded-2xl border px-4 py-3 text-xs"
       style={{ borderColor: error ? 'var(--warning)' : 'var(--accent)', color: 'var(--text-primary)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -128,7 +84,7 @@ export function UpdateBanner({
             <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               当前 v{update.currentVersion}
             </span>
-            {update.sha256 && (
+            {direct ? (
               <span
                 className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]"
                 style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
@@ -136,6 +92,8 @@ export function UpdateBanner({
                 <ShieldCheck className="h-3 w-3" />
                 SHA-256 校验
               </span>
+            ) : (
+              <span style={{ color: 'var(--text-secondary)' }}>缺少可校验的安装包，无法自动更新</span>
             )}
           </div>
           {update.notes && !busy && !error && (
@@ -149,7 +107,7 @@ export function UpdateBanner({
             </p>
           )}
           {!busy && error && (
-            <p className="text-[11.5px] font-medium" style={{ color: 'var(--warning)' }}>
+            <p role="alert" className="break-words text-[11.5px] font-medium" style={{ color: 'var(--warning)' }}>
               {error}
             </p>
           )}
@@ -158,7 +116,7 @@ export function UpdateBanner({
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || (!direct && !update.downloadUrl)}
             onClick={() => onStartUpdate(update)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
@@ -178,12 +136,12 @@ export function UpdateBanner({
                 ? '重试更新'
                 : direct
                   ? '一键更新并重启'
-                  : '前往下载'}
+                  : update.downloadUrl ? '前往下载' : '暂无下载地址'}
           </button>
           {update.downloadUrl && direct && !busy && error && (
             <button
               type="button"
-              onClick={() => void bridge.openExternalUrl(update.downloadUrl)}
+              onClick={() => void bridge.openExternalUrl(update.downloadUrl).catch((e) => showToast(String(e), 'warning'))}
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
             >
@@ -209,15 +167,15 @@ export function UpdateBanner({
         <div className="mt-2.5 space-y-2">
           <StepProgress
             steps={UPDATE_STEPS}
-            activeIndex={error ? 1 : getStepIndex(progress?.phase)}
+            activeIndex={getStepIndex(progress?.phase)}
             failed={Boolean(error)}
           />
-          {busy && progress && (
+          {busy && progress && progress.phase !== 'connecting' && (progress.phase !== 'downloading' || !!progress.total) && (
             <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
               <div
                 className="h-full origin-left rounded-full transition-transform duration-150 will-change-transform"
                 style={{
-                  transform: `scaleX(${Math.max(0.06, Math.min(1, (progress.percent ?? 15) / 100))})`,
+                  transform: `scaleX(${Math.max(0, Math.min(1, (progress.percent ?? 15) / 100))})`,
                   backgroundColor: 'var(--accent)',
                 }}
               />
@@ -225,6 +183,6 @@ export function UpdateBanner({
           )}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

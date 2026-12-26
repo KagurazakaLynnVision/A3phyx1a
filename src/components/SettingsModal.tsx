@@ -17,12 +17,12 @@ import {
   ClipboardPaste,
   Copy,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
 import { AppSettings, AppUpdateInfo, RemotePresetInfo, UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
-import { isDirectInstallerUrl } from './UpdateBanner';
+import { canAutoInstall } from '../lib/appUpdate';
 
 interface SettingsModalProps {
   open: boolean;
@@ -36,7 +36,8 @@ interface SettingsModalProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   appUpdate: AppUpdateInfo | null;
   onAppUpdateChange: (info: AppUpdateInfo) => void;
-  onStartAppUpdate: (info: AppUpdateInfo) => void;
+  onStartAppUpdate: (info: AppUpdateInfo, workerUrl: string) => void;
+  checkingUpdate: boolean;
   updateBusy: boolean;
   updateProgress: UpdateProgressEvent | null;
   remotePreset: RemotePresetInfo | null;
@@ -78,7 +79,8 @@ export function SettingsModal({
   settings,
   onSaveSettings,
   onToast,
-  appUpdate,
+  appUpdate: savedUpdate,
+  checkingUpdate,
   onAppUpdateChange,
   onStartAppUpdate,
   updateBusy,
@@ -93,13 +95,20 @@ export function SettingsModal({
   const [checkingApp, setCheckingApp] = useState(false);
   const [syncingData, setSyncingData] = useState(false);
 
+  const checkId = useRef(0);
+  const [draftUpdate, setDraftUpdate] = useState<AppUpdateInfo | null>(null);
+  const savedSource = draft.appUpdateUrl === settings.appUpdateUrl && draft.workerUrl === settings.workerUrl;
+  const appUpdate = savedSource || updateBusy ? savedUpdate : draftUpdate;
+
+  useEffect(() => {
+    checkId.current++;
+    setCheckingApp(false);
+    setDraftUpdate(null);
+  }, [open, draft.appUpdateUrl, draft.workerUrl, updateBusy, checkingUpdate]);
+
   const handleInstallUpdate = (info: AppUpdateInfo) => {
-    if (!isDirectInstallerUrl(info.downloadUrl)) {
-      void bridge.openExternalUrl(info.downloadUrl);
-      return;
-    }
-    onClose();
-    onStartAppUpdate(info);
+    if (canAutoInstall(info)) onClose();
+    onStartAppUpdate(info, draft.workerUrl);
   };
 
   useEffect(() => {
@@ -115,14 +124,15 @@ export function SettingsModal({
     return () => window.removeEventListener('keydown', dismiss);
   }, [open, onClose]);
 
-  const handleSelectChannel = (channel: UpdateChannel) => {
+  const handleSelectChannel = (channel: UpdateChannel, workerUrl = draft.workerUrl) => {
     if (channel === 'custom') {
-      setDraft((prev) => ({ ...prev, updateChannel: 'custom' }));
+      setDraft((prev) => ({ ...prev, workerUrl, updateChannel: 'custom' }));
       return;
     }
-    const resolved = buildChannelEndpoints(channel, draft.workerUrl);
+    const resolved = buildChannelEndpoints(channel, workerUrl);
     setDraft((prev) => ({
       ...prev,
+      workerUrl,
       updateChannel: channel,
       appUpdateUrl: resolved.appManifestUrl,
       presetSyncUrl: resolved.nonamePresetUrl,
@@ -160,24 +170,30 @@ export function SettingsModal({
 
   const handleSave = () => {
     onSaveSettings(draft);
+    if (!savedSource && draftUpdate) onAppUpdateChange(draftUpdate);
     onToast('设置已保存', 'success');
     onClose();
   };
 
   const handleCheckAppUpdate = async () => {
+    const id = ++checkId.current;
     setCheckingApp(true);
     try {
       const info = await bridge.checkAppUpdate(draft.appUpdateUrl, draft.workerUrl);
-      onAppUpdateChange(info);
+      if (checkId.current !== id) return;
+      if (savedSource) onAppUpdateChange(info);
+      else setDraftUpdate(info);
       if (info.hasUpdate) {
-        onToast(`发现新版本 v${info.latestVersion}，点击「一键更新并重启」即可自动完成！`, 'info');
+        onToast(`发现新版本 v${info.latestVersion}`, 'info');
       } else if (info.status === 'up_to_date') {
         onToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
       } else {
         onToast(info.error ?? '更新端口已预留，暂未连接到真实仓库', 'info');
       }
+    } catch (e) {
+      if (checkId.current === id) onToast(`检查更新失败：${String(e)}`, 'warning');
     } finally {
-      setCheckingApp(false);
+      if (checkId.current === id) setCheckingApp(false);
     }
   };
 
@@ -420,7 +436,9 @@ export function SettingsModal({
                 <input
                   type="text"
                   value={draft.workerUrl}
-                  onChange={(e) => setDraft({ ...draft, workerUrl: e.target.value })}
+                  onChange={(e) => draft.updateChannel === 'worker'
+                    ? handleSelectChannel('worker', e.target.value)
+                    : setDraft({ ...draft, workerUrl: e.target.value })}
                   placeholder="https://apex-proxy.your-domain.workers.dev"
                   className="w-full rounded-xl border px-3 py-2 text-xs outline-none transition-colors focus:border-[var(--accent)]"
                   style={{
@@ -453,7 +471,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     onClick={handleCheckAppUpdate}
-                    disabled={checkingApp}
+                    disabled={checkingApp || checkingUpdate || updateBusy}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition-colors"
                     style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                   >
@@ -605,20 +623,22 @@ export function SettingsModal({
                       )}
                     </div>
                   </div>
-                  {appUpdate.hasUpdate && appUpdate.downloadUrl && (
+                  {appUpdate.hasUpdate && (appUpdate.downloadUrl || canAutoInstall(appUpdate)) && (
                     <button
                       type="button"
-                      disabled={updateBusy}
+                      disabled={updateBusy || checkingApp || checkingUpdate}
                       onClick={() => handleInstallUpdate(appUpdate)}
                       className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-65"
                       style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
                       {updateBusy
-                        ? `${updateProgress?.phase === 'installing' ? '正在重启…' : updateProgress?.phase === 'verifying' ? '校验中…' : `更新中 ${updateProgress?.percent ?? 0}%`}`
-                        : isDirectInstallerUrl(appUpdate.downloadUrl)
+                        ? updateProgress?.phase === 'installing' ? '正在重启…'
+                          : updateProgress?.phase === 'verifying' ? '校验中…'
+                          : updateProgress?.total ? `更新中 ${updateProgress.percent ?? 0}%` : '更新中…'
+                        : canAutoInstall(appUpdate)
                           ? '一键更新并重启'
                           : '前往下载'}
-                      {!updateBusy && !isDirectInstallerUrl(appUpdate.downloadUrl) && (
+                      {!updateBusy && !canAutoInstall(appUpdate) && (
                         <ExternalLink className="h-3 w-3" />
                       )}
                     </button>

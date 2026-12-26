@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BatteryFull,
   BatteryLow,
@@ -18,6 +18,7 @@ import {
   MOUSE_BATTERY_PROFILES,
   POLLING_RATES,
   estimateMouseBattery,
+  batterySaverHint,
   formatHoursHuman,
   voltageToPercent,
   type BatteryFeatureFlags,
@@ -32,7 +33,6 @@ interface SavedBatteryState {
   profileId: string;
   customBaseHours: number;
   percent: number;
-  voltageMv: string;
   pollingHz: PollingRateHz;
   healthPercent: number;
   dailyHours: number;
@@ -43,7 +43,6 @@ const DEFAULT_STATE: SavedBatteryState = {
   profileId: 'finalmouse_ulx',
   customBaseHours: 80,
   percent: 62,
-  voltageMv: '3890',
   pollingHz: 4000,
   healthPercent: 96,
   dailyHours: 3,
@@ -60,10 +59,22 @@ function loadState(): SavedBatteryState {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<SavedBatteryState>;
+    const within = (value: unknown, min: number, max: number, fallback: number) =>
+      typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+    const features = { ...DEFAULT_STATE.features };
+    for (const key of Object.keys(features) as (keyof BatteryFeatureFlags)[]) {
+      const value = parsed.features?.[key];
+      if (typeof value === 'boolean') features[key] = value;
+    }
     return {
-      ...DEFAULT_STATE,
-      ...parsed,
-      features: { ...DEFAULT_STATE.features, ...(parsed.features ?? {}) },
+      profileId: MOUSE_BATTERY_PROFILES.find((p) => p.id === parsed.profileId)?.id ?? DEFAULT_STATE.profileId,
+      customBaseHours: within(parsed.customBaseHours, 10, 300, DEFAULT_STATE.customBaseHours),
+      healthPercent: within(parsed.healthPercent, 60, 100, DEFAULT_STATE.healthPercent),
+      dailyHours: within(parsed.dailyHours, 1, 12, DEFAULT_STATE.dailyHours),
+      pollingHz: parsed.pollingHz && POLLING_RATES.includes(parsed.pollingHz)
+        ? parsed.pollingHz : DEFAULT_STATE.pollingHz,
+      percent: Math.round(within(parsed.percent, 0, 100, DEFAULT_STATE.percent)),
+      features,
     };
   } catch {
     return DEFAULT_STATE;
@@ -92,79 +103,94 @@ interface MouseBatteryCardProps {
   onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }
 
+// Reuse an in-flight native read across StrictMode and quick tab switches.
+let pendingRead: Promise<PeripheralTelemetryResponse> | null = null;
+
 export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
-  const [state, setState] = useState<SavedBatteryState>(loadState);
+  const [manual, setManual] = useState<SavedBatteryState>(loadState);
   const [live, setLive] = useState<PeripheralTelemetryResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
+  const [lastSyncedAt, setLastSyncedAt] = useState('');
   const [showManual, setShowManual] = useState(() => !isTauri());
+  const request = useRef(0);
 
   useEffect(() => {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      localStorage.setItem(LS_KEY, JSON.stringify(manual));
     } catch {
       /* ignore storage errors */
     }
-  }, [state]);
+  }, [manual]);
 
   const syncHardware = useCallback(async (silent = true) => {
-    if (!isTauri()) return;
+    if (!isTauri() || showManual) return;
+    const id = ++request.current;
     setRefreshing(true);
     try {
-      const data = await bridge.getPeripheralTelemetry();
-      setLive(data);
+      pendingRead ??= bridge.getPeripheralTelemetry().finally(() => { pendingRead = null; });
+      const data = await pendingRead;
+      if (id !== request.current) return;
+      if (data.error) throw new Error(data.error);
       const m = data.mouse;
-      if (m.connected) {
-        setShowManual(false);
-        setState((prev) => {
-          const nextHz = nearestPollingRate(m.pollingRateHz) ?? prev.pollingHz;
-          const nextPct =
-            typeof m.batteryPercent === 'number'
-              ? m.batteryPercent
-              : typeof m.batteryVoltageMv === 'number'
-                ? voltageToPercent(m.batteryVoltageMv, 'finalmouse_ulx')
-                : prev.percent;
-          const weakRf = typeof m.rssiDbm === 'number' ? Math.abs(m.rssiDbm) >= 65 : prev.features.weakSignal;
-          return {
-            ...prev,
-            profileId: 'finalmouse_ulx',
-            percent: nextPct,
-            voltageMv: typeof m.batteryVoltageMv === 'number' ? String(m.batteryVoltageMv) : prev.voltageMv,
-            pollingHz: nextHz,
-            features: {
-              ...prev.features,
-              motionSync: typeof m.motionSync === 'boolean' ? m.motionSync : prev.features.motionSync,
-              weakSignal: weakRf,
-            },
-          };
-        });
-        setLastSyncedAt(
-          new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-        );
-        if (!silent) {
-          onToast?.(`已自动同步 ${m.model}：${m.batteryPercent ?? '--'}% · ${m.pollingRateHz ?? '--'}Hz · ${m.dpi ?? '--'} DPI`, 'success');
+      const valid = m.connected && (m.batteryPercent != null || m.batteryVoltageMv != null);
+      setLive(data);
+      setLastSyncedAt(valid ? new Date().toLocaleTimeString('zh-CN') : '');
+      if (!silent) {
+        if (valid) {
+          onToast?.(`已同步 ${m.model} · ${m.pollingRateHz ?? '--'}Hz · ${m.dpi ?? '--'} DPI`, 'success');
+        } else {
+          onToast?.('未读到 ULX 电量，请检查接收器并唤醒鼠标', 'info');
         }
-      } else if (!silent) {
-        onToast?.('未检测到 Finalmouse ULX（请确认接收器已插入并唤醒鼠标）', 'info');
       }
     } catch (e) {
+      if (id !== request.current) return;
+      setLive(null);
+      setLastSyncedAt('');
       if (!silent) onToast?.(`读取失败：${String(e)}`, 'warning');
     } finally {
-      setRefreshing(false);
+      if (id === request.current) setRefreshing(false);
     }
-  }, [onToast]);
+  }, [onToast, showManual]);
 
-  // Automatic initial read + gentle 30s background refresh (paused during Apex gameplay)
   useEffect(() => {
-    void syncHardware(true);
-    if (!isTauri()) return;
-    const timer = window.setInterval(() => {
-      if (!document.documentElement.classList.contains('game-mode')) {
-        void syncHardware(true);
+    if (!isTauri() || showManual) return;
+    const poll = () => {
+      if (!document.documentElement.classList.contains('game-mode') && !document.hidden) {
+        void syncHardware();
       }
+    };
+    poll();
+    const timer = window.setInterval(() => {
+      if (!pendingRead) poll();
     }, 30_000);
-    return () => window.clearInterval(timer);
-  }, [syncHardware]);
+    return () => {
+      request.current++;
+      window.clearInterval(timer);
+    };
+  }, [syncHardware, showManual]);
+
+  const liveMouse = !showManual && lastSyncedAt && live?.mouse.connected ? live.mouse : null;
+  const liveKeyboard = !showManual && live?.keyboard.connected ? live.keyboard : null;
+  const state: SavedBatteryState = liveMouse ? {
+    ...manual,
+    profileId: 'finalmouse_ulx',
+    percent: liveMouse.batteryPercent ?? voltageToPercent(liveMouse.batteryVoltageMv ?? 0, 'finalmouse_ulx'),
+    pollingHz: nearestPollingRate(liveMouse.pollingRateHz) ?? DEFAULT_STATE.pollingHz,
+    features: {
+      ...manual.features,
+      motionSync: liveMouse.motionSync ?? false,
+      weakSignal: liveMouse.connectionMode === 'wireless' && (liveMouse.rssiDbm ?? 0) <= -65,
+    },
+  } : manual;
+
+  const simulate = (pollingHz?: PollingRateHz) => {
+    request.current++;
+    setRefreshing(false);
+    setLive(null);
+    setLastSyncedAt('');
+    if (pollingHz) setManual({ ...state, pollingHz });
+    setShowManual(true);
+  };
 
   const profile = useMemo(
     () => MOUSE_BATTERY_PROFILES.find((p) => p.id === state.profileId) ?? MOUSE_BATTERY_PROFILES[0],
@@ -173,7 +199,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
 
   useEffect(() => {
     if (state.pollingHz > profile.maxPollingHz) {
-      setState((prev) => ({ ...prev, pollingHz: profile.maxPollingHz }));
+      setManual((prev) => ({ ...prev, pollingHz: profile.maxPollingHz }));
     }
   }, [profile.maxPollingHz, state.pollingHz]);
 
@@ -191,20 +217,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
     [profile, state],
   );
 
-  const saverHint = useMemo(() => {
-    if (state.pollingHz <= 1000) return null;
-    const lowerHz: PollingRateHz = state.pollingHz >= 4000 ? 2000 : 1000;
-    const targetRow = result.table.find((r) => r.hz === lowerHz);
-    if (!targetRow || targetRow.deltaVsCurrentHours <= 0.5) return null;
-    return {
-      lowerHz,
-      gain: targetRow.deltaVsCurrentHours,
-      targetRemaining: targetRow.remainingHours,
-    };
-  }, [state.pollingHz, result.table]);
-
-  const liveMouse = live?.mouse.connected ? live.mouse : null;
-  const liveKeyboard = live?.keyboard.connected ? live.keyboard : null;
+  const saverHint = batterySaverHint(result, state.pollingHz);
 
   const BatteryIcon =
     result.urgency === 'critical'
@@ -221,7 +234,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
         : 'var(--success)';
 
   const toggleFeature = (key: keyof BatteryFeatureFlags) => {
-    setState((prev) => ({
+    setManual((prev) => ({
       ...prev,
       features: { ...prev.features, [key]: !prev.features[key] },
     }));
@@ -249,7 +262,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}
                 >
                   <BatteryIcon className="h-3.5 w-3.5" style={{ color: urgencyColor }} />
-                  {isTauri() ? '未检测到 ULX · 当前为估算模式' : '网页预览 · 桌面端自动直读真实电量'}
+                  {!isTauri() ? '网页预览 · 手动模拟' : showManual ? '手动模拟' : refreshing ? '正在读取 ULX…' : '未读到 ULX 电量 · 当前为估算模式'}
                 </span>
               )}
               {liveKeyboard && (
@@ -265,7 +278,9 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
 
             <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
               <span className="font-mono text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                <SlidingNumber value={result.remainingHours} />
+                {state.percent > 0 && result.remainingHours === 0
+                  ? '<0.1'
+                  : <SlidingNumber value={result.remainingHours} fractionDigits={1} />}
               </span>
               <span className="text-base font-medium text-[var(--text-secondary)]">
                 小时剩余续航
@@ -278,9 +293,9 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
               </span>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              约 <strong className="font-mono text-[var(--text-secondary)]">{formatHoursHuman(result.remainingHours)}</strong>
+              约 <strong className="font-mono text-[var(--text-secondary)]">{formatHoursHuman(result.remainingMinutes / 60)}</strong>
               {' · '}按每天 {state.dailyHours}h 算还能打{' '}
-              <strong className="font-mono text-[var(--text-secondary)]">{result.daysLeft} 天</strong>
+              <strong className="font-mono text-[var(--text-secondary)]">{result.remainingMinutes > 0 && !result.daysLeft ? '<0.1' : result.daysLeft} 天</strong>
               {' · '}约{' '}
               <strong className="font-mono text-[var(--text-secondary)]">{result.approxMatches} 把</strong>排位
               {' · '}功耗 <span className="font-mono tabular-nums">{result.totalDrainMultiplier.toFixed(2)}×</span>
@@ -292,12 +307,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
               <button
                 type="button"
                 disabled={refreshing}
-                onClick={() => void syncHardware(false)}
+                onClick={() => showManual ? setShowManual(false) : void syncHardware(false)}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-60"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                立即刷新
+                {showManual ? '恢复自动直读' : '立即刷新'}
               </button>
             )}
             <button
@@ -329,7 +344,9 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
           >
             <div>
               <div className="text-[10.5px] text-[var(--text-muted)]">回报率</div>
-              <div className="font-mono font-semibold tabular-nums">{liveMouse.pollingRateHz ?? '--'}Hz</div>
+              <div className="font-mono font-semibold tabular-nums">
+                {liveMouse.pollingRateHz ?? state.pollingHz}Hz{!liveMouse.pollingRateHz && '（估算）'}
+              </div>
             </div>
             <div>
               <div className="text-[10.5px] text-[var(--text-muted)]">DPI</div>
@@ -348,7 +365,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             <div>
               <div className="text-[10.5px] text-[var(--text-muted)]">LOD 静默高度</div>
               <div className="font-mono font-semibold tabular-nums">
-                {liveMouse.liftOffDistanceMm ? `${liveMouse.liftOffDistanceMm} mm` : '--'}
+                {liveMouse.liftOffDistanceMm != null ? `${liveMouse.liftOffDistanceMm} mm` : '--'}
               </div>
             </div>
             <div>
@@ -371,7 +388,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                 {liveMouse.mouseFirmware ?? '--'}
               </div>
               <div className="text-[10.5px] text-[var(--text-muted)]">
-                {liveMouse.charging ? '充电中' : liveMouse.connectionMode === 'wired' ? '有线插电（电量读数偏高）' : '电池供电'}
+                {liveMouse.charging ? '充电中' : liveMouse.connectionMode === 'wired' ? '有线插电（电量读数偏高）' : liveMouse.charging === false ? '电池供电' : '充电状态未知'}
               </div>
             </div>
           </div>
@@ -393,7 +410,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             <div
               className="h-full origin-left rounded-full transition-transform duration-200 will-change-transform"
               style={{
-                transform: `scaleX(${Math.max(0.02, Math.min(1, state.percent / 100))})`,
+                transform: `scaleX(${Math.max(0, Math.min(1, state.percent / 100))})`,
                 backgroundColor: urgencyColor,
               }}
             />
@@ -405,7 +422,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs"
             style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}
           >
-            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+            <span className="inline-flex flex-wrap items-center gap-1.5 text-[var(--text-secondary)]">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
               若降到 <strong className="font-mono">{saverHint.lowerHz}Hz</strong>，当前电量能从{' '}
               <strong className="font-mono">{result.remainingHours}h</strong> 延长到{' '}
@@ -414,7 +431,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             </span>
             <button
               type="button"
-              onClick={() => setState((prev) => ({ ...prev, pollingHz: saverHint.lowerHz }))}
+              onClick={() => simulate(saverHint.lowerHz)}
               className="cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
             >
@@ -449,7 +466,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   return (
                     <tr
                       key={row.hz}
-                      onClick={() => row.supported && setState((prev) => ({ ...prev, pollingHz: row.hz }))}
+                      onClick={() => row.supported && simulate(row.hz)}
                       className={`border-b last:border-b-0 ${row.supported ? 'cursor-pointer hover:bg-[var(--bg-hover)]' : 'opacity-40'}`}
                       style={{
                         borderColor: 'var(--border-subtle)',
@@ -458,7 +475,14 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                       }}
                     >
                       <td className="py-2 font-mono font-semibold tabular-nums">
-                        {row.hz}Hz{active ? ' · 当前' : ''}
+                        <button
+                          type="button"
+                          disabled={!row.supported}
+                          aria-pressed={active}
+                          onClick={(event) => { event.stopPropagation(); simulate(row.hz); }}
+                        >
+                          {row.hz}Hz{active ? ' · 当前' : ''}
+                        </button>
                       </td>
                       <td className="py-2 text-right font-mono tabular-nums text-[var(--text-muted)]">
                         {row.multiplier.toFixed(2)}×
@@ -500,7 +524,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
           </div>
           <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            桌面端自动每 30 秒只读刷新（游戏中自动暂停），不写入任何板载配置。拔掉充电线 1 分钟后读数最准。
+            桌面端每 30 秒只读刷新（游戏中和手动模拟时暂停），不写入任何板载配置。拔掉充电线 1 分钟后读数最准。
           </p>
         </div>
       </div>
@@ -509,12 +533,13 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
       <div className="gemini-surface rounded-3xl p-4 sm:p-5">
         <button
           type="button"
-          onClick={() => setShowManual((v) => !v)}
+          aria-expanded={showManual}
+          onClick={() => showManual ? setShowManual(false) : simulate()}
           className="flex w-full cursor-pointer items-center justify-between text-left text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <span className="inline-flex items-center gap-1.5">
             <Usb className="h-3.5 w-3.5" />
-            手动模拟 / 更换其他鼠标型号（{showManual ? '点击收起' : '无需手动填，仅未连接时用'}）
+            手动模拟 / 更换其他鼠标型号（{showManual ? isTauri() ? '收起并恢复自动直读' : '点击收起' : '点击展开'}）
           </span>
           <ChevronDown className={`h-4 w-4 transition-transform ${showManual ? 'rotate-180' : ''}`} />
         </button>
@@ -526,12 +551,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                 <span className="font-medium text-[var(--text-secondary)]">鼠标型号</span>
                 <select
                   value={state.profileId}
-                  onChange={(e) => setState((prev) => ({ ...prev, profileId: e.target.value }))}
+                  onChange={(e) => setManual((prev) => ({ ...prev, profileId: e.target.value }))}
                   className="liquid-glass-input h-10 w-full rounded-xl px-3 text-xs outline-none"
                 >
                   {MOUSE_BATTERY_PROFILES.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name}（1K 约 {p.baseHoursAt1000Hz}h）
+                      {p.name}（1K 约 {p.id === 'custom' ? state.customBaseHours : p.baseHoursAt1000Hz}h）
                     </option>
                   ))}
                 </select>
@@ -547,7 +572,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   min={0}
                   max={100}
                   value={state.percent}
-                  onChange={(e) => setState((prev) => ({ ...prev, percent: Number(e.target.value) }))}
+                  onChange={(e) => setManual((prev) => ({ ...prev, percent: Number(e.target.value) }))}
                   className="gemini-slider mt-2 w-full"
                 />
               </label>
@@ -560,13 +585,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   type="number"
                   min={10}
                   max={300}
-                  value={state.customBaseHours}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      customBaseHours: Math.max(10, Math.min(300, Number(e.target.value) || 70)),
-                    }))
-                  }
+                  defaultValue={state.customBaseHours}
+                  onChange={(e) => {
+                    const hours = e.target.valueAsNumber;
+                    if (hours >= 10 && hours <= 300) setManual((prev) => ({ ...prev, customBaseHours: hours }));
+                  }}
+                  onBlur={(e) => { e.target.value = String(state.customBaseHours); }}
                   className="liquid-glass-input h-9 w-40 rounded-xl px-3 font-mono text-xs tabular-nums outline-none"
                 />
               </label>
@@ -586,7 +610,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                       key={hz}
                       type="button"
                       disabled={!supported}
-                      onClick={() => setState((prev) => ({ ...prev, pollingHz: hz }))}
+                      onClick={() => setManual((prev) => ({ ...prev, pollingHz: hz }))}
                       className="cursor-pointer rounded-xl border px-3 py-1.5 font-mono text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       style={{
                         borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
@@ -654,7 +678,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   min={60}
                   max={100}
                   value={state.healthPercent}
-                  onChange={(e) => setState((prev) => ({ ...prev, healthPercent: Number(e.target.value) }))}
+                  onChange={(e) => setManual((prev) => ({ ...prev, healthPercent: Number(e.target.value) }))}
                   className="gemini-slider w-full"
                 />
               </label>
@@ -669,7 +693,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   max={12}
                   step={0.5}
                   value={state.dailyHours}
-                  onChange={(e) => setState((prev) => ({ ...prev, dailyHours: Number(e.target.value) }))}
+                  onChange={(e) => setManual((prev) => ({ ...prev, dailyHours: Number(e.target.value) }))}
                   className="gemini-slider w-full"
                 />
               </label>

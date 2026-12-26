@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { cloneElement, useMemo, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { motion } from 'framer-motion';
+import { useMotionDisabled } from '../hooks/useMotionDisabled';
 import { MOTION_SPRINGS } from '../lib/motion';
 import {
   SlidersHorizontal,
@@ -160,6 +161,8 @@ export function Sidebar({
   hasPresetUpdate,
 }: SidebarProps) {
   const { shortName, available, missing } = plan;
+  const noMotion = useMotionDisabled();
+  const Pill = noMotion ? 'div' : motion.div;
   const [query, setQuery] = useState('');
   const [presetQuery, setPresetQuery] = useState('');
   const [flyoutOpen, setFlyoutOpen] = useState(false);
@@ -223,7 +226,9 @@ export function Sidebar({
     : '';
 
   const wrapTip = (label: string, el: React.ReactElement) =>
-    focusMode ? <GlassTooltip content={label} placement="right" delay={120}>{el}</GlassTooltip> : el;
+    focusMode ? <GlassTooltip content={label} placement="right" delay={120}>
+      {cloneElement(el as React.ReactElement<React.AriaAttributes>, { 'aria-label': label })}
+    </GlassTooltip> : el;
 
   return (
     <aside
@@ -231,11 +236,11 @@ export function Sidebar({
       data-floating={floating ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
       className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col pt-2.5 pb-3.5 lg:flex ${
-        floating ? 'm-2.5 mt-0 rounded-[22px]' : 'liquid-glass-sidebar-docked'
+        floating ? 'm-2.5 mt-0 rounded-[18px]' : 'liquid-glass-sidebar-docked'
       } ${
         clearGlass ? 'liquid-glass-sidebar-clear' : ''
       } ${
-        focusMode ? 'liquid-glass-sidebar-focus w-[68px] items-center px-2' : 'w-64 px-3.5'
+        focusMode ? 'liquid-glass-sidebar-focus items-center px-2' : 'px-3.5'
       }`}
     >
       {/* Brand header */}
@@ -278,9 +283,9 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label="打开职业选手预设浮层"
-                className={`sidebar-clear-ctrl flex cursor-pointer items-center border transition-[color,background-color,border-color,transform] active:scale-[0.98] hover:border-[var(--accent)] ${
+                className={`sidebar-clear-ctrl flex cursor-pointer items-center border transition-[color,background-color,border-color,transform] hover:border-[var(--accent)] ${
                   focusMode
-                    ? 'h-10 w-10 justify-center rounded-2xl p-0'
+                    ? 'h-8 w-8 justify-center rounded-2xl p-0'
                     : 'w-full gap-2 rounded-2xl px-2.5 py-1.5 text-left'
                 }`}
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)' }}
@@ -369,8 +374,8 @@ export function Sidebar({
             type="button"
             onClick={onApplyVisuals}
             disabled={applyingVisuals}
-            className={`gemini-pill-gradient flex cursor-pointer items-center text-white shadow-sm transition-[opacity,box-shadow,scale] hover:opacity-95 disabled:opacity-65 ${
-              focusMode ? 'h-10 w-10 justify-center rounded-2xl p-0' : 'w-full gap-2 rounded-2xl px-3 py-1.5 text-left'
+            className={`gemini-pill-gradient flex cursor-pointer items-center text-[var(--accent-fg)] shadow-sm transition-[opacity,box-shadow,scale] hover:opacity-95 disabled:opacity-65 ${
+              focusMode ? 'h-8 w-8 justify-center rounded-2xl p-0' : 'w-full gap-2 rounded-2xl px-3 py-1.5 text-left'
             }`}
           >
             <Sparkles className={`h-4 w-4 shrink-0 ${applyingVisuals ? 'animate-spin' : ''}`} />
@@ -379,7 +384,7 @@ export function Sidebar({
                 <div className="break-all text-xs font-semibold leading-tight">
                   {applyingVisuals ? '正在切换画面设置…' : `一键切换${shortName}画面设置`}
                 </div>
-                <div className="truncate text-[10px] opacity-80">
+                <div className="truncate text-[10px]">
                   {dateHint ? `${!available.length ? '未收录画面' : missing.length ? '部分缺失' : '画面设置'} · ${dateHint}`
                     : !available.length ? '暂未收录画面配置' : missing.length ? '部分缺失（点击查看）' : '画质 CFG + 启动项 + N 卡'}
                 </div>
@@ -395,7 +400,7 @@ export function Sidebar({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="打开全局命令面板"
-              className="sidebar-clear-ctrl flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--accent)] transition-[color,background-color,border-color,transform] active:scale-[0.98] hover:border-[var(--accent)]"
+              className="sidebar-clear-ctrl flex h-8 w-8 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--accent)] transition-[color,background-color,border-color,transform] hover:border-[var(--accent)]"
             >
               <Search className="h-4 w-4" />
             </button>,
@@ -440,7 +445,7 @@ export function Sidebar({
             className={`flex flex-col gap-0.5 ${focusMode ? `w-full items-center ${groupIdx > 0 ? 'mt-1.5 border-t border-[var(--border-subtle)] pt-1.5' : ''}` : groupIdx > 0 ? 'mt-1.5' : ''}`}
           >
             {!focusMode && (
-              <h2 className="px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              <h2 className={`px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)] ${title === NAV_GROUPS[0].title ? 'sidebar-overview' : ''}`}>
                 {title}
               </h2>
             )}
@@ -465,16 +470,15 @@ export function Sidebar({
                       } ${
                         focusMode
                           ? 'h-9 w-9 justify-center rounded-2xl'
-                          : 'w-full gap-2.5 rounded-xl px-2.5 py-1 text-left [@media(min-height:920px)]:py-1.5'
+                          : 'w-full gap-2.5 rounded-xl px-2.5 py-1 text-left [@media(min-height:1040px)]:py-1.5'
                       }`}
                       style={{
                         color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
                       }}
                     >
                       {isActive && (
-                        <motion.div
-                          layoutId="sidebar-active-pill"
-                          transition={MOTION_SPRINGS.slide}
+                        <Pill
+                          {...(!noMotion && { layoutId: 'sidebar-active-pill', transition: MOTION_SPRINGS.slide })}
                           className={`absolute inset-0 rounded-xl ${clearGlass ? 'sidebar-active-pill' : 'liquid-glass-lens'}`}
                         />
                       )}
@@ -482,7 +486,7 @@ export function Sidebar({
                       {!focusMode && (
                         <div className="relative z-10 min-w-0">
                           <div className="truncate text-[13px] font-medium leading-tight">{item.label}</div>
-                          <div className="hidden truncate text-[10.5px] text-[var(--text-muted)] [@media(min-height:920px)]:block">{item.desc}</div>
+                          <div className={`hidden truncate text-[10.5px] [@media(min-height:1040px)]:block ${isActive ? '' : 'text-[var(--text-muted)]'}`}>{item.desc}</div>
                         </div>
                       )}
                     </button>,
@@ -495,7 +499,7 @@ export function Sidebar({
       </nav>
 
       {/* Studio toggles: Clear glass, Floating & Focus mode */}
-      <div className={`mt-1.5 flex gap-1 border-t pt-2 ${focusMode ? 'w-full flex-col items-center' : 'w-full'}`} style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className={`sidebar-actions mt-1.5 flex gap-1 border-t pt-2 ${focusMode ? 'w-full flex-col items-center' : 'w-full'}`} style={{ borderColor: 'var(--border-subtle)' }}>
         {wrapTip(
           clearGlass ? '切回磨砂玻璃' : '切换通透玻璃 (Clear glass)',
           <button
@@ -556,14 +560,14 @@ export function Sidebar({
       </div>
 
       {/* Bottom controls */}
-      <div className={`mt-1.5 flex flex-col gap-0 border-t pt-1 ${focusMode ? 'w-full items-center' : ''}`} style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className={`sidebar-actions mt-1.5 flex flex-col gap-0 border-t pt-1 ${focusMode ? 'w-full items-center' : ''}`} style={{ borderColor: 'var(--border-subtle)' }}>
         {wrapTip(
           resolvedTheme === 'light' ? '切换黑夜模式' : '切换白天模式',
           <button
             type="button"
             onClick={onToggleTheme}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
+              focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >
@@ -585,7 +589,7 @@ export function Sidebar({
             type="button"
             onClick={onOpenGuide}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
+              focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >
@@ -602,7 +606,7 @@ export function Sidebar({
             type="button"
             onClick={onOpenFeedback}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
+              focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >

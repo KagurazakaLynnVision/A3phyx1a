@@ -1,62 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useMotionDisabled } from '../../hooks/useMotionDisabled';
 import NumberFlow from '@number-flow/react';
 
 interface SlidingNumberProps {
   value: string | number;
   className?: string;
+  fractionDigits?: number;
 }
 
-const gmListeners = new Set<(gm: boolean) => void>();
-let gmObserver: MutationObserver | null = null;
-let gmCached = false;
-
-function readGameMode(): boolean {
-  return typeof document !== 'undefined' && document.documentElement.classList.contains('game-mode');
-}
-
-function subscribeGameMode(fn: (gm: boolean) => void): () => void {
-  if (typeof document === 'undefined') return () => {};
-  if (!gmObserver) {
-    gmCached = readGameMode();
-    const root = document.documentElement;
-    gmObserver = new MutationObserver(() => {
-      const next = readGameMode();
-      if (next !== gmCached) {
-        gmCached = next;
-        gmListeners.forEach((cb) => cb(next));
-      }
-    });
-    gmObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
-  }
-  gmListeners.add(fn);
-  return () => {
-    gmListeners.delete(fn);
-    if (gmListeners.size === 0 && gmObserver) {
-      gmObserver.disconnect();
-      gmObserver = null;
-    }
-  };
-}
-
-function useGameModeFlag(): boolean {
-  const [gm, setGm] = useState(readGameMode);
-  useEffect(() => {
-    setGm(readGameMode());
-    return subscribeGameMode(setGm);
-  }, []);
-  return gm;
-}
-
-export function SlidingNumber({ value, className = '' }: SlidingNumberProps) {
-  const gameMode = useGameModeFlag();
-  const animated = !gameMode;
+export function SlidingNumber({ value, className = '', fractionDigits }: SlidingNumberProps) {
+  const animated = !useMotionDisabled();
 
   if (typeof value === 'number' && Number.isFinite(value)) {
     return (
       <NumberFlow
         value={value}
         animated={animated}
-        format={{ useGrouping: false }}
+        format={{ useGrouping: false, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }}
         className={`inline-flex items-baseline tabular-nums ${className}`}
       />
     );
