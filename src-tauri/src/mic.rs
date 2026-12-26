@@ -1,7 +1,24 @@
-// Zero-injection Windows default microphone volume controller using official CoreAudio COM.
-// Always remembers the original level/mute state and restores it on disable or app exit.
-use serde::Serialize;
+// Zero-injection Windows microphone controller:
+// 1. Official CoreAudio COM volume/mute boost (eConsole + eCommunications) with restore on exit.
+// 2. Equalizer APO config.txt fenced-block hot-reload (strictly scoped via `Device:` so headphones are never boosted).
+// 3. Optional real virtual-cable (VB-Cable / VoiceMeeter) default recording endpoint switch via IPolicyConfig, restoring on stop/exit.
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+
+pub const APO_BEGIN: &str = "# >>> XiaoShuiGuaiLab Bolin";
+pub const APO_END: &str = "# <<< XiaoShuiGuaiLab Bolin";
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ApoBolinParams {
+    pub device_name: String,
+    pub gain_db: f32,
+    pub bass_db: f32,
+    pub scream_db: f32,
+    pub russian_mode: bool,
+    pub voice_profile: String,
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -11,6 +28,14 @@ pub struct MicStatus {
     pub volume_percent: Option<u32>,
     pub muted: Option<bool>,
     pub original_percent: Option<u32>,
+    pub default_mic_name: Option<String>,
+    pub default_mic_id: Option<String>,
+    pub virtual_mic_found: bool,
+    pub virtual_mic_name: Option<String>,
+    pub virtual_mic_switched: bool,
+    pub apo_installed: bool,
+    pub apo_config_path: Option<String>,
+    pub apo_active: bool,
     pub last_error: Option<String>,
 }
 
@@ -24,28 +49,239 @@ struct Inner {
     original_mute: Option<bool>,
     original_comm_volume: Option<f32>,
     original_comm_mute: Option<bool>,
+    virtual_mic_switched: bool,
+    original_default_console_id: Option<String>,
+    original_default_comm_id: Option<String>,
+    apo_active: bool,
+    apo_config_path: Option<PathBuf>,
+    cached_default_mic_name: Option<String>,
+    cached_default_mic_id: Option<String>,
+    cached_virtual_mic_name: Option<String>,
+    cached_volume_percent: Option<u32>,
+    cached_muted: Option<bool>,
     last_error: Option<String>,
+}
+
+/// Match real loopback virtual capture devices and reject remote-desktop/streaming pseudo-mics like ToDesk.
+pub(crate) fn is_real_virtual_capture_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    const REJECT: &[&str] = &[
+        "todesk",
+        "sunshine",
+        "parsec",
+        "remote audio",
+        "steam streaming",
+        "nvidia",
+        "amd streaming",
+        "oculus",
+        "virtual desktop",
+    ];
+    if REJECT.iter().any(|bad| lower.contains(bad)) {
+        return false;
+    }
+    lower.contains("cable output")
+        || lower.contains("vb-audio")
+        || (lower.contains("voicemeeter") && lower.contains("output"))
+        || lower.contains("virtual audio cable")
+}
+
+pub(crate) fn build_apo_bolin_block(params: &ApoBolinParams) -> Result<String, String> {
+    let dev = params.device_name.trim();
+    if dev.is_empty() || dev.contains('\r') || dev.contains('\n') {
+        return Err("未识别到目标麦克风名称，已拒绝写入全局 Equalizer APO 增益（防误炸耳机）。".into());
+    }
+    if !params.gain_db.is_finite() || !params.bass_db.is_finite() || !params.scream_db.is_finite() {
+        return Err("Equalizer APO 参数包含非法数值".into());
+    }
+    let gain = params.gain_db.clamp(0.0, 48.0);
+    let bass = params.bass_db.clamp(0.0, 24.0);
+    let scream = params.scream_db.clamp(0.0, 18.0);
+
+    let mut lines = vec![
+        APO_BEGIN.to_string(),
+        format!("Device: {}", dev),
+        format!("Preamp: {:.1} dB", gain),
+        format!("Filter: ON LSC Fc 120 Hz Gain {:.1} dB Q 0.707", bass),
+        format!("Filter: ON PK Fc 2800 Hz Gain {:.1} dB Q 1.4", scream),
+    ];
+
+    if params.russian_mode {
+        lines.push("Filter: ON HP Fc 300 Hz".into());
+        lines.push("Filter: ON LP Fc 3100 Hz".into());
+        lines.push("Filter: ON PK Fc 1600 Hz Gain 11.0 dB Q 2.2".into());
+    } else if params.voice_profile == "berlin" {
+        lines.push("Filter: ON HP Fc 130 Hz".into());
+        lines.push("Filter: ON LP Fc 3800 Hz".into());
+        lines.push("Filter: ON PK Fc 550 Hz Gain 8.0 dB Q 1.1".into());
+    } else if params.voice_profile == "blind" {
+        lines.push("Filter: ON HP Fc 25 Hz".into());
+        lines.push("Filter: ON LP Fc 4200 Hz".into());
+        lines.push("Filter: ON PK Fc 500 Hz Gain 7.0 dB Q 1.0".into());
+    }
+
+    lines.push(APO_END.to_string());
+    Ok(lines.join("\r\n"))
+}
+
+pub(crate) fn strip_apo_bolin_block(existing: &str) -> String {
+    let newline = if existing.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut kept: Vec<&str> = Vec::new();
+    let mut in_block = false;
+    for line in existing.lines() {
+        let trimmed = line.trim();
+        if trimmed == APO_BEGIN {
+            in_block = true;
+            continue;
+        }
+        if trimmed == APO_END {
+            in_block = false;
+            continue;
+        }
+        if !in_block {
+            kept.push(line);
+        }
+    }
+    while kept.last().map(|l| l.trim().is_empty()).unwrap_or(false) {
+        kept.pop();
+    }
+    if kept.is_empty() {
+        String::new()
+    } else {
+        format!("{}{}", kept.join(newline), newline)
+    }
+}
+
+pub(crate) fn upsert_apo_bolin_block(existing: &str, block: &str) -> String {
+    let base = strip_apo_bolin_block(existing);
+    let newline = if existing.contains("\r\n") || existing.is_empty() {
+        "\r\n"
+    } else {
+        "\n"
+    };
+    let norm_block = block.replace("\r\n", "\n").replace('\n', newline);
+    if base.is_empty() {
+        format!("{}{}", norm_block, newline)
+    } else {
+        format!("{}{}{}{}", base, newline, norm_block, newline)
+    }
+}
+
+fn atomic_write_text(path: &Path, content: &str) -> Result<(), String> {
+    use std::fs::{self, OpenOptions};
+    use std::io::Write;
+    let parent = path
+        .parent()
+        .ok_or_else(|| format!("无法解析目录：{}", path.display()))?;
+    let tmp = parent.join(format!(".bolin_apo.tmp.{}", std::process::id()));
+    let mut f = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(&tmp)
+        .map_err(|e| format!("无法写入 Equalizer APO 配置（请给 config 目录写权限或以管理员运行）：{}", e))?;
+    if let Err(e) = f.write_all(content.as_bytes()).and_then(|_| f.sync_all()) {
+        drop(f);
+        let _ = fs::remove_file(&tmp);
+        return Err(format!("写入 Equalizer APO 配置失败：{}", e));
+    }
+    drop(f);
+    fs::rename(&tmp, path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        format!("替换 Equalizer APO 配置失败：{}", e)
+    })
+}
+
+fn detect_apo_config_path() -> Option<PathBuf> {
+    #[cfg(not(windows))]
+    {
+        None
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let mut candidates: Vec<PathBuf> = Vec::new();
+        if let Ok(pf) = std::env::var("ProgramFiles") {
+            candidates.push(PathBuf::from(pf).join("EqualizerAPO").join("config").join("config.txt"));
+        }
+        candidates.push(PathBuf::from(r"C:\Program Files\EqualizerAPO\config\config.txt"));
+        if let Ok(out) = std::process::Command::new("reg.exe")
+            .creation_flags(0x0800_0000)
+            .args(["query", r"HKLM\SOFTWARE\EqualizerAPO", "/v", "InstallPath"])
+            .output()
+        {
+            if out.status.success() {
+                let text = String::from_utf8_lossy(&out.stdout);
+                for line in text.lines() {
+                    if let Some(idx) = line.find("REG_SZ") {
+                        let path = line[idx + 6..].trim();
+                        if !path.is_empty() {
+                            candidates.insert(0, PathBuf::from(path).join("config").join("config.txt"));
+                        }
+                    }
+                }
+            }
+        }
+        candidates.into_iter().find(|p| p.is_file())
+    }
 }
 
 #[cfg(windows)]
 const CORE_AUDIO_CS: &str = r#"
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
 public static class BolinMic {
+  [StructLayout(LayoutKind.Sequential)]
+  private struct PropertyKey {
+    public Guid fmtid;
+    public uint pid;
+  }
+
+  [StructLayout(LayoutKind.Sequential)]
+  private struct PropVariant {
+    public ushort vt;
+    public ushort r1;
+    public ushort r2;
+    public ushort r3;
+    public IntPtr p;
+    public IntPtr p2;
+  }
+
+  [DllImport("ole32.dll")]
+  private static extern int PropVariantClear(ref PropVariant pvar);
+
   [Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), ComImport]
   private class MMDeviceEnumerator {}
 
+  [Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9"), ComImport]
+  private class PolicyConfigClient {}
+
   [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   private interface IMMDeviceEnumerator {
-    int NotImpl1();
+    [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection ppDevices);
     [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice);
+  }
+
+  [Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IMMDeviceCollection {
+    [PreserveSig] int GetCount(out uint pcDevices);
+    [PreserveSig] int Item(uint nDevice, out IMMDevice ppDevice);
   }
 
   [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
   private interface IMMDevice {
     [PreserveSig] int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, out IAudioEndpointVolume ppInterface);
+    [PreserveSig] int OpenPropertyStore(int stgmAccess, out IPropertyStore ppProperties);
+    [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string ppstrId);
+  }
+
+  [Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IPropertyStore {
+    [PreserveSig] int GetCount(out uint cProps);
+    [PreserveSig] int GetAt(uint iProp, out PropertyKey pkey);
+    [PreserveSig] int GetValue(ref PropertyKey key, out PropVariant pv);
   }
 
   [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -65,69 +301,141 @@ public static class BolinMic {
     [PreserveSig] int GetMute(out bool pbMute);
   }
 
-  private static IAudioEndpointVolume GetMicRole(int role) {
+  [Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  private interface IPolicyConfig {
+    [PreserveSig] int GetMixFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr fmt);
+    [PreserveSig] int GetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, int def, IntPtr fmt);
+    [PreserveSig] int ResetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id);
+    [PreserveSig] int SetDeviceFormat([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr fmt, IntPtr mix);
+    [PreserveSig] int GetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, int def, IntPtr p1, IntPtr p2);
+    [PreserveSig] int SetProcessingPeriod([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr p1);
+    [PreserveSig] int GetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
+    [PreserveSig] int SetShareMode([MarshalAs(UnmanagedType.LPWStr)] string id, IntPtr mode);
+    [PreserveSig] int GetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, int store, IntPtr key, IntPtr val);
+    [PreserveSig] int SetPropertyValue([MarshalAs(UnmanagedType.LPWStr)] string id, int store, IntPtr key, IntPtr val);
+    [PreserveSig] int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string wszDeviceId, int eRole);
+    [PreserveSig] int SetEndpointVisibility([MarshalAs(UnmanagedType.LPWStr)] string id, int visible);
+  }
+
+  private static string Clean(string s) {
+    if (string.IsNullOrEmpty(s)) return "";
+    return s.Replace("|", "/").Replace(";", ",").Replace("\r", " ").Replace("\n", " ").Trim();
+  }
+
+  private static string GetFriendlyName(IMMDevice dev) {
+    IPropertyStore store;
+    if (dev.OpenPropertyStore(0, out store) != 0 || store == null) return "";
+    PropertyKey key = new PropertyKey { fmtid = new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), pid = 14 };
+    PropVariant pv;
+    if (store.GetValue(ref key, out pv) != 0) return "";
+    try {
+      return pv.vt == 31 && pv.p != IntPtr.Zero ? Clean(Marshal.PtrToStringUni(pv.p)) : "";
+    } finally {
+      PropVariantClear(ref pv);
+    }
+  }
+
+  private static string GetDeviceId(IMMDevice dev) {
+    string id = "";
+    dev.GetId(out id);
+    return Clean(id);
+  }
+
+  private static IMMDevice GetDefaultDevice(int role) {
     var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
     IMMDevice dev;
-    Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(1, role, out dev)); // eCapture=1
+    Marshal.ThrowExceptionForHR(enumerator.GetDefaultAudioEndpoint(1, role, out dev));
+    return dev;
+  }
+
+  private static IAudioEndpointVolume GetVol(IMMDevice dev) {
     Guid iid = new Guid("5CDF2C82-841E-4546-9722-0CF74078229A");
     IAudioEndpointVolume vol;
     Marshal.ThrowExceptionForHR(dev.Activate(ref iid, 23, IntPtr.Zero, out vol));
     return vol;
   }
 
-  private static string FormatRole(IAudioEndpointVolume vol) {
+  private static string FormatRole(int role) {
+    var dev = GetDefaultDevice(role);
+    var vol = GetVol(dev);
     float level = 0; bool mute = false;
     Marshal.ThrowExceptionForHR(vol.GetMasterVolumeLevelScalar(out level));
     Marshal.ThrowExceptionForHR(vol.GetMute(out mute));
-    return level.ToString(CultureInfo.InvariantCulture) + "|" + (mute ? "1" : "0");
+    return level.ToString(CultureInfo.InvariantCulture) + "|" + (mute ? "1" : "0") + "|" + GetDeviceId(dev) + "|" + GetFriendlyName(dev);
+  }
+
+  private static bool IsRealVirtual(string name) {
+    string lower = (name ?? "").ToLowerInvariant();
+    string[] bad = { "todesk", "sunshine", "parsec", "remote audio", "steam streaming", "nvidia", "amd streaming", "oculus", "virtual desktop" };
+    foreach (var b in bad) {
+      if (lower.Contains(b)) return false;
+    }
+    return lower.Contains("cable output") || lower.Contains("vb-audio") || (lower.Contains("voicemeeter") && lower.Contains("output")) || lower.Contains("virtual audio cable");
+  }
+
+  private static string FindVirtualCapture() {
+    var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+    IMMDeviceCollection col;
+    if (enumerator.EnumAudioEndpoints(1, 1, out col) != 0 || col == null) return "";
+    uint count = 0;
+    col.GetCount(out count);
+    for (uint i = 0; i < count; i++) {
+      IMMDevice dev;
+      if (col.Item(i, out dev) == 0 && dev != null) {
+        string name = GetFriendlyName(dev);
+        if (IsRealVirtual(name)) {
+          return GetDeviceId(dev) + "|" + name;
+        }
+      }
+    }
+    return "";
   }
 
   public static string ReadState() {
-    string c = FormatRole(GetMicRole(0));
+    string c = FormatRole(0);
     string comm = "";
-    try {
-      comm = FormatRole(GetMicRole(2));
-    } catch {
-      comm = "";
-    }
-    return c + ";" + comm;
+    try { comm = FormatRole(2); } catch { comm = ""; }
+    string vc = "";
+    try { vc = FindVirtualCapture(); } catch { vc = ""; }
+    return c + ";" + comm + ";" + vc;
   }
 
   public static void WriteState(float level, bool mute) {
     if (level < 0f) level = 0f;
     if (level > 1f) level = 1f;
     Guid empty = Guid.Empty;
-    // Update both eConsole (0) and eCommunications (2) so OOPZ / Discord / Apex Voice Chat all receive the change.
-    var volConsole = GetMicRole(0);
+    var volConsole = GetVol(GetDefaultDevice(0));
     Marshal.ThrowExceptionForHR(volConsole.SetMasterVolumeLevelScalar(level, ref empty));
     Marshal.ThrowExceptionForHR(volConsole.SetMute(mute, ref empty));
     try {
-      var volComm = GetMicRole(2);
+      var volComm = GetVol(GetDefaultDevice(2));
       volComm.SetMasterVolumeLevelScalar(level, ref empty);
       volComm.SetMute(mute, ref empty);
-    } catch {
-      // ignore if communications endpoint matches console or is unavailable
-    }
+    } catch {}
   }
 
   public static void RestoreState(float level0, bool mute0, bool hasComm, float level2, bool mute2) {
     if (level0 < 0f) level0 = 0f;
     if (level0 > 1f) level0 = 1f;
     Guid empty = Guid.Empty;
-    var volConsole = GetMicRole(0);
+    var volConsole = GetVol(GetDefaultDevice(0));
     Marshal.ThrowExceptionForHR(volConsole.SetMasterVolumeLevelScalar(level0, ref empty));
     Marshal.ThrowExceptionForHR(volConsole.SetMute(mute0, ref empty));
     if (hasComm) {
       if (level2 < 0f) level2 = 0f;
       if (level2 > 1f) level2 = 1f;
       try {
-        var volComm = GetMicRole(2);
+        var volComm = GetVol(GetDefaultDevice(2));
         volComm.SetMasterVolumeLevelScalar(level2, ref empty);
         volComm.SetMute(mute2, ref empty);
-      } catch {
-        // ignore if communications endpoint is unavailable
-      }
+      } catch {}
     }
+  }
+
+  public static void SetDefaultEndpoint(string deviceId, int role) {
+    if (string.IsNullOrWhiteSpace(deviceId)) return;
+    var pc = (IPolicyConfig)(new PolicyConfigClient());
+    Marshal.ThrowExceptionForHR(pc.SetDefaultEndpoint(deviceId, role));
   }
 }
 "#;
@@ -136,7 +444,7 @@ public static class BolinMic {
 fn run_mic_ps(action_script: &str) -> Result<String, String> {
     use std::os::windows::process::CommandExt;
     let script = format!(
-        "$ErrorActionPreference='Stop'; Add-Type -TypeDefinition @'\n{}\n'@; {}",
+        "$OutputEncoding=[System.Text.Encoding]::UTF8; [Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; Add-Type -TypeDefinition @'\n{}\n'@; {}",
         CORE_AUDIO_CS, action_script
     );
     let out = std::process::Command::new("powershell.exe")
@@ -152,54 +460,93 @@ fn run_mic_ps(action_script: &str) -> Result<String, String> {
 }
 
 #[cfg(windows)]
-fn parse_role_pair(text: &str) -> Result<(f32, bool), String> {
-    let (lvl, mute) = text
-        .split_once('|')
-        .ok_or_else(|| format!("无法解析麦克风状态：{}", text))?;
-    let level = lvl
+fn ps_single_quote(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "''"))
+}
+
+#[cfg(windows)]
+struct RawRoleInfo {
+    level: f32,
+    mute: bool,
+    id: String,
+    name: String,
+}
+
+#[cfg(windows)]
+struct RawMicSnapshot {
+    console: RawRoleInfo,
+    comm: Option<RawRoleInfo>,
+    virtual_capture: Option<(String, String)>,
+}
+
+#[cfg(windows)]
+fn parse_role_info(text: &str) -> Result<RawRoleInfo, String> {
+    let parts: Vec<&str> = text.split('|').collect();
+    if parts.len() < 2 {
+        return Err(format!("无法解析麦克风状态：{}", text));
+    }
+    let level = parts[0]
         .trim()
         .parse::<f32>()
-        .map_err(|_| format!("无效音量值：{}", lvl))?;
-    Ok((level.clamp(0.0, 1.0), mute.trim() == "1"))
+        .map_err(|_| format!("无效音量值：{}", parts[0]))?
+        .clamp(0.0, 1.0);
+    Ok(RawRoleInfo {
+        level,
+        mute: parts[1].trim() == "1",
+        id: parts.get(2).map(|s| s.trim().to_string()).unwrap_or_default(),
+        name: parts.get(3).map(|s| s.trim().to_string()).unwrap_or_default(),
+    })
 }
 
 #[cfg(windows)]
-fn parse_mic_roles(text: &str) -> Result<((f32, bool), Option<(f32, bool)>), String> {
+fn parse_snapshot(text: &str) -> Result<RawMicSnapshot, String> {
     let line = text.lines().last().unwrap_or(text).trim();
-    let (console_raw, comm_raw) = line.split_once(';').unwrap_or((line, ""));
-    let console = parse_role_pair(console_raw)?;
-    let comm = if comm_raw.trim().is_empty() {
+    let mut segs = line.split(';');
+    let console = parse_role_info(segs.next().unwrap_or(""))?;
+    let comm_raw = segs.next().unwrap_or("").trim();
+    let comm = if comm_raw.is_empty() {
         None
     } else {
-        parse_role_pair(comm_raw.trim()).ok()
+        parse_role_info(comm_raw).ok()
     };
-    Ok((console, comm))
+    let vc_raw = segs.next().unwrap_or("").trim();
+    let virtual_capture = vc_raw.split_once('|').and_then(|(id, name)| {
+        let tid = id.trim();
+        let tname = name.trim();
+        if tid.is_empty() || !is_real_virtual_capture_name(tname) {
+            None
+        } else {
+            Some((tid.to_string(), tname.to_string()))
+        }
+    });
+    Ok(RawMicSnapshot {
+        console,
+        comm,
+        virtual_capture,
+    })
 }
 
 #[cfg(windows)]
-fn read_raw_mic_roles() -> Result<((f32, bool), Option<(f32, bool)>), String> {
-    let text = run_mic_ps("[BolinMic]::ReadState()")?;
-    parse_mic_roles(&text)
+fn read_raw_snapshot() -> Result<RawMicSnapshot, String> {
+    parse_snapshot(&run_mic_ps("[BolinMic]::ReadState()")?)
 }
 
 #[cfg(windows)]
-fn write_raw_mic(level: f32, mute: bool) -> Result<(f32, bool), String> {
+fn write_raw_mic(level: f32, mute: bool) -> Result<RawMicSnapshot, String> {
     let safe = level.clamp(0.0, 1.0);
     let cmd = format!(
         "[BolinMic]::WriteState([single]{:.4}, ${}); [BolinMic]::ReadState()",
         safe,
         if mute { "true" } else { "false" }
     );
-    let text = run_mic_ps(&cmd)?;
-    let (console, _) = parse_mic_roles(&text)?;
-    Ok(console)
+    parse_snapshot(&run_mic_ps(&cmd)?)
 }
 
 #[cfg(windows)]
 fn restore_raw_mic(
     console: (f32, bool),
     comm: Option<(f32, bool)>,
-) -> Result<(f32, bool), String> {
+) -> Result<RawMicSnapshot, String> {
     let (lvl0, mute0) = (console.0.clamp(0.0, 1.0), console.1);
     let (has_comm, lvl2, mute2) = match comm {
         Some((l, m)) => (true, l.clamp(0.0, 1.0), m),
@@ -213,24 +560,55 @@ fn restore_raw_mic(
         lvl2,
         if mute2 { "true" } else { "false" }
     );
-    let text = run_mic_ps(&cmd)?;
-    let (after, _) = parse_mic_roles(&text)?;
-    Ok(after)
+    parse_snapshot(&run_mic_ps(&cmd)?)
+}
+
+#[cfg(windows)]
+fn set_default_endpoints(console_id: &str, comm_id: Option<&str>) -> Result<(), String> {
+    let c = ps_single_quote(console_id);
+    let m = ps_single_quote(comm_id.unwrap_or(console_id));
+    let cmd = format!(
+        "[BolinMic]::SetDefaultEndpoint({}, 0); [BolinMic]::SetDefaultEndpoint({}, 1); [BolinMic]::SetDefaultEndpoint({}, 2);",
+        c, c, m
+    );
+    run_mic_ps(&cmd)?;
+    Ok(())
 }
 
 #[cfg(not(windows))]
-fn read_raw_mic_roles() -> Result<((f32, bool), Option<(f32, bool)>), String> {
-    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+struct RawRoleInfo {
+    level: f32,
+    mute: bool,
+    id: String,
+    name: String,
 }
 
 #[cfg(not(windows))]
-fn write_raw_mic(_: f32, _: bool) -> Result<(f32, bool), String> {
-    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+struct RawMicSnapshot {
+    console: RawRoleInfo,
+    #[allow(dead_code)]
+    comm: Option<RawRoleInfo>,
+    virtual_capture: Option<(String, String)>,
 }
 
 #[cfg(not(windows))]
-fn restore_raw_mic(_: (f32, bool), _: Option<(f32, bool)>) -> Result<(f32, bool), String> {
-    Err("系统麦克风音量控制仅支持 Windows 桌面版".into())
+fn read_raw_snapshot() -> Result<RawMicSnapshot, String> {
+    Err("系统麦克风控制仅支持 Windows 桌面版".into())
+}
+
+#[cfg(not(windows))]
+fn write_raw_mic(_: f32, _: bool) -> Result<RawMicSnapshot, String> {
+    Err("系统麦克风控制仅支持 Windows 桌面版".into())
+}
+
+#[cfg(not(windows))]
+fn restore_raw_mic(_: (f32, bool), _: Option<(f32, bool)>) -> Result<RawMicSnapshot, String> {
+    Err("系统麦克风控制仅支持 Windows 桌面版".into())
+}
+
+#[cfg(not(windows))]
+fn set_default_endpoints(_: &str, _: Option<&str>) -> Result<(), String> {
+    Err("切换系统默认麦克风仅支持 Windows 桌面版".into())
 }
 
 pub fn open_recording_panel() -> Result<(), String> {
@@ -251,46 +629,70 @@ pub fn open_recording_panel() -> Result<(), String> {
 }
 
 impl MicBoostState {
-    fn snapshot(&self, vol_pair: Option<(f32, bool)>) -> MicStatus {
-        let inner = self.0.lock().unwrap();
-        let (volume_percent, muted) = match vol_pair {
-            Some((l, m)) => (Some((l * 100.0).round() as u32), Some(m)),
-            None => (None, None),
-        };
+    fn cache_snapshot_locked(inner: &mut Inner, snap: &RawMicSnapshot) {
+        inner.cached_volume_percent = Some((snap.console.level * 100.0).round() as u32);
+        inner.cached_muted = Some(snap.console.mute);
+        if !snap.console.name.is_empty() {
+            inner.cached_default_mic_name = Some(snap.console.name.clone());
+        }
+        if !snap.console.id.is_empty() {
+            inner.cached_default_mic_id = Some(snap.console.id.clone());
+        }
+        inner.cached_virtual_mic_name = snap.virtual_capture.as_ref().map(|(_, n)| n.clone());
+    }
+
+    fn snapshot(&self, raw: Option<RawMicSnapshot>) -> MicStatus {
+        let mut inner = self.0.lock().unwrap();
+        if let Some(ref snap) = raw {
+            Self::cache_snapshot_locked(&mut inner, snap);
+        }
+        if inner.apo_config_path.is_none() {
+            inner.apo_config_path = detect_apo_config_path();
+        }
+        let apo_path = inner.apo_config_path.clone();
+        let apo_installed = apo_path.as_ref().map(|p| p.is_file()).unwrap_or(false);
         MicStatus {
             supported: cfg!(windows),
             boosted: inner.boosted,
-            volume_percent,
-            muted,
+            volume_percent: inner.cached_volume_percent,
+            muted: inner.cached_muted,
             original_percent: inner.original_volume.map(|v| (v * 100.0).round() as u32),
+            default_mic_name: inner.cached_default_mic_name.clone(),
+            default_mic_id: inner.cached_default_mic_id.clone(),
+            virtual_mic_found: inner.cached_virtual_mic_name.is_some(),
+            virtual_mic_name: inner.cached_virtual_mic_name.clone(),
+            virtual_mic_switched: inner.virtual_mic_switched,
+            apo_installed,
+            apo_config_path: apo_path.map(|p| p.to_string_lossy().to_string()),
+            apo_active: inner.apo_active,
             last_error: inner.last_error.clone(),
         }
     }
 
     pub fn get_status(&self) -> MicStatus {
-        let vol_pair = if cfg!(windows) {
-            read_raw_mic_roles().ok().map(|(c, _)| c)
+        let raw = if cfg!(windows) {
+            read_raw_snapshot().ok()
         } else {
             None
         };
-        self.snapshot(vol_pair)
+        self.snapshot(raw)
     }
 
     pub fn set_boost(&self, enable: bool) -> Result<MicStatus, String> {
         if !cfg!(windows) {
-            return Err("系统麦克风音量控制仅支持 Windows 桌面版（Web Audio 实时炸麦试听仍可用）。".into());
+            return Err("系统麦克风音量控制仅支持 Windows 桌面版。".into());
         }
         let mut inner = self.0.lock().unwrap();
         let after = if enable {
             if inner.original_volume.is_none() {
-                let ((lvl, mute), comm) = read_raw_mic_roles().map_err(|e| {
+                let snap = read_raw_snapshot().map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
                 })?;
-                inner.original_volume = Some(lvl);
-                inner.original_mute = Some(mute);
-                inner.original_comm_volume = comm.map(|(l, _)| l);
-                inner.original_comm_mute = comm.map(|(_, m)| m);
+                inner.original_volume = Some(snap.console.level);
+                inner.original_mute = Some(snap.console.mute);
+                inner.original_comm_volume = snap.comm.as_ref().map(|c| c.level);
+                inner.original_comm_mute = snap.comm.as_ref().map(|c| c.mute);
             }
             let res = write_raw_mic(1.0, false).map_err(|e| {
                 inner.last_error = Some(e.clone());
@@ -313,7 +715,7 @@ impl MicBoostState {
             } else {
                 inner.original_comm_volume = None;
                 inner.original_comm_mute = None;
-                read_raw_mic_roles().ok().map(|(c, _)| c)
+                read_raw_snapshot().ok()
             };
             inner.boosted = false;
             inner.last_error = None;
@@ -323,25 +725,233 @@ impl MicBoostState {
         Ok(self.snapshot(after))
     }
 
-    pub fn restore_on_exit(&self) {
-        let (orig, mute, comm) = {
-            let mut inner = self.0.lock().unwrap();
-            if !inner.boosted {
-                return;
+    pub fn apply_apo(&self, mut params: ApoBolinParams) -> Result<MicStatus, String> {
+        if !cfg!(windows) {
+            return Err("Equalizer APO 热更新仅支持 Windows 桌面版。".into());
+        }
+        // Fast path: reuse cached path & device name so slider drags / preset clicks write in <1ms with zero PowerShell spawn.
+        let (cached_path, cached_name) = {
+            let inner = self.0.lock().unwrap();
+            (inner.apo_config_path.clone(), inner.cached_default_mic_name.clone())
+        };
+        let cfg_path = cached_path
+            .filter(|p| p.is_file())
+            .or_else(detect_apo_config_path)
+            .ok_or_else(|| "未检测到 Equalizer APO（请先安装并挂载到你的物理麦克风）。".to_string())?;
+
+        let mut fresh_snap: Option<RawMicSnapshot> = None;
+        if params.device_name.trim().is_empty() {
+            if let Some(name) = cached_name.filter(|n| !is_real_virtual_capture_name(n)) {
+                params.device_name = name;
+            } else {
+                fresh_snap = read_raw_snapshot().ok();
+                if let Some(ref snap) = fresh_snap {
+                    if !snap.console.name.is_empty() && !is_real_virtual_capture_name(&snap.console.name) {
+                        params.device_name = snap.console.name.clone();
+                    }
+                }
             }
-            inner.boosted = false;
-            let comm = inner
-                .original_comm_volume
-                .take()
-                .map(|l| (l, inner.original_comm_mute.take().unwrap_or(false)));
+        }
+        if is_real_virtual_capture_name(&params.device_name) {
+            return Err("目标设备是虚拟声卡，为避免双重叠加请直接选择物理麦克风。".into());
+        }
+        let block = build_apo_bolin_block(&params)?;
+        let existing = std::fs::read_to_string(&cfg_path).unwrap_or_default();
+        let next = upsert_apo_bolin_block(&existing, &block);
+        atomic_write_text(&cfg_path, &next)?;
+        {
+            let mut inner = self.0.lock().unwrap();
+            inner.apo_active = true;
+            inner.apo_config_path = Some(cfg_path);
+            inner.last_error = None;
+        }
+        Ok(self.snapshot(fresh_snap))
+    }
+
+    pub fn clear_apo(&self) -> Result<MicStatus, String> {
+        if !cfg!(windows) {
+            return Ok(self.snapshot(None));
+        }
+        let cfg_path = {
+            let inner = self.0.lock().unwrap();
+            inner.apo_config_path.clone()
+        }
+        .or_else(detect_apo_config_path);
+
+        if let Some(path) = cfg_path {
+            if path.is_file() {
+                if let Ok(existing) = std::fs::read_to_string(&path) {
+                    if existing.contains(APO_BEGIN) {
+                        let cleaned = strip_apo_bolin_block(&existing);
+                        atomic_write_text(&path, &cleaned)?;
+                    }
+                }
+            }
+        }
+        {
+            let mut inner = self.0.lock().unwrap();
+            inner.apo_active = false;
+            inner.last_error = None;
+        }
+        // Skip spawning PowerShell on stop/bypass; return cached snapshot instantly (<1ms).
+        Ok(self.snapshot(None))
+    }
+
+    pub fn switch_default_to_virtual(&self, enable: bool) -> Result<MicStatus, String> {
+        if !cfg!(windows) {
+            return Err("切换系统默认麦克风仅支持 Windows 桌面版。".into());
+        }
+        let after = if enable {
+            let snap = read_raw_snapshot()?;
+            let (vc_id, _) = snap
+                .virtual_capture
+                .clone()
+                .ok_or_else(|| "未检测到真实的 VB-Cable / VoiceMeeter 录音设备（已自动排除 ToDesk 等伪虚拟声卡）。".to_string())?;
+            {
+                let mut inner = self.0.lock().unwrap();
+                if inner.original_default_console_id.is_none()
+                    && !snap.console.id.is_empty()
+                    && snap.console.id != vc_id
+                {
+                    inner.original_default_console_id = Some(snap.console.id.clone());
+                    inner.original_default_comm_id = snap
+                        .comm
+                        .as_ref()
+                        .map(|c| c.id.clone())
+                        .filter(|id| !id.is_empty() && id != &vc_id);
+                }
+            }
+            set_default_endpoints(&vc_id, Some(&vc_id))?;
+            {
+                let mut inner = self.0.lock().unwrap();
+                inner.virtual_mic_switched = true;
+                inner.last_error = None;
+            }
+            read_raw_snapshot().ok()
+        } else {
+            let (orig_c, orig_m) = {
+                let mut inner = self.0.lock().unwrap();
+                inner.virtual_mic_switched = false;
+                (
+                    inner.original_default_console_id.take(),
+                    inner.original_default_comm_id.take(),
+                )
+            };
+            if let Some(cid) = orig_c {
+                set_default_endpoints(&cid, orig_m.as_deref())?;
+            }
+            read_raw_snapshot().ok()
+        };
+        Ok(self.snapshot(after))
+    }
+
+    pub fn restore_on_exit(&self) {
+        let (orig, mute, comm, apo_path, apo_active, def_c, def_m) = {
+            let mut inner = self.0.lock().unwrap();
+            let boost = if inner.boosted {
+                inner.boosted = false;
+                let comm = inner
+                    .original_comm_volume
+                    .take()
+                    .map(|l| (l, inner.original_comm_mute.take().unwrap_or(false)));
+                (
+                    inner.original_volume.take(),
+                    inner.original_mute.take().unwrap_or(false),
+                    comm,
+                )
+            } else {
+                (None, false, None)
+            };
+            let apo_active = inner.apo_active;
+            inner.apo_active = false;
+            let def_c = if inner.virtual_mic_switched {
+                inner.virtual_mic_switched = false;
+                inner.original_default_console_id.take()
+            } else {
+                None
+            };
+            let def_m = inner.original_default_comm_id.take();
             (
-                inner.original_volume.take(),
-                inner.original_mute.take().unwrap_or(false),
-                comm,
+                boost.0,
+                boost.1,
+                boost.2,
+                inner.apo_config_path.clone(),
+                apo_active,
+                def_c,
+                def_m,
             )
         };
+        if apo_active {
+            if let Some(path) = apo_path {
+                if let Ok(existing) = std::fs::read_to_string(&path) {
+                    if existing.contains(APO_BEGIN) {
+                        let _ = atomic_write_text(&path, &strip_apo_bolin_block(&existing));
+                    }
+                }
+            }
+        }
+        if let Some(cid) = def_c {
+            let _ = set_default_endpoints(&cid, def_m.as_deref());
+        }
         if let Some(level) = orig {
             let _ = restore_raw_mic((level, mute), comm);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_non_loopback_virtual_audio() {
+        assert!(!is_real_virtual_capture_name("麦克风 (ToDesk Virtual Audio)"));
+        assert!(!is_real_virtual_capture_name("Steam Streaming Microphone"));
+        assert!(!is_real_virtual_capture_name("NVIDIA Virtual Audio Device"));
+        assert!(is_real_virtual_capture_name("CABLE Output (VB-Audio Virtual Cable)"));
+        assert!(is_real_virtual_capture_name("VoiceMeeter Output (VB-Audio VoiceMeeter VAIO)"));
+    }
+
+    #[test]
+    fn apo_block_is_scoped_and_restores_original_config() {
+        let orig = "Preamp: -4 dB\r\nFilter: ON PK Fc 1000 Hz Gain 2 dB Q 1\r\n";
+        let block = build_apo_bolin_block(&ApoBolinParams {
+            device_name: "麦克风 (Realtek USB Audio)".into(),
+            gain_db: 32.0,
+            bass_db: 14.0,
+            scream_db: 8.0,
+            russian_mode: true,
+            voice_profile: "default".into(),
+        })
+        .unwrap();
+        assert!(block.contains("Device: 麦克风 (Realtek USB Audio)"));
+        assert!(block.contains("Preamp: 32.0 dB"));
+        let merged = upsert_apo_bolin_block(orig, &block);
+        assert!(merged.contains("Preamp: -4 dB"));
+        let merged_twice = upsert_apo_bolin_block(&merged, &block);
+        assert_eq!(merged_twice.matches(APO_BEGIN).count(), 1);
+        assert_eq!(strip_apo_bolin_block(&merged_twice), orig);
+    }
+
+    #[test]
+    fn apo_block_rejects_empty_or_multiline_device() {
+        assert!(build_apo_bolin_block(&ApoBolinParams {
+            device_name: "".into(),
+            gain_db: 20.0,
+            bass_db: 0.0,
+            scream_db: 0.0,
+            russian_mode: false,
+            voice_profile: "default".into(),
+        })
+        .is_err());
+        assert!(build_apo_bolin_block(&ApoBolinParams {
+            device_name: "Mic\nPreamp: 40 dB".into(),
+            gain_db: 20.0,
+            bass_db: 0.0,
+            scream_db: 0.0,
+            russian_mode: false,
+            voice_profile: "default".into(),
+        })
+        .is_err());
     }
 }

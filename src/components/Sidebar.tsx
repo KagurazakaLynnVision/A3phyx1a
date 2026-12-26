@@ -41,11 +41,13 @@ export type NavTab = 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'ne
 const LS_CLEAR_GLASS = 'apex-studio-sidebar-clear-glass';
 const LS_FOCUS_MODE = 'apex-studio-sidebar-focus-mode';
 
-function readBoolPref(key: string): boolean {
+function readBoolPref(key: string, fallback = false): boolean {
   try {
-    return localStorage.getItem(key) === '1';
+    const val = localStorage.getItem(key);
+    if (val === null) return fallback;
+    return val === '1';
   } catch {
-    return false;
+    return fallback;
   }
 }
 
@@ -59,6 +61,8 @@ function writeBoolPref(key: string, value: boolean) {
 
 interface SidebarProps {
   active: NavTab;
+  focusMode?: boolean;
+  onToggleFocusMode?: () => void;
   onSelect: (tab: NavTab) => void;
   onPreload?: (tab: NavTab) => void;
   onOpenSettings: () => void;
@@ -123,6 +127,8 @@ function PresetMiniAvatar({ player }: { player?: PlayerPresetProfile }) {
 
 export function Sidebar({
   active,
+  focusMode: controlledFocusMode,
+  onToggleFocusMode,
   onSelect,
   onPreload,
   onOpenSettings,
@@ -148,8 +154,9 @@ export function Sidebar({
   const [query, setQuery] = useState('');
   const [presetQuery, setPresetQuery] = useState('');
   const [flyoutOpen, setFlyoutOpen] = useState(false);
-  const [clearGlass, setClearGlass] = useState(() => readBoolPref(LS_CLEAR_GLASS));
-  const [focusMode, setFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE));
+  const [clearGlass, setClearGlass] = useState(() => readBoolPref(LS_CLEAR_GLASS, true));
+  const [internalFocusMode, setInternalFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, false));
+  const focusMode = controlledFocusMode ?? internalFocusMode;
 
   const toggleClearGlass = () => {
     setClearGlass((prev) => {
@@ -160,10 +167,14 @@ export function Sidebar({
   };
 
   const toggleFocusMode = () => {
-    setFocusMode((prev) => {
+    if (!focusMode) setQuery('');
+    if (onToggleFocusMode) {
+      onToggleFocusMode();
+      return;
+    }
+    setInternalFocusMode((prev) => {
       const next = !prev;
       writeBoolPref(LS_FOCUS_MODE, next);
-      if (next) setQuery('');
       return next;
     });
   };
@@ -200,14 +211,14 @@ export function Sidebar({
     <aside
       data-clear-glass={clearGlass ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
-      className={`liquid-glass-sidebar m-2.5 mt-0 hidden shrink-0 flex-col rounded-[20px] py-4 lg:flex ${
+      className={`liquid-glass-sidebar sidebar-floating m-2.5 mt-0 hidden shrink-0 flex-col rounded-[22px] py-3 lg:flex ${
         clearGlass ? 'liquid-glass-sidebar-clear' : ''
       } ${
         focusMode ? 'liquid-glass-sidebar-focus w-[68px] items-center px-2' : 'w-64 px-3.5'
       }`}
     >
       {/* Brand header */}
-      <div className={`mb-3.5 flex items-center ${focusMode ? 'justify-center px-0' : 'gap-2.5 px-2'}`}>
+      <div className={`mb-2.5 flex items-center ${focusMode ? 'justify-center px-0' : 'gap-2.5 px-2'}`}>
         <BrandIcon className="h-9 w-9 shrink-0 drop-shadow-sm" />
         {!focusMode && (
           <div className="min-w-0 flex-1">
@@ -230,7 +241,7 @@ export function Sidebar({
       </div>
 
       {/* Player preset Glass Flyout + quick actions */}
-      <div className={`mb-3.5 flex flex-col gap-2 ${focusMode ? 'w-full items-center' : ''}`}>
+      <div className={`mb-2.5 flex flex-col gap-1.5 ${focusMode ? 'w-full items-center' : ''}`}>
         <Popover.Root open={flyoutOpen} onOpenChange={(next) => { setFlyoutOpen(next); if (!next) setPresetQuery(''); }}>
           <GlassTooltip
             content={focusMode && !flyoutOpen ? `职业预设：${activePlayer ? `${activePlayer.name} (${activePlayer.tag})` : '请选择选手'}` : ''}
@@ -241,7 +252,7 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label="打开职业选手预设浮层"
-                className={`flex cursor-pointer items-center border transition-colors hover:border-[var(--accent)] ${
+                className={`sidebar-clear-ctrl flex cursor-pointer items-center border transition-[color,background-color,border-color,transform] active:scale-[0.98] hover:border-[var(--accent)] ${
                   focusMode
                     ? 'h-10 w-10 justify-center rounded-2xl p-0'
                     : 'w-full gap-2 rounded-2xl px-2.5 py-2 text-left'
@@ -358,13 +369,13 @@ export function Sidebar({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="打开全局命令面板"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+              className="sidebar-clear-ctrl flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--accent)] transition-[color,background-color,border-color,transform] active:scale-[0.98] hover:border-[var(--accent)]"
             >
               <Search className="h-4 w-4" />
             </button>,
           )
         ) : (
-          <label className="flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs focus-within:border-[var(--accent)]">
+          <label className="sidebar-clear-ctrl flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs focus-within:border-[var(--accent)]">
             <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
             <input type="search" aria-label="搜索功能" placeholder="搜索功能，如 FOV、键位"
               className="min-w-0 flex-1 bg-transparent outline-none" value={query}
@@ -393,7 +404,13 @@ export function Sidebar({
       </div>
 
       {/* Navigation list with gliding active pill */}
-      <nav className={`flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto ${focusMode ? 'w-full items-center' : ''}`}>
+      <nav
+        className={`flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-4 ${focusMode ? 'w-full items-center' : ''}`}
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 calc(100% - 22px), transparent 100%)',
+        }}
+      >
         {!groups.length && !focusMode && <p role="status" className="px-3 py-2 text-xs text-[var(--text-muted)]">未找到功能，请换个关键词。</p>}
         {groups.map(({ title, items }, groupIdx) => (
           <section
@@ -420,8 +437,8 @@ export function Sidebar({
                       onClick={() => navigate(item.id)}
                       className={`group relative flex cursor-pointer items-center transition-colors ${
                         focusMode
-                          ? 'h-10 w-10 justify-center rounded-2xl'
-                          : 'w-full gap-3 rounded-2xl px-3 py-2 text-left'
+                          ? 'h-9 w-9 justify-center rounded-2xl'
+                          : 'w-full gap-2.5 rounded-2xl px-3 py-1.5 text-left'
                       }`}
                       style={{
                         color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -500,7 +517,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleTheme}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1.5'
+              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >
@@ -522,7 +539,7 @@ export function Sidebar({
             type="button"
             onClick={onOpenGuide}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1.5'
+              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >
@@ -539,7 +556,7 @@ export function Sidebar({
             type="button"
             onClick={onOpenFeedback}
             className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
-              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1.5'
+              focusMode ? 'h-9 w-9 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
           >

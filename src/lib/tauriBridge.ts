@@ -39,6 +39,22 @@ export interface KeybindsState {
   backups: BackupEntry[];
 }
 
+export interface CvarPatchEntry {
+  key: string;
+  value: string;
+}
+
+export interface CurrentMouseFovSettings {
+  settingsPath: string;
+  profilePath: string;
+  settingsExists: boolean;
+  profileExists: boolean;
+  mouseSensitivity: string | null;
+  perScopeEnabled: boolean | null;
+  zoomedScalars: Array<string | null>;
+  fovScale: string | null;
+}
+
 export interface SteamAccount {
   steamId3: string;
   personaName: string;
@@ -129,7 +145,24 @@ export interface MicStatus {
   volumePercent: number | null;
   muted: boolean | null;
   originalPercent: number | null;
+  defaultMicName: string | null;
+  defaultMicId: string | null;
+  virtualMicFound: boolean;
+  virtualMicName: string | null;
+  virtualMicSwitched: boolean;
+  apoInstalled: boolean;
+  apoConfigPath: string | null;
+  apoActive: boolean;
   lastError: string | null;
+}
+
+export interface ApoBolinParams {
+  deviceName: string;
+  gainDb: number;
+  bassDb: number;
+  screamDb: number;
+  russianMode: boolean;
+  voiceProfile: string;
 }
 
 export interface R5InstallInfo {
@@ -894,6 +927,16 @@ export const bridge = {
     return this.getKeybindsState();
   },
 
+  async readMouseFovSettings(): Promise<CurrentMouseFovSettings> {
+    if (!isTauri()) throw new Error('网页预览无法读取 Apex 配置，请使用桌面端');
+    return invoke<CurrentMouseFovSettings>('read_mouse_fov_settings');
+  },
+
+  async applyAdsScalars(entries: CvarPatchEntry[]): Promise<KeybindsState> {
+    if (!isTauri()) throw new Error('网页预览无法写入 settings.cfg，请使用桌面端');
+    return invoke<KeybindsState>('apply_ads_scalars', { entries });
+  },
+
   async setVideoConfigReadOnly(readOnly: boolean): Promise<boolean> {
     if (isTauri()) {
       return invoke<boolean>('set_videoconfig_readonly', { readOnly });
@@ -1530,6 +1573,14 @@ export const bridge = {
       volumePercent: 68,
       muted: false,
       originalPercent: null,
+      defaultMicName: null,
+      defaultMicId: null,
+      virtualMicFound: false,
+      virtualMicName: null,
+      virtualMicSwitched: false,
+      apoInstalled: false,
+      apoConfigPath: null,
+      apoActive: false,
       lastError: null,
     };
   },
@@ -1544,8 +1595,37 @@ export const bridge = {
       volumePercent: enabled ? 100 : 68,
       muted: false,
       originalPercent: enabled ? 68 : null,
+      defaultMicName: null,
+      defaultMicId: null,
+      virtualMicFound: false,
+      virtualMicName: null,
+      virtualMicSwitched: false,
+      apoInstalled: false,
+      apoConfigPath: null,
+      apoActive: false,
       lastError: null,
     };
+  },
+
+  async applyApoBolin(params: ApoBolinParams): Promise<MicStatus> {
+    if (!isTauri()) {
+      throw new Error('Equalizer APO 热更新仅支持 Windows 桌面端');
+    }
+    return invoke<MicStatus>('apply_apo_bolin', { params });
+  },
+
+  async clearApoBolin(): Promise<MicStatus> {
+    if (!isTauri()) {
+      return this.getMicStatus();
+    }
+    return invoke<MicStatus>('clear_apo_bolin');
+  },
+
+  async switchDefaultMicToVirtual(enabled: boolean): Promise<MicStatus> {
+    if (!isTauri()) {
+      throw new Error('切换系统默认麦克风仅支持 Windows 桌面端');
+    }
+    return invoke<MicStatus>('switch_default_mic_to_virtual', { enabled });
   },
 
   async openMicSettings(): Promise<void> {

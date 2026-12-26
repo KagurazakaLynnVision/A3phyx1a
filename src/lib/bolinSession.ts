@@ -1,12 +1,31 @@
-// Global singleton Web Audio engine for bolin之声.
-// Survives React tab switches so users can keep DSP running while browsing other pages.
+// Global singleton Web Audio + Equalizer APO + Virtual Cable engine for bolin之声.
+// Survives React tab switches so users can keep DSP / APO running while browsing other pages.
+import { bridge, isTauri, type MicStatus } from './tauriBridge';
 
-export const VIRTUAL_CABLE_RE = /cable input|vb-audio|voicemeeter|blackhole|virtual audio|soundflower/i;
+// Reject remote-desktop and streaming pseudo-devices (e.g. ToDesk Virtual Audio) so we never show a fake green route.
+export const NON_LOOPBACK_AUDIO_RE =
+  /todesk|sunshine|parsec|rdp|remote audio|steam streaming|nvidia.*virtual|amd streaming|oculus|meta.*virtual|virtual desktop/i;
+export const VIRTUAL_CABLE_RE =
+  /cable input|vb-audio|voicemeeter|blackhole|soundflower|virtual audio cable/i;
+export const VIRTUAL_CAPTURE_RE =
+  /cable output|vb-audio|voicemeeter.*output|blackhole|soundflower|virtual audio cable/i;
 export const VB_CABLE_URL = 'https://vb-audio.com/Cable/';
+export const EQUALIZER_APO_URL = 'https://sourceforge.net/projects/equalizerapo/';
+
+export function isRealVirtualCable(label: string): boolean {
+  return VIRTUAL_CABLE_RE.test(label) && !NON_LOOPBACK_AUDIO_RE.test(label);
+}
+
+export function isRealVirtualCapture(label: string): boolean {
+  return VIRTUAL_CAPTURE_RE.test(label) && !NON_LOOPBACK_AUDIO_RE.test(label);
+}
+
 const STORAGE_KEY = 'apex-studio-bolin-v1';
 
 export type BolinPresetId = 'mild' | 'bolin' | 'berlin_live' | 'blind_boom' | 'russian' | 'nuke';
 export type BolinVoiceProfile = 'default' | 'berlin' | 'blind';
+export type BolinOutputMode = 'auto' | 'apo' | 'cable';
+export type BolinResolvedRoute = 'apo' | 'cable' | 'local';
 
 export interface BolinPreset {
   id: BolinPresetId;
@@ -43,6 +62,8 @@ export interface BolinConfig {
   voiceProfile: BolinVoiceProfile;
   monitorOut: boolean;
   safeLimiter: boolean;
+  outputMode: BolinOutputMode;
+  autoSwitchDefaultMic: boolean;
   inputId: string;
   outputId: string;
 }
@@ -57,6 +78,9 @@ export interface BolinSessionState {
   inputDevices: MediaDeviceInfo[];
   outputDevices: MediaDeviceInfo[];
   sendingToVirtual: boolean;
+  resolvedRoute: BolinResolvedRoute;
+  micStatus: MicStatus | null;
+  lastRouteError: string | null;
 }
 
 const DEFAULT_CONFIG: BolinConfig = {
@@ -72,6 +96,8 @@ const DEFAULT_CONFIG: BolinConfig = {
   voiceProfile: 'default',
   monitorOut: false,
   safeLimiter: true,
+  outputMode: 'auto',
+  autoSwitchDefaultMic: true,
   inputId: '',
   outputId: '',
 };
@@ -83,6 +109,7 @@ function loadSavedConfig(): BolinConfig {
     const presetValid = BOLIN_PRESETS.some((p) => p.id === raw.presetId);
     const num = (v: unknown, fb: number, min: number, max: number) =>
       typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : fb;
+    const modeValid = raw.outputMode === 'apo' || raw.outputMode === 'cable' ? raw.outputMode : 'auto';
     return {
       presetId: presetValid ? raw.presetId : DEFAULT_CONFIG.presetId,
       gainDb: num(raw.gainDb, DEFAULT_CONFIG.gainDb, 6, 48),
@@ -96,6 +123,8 @@ function loadSavedConfig(): BolinConfig {
       voiceProfile: raw.voiceProfile === 'berlin' || raw.voiceProfile === 'blind' ? raw.voiceProfile : 'default',
       monitorOut: false, // Always start with headphone monitoring off to avoid accidental feedback howl.
       safeLimiter: typeof raw.safeLimiter === 'boolean' ? raw.safeLimiter : true,
+      outputMode: modeValid,
+      autoSwitchDefaultMic: typeof raw.autoSwitchDefaultMic === 'boolean' ? raw.autoSwitchDefaultMic : true,
       inputId: typeof raw.inputId === 'string' ? raw.inputId : '',
       outputId: typeof raw.outputId === 'string' ? raw.outputId : '',
     };
@@ -158,6 +187,9 @@ let state: BolinSessionState = {
   inputDevices: [],
   outputDevices: [],
   sendingToVirtual: false,
+  resolvedRoute: 'local',
+  micStatus: null,
+  lastRouteError: null,
 };
 
 let audioCtx: AudioContext | null = null;
@@ -177,22 +209,122 @@ let dryGainNode: GainNode | null = null;
 let monitorGainNode: GainNode | null = null;
 let gateTimer = 0;
 let recordTimer = 0;
+let apoThrottleTimer = 0;
+let apoSeq = 0;
+let apoLastPushAt = 0;
 let recorder: MediaRecorder | null = null;
 let deviceListenerBound = false;
 
 function computeSendingToVirtual(outputId: string, outs: MediaDeviceInfo[]): boolean {
   if (!outputId) return false;
-  return outs.some((d) => d.deviceId === outputId && VIRTUAL_CABLE_RE.test(d.label));
+  return outs.some((d) => d.deviceId === outputId && isRealVirtualCable(d.label));
+}
+
+function resolveRoute(
+  cfg: BolinConfig,
+  micStatus: MicStatus | null,
+  outs: MediaDeviceInfo[],
+): BolinResolvedRoute {
+  const hasRealCable = outs.some((d) => isRealVirtualCable(d.label)) || Boolean(micStatus?.virtualMicFound);
+  const apoReady = Boolean(micStatus?.apoInstalled);
+  if (cfg.outputMode === 'apo') return apoReady ? 'apo' : 'local';
+  if (cfg.outputMode === 'cable') return hasRealCable ? 'cable' : 'local';
+  // auto: prefer real virtual cable (full DSP waveshaping), else Equalizer APO (zero app input change), else local.
+  if (hasRealCable) return 'cable';
+  if (apoReady) return 'apo';
+  return 'local';
+}
+
+function pickPhysicalMicName(): string {
+  if (state.config.inputId) {
+    const selected = state.inputDevices.find((d) => d.deviceId === state.config.inputId);
+    if (selected?.label && !isRealVirtualCapture(selected.label) && !NON_LOOPBACK_AUDIO_RE.test(selected.label)) {
+      return selected.label;
+    }
+  }
+  const def = state.micStatus?.defaultMicName;
+  if (def && !isRealVirtualCapture(def)) return def;
+  const fallback = state.inputDevices.find(
+    (d) => d.label && !isRealVirtualCapture(d.label) && !NON_LOOPBACK_AUDIO_RE.test(d.label),
+  );
+  return fallback?.label || '';
+}
+
+function syncDerivedState() {
+  const resolvedRoute = resolveRoute(state.config, state.micStatus, state.outputDevices);
+  const sendingToVirtual =
+    resolvedRoute !== 'apo' && computeSendingToVirtual(state.config.outputId, state.outputDevices);
+  state = {
+    ...state,
+    resolvedRoute,
+    sendingToVirtual,
+  };
 }
 
 function emit() {
   listeners.forEach((fn) => fn(state));
 }
 
+async function pushApoNow() {
+  if (!isTauri() || state.resolvedRoute !== 'apo') return;
+  const seq = ++apoSeq;
+  if (!state.active || state.bypassed) {
+    try {
+      const next = await bridge.clearApoBolin();
+      if (seq !== apoSeq) return;
+      state = { ...state, micStatus: next, lastRouteError: null };
+      emit();
+    } catch (e) {
+      if (seq !== apoSeq) return;
+      state = { ...state, lastRouteError: String(e) };
+      emit();
+    }
+    return;
+  }
+  const { config } = state;
+  const devName = pickPhysicalMicName();
+  try {
+    const next = await bridge.applyApoBolin({
+      deviceName: devName,
+      gainDb: config.gainDb,
+      bassDb: config.bassDb,
+      screamDb: config.screamDb,
+      russianMode: config.russianMode,
+      voiceProfile: config.voiceProfile,
+    });
+    if (seq !== apoSeq) return;
+    state = { ...state, micStatus: next, lastRouteError: null };
+    emit();
+  } catch (e) {
+    if (seq !== apoSeq) return;
+    state = { ...state, lastRouteError: String(e) };
+    emit();
+  }
+}
+
+function scheduleApoSync(immediate = false) {
+  if (!isTauri() || state.resolvedRoute !== 'apo' || !state.active) return;
+  if (apoThrottleTimer) {
+    window.clearTimeout(apoThrottleTimer);
+    apoThrottleTimer = 0;
+  }
+  const now = performance.now();
+  if (immediate || now - apoLastPushAt >= 50) {
+    apoLastPushAt = now;
+    void pushApoNow();
+    return;
+  }
+  apoThrottleTimer = window.setTimeout(() => {
+    apoThrottleTimer = 0;
+    apoLastPushAt = performance.now();
+    void pushApoNow();
+  }, Math.max(10, 50 - (now - apoLastPushAt)));
+}
+
 function applyDspSmooth() {
   if (!audioCtx) return;
   const t = audioCtx.currentTime;
-  const { config, bypassed, sendingToVirtual } = state;
+  const { config, bypassed, sendingToVirtual, resolvedRoute } = state;
   const wet = bypassed ? 0 : config.wetMix / 100;
   const dry = bypassed ? 1 : 1 - wet * 0.85;
 
@@ -200,7 +332,6 @@ function applyDspSmooth() {
   bassNode?.gain.setTargetAtTime(config.bassDb, t, 0.015);
   screamNode?.gain.setTargetAtTime(config.screamDb, t, 0.015);
 
-  // Reuse the 3 existing filter nodes for Russian narrowband, Berlin boxy mid-honk, or Blind-boom rumble.
   if (config.russianMode) {
     ruHpNode?.frequency.setTargetAtTime(300, t, 0.02);
     ruLpNode?.frequency.setTargetAtTime(3100, t, 0.02);
@@ -234,13 +365,15 @@ function applyDspSmooth() {
   dryGainNode?.gain.setTargetAtTime(dry, t, 0.012);
 
   if (monitorGainNode) {
-    const outGain = sendingToVirtual
-      ? 1.0
-      : config.monitorOut
-        ? config.safeLimiter
-          ? 0.32
-          : 0.88
-        : 0;
+    // Only drive full 100% power to a real loopback cable (and never double-route while in APO mode).
+    const outGain =
+      resolvedRoute === 'cable' && sendingToVirtual
+        ? 1.0
+        : config.monitorOut
+          ? config.safeLimiter
+            ? 0.32
+            : 0.88
+          : 0;
     monitorGainNode.gain.setTargetAtTime(outGain, t, 0.015);
   }
 }
@@ -259,6 +392,7 @@ export function subscribeBolinSession(fn: Listener): () => void {
     deviceListenerBound = true;
     navigator.mediaDevices.addEventListener('devicechange', () => {
       void refreshBolinDevices();
+      void refreshBolinMicStatus();
     });
   }
   fn(state);
@@ -267,20 +401,41 @@ export function subscribeBolinSession(fn: Listener): () => void {
   };
 }
 
+export async function refreshBolinMicStatus(): Promise<MicStatus | null> {
+  try {
+    const ms = await bridge.getMicStatus();
+    state = { ...state, micStatus: ms };
+    syncDerivedState();
+    applyDspSmooth();
+    emit();
+    return ms;
+  } catch {
+    return state.micStatus;
+  }
+}
+
 export async function refreshBolinDevices(): Promise<MediaDeviceInfo[]> {
   try {
     const list = await navigator.mediaDevices.enumerateDevices();
     const ins = list.filter((d) => d.kind === 'audioinput');
     const outs = list.filter((d) => d.kind === 'audiooutput');
     let nextOutputId = state.config.outputId;
+
+    // Auto-clear previously saved pseudo-virtual devices (e.g. ToDesk Virtual Audio) from old regex bug.
+    const selectedOut = outs.find((d) => d.deviceId === nextOutputId);
+    if (selectedOut && NON_LOOPBACK_AUDIO_RE.test(selectedOut.label)) {
+      nextOutputId = '';
+    }
     if (!nextOutputId) {
-      const vc = outs.find((d) => VIRTUAL_CABLE_RE.test(d.label));
+      const vc = outs.find((d) => isRealVirtualCable(d.label));
       if (vc) nextOutputId = vc.deviceId;
     }
-    const nextConfig = nextOutputId !== state.config.outputId ? { ...state.config, outputId: nextOutputId } : state.config;
-    const sendingToVirtual = computeSendingToVirtual(nextConfig.outputId, outs);
-    state = { ...state, config: nextConfig, inputDevices: ins, outputDevices: outs, sendingToVirtual };
+
+    const nextConfig =
+      nextOutputId !== state.config.outputId ? { ...state.config, outputId: nextOutputId } : state.config;
+    state = { ...state, config: nextConfig, inputDevices: ins, outputDevices: outs };
     if (nextOutputId !== state.config.outputId) persistConfig(nextConfig);
+    syncDerivedState();
     applyDspSmooth();
     emit();
     return outs;
@@ -291,10 +446,11 @@ export async function refreshBolinDevices(): Promise<MediaDeviceInfo[]> {
 
 export function updateBolinConfig(patch: Partial<BolinConfig>) {
   const prevOut = state.config.outputId;
+  const prevMode = state.resolvedRoute;
   const nextConfig = { ...state.config, ...patch };
   persistConfig(nextConfig);
-  const sendingToVirtual = computeSendingToVirtual(nextConfig.outputId, state.outputDevices);
-  state = { ...state, config: nextConfig, sendingToVirtual };
+  state = { ...state, config: nextConfig };
+  syncDerivedState();
   applyDspSmooth();
   emit();
 
@@ -303,6 +459,48 @@ export function updateBolinConfig(patch: Partial<BolinConfig>) {
     (audioCtx as AudioContext & { setSinkId: (id: string) => Promise<void> })
       .setSinkId(targetId)
       .catch(() => {});
+  }
+
+  // If user switches route mode mid-session, cleanly stop previous route before activating new one.
+  if (state.active && state.resolvedRoute !== prevMode) {
+    if (prevMode === 'apo' && isTauri()) {
+      void bridge.clearApoBolin().then((ms) => {
+        state = { ...state, micStatus: ms };
+        emit();
+      }).catch(() => {});
+    }
+    if (prevMode === 'cable' && state.micStatus?.virtualMicSwitched) {
+      void bridge.switchDefaultMicToVirtual(false).then((ms) => {
+        state = { ...state, micStatus: ms };
+        emit();
+      }).catch(() => {});
+    }
+    if (state.resolvedRoute === 'apo') {
+      void pushApoNow();
+    } else if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic) {
+      void bridge.switchDefaultMicToVirtual(true).then((ms) => {
+        state = { ...state, micStatus: ms };
+        emit();
+      }).catch((e) => {
+        state = { ...state, lastRouteError: String(e) };
+        emit();
+      });
+    }
+  } else if (state.active && state.resolvedRoute === 'apo') {
+    if (
+      patch.presetId !== undefined ||
+      patch.russianMode !== undefined ||
+      patch.voiceProfile !== undefined ||
+      patch.inputId !== undefined
+    ) {
+      scheduleApoSync(true);
+    } else if (
+      patch.gainDb !== undefined ||
+      patch.bassDb !== undefined ||
+      patch.screamDb !== undefined
+    ) {
+      scheduleApoSync(false);
+    }
   }
 }
 
@@ -324,6 +522,9 @@ export function setBolinBypassed(bypassed: boolean) {
   state = { ...state, bypassed };
   applyDspSmooth();
   emit();
+  if (state.active && state.resolvedRoute === 'apo') {
+    void pushApoNow();
+  }
 }
 
 function startGateLoop() {
@@ -349,29 +550,57 @@ function startGateLoop() {
     const rmsDb = rms > 0.0001 ? 20 * Math.log10(rms) : -90;
     const shouldOpen = rmsDb >= state.config.gateThresholdDb;
     const t = audioCtx.currentTime;
-    // Fast attack so first shout explodes immediately; slightly slower release to avoid choppy tails.
-    gateGainNode.gain.setTargetAtTime(shouldOpen ? 1.0 : 0.0, t, shouldOpen ? 0.003 : 0.11);
+    // Fast attack (1.5ms) so first syllable explodes immediately; smooth release to avoid choppy tails.
+    gateGainNode.gain.setTargetAtTime(shouldOpen ? 1.0 : 0.0, t, shouldOpen ? 0.0015 : 0.095);
     if (shouldOpen !== state.gateOpen) {
       state = { ...state, gateOpen: shouldOpen };
       emit();
     }
-  }, 24);
+  }, 10);
 }
 
 export async function startBolinEngine(): Promise<void> {
   if (state.active) return;
+  state = { ...state, lastRouteError: null };
+
+  // Refresh mic/APO/virtual cable state before starting so routing choice is accurate.
+  await refreshBolinMicStatus();
   const { config } = state;
-  const mediaStream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      deviceId: config.inputId ? { exact: config.inputId } : undefined,
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-    },
-  });
+
+  // In APO mode, hot-write config.txt IMMEDIATELY (<1ms) even if WebView mic permission is blocked.
+  if (state.resolvedRoute === 'apo' && isTauri()) {
+    state = { ...state, active: true, bypassed: false, gateOpen: true };
+    emit();
+    await pushApoNow();
+  }
+
+  // Never feed CABLE Output back into getUserMedia (infinite feedback loop).
+  const chosenIn = state.inputDevices.find((d) => d.deviceId === config.inputId);
+  const safeInputId = chosenIn && isRealVirtualCapture(chosenIn.label) ? '' : config.inputId;
+
+  let mediaStream: MediaStream;
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        deviceId: safeInputId ? { exact: safeInputId } : undefined,
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+      },
+    });
+  } catch (err) {
+    if (state.resolvedRoute === 'apo' && state.micStatus?.apoActive) {
+      state = { ...state, lastRouteError: `Equalizer APO 已生效（示波器未开启：${String(err)}）` };
+      emit();
+      return;
+    }
+    state = { ...state, active: false };
+    emit();
+    throw err;
+  }
 
   const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ctx = new AudioCtx();
+  const ctx = new AudioCtx({ latencyHint: 'interactive' });
 
   const source = ctx.createMediaStreamSource(mediaStream);
   const inAnalyser = ctx.createAnalyser();
@@ -407,7 +636,7 @@ export async function startBolinEngine(): Promise<void> {
   scream.Q.value = 1.4;
 
   const shaper = ctx.createWaveShaper();
-  shaper.oversample = '4x';
+  shaper.oversample = '2x';
 
   const outAnalyser = ctx.createAnalyser();
   outAnalyser.fftSize = 512;
@@ -415,7 +644,6 @@ export async function startBolinEngine(): Promise<void> {
   const monGain = ctx.createGain();
   monGain.gain.value = 0;
 
-  // Graph: source -> inAnalyser -> gate -> (dry | wet chain) -> outAnalyser -> monGain -> destination
   source.connect(inAnalyser);
   source.connect(gate);
   gate.connect(dry);
@@ -452,23 +680,39 @@ export async function startBolinEngine(): Promise<void> {
 
   state = { ...state, active: true, bypassed: false, gateOpen: true };
 
-  // Refresh device labels AFTER permission grant so virtual-cable detection is 100% accurate on first start.
-  const outs = await refreshBolinDevices();
+  await refreshBolinDevices();
   const chosenOut = state.config.outputId;
-  if (chosenOut && 'setSinkId' in ctx) {
+  if (state.resolvedRoute === 'cable' && chosenOut && 'setSinkId' in ctx) {
     try {
       await (ctx as AudioContext & { setSinkId: (id: string) => Promise<void> }).setSinkId(chosenOut);
     } catch {
       // ignore if environment doesn't support sink selection
     }
   }
-  state = { ...state, sendingToVirtual: computeSendingToVirtual(chosenOut, outs) };
+  syncDerivedState();
   applyDspSmooth();
   startGateLoop();
   emit();
+
+  // Activate virtual-cable auto-switch if selected (APO was already activated immediately above).
+  if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic && isTauri()) {
+    try {
+      const ms = await bridge.switchDefaultMicToVirtual(true);
+      state = { ...state, micStatus: ms, lastRouteError: null };
+      emit();
+    } catch (e) {
+      state = { ...state, lastRouteError: String(e) };
+      emit();
+    }
+  }
 }
 
 export async function stopBolinEngine(): Promise<void> {
+  if (apoThrottleTimer) {
+    window.clearTimeout(apoThrottleTimer);
+    apoThrottleTimer = 0;
+  }
+  ++apoSeq;
   if (gateTimer) {
     window.clearInterval(gateTimer);
     gateTimer = 0;
@@ -508,8 +752,31 @@ export async function stopBolinEngine(): Promise<void> {
   wetGainNode = null;
   dryGainNode = null;
   monitorGainNode = null;
+
+  const shouldClearApo = isTauri() && Boolean(state.micStatus?.apoActive || state.resolvedRoute === 'apo');
+  const shouldRestoreMic = isTauri() && Boolean(state.micStatus?.virtualMicSwitched);
+
   state = { ...state, active: false, bypassed: false, recording: false, gateOpen: true };
   emit();
+
+  if (shouldClearApo) {
+    try {
+      const ms = await bridge.clearApoBolin();
+      state = { ...state, micStatus: ms };
+      emit();
+    } catch {
+      // leave silent on stop
+    }
+  }
+  if (shouldRestoreMic) {
+    try {
+      const ms = await bridge.switchDefaultMicToVirtual(false);
+      state = { ...state, micStatus: ms };
+      emit();
+    } catch {
+      // leave silent on stop
+    }
+  }
 }
 
 export function recordBolin3s(onDone: (msg: string, tone: 'success' | 'warning') => void) {
@@ -559,9 +826,9 @@ export async function playBolinTestTone(): Promise<void> {
   emit();
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
+    const ctx = new AudioCtx({ latencyHint: 'interactive' });
     const outId = state.config.outputId;
-    if (outId && 'setSinkId' in ctx) {
+    if (outId && 'setSinkId' in ctx && !NON_LOOPBACK_AUDIO_RE.test(state.outputDevices.find((d) => d.deviceId === outId)?.label || '')) {
       try {
         await (ctx as AudioContext & { setSinkId: (id: string) => Promise<void> }).setSinkId(outId);
       } catch {

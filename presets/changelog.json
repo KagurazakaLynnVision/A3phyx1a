@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.1.12",
+    "label": "0.1.12-beta",
+    "date": "2026-12-26",
+    "title": "开镜一致性（MDH/Zer0）、bolin之声双真实通道、键位修复、通透侧栏与极简下载页",
+    "items": [
+      "新增 **开镜与腰射手感一致** 计算器（MDH 100% / Viewspeed 近似 / MDH 0% / 360° 距离）与 **跨游戏 HFOV 换算**，对齐 Aimlabs 35 组参考值与 Zer0 110 FOV 对照；支持读取当前 `settings.cfg` / `profile.cfg` 并安全写入分倍镜系数（含备份与写前校验，Seer 默认留空）",
+      "升级 **bolin之声** 为双真实输出通道：**Equalizer APO**（严格按物理麦克风作用域热重载并缓存路径实现毫秒级响应）+ **真 VB-Cable**（`IPolicyConfig` 自动切换并在停止/退出时还原默认录音设备）；修复 `ToDesk Virtual Audio` 误判、音频竞态与延迟，未安装时给出明确告警与引导",
+      "修复无名等 4 套预设中的角色天赋/投掷物键位映射（`chat_wheel` / `weaponSelectOrdnance`），并加固 `keybinds.rs` 对 BOM / CRLF / 行内注释 / 重复键与冲突绑定的解析",
+      "左侧导航栏默认开启 **通透液态玻璃**（浮动覆盖主内容区，优化深浅色对比度与 `68px` 专注模式间距），同时优化底栏紧凑度",
+      "下载站「核心功能」重构成纯黑灰极简单色 **3×2 悬停展开卡片**（仅 `transform` / `opacity` 动画，支持键盘焦点与 `@media (hover: none)` 触控直展）；CI 补齐 `test_ads_sensitivity.mjs` 与 Windows `cargo test --lib`"
+    ]
+  },
+  {
     "version": "0.1.11",
     "label": "0.1.11-beta",
     "date": "2026-12-25",

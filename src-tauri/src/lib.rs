@@ -79,6 +79,16 @@ fn restore_keybinds_by_id(backup_id: String) -> Result<keybinds::KeybindsState, 
 }
 
 #[tauri::command]
+fn read_mouse_fov_settings() -> Result<keybinds::CurrentMouseFovSettings, String> {
+    keybinds::read_mouse_fov_settings()
+}
+
+#[tauri::command]
+fn apply_ads_scalars(entries: Vec<keybinds::CvarPatchEntry>) -> Result<keybinds::KeybindsState, String> {
+    keybinds::apply_ads_scalars(&entries)
+}
+
+#[tauri::command]
 fn set_videoconfig_readonly(read_only: bool) -> Result<bool, String> {
     videoconfig::set_readonly(read_only)
 }
@@ -440,6 +450,36 @@ fn open_mic_settings() -> Result<(), String> {
     mic::open_recording_panel()
 }
 
+#[tauri::command]
+async fn apply_apo_bolin(
+    params: mic::ApoBolinParams,
+    state: State<'_, mic::MicBoostState>,
+) -> Result<mic::MicStatus, String> {
+    let mic = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mic.apply_apo(params))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn clear_apo_bolin(state: State<'_, mic::MicBoostState>) -> Result<mic::MicStatus, String> {
+    let mic = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mic.clear_apo())
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn switch_default_mic_to_virtual(
+    enabled: bool,
+    state: State<'_, mic::MicBoostState>,
+) -> Result<mic::MicStatus, String> {
+    let mic = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || mic.switch_default_to_virtual(enabled))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -460,6 +500,9 @@ pub fn run() {
             get_mic_status,
             set_mic_boost,
             open_mic_settings,
+            apply_apo_bolin,
+            clear_apo_bolin,
+            switch_default_mic_to_virtual,
             summary::start_summary,
             summary::stop_summary,
             summary::trigger_summary_burst,
@@ -480,6 +523,8 @@ pub fn run() {
             backup_keybinds_now,
             apply_keybinds,
             restore_keybinds_by_id,
+            read_mouse_fov_settings,
+            apply_ads_scalars,
             list_steam_accounts,
             apply_steam_launch_options,
             get_map_and_servers,

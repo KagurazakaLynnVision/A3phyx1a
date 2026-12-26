@@ -156,6 +156,24 @@ export function App() {
   const [ocrActive, setOcrActive] = useState(() => getSummarySessionState().active);
   const [bolinActive, setBolinActive] = useState(() => getBolinSessionState().active);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
+  const [sidebarFocusMode, setSidebarFocusMode] = useState(() => {
+    try {
+      return localStorage.getItem('apex-studio-sidebar-focus-mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleSidebarFocusMode = () => {
+    setSidebarFocusMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('apex-studio-sidebar-focus-mode', next ? '1' : '0');
+      } catch {
+        /* ignore restricted storage */
+      }
+      return next;
+    });
+  };
   const isGameMode = gameRunning || manualGameMode;
 
   useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
@@ -409,9 +427,22 @@ export function App() {
       }`}
     >
       <TitleBar onMaximizedChange={setWindowMaximized} />
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      {/* Subtle stationary light blobs behind the floating glass sidebar so refraction reads clearly even at scroll top */}
+      {!isGameMode && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-[340px] overflow-hidden lg:block"
+        >
+          <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl dark:bg-sky-500/22" />
+          <div className="absolute left-12 top-[38%] h-64 w-64 rounded-full bg-cyan-300/18 blur-3xl dark:bg-indigo-500/18" />
+          <div className="absolute -left-12 bottom-10 h-72 w-72 rounded-full bg-violet-300/16 blur-3xl dark:bg-cyan-500/14" />
+        </div>
+      )}
       <Sidebar
         active={activeTab}
+        focusMode={sidebarFocusMode}
+        onToggleFocusMode={toggleSidebarFocusMode}
         onSelect={navigate}
         onPreload={preloadTab}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -434,7 +465,11 @@ export function App() {
         hasPresetUpdate={Boolean(remotePreset?.hasUpdate || appUpdate?.hasUpdate)}
       />
 
-      <main className="app-scroll min-w-0 flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pl-4 lg:pr-10 lg:py-8 lg:pb-28">
+      <main
+        className={`app-scroll relative z-10 min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28 ${
+          sidebarFocusMode ? 'lg:pl-[94px]' : 'lg:pl-[282px]'
+        }`}
+      >
         <div className="mx-auto max-w-5xl space-y-6">
           <div
             className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]"

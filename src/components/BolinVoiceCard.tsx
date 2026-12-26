@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  CheckCircle2,
   Download,
   ExternalLink,
   Megaphone,
@@ -12,17 +14,21 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
-import { type MicStatus, bridge, isTauri } from '../lib/tauriBridge';
+import { bridge, isTauri } from '../lib/tauriBridge';
 import {
   BOLIN_PRESETS,
+  EQUALIZER_APO_URL,
+  NON_LOOPBACK_AUDIO_RE,
   VB_CABLE_URL,
-  VIRTUAL_CABLE_RE,
   applyBolinPreset,
   getBolinAnalyser,
   getBolinSessionState,
+  isRealVirtualCable,
+  isRealVirtualCapture,
   playBolinTestTone,
   recordBolin3s,
   refreshBolinDevices,
+  refreshBolinMicStatus,
   setBolinBypassed,
   startBolinEngine,
   stopBolinEngine,
@@ -39,19 +45,35 @@ export function BolinVoiceCard({
   const [session, setSession] = useState<BolinSessionState>(() => getBolinSessionState());
   const [peakPct, setPeakPct] = useState(0);
   const [peakDb, setPeakDb] = useState(-60);
-  const [micStatus, setMicStatus] = useState<MicStatus | null>(null);
   const [sysBusy, setSysBusy] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number>(0);
   const lastPeakPushRef = useRef<number>(0);
 
-  const { config, active, bypassed, gateOpen, recording, testingTone, inputDevices, outputDevices, sendingToVirtual } = session;
-  const virtualCable = outputDevices.find((d) => VIRTUAL_CABLE_RE.test(d.label));
+  const {
+    config,
+    active,
+    bypassed,
+    gateOpen,
+    recording,
+    testingTone,
+    inputDevices,
+    outputDevices,
+    sendingToVirtual,
+    resolvedRoute,
+    micStatus,
+    lastRouteError,
+  } = session;
+
+  const virtualCableOut = outputDevices.find((d) => isRealVirtualCable(d.label));
+  const apoInstalled = Boolean(micStatus?.apoInstalled);
+  const hasRealCable = Boolean(virtualCableOut) || Boolean(micStatus?.virtualMicFound);
+  const isWinDesktop = isTauri() && navigator.userAgent.includes('Windows');
 
   useEffect(() => {
     const unsub = subscribeBolinSession(setSession);
-    bridge.getMicStatus().then(setMicStatus).catch(() => {});
+    void refreshBolinMicStatus();
     void refreshBolinDevices();
     return () => {
       unsub();
@@ -65,7 +87,7 @@ export function BolinVoiceCard({
       if (e.key !== 'Escape' || e.repeat) return;
       if (document.querySelector('[role="dialog"]')) return;
       void stopBolinEngine();
-      onToast?.('已按 Esc 急停 bolin之声', 'info');
+      onToast?.('已按 Esc 急停 bolin之声并还原麦克风', 'info');
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -173,21 +195,49 @@ export function BolinVoiceCard({
   const handleStart = async () => {
     try {
       await startBolinEngine();
-      onToast?.('bolin之声 已启动（切页不中断），注意耳膜与队友情绪', 'success');
+      const next = getBolinSessionState();
+      if (next.resolvedRoute === 'apo' && next.micStatus?.apoActive) {
+        onToast?.('Equalizer APO 已实时热生效，队友现在直接听得到变化', 'success');
+      } else if (next.resolvedRoute === 'cable' && next.sendingToVirtual) {
+        onToast?.(
+          next.micStatus?.virtualMicSwitched
+            ? '已全功率直灌 CABLE Input 并自动切好默认麦（停止自动还原）'
+            : '已全功率直灌 CABLE Input（OOPZ/Apex 输入选 CABLE Output 即可）',
+          'success',
+        );
+      } else {
+        onToast?.('已开启本机示波/录音（未检测到 Equalizer APO 或真 VB-Cable，队友暂听不到）', 'warning');
+      }
     } catch (e) {
-      onToast?.(`无法访问麦克风：${String(e)}`, 'warning');
+      onToast?.(`无法启动麦克风：${String(e)}`, 'warning');
     }
   };
 
   const handleToggleSysBoost = async (enable: boolean) => {
     setSysBusy(true);
     try {
-      const next = await bridge.setMicBoost(enable);
-      setMicStatus(next);
+      await bridge.setMicBoost(enable);
+      await refreshBolinMicStatus();
       onToast?.(
         enable
           ? '已将默认与通信麦克风拉满 100% 并取消静音（关闭/退出各自恢复原音量）'
           : '已分别恢复默认与通信麦克风的原始音量与静音状态',
+        'success',
+      );
+    } catch (e) {
+      onToast?.(String(e), 'warning');
+    } finally {
+      setSysBusy(false);
+    }
+  };
+
+  const handleSwitchVirtualMic = async (enable: boolean) => {
+    setSysBusy(true);
+    try {
+      await bridge.switchDefaultMicToVirtual(enable);
+      await refreshBolinMicStatus();
+      onToast?.(
+        enable ? '已将系统默认麦克风切到 VB-Cable（关闭/退出自动切回）' : '已还原系统默认麦克风',
         'success',
       );
     } catch (e) {
@@ -202,7 +252,7 @@ export function BolinVoiceCard({
       await playBolinTestTone();
       onToast?.(
         sendingToVirtual
-          ? '已向虚拟声卡发送 0.5 秒测试音，请看 OOPZ / Apex 输入条是否有波动'
+          ? '已向真实虚拟声卡发送 0.5 秒测试音，请看 OOPZ / Apex 输入条是否有波动'
           : '已向当前输出设备发送 0.5 秒测试音',
         'info',
       );
@@ -211,7 +261,11 @@ export function BolinVoiceCard({
     }
   };
 
-  const isWinDesktop = isTauri() && navigator.userAgent.includes('Windows');
+  const handleRefreshAll = () => {
+    void Promise.all([refreshBolinDevices(), refreshBolinMicStatus()]).then(() => {
+      onToast?.('已重新检测 Equalizer APO 与虚拟声卡', 'info');
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -233,15 +287,17 @@ export function BolinVoiceCard({
                   bolin之声
                 </h2>
                 <span
-                  className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+                  className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                   style={{
                     backgroundColor: active
                       ? bypassed
                         ? 'var(--warning-soft)'
-                        : 'rgba(239,68,68,0.16)'
+                        : resolvedRoute === 'local'
+                          ? 'var(--warning-soft)'
+                          : 'rgba(239,68,68,0.16)'
                       : 'var(--bg-card-subtle)',
                     color: active
-                      ? bypassed
+                      ? bypassed || resolvedRoute === 'local'
                         ? 'var(--warning)'
                         : '#ef4444'
                       : 'var(--text-muted)',
@@ -249,13 +305,17 @@ export function BolinVoiceCard({
                 >
                   {active
                     ? bypassed
-                      ? '原声旁路中（未炸麦）'
-                      : `${config.russianMode ? '俄罗斯炸麦中' : '削波轰炸中'} · 峰值 ${peakPct}%`
+                      ? '原声旁路中（已还原）'
+                      : resolvedRoute === 'apo'
+                        ? `APO 实时直出中 · 峰值 ${peakPct}%`
+                        : resolvedRoute === 'cable'
+                          ? `VB-Cable 全功率直灌中 · 峰值 ${peakPct}%`
+                          : `仅本机示波（无直出通道） · 峰值 ${peakPct}%`
                     : '待机'}
                 </span>
                 {active && config.gateEnabled && !bypassed && (
                   <span
-                    className="rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
+                    className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
                     style={{
                       backgroundColor: gateOpen ? 'var(--success-soft)' : 'var(--bg-card-subtle)',
                       color: gateOpen ? 'var(--success)' : 'var(--text-muted)',
@@ -266,7 +326,7 @@ export function BolinVoiceCard({
                 )}
               </div>
               <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                全局单例 Web Audio 引擎（切页不中断），支持经典俄罗斯炸麦、噪声门、干湿比与零延迟原声旁路；参数自动记住。
+                双通道直出引擎：<strong>Equalizer APO</strong>（免虚拟声卡免改游戏输入）+ <strong>VB-Cable</strong>（完整 Web Audio 失真，可选自动切默认麦）；已排除 ToDesk / NVIDIA / Steam 等非闭环伪声卡。
               </p>
             </div>
           </div>
@@ -283,7 +343,7 @@ export function BolinVoiceCard({
                   backgroundColor: bypassed ? 'var(--warning-soft)' : 'var(--bg-card)',
                   color: bypassed ? 'var(--warning)' : 'var(--text-primary)',
                 }}
-                title="不销毁音频流，0 延迟在正常人声和炸麦效果间切换"
+                title="不销毁音频流，在正常人声和炸麦效果间切换（APO 同步清空/恢复）"
               >
                 <Radio className="h-3.5 w-3.5" />
                 {bypassed ? '切回炸麦' : '切回原声'}
@@ -292,16 +352,158 @@ export function BolinVoiceCard({
             <button
               type="button"
               onClick={() => (active ? void stopBolinEngine() : void handleStart())}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-[opacity,transform] active:scale-[0.97] hover:opacity-90"
               style={{
                 backgroundColor: active ? '#dc2626' : 'var(--accent)',
                 color: active ? '#fff' : 'var(--accent-fg)',
               }}
             >
               {active ? <Square className="h-3.5 w-3.5" /> : <Megaphone className="h-3.5 w-3.5" />}
-              {active ? '停止炸麦' : '开启 bolin之声'}
+              {active ? '停止并还原' : '开启 bolin之声'}
             </button>
           </div>
+        </div>
+
+        {/* Honest real-time routing status banner */}
+        <div className="mt-4 space-y-2">
+          {resolvedRoute === 'apo' ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+              style={{
+                borderColor: 'rgba(48,209,88,0.35)',
+                backgroundColor: 'var(--success-soft)',
+                color: 'var(--success)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  <strong>已就绪：Equalizer APO 实时热更新</strong>
+                  {micStatus?.defaultMicName ? `（作用域：${micStatus.defaultMicName}，不会误炸耳机）` : ''}
+                  {active && micStatus?.apoActive ? ' · 当前正在生效，所有语音软件同步变声' : ' · 点击「开启」即可让当前麦声音立刻变化'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRefreshAll}
+                className="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium hover:underline"
+              >
+                重新检测
+              </button>
+            </div>
+          ) : resolvedRoute === 'cable' ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs"
+              style={{
+                borderColor: 'rgba(48,209,88,0.35)',
+                backgroundColor: 'var(--success-soft)',
+                color: 'var(--success)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  <strong>已就绪：真实虚拟声卡 {virtualCableOut?.label || micStatus?.virtualMicName}</strong>
+                  {sendingToVirtual ? ' · Web Audio 全功率直灌' : ' · 请在下方输出设备选中它'}
+                  {micStatus?.virtualMicSwitched ? ' · 默认麦已切至 CABLE Output（停止自动还原）' : ''}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRefreshAll}
+                className="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium hover:underline"
+              >
+                重新检测
+              </button>
+            </div>
+          ) : (
+            <div
+              className="space-y-2 rounded-2xl border px-3.5 py-3 text-xs"
+              style={{
+                borderColor: 'rgba(217, 119, 6, 0.35)',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold" style={{ color: 'var(--warning)' }}>
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  当前未检测到 Equalizer APO 或真 VB-Cable — 按开启暂不会改变队友听到的声音
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRefreshAll}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  重新检测
+                </button>
+              </div>
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                二选一安装一次即可（免费开源 / 零封号风险）：<strong>Equalizer APO</strong> 直接挂到物理麦（免改 OOPZ/Apex 输入，按一下立刻生效）；<strong>VB-Cable</strong> 支持完整 4-bit 俄罗斯颗粒失真（开启时可自动切默认麦）。
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void bridge.openExternalUrl(EQUALIZER_APO_URL)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                >
+                  下载 Equalizer APO（免改输入）
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void bridge.openExternalUrl(VB_CABLE_URL)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                >
+                  下载 VB-Cable（完整失真）
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {lastRouteError && (
+            <div
+              role="alert"
+              className="rounded-xl px-3 py-2 text-[11px]"
+              style={{ backgroundColor: 'rgba(239,68,68,0.12)', color: '#ef4444' }}
+            >
+              通道提示：{lastRouteError}
+            </div>
+          )}
+
+          {apoInstalled && hasRealCable && (
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span style={{ color: 'var(--text-muted)' }}>检测到双通道，选择生效方式（避免双重叠加）：</span>
+              {(
+                [
+                  { id: 'cable', label: 'VB-Cable 完整失真' },
+                  { id: 'apo', label: 'Equalizer APO 全局直出' },
+                ] as const
+              ).map((m) => {
+                const selected = resolvedRoute === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => updateBolinConfig({ outputMode: m.id })}
+                    className="cursor-pointer rounded-xl border px-2.5 py-1 font-medium transition-colors"
+                    style={{
+                      borderColor: selected ? 'var(--accent)' : 'var(--border-subtle)',
+                      backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
+                      color: selected ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Preset tiers */}
@@ -313,7 +515,7 @@ export function BolinVoiceCard({
                 key={p.id}
                 type="button"
                 onClick={() => applyBolinPreset(p)}
-                className="cursor-pointer rounded-2xl border p-3 text-left transition-colors"
+                className="cursor-pointer rounded-2xl border p-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.98]"
                 style={{
                   borderColor: selected ? 'var(--accent)' : 'var(--border-subtle)',
                   backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
@@ -323,7 +525,7 @@ export function BolinVoiceCard({
                   <span className="text-xs font-semibold" style={{ color: selected ? 'var(--accent-text)' : 'var(--text-primary)' }}>
                     {p.label}
                   </span>
-                  <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     +{p.gainDb}dB
                   </span>
                 </div>
@@ -440,7 +642,7 @@ export function BolinVoiceCard({
             试听护耳限幅
           </label>
           <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            {active ? '按 Esc 键可一键急停' : '默认关闭本机回放防啸叫'}
+            {active ? '按 Esc 键可一键急停并还原' : '默认关闭本机回放防啸叫'}
           </span>
         </div>
       </div>
@@ -460,7 +662,7 @@ export function BolinVoiceCard({
             </span>
           </div>
           <p className="leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（退出自动各自恢复原音量）。无需任何驱动，队友立刻能听到。
+            同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（退出自动各自恢复原音量）。若你本身已 90%+，需配合上方 <strong>Equalizer APO</strong> 或 <strong>VB-Cable</strong> 才能炸起来。
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -499,7 +701,7 @@ export function BolinVoiceCard({
           </div>
           {!isWinDesktop && (
             <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              系统级 CoreAudio 音量拉满仅在 Windows 客户端内可用；浏览器预览仍可完整体验上方 Web Audio 实时炸麦与录音。
+              Equalizer APO 热更新、默认麦自动切换与 CoreAudio 音量拉满仅在 Windows 客户端内可用；网页预览仍可体验示波与录音。
             </p>
           )}
         </div>
@@ -507,7 +709,7 @@ export function BolinVoiceCard({
         <div className="gemini-surface space-y-3 rounded-[28px] p-5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              进游戏 / OOPZ 路由（让队友听到 DSP 效果）
+              通道与设备路由（防误选 ToDesk）
             </h3>
             <div className="flex items-center gap-1.5">
               <button
@@ -522,81 +724,65 @@ export function BolinVoiceCard({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  void refreshBolinDevices().then(() => onToast?.('已刷新音频设备列表', 'info'));
-                }}
+                onClick={handleRefreshAll}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] hover:bg-[var(--bg-hover)]"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
               >
                 <RefreshCw className="h-3 w-3" />
-                刷新设备
+                刷新检测
               </button>
             </div>
           </div>
 
-          {virtualCable ? (
-            <div
-              className="rounded-xl border px-3 py-2 text-[11px] leading-relaxed"
-              style={{
-                borderColor: 'rgba(48,209,88,0.35)',
-                backgroundColor: 'var(--success-soft)',
-                color: 'var(--success)',
-              }}
-            >
-              <strong>已检测到虚拟声卡：{virtualCable.label}</strong>
-              {sendingToVirtual
-                ? ' · 已全功率输出（100% 不受试听开关影响）。点击上方「发 0.5s 测试音」确认 OOPZ / Apex 输入条有波动即可！'
-                : ' · 请在下方「输出设备」中选中它，即可全功率直灌 OOPZ / Apex。'}
-            </div>
-          ) : (
-            <div
-              className="space-y-1.5 rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed"
-              style={{
-                borderColor: 'var(--border-subtle)',
-                backgroundColor: 'var(--bg-card-subtle)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <div>
-                <strong style={{ color: 'var(--text-primary)' }}>未检测到 VB-Cable 等虚拟声卡</strong>
-                ：DSP 失真效果默认不会进入 OOPZ / Apex。按以下 3 步连接即可：
-              </div>
-              <ol className="list-decimal space-y-0.5 pl-4 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                <li>下载并安装免费 VB-Cable（已支持热插拔自动识别）。</li>
-                <li>在下方「输出设备」选中 <span className="font-mono">CABLE Input</span>，点「发 0.5s 测试音」验证。</li>
-                <li>打开 OOPZ / Apex 语音设置，把麦克风输入改成 <span className="font-mono">CABLE Output</span>。</li>
-              </ol>
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => void bridge.openExternalUrl(VB_CABLE_URL)}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-medium hover:bg-[var(--bg-hover)]"
-                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                >
-                  下载 VB-Cable 官网
-                  <ExternalLink className="h-3 w-3" />
-                </button>
-              </div>
+          <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[11px]" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+            <span>开启 VB-Cable 时自动将系统默认麦切至 CABLE Output（停止/退出自动切回）</span>
+            <input
+              type="checkbox"
+              checked={config.autoSwitchDefaultMic}
+              onChange={(e) => updateBolinConfig({ autoSwitchDefaultMic: e.target.checked })}
+              className="h-3.5 w-3.5 shrink-0 accent-[var(--accent)]"
+            />
+          </label>
+
+          {hasRealCable && isWinDesktop && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={sysBusy}
+                onClick={() => void handleSwitchVirtualMic(!micStatus?.virtualMicSwitched)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:opacity-55"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                {micStatus?.virtualMicSwitched ? '立即还原默认麦克风' : '手动切默认麦到 CABLE Output'}
+              </button>
             </div>
           )}
 
           <div className="grid gap-2">
             <label className="space-y-1">
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输入麦克风</span>
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输入物理麦克风（APO 仅作用于该麦，防炸耳机）</span>
               <select
                 value={config.inputId}
                 onChange={(e) => updateBolinConfig({ inputId: e.target.value })}
                 className="w-full rounded-xl border px-2.5 py-1.5 outline-none"
                 style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
               >
-                <option value="">系统默认麦克风</option>
-                {inputDevices.map((d) => (
-                  <option key={d.deviceId} value={d.deviceId}>{d.label || `麦克风 ${d.deviceId.slice(0, 6)}`}</option>
-                ))}
+                <option value="">系统默认物理麦克风{micStatus?.defaultMicName ? `（${micStatus.defaultMicName}）` : ''}</option>
+                {inputDevices.map((d) => {
+                  const isLoop = isRealVirtualCapture(d.label);
+                  const isBad = NON_LOOPBACK_AUDIO_RE.test(d.label);
+                  const tag = isLoop ? ' [虚拟闭环 · 勿做输入防啸叫]' : isBad ? ' [远程伪麦 · 勿选]' : '';
+                  return (
+                    <option key={d.deviceId} value={d.deviceId} disabled={isLoop}>
+                      {(d.label || `麦克风 ${d.deviceId.slice(0, 6)}`) + tag}
+                    </option>
+                  );
+                })}
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输出设备（选 CABLE Input 直灌游戏/OOPZ）</span>
+              <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>输出设备（仅 VB-Cable 模式需选 CABLE Input）</span>
               <select
                 value={config.outputId}
                 onChange={(e) => updateBolinConfig({ outputId: e.target.value })}
@@ -604,9 +790,16 @@ export function BolinVoiceCard({
                 style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
               >
                 <option value="">系统默认播放设备</option>
-                {outputDevices.map((d) => (
-                  <option key={d.deviceId} value={d.deviceId}>{d.label || `输出设备 ${d.deviceId.slice(0, 6)}`}</option>
-                ))}
+                {outputDevices.map((d) => {
+                  const isGood = isRealVirtualCable(d.label);
+                  const isBad = NON_LOOPBACK_AUDIO_RE.test(d.label);
+                  const tag = isGood ? ' [推荐 · 真实虚拟声卡]' : isBad ? ' [远程伪声卡 · 勿选]' : '';
+                  return (
+                    <option key={d.deviceId} value={d.deviceId}>
+                      {(d.label || `输出设备 ${d.deviceId.slice(0, 6)}`) + tag}
+                    </option>
+                  );
+                })}
               </select>
             </label>
           </div>

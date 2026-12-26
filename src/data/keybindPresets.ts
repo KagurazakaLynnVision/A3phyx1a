@@ -92,7 +92,7 @@ export const NONAME_KEYBINDS: KeybindItem[] = [
   { id: 'weapon1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 1', labelCn: '武器 1', key1: '1', cfgCommand: 'weaponSelectPrimary0', cfgKey1: '1' },
   { id: 'weapon2', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 2', labelCn: '武器 2', key1: '2', cfgCommand: 'weaponSelectPrimary1', cfgKey1: '2' },
   { id: 'holster', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Holster Weapons', labelCn: '收枪', key1: '3', cfgCommand: 'weaponSelectPrimary2', cfgKey1: '3' },
-  { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: 'G', cfgCommand: '+strafe', cfgKey1: 'g' },
+  { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: 'G', cfgCommand: 'weaponSelectOrdnance', cfgKey1: 'g' },
   { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: 'CAPS', cfgCommand: '+scriptCommand6', cfgKey1: 'CAPSLOCK', highlight: true },
   { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: '4', cfgCommand: '+scriptCommand4', cfgKey1: '4' },
   { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '' },
@@ -104,7 +104,7 @@ export const NONAME_KEYBINDS: KeybindItem[] = [
   { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'Y', cfgCommand: 'weapon_inspect', cfgKey1: 'y', highlight: true },
 
   // COMMUNICATION
-  { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: '5', cfgCommand: '+scriptCommand7', cfgKey1: '5', highlight: true, note: '复制器标点同样是 5' },
+  { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: '5', cfgCommand: 'chat_wheel', cfgKey1: '5', highlight: true, note: '复制器标点同样是 5' },
   { id: 'ping', section: '沟通 (COMMUNICATION)', labelEn: 'Ping', labelCn: '标点', key1: '鼠标中键', cfgCommand: '+ping', cfgKey1: 'MOUSE3' },
   { id: 'ping_enemy', section: '沟通 (COMMUNICATION)', labelEn: 'Ping (Enemy Here)', labelCn: '标点（敌人在这里）', key1: 'F', cfgCommand: 'ping_specific_type ENEMY', cfgKey1: 'f', highlight: true },
   { id: 'ping_going', section: '沟通 (COMMUNICATION)', labelEn: 'Ping (Going Here)', labelCn: '标点（前往这里）', key1: '' },
@@ -138,7 +138,7 @@ const JR_KEYBINDS: KeybindItem[] = [
   { id: 'zoom', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Aim Down Sight (Hold)', labelCn: '开镜（长按）', key1: '鼠标右键', cfgCommand: '+zoom', cfgKey1: 'MOUSE2' },
   { id: 'melee', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Melee', labelCn: '近战', key1: 'V', cfgCommand: '+melee', cfgKey1: 'v' },
   { id: 'reload', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Reload', labelCn: '换弹', key1: 'R', cfgCommand: '+reload', cfgKey1: 'r' },
-  { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: '4', cfgCommand: '+strafe', cfgKey1: '4', highlight: true },
+  { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: '4', cfgCommand: 'weaponSelectOrdnance', cfgKey1: '4', highlight: true },
   { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: 'LALT', cfgCommand: '+scriptCommand6', cfgKey1: 'LALT', highlight: true },
   { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: '' },
   { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '5', cfgCommand: 'use_consumable HEALTH_SMALL', cfgKey1: '5', highlight: true },
@@ -148,7 +148,7 @@ const JR_KEYBINDS: KeybindItem[] = [
   { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: 'MOUSE4', cfgCommand: 'use_consumable PHOENIX_KIT', cfgKey1: 'MOUSE4', highlight: true },
   { id: 'utility', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Character Utility Action', labelCn: '角色额外功能', key1: 'H', cfgCommand: '+scriptCommand5', cfgKey1: 'h' },
   { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'G', cfgCommand: 'weapon_inspect', cfgKey1: 'g', highlight: true },
-  { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Emote Wheel / Thank You', labelCn: '表情轮盘 / 感谢', key1: 'F1', cfgCommand: '+scriptCommand7', cfgKey1: 'F1', highlight: true },
+  { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Emote Wheel / Thank You', labelCn: '表情轮盘 / 感谢', key1: 'F1', cfgCommand: 'chat_wheel', cfgKey1: 'F1', highlight: true },
   { id: 'ping', section: '沟通 (COMMUNICATION)', labelEn: 'Ping', labelCn: '标点', key1: 'MOUSE5', cfgCommand: '+ping', cfgKey1: 'MOUSE5', highlight: true },
 ];
 
@@ -281,7 +281,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
       { id: 'weapon1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 1', labelCn: '武器 1', key1: '1', cfgCommand: 'weaponSelectPrimary0', cfgKey1: '1' },
       { id: 'weapon2', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 2', labelCn: '武器 2', key1: '2', cfgCommand: 'weaponSelectPrimary1', cfgKey1: '2' },
       { id: 'holster', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Holster Weapons', labelCn: '收枪', key1: '3', cfgCommand: 'weaponSelectPrimary2', cfgKey1: '3' },
-      { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: 'G', cfgCommand: '+strafe', cfgKey1: 'g' },
+      { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: 'G', cfgCommand: 'weaponSelectOrdnance', cfgKey1: 'g' },
       { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: '', note: '视频中明确解除绑定' },
       { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: '4', cfgCommand: '+scriptCommand4', cfgKey1: '4' },
       { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '', note: '4 往下治疗快捷全部解除绑定' },
@@ -291,7 +291,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
       { id: 'phoenix', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Phoenix Kit', labelCn: '凤凰治疗包', key1: '' },
       { id: 'utility', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Character Utility Action', labelCn: '角色额外功能', key1: 'H', cfgCommand: '+scriptCommand5', cfgKey1: 'h' },
       { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'MOUSE5', cfgCommand: 'weapon_inspect', cfgKey1: 'MOUSE5', highlight: true },
-      { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: 'F1', cfgCommand: '+scriptCommand7', cfgKey1: 'F1', highlight: true },
+      { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: 'F1', cfgCommand: 'chat_wheel', cfgKey1: 'F1', highlight: true },
     ],
   },
   {
@@ -339,7 +339,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
       { id: 'weapon1', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 1', labelCn: '武器 1', key1: '1', cfgCommand: 'weaponSelectPrimary0', cfgKey1: '1' },
       { id: 'weapon2', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Weapon 2', labelCn: '武器 2', key1: '3', cfgCommand: 'weaponSelectPrimary1', cfgKey1: '3', highlight: true, note: '3 切副武器、2 收枪' },
       { id: 'holster', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Holster Weapons', labelCn: '收枪', key1: '2', cfgCommand: 'weaponSelectPrimary2', cfgKey1: '2', highlight: true, note: '2 收枪、3 切副武器' },
-      { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: '4', cfgCommand: '+strafe', cfgKey1: '4', highlight: true },
+      { id: 'grenade', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Grenade', labelCn: '手雷', key1: '4', cfgCommand: 'weaponSelectOrdnance', cfgKey1: '4', highlight: true },
       { id: 'survival', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Equip Survival Item', labelCn: '生存物品', key1: 'LALT', cfgCommand: '+scriptCommand6', cfgKey1: 'LALT', highlight: true },
       { id: 'heal_selected', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Selected Health Item', labelCn: '使用当前选中治疗品', key1: 'MOUSE4', cfgCommand: '+scriptCommand4', cfgKey1: 'MOUSE4', highlight: true },
       { id: 'syringe', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Use Syringe', labelCn: '小血 (注射器)', key1: '5', cfgCommand: 'use_consumable HEALTH_SMALL', cfgKey1: '5' },
@@ -350,7 +350,7 @@ export const BUILTIN_KEYBIND_PRESETS: KeybindPresetProfile[] = [
       { id: 'utility', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Character Utility Action', labelCn: '角色额外功能', key1: 'H', cfgCommand: '+scriptCommand5', cfgKey1: 'h' },
       { id: 'inspect', section: '武器与技能 (WEAPONS & ABILITIES)', labelEn: 'Inspect Weapon', labelCn: '检视武器', key1: 'N', cfgCommand: 'weapon_inspect', cfgKey1: 'n', highlight: true },
       // COMMUNICATION
-      { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: 'X', cfgCommand: '+scriptCommand7', cfgKey1: 'x', highlight: true },
+      { id: 'emote', section: '沟通 (COMMUNICATION)', labelEn: 'Legend Upgrade / Emote Wheel / Thank You', labelCn: '传奇升级 / 表情轮盘 / 感谢', key1: 'X', cfgCommand: 'chat_wheel', cfgKey1: 'x', highlight: true },
       { id: 'ping', section: '沟通 (COMMUNICATION)', labelEn: 'Ping', labelCn: '标点', key1: 'E', cfgCommand: '+ping', cfgKey1: 'e', highlight: true },
       { id: 'ping_enemy', section: '沟通 (COMMUNICATION)', labelEn: 'Ping (Enemy Here)', labelCn: '标点（敌人在这里）', key1: 'F', cfgCommand: 'ping_specific_type ENEMY', cfgKey1: 'f', highlight: true },
       { id: 'ping_going', section: '沟通 (COMMUNICATION)', labelEn: 'Ping (Going Here)', labelCn: '标点（前往这里）', key1: '' },
