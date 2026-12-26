@@ -30,6 +30,7 @@ import {
   ChevronRight,
   Check,
   Home,
+  Layers,
 } from 'lucide-react';
 import { ThemeMode } from '../hooks/useTheme';
 import { getBuiltinAvatarUrl, getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
@@ -41,6 +42,7 @@ export type NavTab = 'home' | 'video' | 'launch' | 'keybinds' | 'prodb' | 'match
 
 const LS_CLEAR_GLASS = 'apex-studio-sidebar-clear-glass';
 const LS_FOCUS_MODE = 'apex-studio-sidebar-focus-mode';
+const LS_FLOATING = 'apex-studio-sidebar-floating';
 
 function readBoolPref(key: string, fallback = false): boolean {
   try {
@@ -162,6 +164,7 @@ export function Sidebar({
   const [presetQuery, setPresetQuery] = useState('');
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const [clearGlass, setClearGlass] = useState(() => readBoolPref(LS_CLEAR_GLASS, true));
+  const [floating, setFloating] = useState(() => readBoolPref(LS_FLOATING, true));
   const [internalFocusMode, setInternalFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, false));
   const focusMode = controlledFocusMode ?? internalFocusMode;
 
@@ -169,6 +172,14 @@ export function Sidebar({
     setClearGlass((prev) => {
       const next = !prev;
       writeBoolPref(LS_CLEAR_GLASS, next);
+      return next;
+    });
+  };
+
+  const toggleFloating = () => {
+    setFloating((prev) => {
+      const next = !prev;
+      writeBoolPref(LS_FLOATING, next);
       return next;
     });
   };
@@ -217,8 +228,11 @@ export function Sidebar({
   return (
     <aside
       data-clear-glass={clearGlass ? 'true' : 'false'}
+      data-floating={floating ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
-      className={`liquid-glass-sidebar sidebar-floating m-2.5 mt-0 hidden shrink-0 flex-col rounded-[22px] pt-2.5 pb-3.5 lg:flex ${
+      className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col pt-2.5 pb-3.5 lg:flex ${
+        floating ? 'm-2.5 mt-0 rounded-[22px]' : 'liquid-glass-sidebar-docked'
+      } ${
         clearGlass ? 'liquid-glass-sidebar-clear' : ''
       } ${
         focusMode ? 'liquid-glass-sidebar-focus w-[68px] items-center px-2' : 'w-64 px-3.5'
@@ -445,6 +459,10 @@ export function Sidebar({
                       onFocus={() => onPreload?.(item.id)}
                       onClick={() => navigate(item.id)}
                       className={`group relative flex cursor-pointer items-center transition-colors ${
+                        isActive
+                          ? 'sidebar-nav-active'
+                          : 'hover:bg-black/[0.045] dark:hover:bg-white/[0.08]'
+                      } ${
                         focusMode
                           ? 'h-9 w-9 justify-center rounded-2xl'
                           : 'w-full gap-2.5 rounded-xl px-2.5 py-1 text-left [@media(min-height:920px)]:py-1.5'
@@ -457,7 +475,7 @@ export function Sidebar({
                         <motion.div
                           layoutId="sidebar-active-pill"
                           transition={MOTION_SPRINGS.slide}
-                          className="liquid-glass-lens absolute inset-0 rounded-xl"
+                          className={`absolute inset-0 rounded-xl ${clearGlass ? 'sidebar-active-pill' : 'liquid-glass-lens'}`}
                         />
                       )}
                       <Icon className="sidebar-muted-icon relative z-10 h-[17px] w-[17px] shrink-0" />
@@ -476,16 +494,16 @@ export function Sidebar({
         ))}
       </nav>
 
-      {/* Studio toggles: Clear glass & Focus mode */}
-      <div className={`mt-1.5 flex gap-1.5 border-t pt-2 ${focusMode ? 'w-full flex-col items-center' : 'w-full'}`} style={{ borderColor: 'var(--border-subtle)' }}>
+      {/* Studio toggles: Clear glass, Floating & Focus mode */}
+      <div className={`mt-1.5 flex gap-1 border-t pt-2 ${focusMode ? 'w-full flex-col items-center' : 'w-full'}`} style={{ borderColor: 'var(--border-subtle)' }}>
         {wrapTip(
           clearGlass ? '切回磨砂玻璃' : '切换通透玻璃 (Clear glass)',
           <button
             type="button"
             aria-pressed={clearGlass}
             onClick={toggleClearGlass}
-            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-[11px] font-medium transition-colors ${
-              focusMode ? 'h-8 w-8 p-0' : 'flex-1 px-2 py-1'
+            className={`flex cursor-pointer items-center justify-center gap-1 rounded-xl border text-[11px] font-medium transition-colors ${
+              focusMode ? 'h-8 w-8 p-0' : 'flex-1 px-1.5 py-1'
             }`}
             style={{
               borderColor: clearGlass ? 'var(--accent)' : 'var(--border-subtle)',
@@ -494,7 +512,26 @@ export function Sidebar({
             }}
           >
             <Droplets className="h-3.5 w-3.5 shrink-0" />
-            {!focusMode && <span>通透玻璃</span>}
+            {!focusMode && <span>玻璃</span>}
+          </button>,
+        )}
+        {wrapTip(
+          floating ? '切回贴边栏 (Docked)' : '切换悬浮玻璃栏 (Floating)',
+          <button
+            type="button"
+            aria-pressed={floating}
+            onClick={toggleFloating}
+            className={`flex cursor-pointer items-center justify-center gap-1 rounded-xl border text-[11px] font-medium transition-colors ${
+              focusMode ? 'h-8 w-8 p-0' : 'flex-1 px-1.5 py-1'
+            }`}
+            style={{
+              borderColor: floating ? 'var(--accent)' : 'var(--border-subtle)',
+              backgroundColor: floating ? 'var(--accent-soft)' : 'transparent',
+              color: floating ? 'var(--accent-text)' : 'var(--text-secondary)',
+            }}
+          >
+            <Layers className="h-3.5 w-3.5 shrink-0" />
+            {!focusMode && <span>悬浮</span>}
           </button>,
         )}
         {wrapTip(
@@ -503,8 +540,8 @@ export function Sidebar({
             type="button"
             aria-pressed={focusMode}
             onClick={toggleFocusMode}
-            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-[11px] font-medium transition-colors ${
-              focusMode ? 'h-8 w-8 p-0' : 'flex-1 px-2 py-1'
+            className={`flex cursor-pointer items-center justify-center gap-1 rounded-xl border text-[11px] font-medium transition-colors ${
+              focusMode ? 'h-8 w-8 p-0' : 'flex-1 px-1.5 py-1'
             }`}
             style={{
               borderColor: focusMode ? 'var(--accent)' : 'var(--border-subtle)',
@@ -513,7 +550,7 @@ export function Sidebar({
             }}
           >
             {focusMode ? <PanelLeftOpen className="h-3.5 w-3.5 shrink-0" /> : <PanelLeftClose className="h-3.5 w-3.5 shrink-0" />}
-            {!focusMode && <span>专注模式</span>}
+            {!focusMode && <span>收起</span>}
           </button>,
         )}
       </div>

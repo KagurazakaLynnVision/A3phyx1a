@@ -301,18 +301,65 @@ html.tauri-frameless #root {
   transition: background-color 200ms ease, box-shadow 200ms ease, opacity 160ms ease;
 }
 .liquid-glass-sidebar-clear {
-  background-color: rgba(255, 255, 255, 0.20);
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 44%, rgba(140, 218, 255, 0.10));
-  -webkit-backdrop-filter: blur(18px) saturate(220%) brightness(1.03);
-  backdrop-filter: blur(18px) saturate(220%) brightness(1.03);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), inset 0 0 0 1px rgba(255, 255, 255, 0.48), 0 0 0 1px rgba(0, 0, 0, 0.05), 0 16px 40px -14px rgba(0, 0, 0, 0.14);
+  background-color: rgba(255, 255, 255, 0.28);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.14) 42%,
+    rgba(190, 224, 255, 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 1px 0 0 rgba(255, 255, 255, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.44),
+    0 0 0 1px rgba(0, 0, 0, 0.055),
+    0 20px 48px -16px rgba(15, 23, 42, 0.18);
 }
 .dark .liquid-glass-sidebar-clear {
-  background-color: rgba(16, 18, 24, 0.22);
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02) 46%, rgba(100, 165, 255, 0.09));
-  -webkit-backdrop-filter: blur(18px) saturate(220%) brightness(1.05);
-  backdrop-filter: blur(18px) saturate(220%) brightness(1.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.46), 0 18px 46px -14px rgba(0, 0, 0, 0.72);
+  background-color: rgba(20, 22, 30, 0.34);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.03) 44%,
+    rgba(110, 155, 255, 0.12) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.11),
+    0 0 0 1px rgba(0, 0, 0, 0.48),
+    0 24px 56px -18px rgba(0, 0, 0, 0.78);
+}
+/* High-contrast solid active pill inside frosted glass sidebar */
+.liquid-glass-sidebar-clear .sidebar-active-pill {
+  background-color: rgba(24, 24, 27, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 18px -6px rgba(0, 0, 0, 0.38);
+}
+.dark .liquid-glass-sidebar-clear .sidebar-active-pill {
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 20px -6px rgba(0, 0, 0, 0.55);
+}
+.liquid-glass-sidebar-clear .sidebar-nav-active {
+  color: #ffffff !important;
+}
+.dark .liquid-glass-sidebar-clear .sidebar-nav-active {
+  color: #0f1115 !important;
+}
+.liquid-glass-sidebar-clear .sidebar-nav-active .sidebar-muted-icon {
+  opacity: 1 !important;
+}
+.liquid-glass-sidebar-docked {
+  border-radius: 0 !important;
+  margin: 0 !important;
+  border-right: 1px solid var(--border-subtle);
 }
 .liquid-glass-sidebar-clear .sidebar-clear-ctrl {
   background-color: rgba(255, 255, 255, 0.34) !important;
