@@ -1,7 +1,7 @@
 import { loadLiquipediaDb } from './liquipediaPlayers';
 import { BUILTIN_PLAYER_PRESETS, type TeamHistoryItem } from './playerPresets';
 import { getTeamLogoPath } from './teamLogos';
-import { getOfficialTeamActivity } from './algsTransactions';
+import { getOfficialPlayerMoveOnTeam, getOfficialTeamActivity } from './algsTransactions';
 
 export interface TeamRenameStep {
   name: string;
@@ -454,6 +454,9 @@ export function formatPlayerStatusZh(status?: string): string {
 }
 
 const EXTRA_PLAYER_ALIASES: Record<string, string> = {
+  noname: 'noname',
+  qq: 'apex_qq',
+  qianqian: 'apex_qq',
   jr: 'apex_jr',
   jonnyr: 'apex_jr',
   apexjr: 'apex_jr',
@@ -819,12 +822,20 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
     const pk = canonicalPlayerKey(p.name);
     const curTeam = p.bio?.team ? cleanTeamDisplayName(p.bio.team) : '';
     const curKey = curTeam && !isNonTeamStatus(curTeam) ? resolveKey(curTeam) : '';
+    const isSubOrInactive = p.bio?.status?.toLowerCase() === 'substitute' ||
+      (p.bio?.teamHistory ?? []).some(
+        (h) => curKey && resolveKey(h.team) === curKey && /present/i.test(h.period) && detectRoleTone(h.note, true) === 'sub'
+      );
     if (curKey) {
       playerCurrentKey.set(pk, curKey);
       const t = ensureTeam(curTeam, p.region);
       if (t) {
-        addMember(t.active, p.name);
-        t.hasPresent = true;
+        if (isSubOrInactive) {
+          addMember(t.staff, p.name);
+        } else {
+          addMember(t.active, p.name);
+          t.hasPresent = true;
+        }
       }
     }
     for (const h of p.bio?.teamHistory ?? []) {
@@ -836,9 +847,9 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
         touchYears(t, parsed.startMs, parsed.endMs, parsed.isPresent);
       }
       const tone = detectRoleTone(h.note, parsed?.isPresent ?? false);
-      if (tone === 'staff') {
+      if (tone === 'staff' || (tone === 'sub' && parsed?.isPresent)) {
         addMember(t.staff, p.name);
-      } else if (parsed?.isPresent || curKey === t.key) {
+      } else if (parsed?.isPresent || (curKey === t.key && !isSubOrInactive)) {
         addMember(t.active, p.name);
       } else {
         addMember(t.former, p.name);
@@ -863,6 +874,23 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
   return Array.from(teams.values())
     .map((t) => {
       const archive = TEAM_ARCHIVE_PROFILES[t.key];
+      const allowedKeys = new Set([t.key, ...(archive?.lineageKeys ?? [])]);
+      // Move any member whose official ALGS transaction dropped/transferred them out of active
+      for (const [pk, name] of Array.from(t.active.entries())) {
+        const officialStatus = getOfficialPlayerMoveOnTeam([pk, name, ...name.split(/[·|/]/g)], allowedKeys, resolveKey);
+        const onTeamStamp = officialStatus.latestOnTeam?.resolvedAt || officialStatus.latestOnTeam?.date || '';
+        const addStamp = officialStatus.latestOverallAdd?.resolvedAt || officialStatus.latestOverallAdd?.date || '';
+        const droppedFromTeam = officialStatus.latestOnTeam?.action === 'drop';
+        const addedElsewhereAfter =
+          officialStatus.latestOverallAdd &&
+          !allowedKeys.has(resolveKey(officialStatus.latestOverallAdd.teamName)) &&
+          addStamp > onTeamStamp &&
+          Boolean(onTeamStamp);
+        if (droppedFromTeam || addedElsewhereAfter) {
+          t.active.delete(pk);
+          t.former.set(pk, name);
+        }
+      }
       const activeArr = Array.from(t.active.values());
       const staffArr = Array.from(t.staff.entries())
         .filter(([pk]) => !t.active.has(pk))

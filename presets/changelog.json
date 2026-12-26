@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.1.14",
+    "label": "0.1.14-beta",
+    "date": "2026-12-26",
+    "title": "离线奥运标准 SVG 国旗全覆盖、战队头图取景修复与 ALGS 官方转会严谨核对",
+    "items": [
+      "内置 **74 个离线 SVG 国家/地区旗帜**（源自 MIT 协议 `flag-icons@7.10.0`），彻底解决 Windows WebView2 不渲染国旗 emoji 退化为 `CN`/`US`/`JP` 字母的问题；覆盖选手库全部国家/地区（`0` 漏标），`Chinese Taipei` 继续保持奥会合规 SVG，`Scotland` / `Northern Ireland` 等按奥运口径归属 `GBR`",
+      "重做 **战队阵容弹窗头图**：高度提升至 `h-64 sm:h-80 md:h-[360px]` 并为全部 8 张冠军/出征合照逐张标定 `photoPosition` 取景焦点，去掉压在人脸和奖杯上的深色渐变遮罩，队徽/排名/荣誉标签统一移至照片下方",
+      "严谨接入 **algs.ea.com 官方转会记录** 核对所有战队名单：新增 `getOfficialPlayerMoveOnTeam` 自动识别官方 `drop` / 转队并覆盖过时缓存（修复 **蛋蛋鼠的BJ · BJJS_012** 仍显示在 VK Gaming 的问题，准确标注 `已离队 · 现 black hole`），同时修复 `buildTeamDirectory` 替补/离队统计口径",
+      "使用 `canonicalPlayerKey` 全局去重预设与 Liquipedia 词条（消除 `Noname`/`JR`/`Kasssa`/`Roieee`/`3Mz`/`Pite`/`WenXx` 等 12 处重复卡片）；成员列表拆分为 **现役首发**、**替补 / 教练与后勤**、**已离队 / 退役** 三组（VK Gaming 精确展示 3 名首发）",
+      "同步更新 `dandanshu` 预设档案及 `sync_algs_transactions.py`（`MAX_ROSTER_MOVES` 从 `600` 提至 `1500`，防止截断 Year 6 转会记录）"
+    ]
+  },
+  {
     "version": "0.1.13",
     "label": "0.1.13-beta",
     "date": "2026-12-26",

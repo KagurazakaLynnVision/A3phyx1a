@@ -101,3 +101,47 @@ export function formatAlgsRoleZh(role: string): string {
   if (r === 'analyst') return '分析师';
   return role || '成员';
 }
+
+export interface OfficialPlayerTeamStatus {
+  latestOnTeam?: AlgsRosterMove;
+  latestOverall?: AlgsRosterMove;
+  latestOverallAdd?: AlgsRosterMove;
+}
+
+/**
+ * Looks up a player's official ALGS transaction history (algs.ea.com)
+ * to determine whether they were officially dropped from or transferred
+ * away from a given team lineage, overriding stale preset/wiki caches.
+ */
+export function getOfficialPlayerMoveOnTeam(
+  aliases: Iterable<string>,
+  allowedTeamKeys: ReadonlySet<string>,
+  resolveTeamKey: (teamName: string) => string,
+  dataset: AlgsTransactionsDataset = cachedDataset,
+): OfficialPlayerTeamStatus {
+  const playerKeys = new Set<string>();
+  for (const a of aliases) {
+    const n = normKey(a);
+    if (n.length >= 2) playerKeys.add(n);
+  }
+  if (playerKeys.size === 0 || allowedTeamKeys.size === 0) return {};
+
+  let latestOnTeam: AlgsRosterMove | undefined;
+  let latestOverall: AlgsRosterMove | undefined;
+  let latestOverallAdd: AlgsRosterMove | undefined;
+  const stamp = (m: AlgsRosterMove) => m.resolvedAt || m.date || '';
+
+  for (const m of dataset.rosterMoves) {
+    if (!playerKeys.has(normKey(m.playerName))) continue;
+    const ms = stamp(m);
+    if (!latestOverall || ms > stamp(latestOverall)) latestOverall = m;
+    if (m.action === 'add' && (!latestOverallAdd || ms > stamp(latestOverallAdd))) {
+      latestOverallAdd = m;
+    }
+    const tk = resolveTeamKey(m.teamName);
+    if (tk && allowedTeamKeys.has(tk)) {
+      if (!latestOnTeam || ms > stamp(latestOnTeam)) latestOnTeam = m;
+    }
+  }
+  return { latestOnTeam, latestOverall, latestOverallAdd };
+}

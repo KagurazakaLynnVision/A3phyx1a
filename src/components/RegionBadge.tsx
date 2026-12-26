@@ -31,7 +31,6 @@ export function RegionBadge({ raw, compact, className = '' }: RegionBadgeProps) 
           alt={info.labelEn || info.displayLabel}
           width="24"
           height="16"
-          loading="lazy"
           decoding="async"
           className="h-4 w-6 shrink-0 rounded-[2px] border border-black/10 object-cover dark:border-white/15"
         />

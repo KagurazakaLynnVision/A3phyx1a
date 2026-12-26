@@ -1,6 +1,6 @@
 [package]
 name = "apex-studio"
-version = "0.1.13"
+version = "0.1.14"
 description = "Open-source Apex Legends graphics, Steam launch options, NVIDIA profile & live tracker studio"
 license = "MIT"
 repository = "https://github.com/KagurazakaLynnVision/A3phyx1a"

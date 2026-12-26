@@ -20,7 +20,7 @@ OUT_PATH = ROOT / "presets" / "algs_transactions.json"
 API_BASE = "https://prod-api.algstools.com/v1"
 USER_AGENT = "XiaoShuiGuaiLab/0.1 (https://github.com/KagurazakaLynnVision/A3phyx1a)"
 PAGE_LIMIT = 100
-MAX_ROSTER_MOVES = 600
+MAX_ROSTER_MOVES = 1500
 REQUEST_DELAY_SEC = 0.25
 
 REGION_MAP = {
