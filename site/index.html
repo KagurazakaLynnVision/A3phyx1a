@@ -12,7 +12,8 @@
     :root {
       color-scheme: light dark;
       --bg-canvas: #f5f5f7;
-      --bg-card: rgba(255, 255, 255, 0.78);
+      --bg-card: #fff;
+      --bg-bar: rgba(255, 255, 255, 0.78);
       --bg-subtle: rgba(118, 118, 128, 0.08);
       --bg-hover: rgba(0, 0, 0, 0.045);
       --border: rgba(0, 0, 0, 0.09);
@@ -37,7 +38,8 @@
 
     html.dark {
       --bg-canvas: #000000;
-      --bg-card: rgba(28, 28, 30, 0.76);
+      --bg-card: #1c1c1e;
+      --bg-bar: rgba(28, 28, 30, 0.76);
       --bg-subtle: rgba(118, 118, 128, 0.20);
       --bg-hover: rgba(255, 255, 255, 0.07);
       --border: rgba(255, 255, 255, 0.10);
@@ -67,7 +69,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "HarmonyOS Sans SC", "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg-canvas);
       background-image: var(--glow);
-      background-attachment: fixed;
+      background-attachment: scroll;
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -76,17 +78,21 @@
     .mono { font-family: "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, monospace; }
     .container { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
 
-    .glass {
+    .hero, .section {
       background-color: var(--bg-card);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
       border-radius: 24px;
+      overflow-wrap: anywhere;
     }
 
     /* Top Bar */
     .topbar {
+      background-color: var(--bg-bar);
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -106,7 +112,7 @@
       letter-spacing: -0.01em;
     }
     .brand svg { width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .chip-btn {
       display: inline-flex;
@@ -123,7 +129,6 @@
       cursor: pointer;
       transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
     }
-    .chip-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text); }
     .chip-btn:active { transform: scale(0.97); }
 
     /* Hero */
@@ -203,13 +208,11 @@
       color: var(--accent-fg);
       box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.35);
     }
-    .btn-primary:hover { opacity: 0.90; }
     .btn-secondary {
       background: var(--bg-subtle);
       color: var(--text);
       border-color: var(--border-strong);
     }
-    .btn-secondary:hover { background: var(--bg-hover); }
     .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
 
     .dl-meta {
@@ -244,7 +247,6 @@
       text-decoration: none;
       transition: background-color 140ms ease, border-color 140ms ease;
     }
-    .mirror-card:hover { background: var(--bg-hover); border-color: var(--text-2); }
     .mirror-code {
       border: 1px dashed var(--border-strong);
       background: transparent;
@@ -290,16 +292,20 @@
     }
     @media (max-width: 780px) {
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .container { padding: 16px 12px 48px; }
+      .topbar { position: relative; margin-bottom: 16px; }
+      .topbar-actions { width: 100%; gap: 4px; }
+      .topbar-actions .chip-btn { flex: 1 0 auto; justify-content: center; padding-inline: 6px; }
+      #themeBtn { position: absolute; top: 6px; right: 14px; }
+      h1 { font-size: clamp(22px, 6.8vw, 32px); text-wrap: balance; }
+      .dl-buttons { width: 100%; }
+      .dl-buttons > * { flex: 1 1 auto; padding-inline: 12px; }
+      .dl-buttons .btn-primary { flex-basis: 100%; }
       .hero { padding: 30px 18px 26px; }
       .section { padding: 18px; }
     }
 
-    .tile {
-      padding: 15px 16px;
-      border-radius: 16px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
+    .tile { padding-top: 12px; border-top: 1px solid var(--border); }
     .tile h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
     .tile p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
 
@@ -497,6 +503,11 @@
       color: var(--feat-footnote);
     }
     @media (hover: hover) {
+      .chip-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text); }
+      .btn-primary:hover { opacity: 0.90; }
+      .btn-secondary:hover { background: var(--bg-hover); }
+      .mirror-card:hover { background: var(--bg-hover); border-color: var(--text-2); }
+      footer a:hover { color: var(--text); }
       .feat-card:hover {
         transform: translate3d(0, -3px, 0);
       }
@@ -537,6 +548,8 @@
       pointer-events: auto;
     }
     @media (hover: none) {
+      .chip-btn, .mirror-card { min-height: 40px; }
+      .btn-primary, .btn-secondary { min-height: 48px; }
       .feat-card {
         transform: none;
         cursor: default;
@@ -622,13 +635,7 @@
 
     /* Changelog */
     .cl-list { display: flex; flex-direction: column; gap: 12px; }
-    .cl-item {
-      padding: 16px;
-      border-radius: 16px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-    }
-    .cl-item.current { border-color: var(--border-strong); }
+    .cl-item + .cl-item { padding-top: 16px; border-top: 1px solid var(--border); }
     .cl-top {
       display: flex;
       flex-wrap: wrap;
@@ -664,7 +671,6 @@
       line-height: 1.7;
     }
     footer a { color: var(--text-2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-    footer a:hover { color: var(--text); }
 
     .toast {
       position: fixed;
@@ -689,16 +695,16 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; }
     }
     @media (prefers-reduced-transparency: reduce) {
-      .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: var(--bg-canvas); }
+      .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: var(--bg-canvas); }
     }
     @media (prefers-contrast: more) {
-      .glass { background-color: var(--bg-canvas); border-color: var(--border-strong); }
+      .topbar, .hero, .section { background-color: var(--bg-canvas); border-color: var(--border-strong); }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="glass topbar">
+    <header class="topbar">
       <a class="brand" href="#top" id="top">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" aria-hidden="true">
           <rect x="6" y="6" width="244" height="244" rx="56" fill="#0B0B0D" />
@@ -719,7 +725,7 @@
 
     <main>
       <!-- Hero Download Card -->
-      <section class="glass hero">
+      <section class="hero">
         <div class="badge-row">
           <span class="pill mono" id="verPill">v0.1.17-beta</span>
           <span class="pill success">MIT 开源 · 永久免费</span>
@@ -741,6 +747,7 @@
             >
               下载 Windows 安装包（.exe · 推荐）
             </a>
+            <button type="button" class="btn-secondary" id="copyDownloadBtn">复制下载链接</button>
             <a
               id="msiLink"
               class="btn-secondary"
@@ -918,7 +925,7 @@
       </section>
 
       <!-- Trust, SmartScreen & SHA-256 -->
-      <section class="glass section" id="safety">
+      <section class="section" id="safety">
         <div class="section-head">
           <h2>安装提示与安全校验</h2>
           <span class="section-sub">开源透明，请认准官方仓库与哈希值</span>
@@ -958,7 +965,7 @@
       </section>
 
       <!-- Auto-synced Changelog -->
-      <section class="glass section" id="changelog">
+      <section class="section" id="changelog">
         <div class="section-head">
           <h2>最近更新日志</h2>
           <span class="section-sub">自动同步自仓库 <span class="mono">presets/changelog.json</span></span>
@@ -1044,25 +1051,39 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       };
 
-      const copyText = async (text, label) => {
+      const copyText = async (text, label, button) => {
+        document.getElementById('manualCopy')?.remove();
         try {
           await navigator.clipboard.writeText(text);
           showToast(`已复制${label}`);
         } catch {
           const ta = document.createElement('textarea');
           ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
+          ta.readOnly = true;
+          ta.id = 'manualCopy';
+          ta.setAttribute('aria-label', label);
+          ta.style.cssText = 'position:fixed;opacity:0';
+          button.parentElement.after(ta);
           ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast(`已复制${label}`);
+          ta.setSelectionRange(0, text.length);
+          try {
+            if (document.execCommand('copy')) {
+              ta.remove();
+              showToast(`已复制${label}`);
+              return;
+            }
+          } catch { /* Some in-app browsers block clipboard access. */ }
+          ta.style.cssText = 'display:block;width:100%;font-size:16px;overflow-wrap:anywhere;background:var(--bg-subtle);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:8px';
+          ta.rows = 4;
+          showToast('请长按文本手动复制');
         }
       };
 
+      $('copyDownloadBtn').addEventListener('click', () => {
+        copyText($('exeLink').href, '下载链接', $('copyDownloadBtn'));
+      });
       $('copyShaBtn').addEventListener('click', () => {
-        copyText($('shaText').textContent.trim(), ' SHA-256');
+        copyText($('shaText').textContent.trim(), ' SHA-256', $('copyShaBtn'));
       });
 
       const fetchFirstOk = async (urls) => {
@@ -1133,7 +1154,7 @@
             btn.type = 'button';
             btn.className = 'mirror-code mono';
             btn.textContent = `提取码 ${m.code}`;
-            btn.addEventListener('click', () => copyText(m.code, '提取码'));
+            btn.addEventListener('click', () => copyText(m.code, '提取码', btn));
             wrap.appendChild(btn);
           }
         });

@@ -132,7 +132,7 @@ function PresetMiniAvatar({ player }: { player?: PlayerPresetProfile }) {
       />
     );
   }
-  return <Users className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />;
+  return <Users className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />;
 }
 
 export function Sidebar({
@@ -235,12 +235,12 @@ export function Sidebar({
       data-clear-glass={clearGlass ? 'true' : 'false'}
       data-floating={floating ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
-      className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col pt-2.5 pb-3.5 lg:flex ${
-        floating ? 'm-2.5 mt-0 rounded-[18px]' : 'liquid-glass-sidebar-docked'
+      className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col px-2 py-2 lg:flex ${
+        floating ? 'm-2.5 mt-0 rounded-[20px]' : 'liquid-glass-sidebar-docked'
       } ${
         clearGlass ? 'liquid-glass-sidebar-clear' : ''
       } ${
-        focusMode ? 'liquid-glass-sidebar-focus items-center px-2' : 'px-3.5'
+        focusMode ? 'liquid-glass-sidebar-focus items-center' : ''
       }`}
     >
       {/* Brand header */}
@@ -283,12 +283,11 @@ export function Sidebar({
               <button
                 type="button"
                 aria-label="打开职业选手预设浮层"
-                className={`sidebar-clear-ctrl flex cursor-pointer items-center border transition-[color,background-color,border-color,transform] hover:border-[var(--accent)] ${
+                className={`flex cursor-pointer items-center bg-[var(--bg-card-subtle)] transition-colors hover:bg-[var(--bg-hover)] ${
                   focusMode
-                    ? 'h-8 w-8 justify-center rounded-2xl p-0'
-                    : 'w-full gap-2 rounded-2xl px-2.5 py-1.5 text-left'
+                    ? 'h-8 w-8 justify-center rounded-xl p-0'
+                    : 'w-full gap-2 rounded-xl px-2.5 py-1.5 text-left'
                 }`}
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)' }}
               >
                 <PresetMiniAvatar player={activePlayer} />
                 {!focusMode && (
@@ -375,7 +374,7 @@ export function Sidebar({
             onClick={onApplyVisuals}
             disabled={applyingVisuals}
             className={`gemini-pill-gradient flex cursor-pointer items-center text-[var(--accent-fg)] shadow-sm transition-[opacity,box-shadow,scale] hover:opacity-95 disabled:opacity-65 ${
-              focusMode ? 'h-8 w-8 justify-center rounded-2xl p-0' : 'w-full gap-2 rounded-2xl px-3 py-1.5 text-left'
+              focusMode ? 'h-8 w-8 justify-center rounded-xl p-0' : 'w-full gap-2 rounded-xl px-3 py-1.5 text-left'
             }`}
           >
             <Sparkles className={`h-4 w-4 shrink-0 ${applyingVisuals ? 'animate-spin' : ''}`} />
@@ -400,16 +399,16 @@ export function Sidebar({
               type="button"
               onClick={onOpenCommandPalette}
               aria-label="打开全局命令面板"
-              className="sidebar-clear-ctrl flex h-8 w-8 cursor-pointer items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--accent)] transition-[color,background-color,border-color,transform] hover:border-[var(--accent)]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-[var(--bg-input)] text-[var(--accent-text)] transition-colors hover:bg-[var(--bg-hover)]"
             >
               <Search className="h-4 w-4" />
             </button>,
           )
         ) : (
-          <label className="sidebar-clear-ctrl flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs focus-within:border-[var(--accent)]">
-            <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          <label className="flex items-center gap-2 rounded-xl bg-[var(--bg-input)] px-3 py-1.5 text-xs focus-within:outline-2 focus-within:outline-[var(--accent-text)]">
+            <Search className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
             <input type="search" aria-label="搜索功能" placeholder="搜索功能，如 FOV、键位"
-              className="min-w-0 flex-1 bg-transparent outline-none" value={query}
+              className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[var(--text-muted)]" value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => {
                 if (e.nativeEvent.isComposing) return;
@@ -469,11 +468,11 @@ export function Sidebar({
                           : 'hover:bg-black/[0.045] dark:hover:bg-white/[0.08]'
                       } ${
                         focusMode
-                          ? 'h-9 w-9 justify-center rounded-2xl'
+                          ? 'h-9 w-9 justify-center rounded-xl'
                           : 'w-full gap-2.5 rounded-xl px-2.5 py-1 text-left [@media(min-height:1040px)]:py-1.5'
                       }`}
                       style={{
-                        color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
+                        color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                       }}
                     >
                       {isActive && (
@@ -566,7 +565,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleTheme}
-            className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
+            className={`flex cursor-pointer items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
               focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
@@ -588,7 +587,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenGuide}
-            className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
+            className={`flex cursor-pointer items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
               focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
@@ -605,7 +604,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenFeedback}
-            className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
+            className={`flex cursor-pointer items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
               focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}
@@ -623,7 +622,7 @@ export function Sidebar({
             type="button"
             disabled={checkingAppUpdate}
             onClick={onCheckAndDownloadUpdate}
-            className={`flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-65 ${
+            className={`flex cursor-pointer items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-65 ${
               focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{
@@ -655,7 +654,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onOpenSettings}
-            className={`relative flex cursor-pointer items-center rounded-2xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
+            className={`relative flex cursor-pointer items-center rounded-xl text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] ${
               focusMode ? 'h-8 w-8 justify-center p-0' : 'w-full justify-between px-3 py-1'
             }`}
             style={{ color: 'var(--text-secondary)' }}

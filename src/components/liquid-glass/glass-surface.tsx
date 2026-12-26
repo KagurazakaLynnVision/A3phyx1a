@@ -69,9 +69,20 @@ export const DEFAULT_SURFACE: GlassSurface = 'hybrid'
 
 const SurfaceContext = createContext<GlassSurface | null>(null)
 
+const DisabledContext = createContext(false)
+
+export function useGlassDisabled() {
+  return useContext(DisabledContext)
+}
+
 /** The glass of every component inside it that does not say its own. */
-export function GlassSurfaceProvider({ surface, children }: { surface: GlassSurface; children?: ReactNode }) {
-  return <SurfaceContext.Provider value={surface}>{children}</SurfaceContext.Provider>
+export function GlassSurfaceProvider({ surface, disabled = false, children }: { surface: GlassSurface; disabled?: boolean; children?: ReactNode }) {
+  const inherited = useGlassDisabled()
+  return (
+    <DisabledContext.Provider value={inherited || disabled}>
+      <SurfaceContext.Provider value={surface}>{children}</SurfaceContext.Provider>
+    </DisabledContext.Provider>
+  )
 }
 
 /** A component's surface: its own `surface`, the nearest provider's, or `otherwise`. */

@@ -79,10 +79,7 @@ export function CommandPalette({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        onOpenChange(!open);
-      } else if (open && e.key === 'Escape') {
+      if (open && e.key === 'Escape') {
         e.preventDefault();
         onOpenChange(false);
       }
@@ -99,21 +96,21 @@ export function CommandPalette({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
+        <div data-glass-skip="" className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.08 }}
             onClick={() => onOpenChange(false)}
-            className="absolute inset-0 bg-black/35 backdrop-blur-md"
+            className="absolute inset-0 bg-black/35 backdrop-blur-[4px]"
           />
           <motion.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.09, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass relative z-10 w-full max-w-xl overflow-hidden rounded-[24px] border shadow-2xl"
+            className="relative z-10 bg-[var(--bg-canvas)] w-full max-w-xl overflow-hidden rounded-[24px] border shadow-2xl"
             style={{ borderColor: 'var(--border-strong)' }}
           >
             <Command

@@ -115,7 +115,7 @@ export function AlgsDirectory({ query, setQuery, onWiki }: Props) {
       {/* Gesture-dismissible bottom drawer (Vaul) */}
       <Drawer.Root open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(undefined); }}>
         <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm" />
+          <Drawer.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm" />
           <Drawer.Content
             className="liquid-glass fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[82vh] max-w-2xl flex-col rounded-t-[28px] border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs text-[var(--text-primary)] shadow-2xl outline-none"
           >

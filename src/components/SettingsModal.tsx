@@ -16,9 +16,11 @@ import {
   EyeOff,
   ClipboardPaste,
   Copy,
+  Sparkles,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
+import { setGlassModePreference, useStoredGlassMode, type GlassMode } from '../hooks/useGlassPreference';
 import { AppSettings, AppUpdateInfo, RemotePresetInfo, UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
@@ -44,6 +46,7 @@ interface SettingsModalProps {
   onRemotePresetChange: (info: RemotePresetInfo) => void;
   activePlayer: PlayerPresetProfile;
   onImportPlayerPreset: (profile: PlayerPresetProfile) => void;
+  isGameMode?: boolean;
 }
 
 const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
@@ -82,6 +85,12 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof 
   { id: 'dark', label: '黑夜', desc: 'Gemini 深炭灰护眼', icon: Moon },
 ];
 
+const GLASS_MODE_OPTIONS: { id: GlassMode; label: string; desc: string }[] = [
+  { id: 'auto', label: '光学折射', desc: '桌面端实时液态玻璃折射' },
+  { id: 'css', label: '轻量毛玻璃', desc: '纯 CSS 模糊，更省 GPU' },
+  { id: 'off', label: '关闭透明', desc: '纯色表面，零透明合成' },
+];
+
 export function SettingsModal({
   open,
   onClose,
@@ -102,7 +111,9 @@ export function SettingsModal({
   onRemotePresetChange,
   activePlayer,
   onImportPlayerPreset,
+  isGameMode = false,
 }: SettingsModalProps) {
+  const storedGlassMode = useStoredGlassMode();
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [showAlsKey, setShowAlsKey] = useState(false);
   const [checkingApp, setCheckingApp] = useState(false);
@@ -237,7 +248,7 @@ export function SettingsModal({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div data-glass-skip="" className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -344,6 +355,44 @@ export function SettingsModal({
                   ))}
                 </div>
               )}
+              <div className="pt-1">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    液态玻璃材质
+                  </span>
+                  {isGameMode && (
+                    <span className="rounded-full px-2 py-0.5 text-[10.5px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
+                      游戏模式中已自动降级为关闭
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="液态玻璃材质">
+                  {GLASS_MODE_OPTIONS.map((opt) => {
+                    const active = storedGlassMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setGlassModePreference(opt.id)}
+                        className="cursor-pointer rounded-2xl border px-2.5 py-2 text-left transition-colors"
+                        style={{
+                          borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                          backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
+                        }}
+                      >
+                        <div className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
+                          {opt.label}
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          {opt.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
                 <div>
                   <div className="font-medium" style={{ color: 'var(--text-primary)' }}>透明圆角窗口</div>

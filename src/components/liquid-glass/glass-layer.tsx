@@ -69,7 +69,7 @@ import {
 } from './engine'
 
 import { createAdapting, readLevels } from './glass-adapt'
-import { FROSTED, faceOf, frameOf, labelsOn, useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
+import { FROSTED, faceOf, frameOf, labelsOn, useGlassDisabled, useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -556,7 +556,7 @@ export function GlassLayer({
   slack = 0,
   except,
   trigger,
-  disabled = false,
+  disabled: ownDisabled = false,
   swell = true,
   flash = 0,
   pulse,
@@ -569,6 +569,7 @@ export function GlassLayer({
   look,
   floating = false,
 }: GlassLayerProps) {
+  const disabled = useGlassDisabled() || ownDisabled
   const given = useGlassSurface(ownSurface === 'clear' ? undefined : ownSurface)
   const around = ownSurface === 'clear' ? ownSurface : given
   const surfaced = material === 'clear' && around !== 'liquid' ? around : null
@@ -616,10 +617,11 @@ export function GlassLayer({
   }, [pulse])
 
   useEffect(() => {
+    if (disabled) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
+    const engine = getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'
@@ -1441,7 +1443,11 @@ export function GlassLayer({
     // The host's owner resized it by hand and says so (see the top of this file).
     host.addEventListener('glass-measure', dirty)
     // Content changes (label, selected state) re-check the droplet and colours.
-    const mo = new MutationObserver(dirty)
+    const mo = new MutationObserver((changes) => {
+      // Navigation can replace the backdrop without moving or resizing the host.
+      if (changes.some(change => change.attributeName === 'data-state')) page.stale = true
+      dirty()
+    })
     mo.observe(host, {
       childList: true,
       attributes: true,
@@ -1455,14 +1461,27 @@ export function GlassLayer({
     // scrolls under the glass is read as the page behind still glass is, and one that scrolls
     // elsewhere on the page is nothing to the glass: it draws nothing. (What the rim mirrors of a
     // box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
+    let scrollTimer = 0
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
+      if (box && host.contains(box)) return
       if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
+      }
+      // A short scroll under fixed glass can end inside the 120 ms snapshot window.
+      if (!live && !box?.contains(host)) {
+        const at = performance.now()
+        clearTimeout(scrollTimer)
+        scrollTimer = window.setTimeout(() => {
+          if (page.at >= at) return
+          page.stale = true
+          view.repaint = true
+          engine.wake()
+        }, SETTLE.after)
       }
       view.repaint = true
       engine.wake()
@@ -1472,6 +1491,7 @@ export function GlassLayer({
 
     return () => {
       engine.remove(view)
+      clearTimeout(scrollTimer)
       clearTimeout(page.timer)
       clearTimeout(letGo)
       clearTimeout(readLater)
@@ -1497,6 +1517,8 @@ export function GlassLayer({
       unlit()
     }
   }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, flash, pull])
+
+  if (disabled) return null
 
   return (
     <>

@@ -49,7 +49,7 @@ export function FeedbackModal({ open, onClose, activeTab, resolvedTheme, onToast
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" />
+        <Dialog.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm" />
         <Dialog.Content
           aria-describedby="feedback-modal-desc"
           className="liquid-glass fixed left-1/2 top-1/2 z-50 w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 text-[var(--text-primary)] shadow-2xl outline-none"

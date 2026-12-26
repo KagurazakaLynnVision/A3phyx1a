@@ -3598,25 +3598,26 @@ function createEngine(): GlassEngine | null {
     let moving = false
     for (const step of [...drivers]) {
       if (step(dt)) moving = true
-      else drivers.delete(step)
+      else {
+        drivers.delete(step)
+        stopIfIdle()
+      }
     }
     return moving
   }
   // Without the engine (its context is lost) that motion goes on, on frames of its own: nothing
   // draws, but the hosts still have to get where they were going.
-  let coasting = false
+  let coastRaf = 0
   let coastedAt = 0
   const coast = (now: number) => {
     const dt = coastedAt ? Math.min((now - coastedAt) / 1000, 1 / 30) : 1 / 60
     coastedAt = now
-    coasting = stepDrivers(dt)
-    if (coasting) requestAnimationFrame(coast)
-    else coastedAt = 0
+    if (stepDrivers(dt) && drivers.size) coastRaf = requestAnimationFrame(coast)
+    else coastRaf = coastedAt = 0
   }
   const startCoast = () => {
-    if (coasting || !drivers.size) return
-    coasting = true
-    requestAnimationFrame(coast)
+    if (coastRaf || !drivers.size) return
+    coastRaf = requestAnimationFrame(coast)
   }
 
   let raf = 0
@@ -3736,6 +3737,7 @@ function createEngine(): GlassEngine | null {
     if (turning.size || waiting) wake()
   }
   const wake = () => {
+    if (!views.size && !drivers.size) return
     if (!raf && !dead) raf = requestAnimationFrame(frame)
   }
   const invalidateAll = () => {
@@ -3754,6 +3756,16 @@ function createEngine(): GlassEngine | null {
   // with the glass inside it is its owner's to follow: neither is heard here.
   const AROUND_REST = 120
   const scrolling = { at: 0, timer: 0, boxes: new Set<Element>(), beside: new Set<GlassView>() }
+  const stopIfIdle = () => {
+    if (views.size || drivers.size) return
+    if (raf) cancelAnimationFrame(raf)
+    if (coastRaf) cancelAnimationFrame(coastRaf)
+    raf = last = coastRaf = coastedAt = 0
+    clearTimeout(scrolling.timer)
+    scrolling.timer = scrolling.at = 0
+    scrolling.boxes.clear()
+    scrolling.beside.clear()
+  }
   const rested = () => {
     const left = AROUND_REST - (performance.now() - scrolling.at)
     if (left > 1) {
@@ -4011,9 +4023,9 @@ function createEngine(): GlassEngine | null {
   // Theme switches (class="dark", data-theme, color-scheme) re-read every colour.
   new MutationObserver(invalidateAll).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'style'],
+    attributeFilter: ['class', 'data-theme', 'data-accent', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'data-accent'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
@@ -4044,6 +4056,7 @@ function createEngine(): GlassEngine | null {
     },
     remove: (v) => {
       views.delete(v)
+      stopIfIdle()
       lights.delete(v)
       flashes.delete(v)
       // The glass that melted into it lets go.
@@ -4088,7 +4101,10 @@ function createEngine(): GlassEngine | null {
       drivers.add(step)
       if (dead) startCoast()
       else wake()
-      return () => void drivers.delete(step)
+      return () => {
+        drivers.delete(step)
+        stopIfIdle()
+      }
     },
     resolveColor,
   }

@@ -21,7 +21,7 @@ export function ChangelogModal({ open, onClose, entries, currentVersion }: Chang
   return (
     <Dialog.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md" />
+        <Dialog.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md" />
         <Dialog.Content
           aria-describedby="changelog-modal-desc"
           className="liquid-glass fixed left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(92vw,36rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] p-6 outline-none"
