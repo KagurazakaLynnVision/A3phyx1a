@@ -1,4 +1,5 @@
 import { saveCachedLiquipediaDb } from '../data/liquipediaCache';
+import { DEFAULT_CROSSHAIR_CONFIG, normalizeCrosshairConfig, type CrosshairConfig } from '../data/crosshairPresets';
 import { isValidWeaponTtk } from './weaponStats';
 export { isValidWeaponTtk };
 import { Channel, invoke } from '@tauri-apps/api/core';
@@ -750,7 +751,42 @@ async function displayFilter(command: string, args?: { enabled?: boolean; profil
   };
 }
 
+export interface CrosshairStatus {
+  supported: boolean;
+  config: CrosshairConfig;
+  visible: boolean;
+  lastError: string | null;
+}
+
+export interface CrosshairMonitor {
+  index: number;
+  primary: boolean;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+let previewCrosshair: CrosshairStatus = {
+  supported: false, config: DEFAULT_CROSSHAIR_CONFIG, visible: false, lastError: null,
+};
+
 export const bridge = {
+  async getCrosshairStatus(): Promise<CrosshairStatus> {
+    return isTauri() ? invoke('get_crosshair_status') : previewCrosshair;
+  },
+  async setCrosshairConfig(config: CrosshairConfig): Promise<CrosshairStatus> {
+    const normalized = normalizeCrosshairConfig(config);
+    if (isTauri()) return invoke('set_crosshair_config', { config: normalized });
+    previewCrosshair = { ...previewCrosshair, config: { ...normalized, enabled: false } };
+    return previewCrosshair;
+  },
+  async setCrosshairEnabled(enabled: boolean): Promise<CrosshairStatus> {
+    return isTauri() ? invoke('set_crosshair_enabled', { enabled }) : previewCrosshair;
+  },
+  async listCrosshairMonitors(): Promise<CrosshairMonitor[]> {
+    return isTauri() ? invoke('list_crosshair_monitors') : [];
+  },
   getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
   applyDisplayColorFilter: (profile: DisplayColorProfile) => displayFilter('apply_display_color_filter', { profile }),
   restoreDisplayFilter: () => displayFilter('restore_display_filter'),

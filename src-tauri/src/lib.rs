@@ -1,4 +1,5 @@
 mod als;
+mod crosshair;
 mod db;
 mod display_filter;
 mod display_res;
@@ -499,12 +500,17 @@ async fn switch_default_mic_to_virtual(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(crosshair::CrosshairState::default())
         .manage(display_filter::DisplayFilterState::default())
         .manage(display_res::DisplayResState::default())
         .manage(mic::MicBoostState::default())
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
+            crosshair::get_crosshair_status,
+            crosshair::set_crosshair_config,
+            crosshair::set_crosshair_enabled,
+            crosshair::list_crosshair_monitors,
             get_display_filter_status,
             apply_display_color_filter,
             restore_display_filter,
@@ -581,6 +587,7 @@ pub fn run() {
         .expect("error while building ApexStudio")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                crosshair::cleanup_on_exit(&app.state::<crosshair::CrosshairState>());
                 let state = app.state::<display_filter::DisplayFilterState>();
                 // Stop the watcher and restore any active ramp/DVC before exit.
                 if let Err(e) = state.set_auto(false, Default::default()) {

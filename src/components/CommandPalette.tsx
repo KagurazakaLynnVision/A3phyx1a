@@ -47,6 +47,7 @@ interface CommandPaletteProps {
 }
 
 const TOOL_ITEMS: { id: MysteryToolTab; label: string; keywords: string; icon: typeof Gift }[] = [
+  { id: 'crosshair', label: '神秘小工具 · 外置准星', keywords: '准星 十字 桌面 overlay crosshair kovaak', icon: Crosshair },
   { id: 'heirloom', label: '神秘小工具 · 传家宝 500 箱保底', keywords: '开箱 出金 出红 保底 pack heirloom', icon: Gift },
   { id: 'metals', label: '神秘小工具 · 金属与活动计算器', keywords: '充钱 制造金属 金币 里程碑 metals', icon: Calculator },
   { id: 'death', label: '神秘小工具 · 死后自动刷抖音', keywords: '淘汰 抖音 摸鱼 douyin', icon: Smartphone },

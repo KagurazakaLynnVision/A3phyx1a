@@ -9,6 +9,7 @@ import { DecibelMeterCard } from '../components/DecibelMeterCard';
 import { EventSoundboardCard } from '../components/EventSoundboardCard';
 import { MouseBreakpointCard } from '../components/MouseBreakpointCard';
 import { MouseBatteryCard } from '../components/MouseBatteryCard';
+import { CrosshairOverlayCard } from '../components/CrosshairOverlayCard';
 import { SchulteGridPage } from './SchulteGridPage';
 import { loadSavedPlayers } from '../lib/tauriBridge';
 
@@ -21,6 +22,7 @@ export type MysteryToolTab =
   | 'decibel'
   | 'mouse'
   | 'battery'
+  | 'crosshair'
   | 'sensitivity'
   | 'schulte';
 
@@ -40,6 +42,7 @@ const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'decibel', label: '分贝检测', icon: Gauge },
   { id: 'mouse', label: '鼠标断触', icon: MousePointerClick },
   { id: 'battery', label: '鼠标续航', icon: BatteryFull },
+  { id: 'crosshair', label: '外置准星', icon: Crosshair },
   { id: 'sensitivity', label: '灵敏度换算', icon: Crosshair },
   { id: 'schulte', label: '舒尔特方格', icon: Grid3X3 },
 ];
@@ -136,6 +139,7 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
       {active === 'decibel' && <DecibelMeterCard onToast={onToast} />}
       {active === 'mouse' && <MouseBreakpointCard />}
       {active === 'battery' && <MouseBatteryCard onToast={onToast} />}
+      {active === 'crosshair' && <CrosshairOverlayCard />}
       {active === 'sensitivity' && (
         <SensitivityCalculator
           myDpi={myDpi}
