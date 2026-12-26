@@ -29,11 +29,13 @@
     "@radix-ui/react-popover": "^1.4.1",
     "@tanstack/react-table": "^9.3.8",
     "@tauri-apps/api": "^2.2.0",
+    "boring-avatars": "^2.0.4",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "echarts": "^6.1.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.0.0",
+    "fuse.js": "^7.5.0",
     "lucide-react": "^0.469.0",
     "ola": "^1.2.2",
     "react": "^19.0.0",
@@ -45,7 +47,8 @@
     "react-select": "^5.10.2",
     "remark-gfm": "^4.0.1",
     "sonner": "^2.0.8",
-    "vaul": "^1.1.2"
+    "vaul": "^1.1.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import builtInPlayers from '../../presets/players.json';
 import { VIDEO_PRESETS, VideoPresetId } from './videoPresets';
 import type { PerOpticValues } from './controllerLayouts';
@@ -362,11 +363,57 @@ export function exportPresetJson(profile: PlayerPresetProfile): string {
   return JSON.stringify(profile, null, 2);
 }
 
+const ManualSettingCategorySchema = z.enum(['游戏内设置', '鼠标驱动', 'N卡控制面板', '卓威显示器 OSD']);
+
+const ManualSettingItemSchema = z.object({
+  category: ManualSettingCategorySchema,
+  label: z.string().trim().min(1),
+  value: z.string(),
+  pathHint: z.string().default(''),
+  note: z.string().optional(),
+});
+
+const ImportedPresetSchema = z.object({
+  id: z.string().trim().min(1).optional(),
+  avatarUrl: z.string().optional(),
+  name: z.string({ error: '预设 JSON 缺少有效的 name 字段' }).trim().min(1, '预设 JSON 缺少有效的 name 字段').max(80, '预设名称不能超过 80 个字符'),
+  tag: z.string().optional(),
+  region: z.string().optional(),
+  sourceLabel: z.string().optional(),
+  sourceUrl: z.string().optional(),
+  verifiedDate: z.string().optional(),
+  sensitivityMeta: z.record(z.string(), z.unknown()).optional(),
+  peripherals: z.record(z.string(), z.unknown()).optional(),
+  links: z.record(z.string(), z.unknown()).optional(),
+  history: z.array(z.unknown()).optional(),
+  autoApply: z
+    .object({
+      videoPresetId: z.string().optional(),
+      resolutionLabel: z.string().optional(),
+      fov: z.coerce.number().finite('FOV 必须是有效数字').min(0, 'FOV 不能小于 0').max(180, 'FOV 不能超过 180').optional(),
+      launchOptions: z.string().optional(),
+      launchOptionsVerified: z.boolean().optional(),
+      hasCustomKeybinds: z.boolean().optional(),
+      hasNvidiaPreset: z.boolean().optional(),
+    })
+    .optional(),
+  manualInGame: z.array(ManualSettingItemSchema).optional(),
+});
+
 export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
-  const data = JSON.parse(raw) as Partial<PlayerPresetProfile>;
-  if (!data || typeof data.name !== 'string' || !data.name.trim()) {
-    throw new Error('预设 JSON 缺少有效的 name 字段');
+  let parsedRaw: unknown;
+  try {
+    parsedRaw = JSON.parse(raw);
+  } catch {
+    throw new Error('JSON 格式错误，无法解析预设文件');
   }
+  const result = ImportedPresetSchema.safeParse(parsedRaw);
+  if (!result.success) {
+    const first = result.error.issues[0];
+    const path = first?.path?.length ? `（${first.path.join('.')}）` : '';
+    throw new Error(`${first?.message || '预设 JSON 校验失败'}${path}`);
+  }
+  const data = result.data;
   let avatarUrl: string | undefined;
   if (typeof data.avatarUrl === 'string' && /^https?:\/\//i.test(data.avatarUrl.trim())) {
     try {
@@ -375,34 +422,42 @@ export function parseImportedPresetJson(raw: string): PlayerPresetProfile {
       // Ignore malformed optional portraits.
     }
   }
+  let sourceUrl: string | undefined;
+  if (typeof data.sourceUrl === 'string' && /^https?:\/\//i.test(data.sourceUrl.trim())) {
+    try {
+      sourceUrl = new URL(data.sourceUrl.trim()).href;
+    } catch {
+      // Ignore malformed optional links.
+    }
+  }
   const safeId =
-    typeof data.id === 'string' && data.id.trim()
+    data.id && data.id.trim()
       ? data.id.trim()
       : `custom_${Date.now()}`;
   return {
     id: safeId,
     avatarUrl,
     name: data.name.trim(),
-    tag: typeof data.tag === 'string' && data.tag.trim() ? data.tag.trim() : '社区导入',
-    region: typeof data.region === 'string' && data.region.trim() ? data.region.trim() : 'CUSTOM',
-    sourceLabel: typeof data.sourceLabel === 'string' ? data.sourceLabel : '用户导入预设',
-    sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : undefined,
-    verifiedDate: typeof data.verifiedDate === 'string' ? data.verifiedDate : '',
+    tag: data.tag && data.tag.trim() ? data.tag.trim() : '社区导入',
+    region: data.region && data.region.trim() ? data.region.trim() : 'CUSTOM',
+    sourceLabel: data.sourceLabel ?? '用户导入预设',
+    sourceUrl,
+    verifiedDate: data.verifiedDate ?? '',
     isCustom: true,
-    sensitivityMeta: data.sensitivityMeta,
-    peripherals: data.peripherals,
-    links: data.links,
-    history: Array.isArray(data.history) ? data.history : undefined,
+    sensitivityMeta: data.sensitivityMeta as PlayerPresetProfile['sensitivityMeta'],
+    peripherals: data.peripherals as PlayerPresetProfile['peripherals'],
+    links: data.links as PlayerPresetProfile['links'],
+    history: data.history as PlayerPresetProfile['history'],
     autoApply: {
       videoPresetId: (data.autoApply?.videoPresetId as VideoPresetId) || '',
       resolutionLabel: data.autoApply?.resolutionLabel || '',
-      fov: Number(data.autoApply?.fov) || 0,
+      fov: data.autoApply?.fov ?? 0,
       launchOptions: data.autoApply?.launchOptions || '',
       launchOptionsVerified: data.autoApply?.launchOptionsVerified === true,
       hasCustomKeybinds: data.autoApply?.hasCustomKeybinds === true,
       hasNvidiaPreset: data.autoApply?.hasNvidiaPreset === true,
     },
-    manualInGame: Array.isArray(data.manualInGame) ? data.manualInGame : [],
+    manualInGame: (data.manualInGame ?? []) as ManualSettingItem[],
   };
 }
 

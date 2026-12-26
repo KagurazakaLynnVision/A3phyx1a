@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Avatar from 'boring-avatars';
 
 interface PlayerAvatarProps {
   name: string;
@@ -17,12 +18,14 @@ const sizes = {
   xl: 'h-32 w-32 text-4xl',
 };
 const corners = { full: 'rounded-full', md: 'rounded-md', xl: 'rounded-xl', '2xl': 'rounded-2xl' };
-const accents: Record<string, string> = {
-  CN: 'from-rose-700 to-rose-950',
-  'APAC-S': 'from-teal-600 to-teal-950',
-  'APAC-N': 'from-slate-600 to-slate-900',
-  EMEA: 'from-zinc-600 to-zinc-900',
-  NA: 'from-sky-700 to-slate-900',
+
+const PALETTES: Record<string, string[]> = {
+  CN: ['#881337', '#be123c', '#3f3f46', '#18181b', '#e4e4e7'],
+  'APAC-S': ['#134e4a', '#0f766e', '#334155', '#18181b', '#cbd5e1'],
+  'APAC-N': ['#1e293b', '#475569', '#334155', '#0f172a', '#e2e8f0'],
+  EMEA: ['#27272a', '#52525b', '#3f3f46', '#18181b', '#d4d4d8'],
+  NA: ['#0c4a6e', '#0369a1', '#334155', '#0f172a', '#cbd5e1'],
+  DEFAULT: ['#27272a', '#3f3f46', '#52525b', '#18181b', '#d4d4d8'],
 };
 
 function monogram(name: string) {
@@ -41,14 +44,14 @@ export function PlayerAvatar({
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [avatarUrl]);
 
-  const accent = accents[region] ?? 'from-slate-600 to-slate-900';
+  const palette = PALETTES[region] ?? PALETTES.DEFAULT;
   const resolvedSrc =
     avatarUrl && !/^https?:\/\//i.test(avatarUrl) && !avatarUrl.startsWith('data:')
       ? `${import.meta.env.BASE_URL}${avatarUrl.replace(/^\//, '')}`
       : avatarUrl;
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br font-semibold text-white ring-1 ring-inset ring-white/10 ${accent} ${sizes[size]} ${corners[rounded]} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden font-semibold text-white ring-1 ring-inset ring-white/10 ${sizes[size]} ${corners[rounded]} ${className}`}
     >
       {resolvedSrc && !failed ? (
         <img
@@ -60,7 +63,13 @@ export function PlayerAvatar({
           onError={() => setFailed(true)}
         />
       ) : (
-        <span aria-hidden="true">{monogram(name)}</span>
+        <>
+          <span aria-hidden="true" className="absolute inset-0">
+            <Avatar name={name || 'player'} variant="marble" colors={palette} size="100%" square />
+          </span>
+          <span aria-hidden="true" className="absolute inset-0 bg-black/28" />
+          <span aria-hidden="true" className="relative z-10 drop-shadow-sm">{monogram(name)}</span>
+        </>
       )}
     </span>
   );

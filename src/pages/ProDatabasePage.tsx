@@ -6,6 +6,7 @@ import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
 import { QqDisplayTip } from '../components/QqDisplayTip';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Fuse from 'fuse.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MOTION_SPRINGS } from '../lib/motion';
 import {
@@ -423,8 +424,44 @@ export function ProDatabasePage({
         .toLowerCase();
       return hay.includes(q);
     });
+    const resolved =
+      filtered.length === 0 && q.length >= 2
+        ? new Fuse(list.filter((p) => {
+            if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
+            if (liveScope === 'global' && (p.region === 'CN' || p.region === 'APAC-S')) return false;
+            if (onlyLiveNow) {
+              const uid = p.links?.bilibiliUid;
+              if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
+            }
+            if (onlyChampions && !getChampionMeta(p)) return false;
+            if (onlyPredator && !getPredatorMeta(p.id, p.name, p.links?.twitch)) return false;
+            if (roleFilter !== 'all') {
+              const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
+              if (roleFilter === 'pro' && !isPro) return false;
+              if (roleFilter === 'cc' && !isCC) return false;
+              if (roleFilter === 'creator' && !isCreator) return false;
+            }
+            return true;
+          }), {
+            threshold: 0.36,
+            ignoreLocation: true,
+            keys: [
+              { name: 'name', weight: 3 },
+              { name: 'bio.alternateIds', weight: 2.5 },
+              { name: 'bio.realName', weight: 2 },
+              { name: 'bio.romanizedName', weight: 2 },
+              { name: 'tag', weight: 1.5 },
+              { name: 'peripherals.mouse', weight: 1 },
+              { name: 'peripherals.keyboard', weight: 1 },
+              { name: 'peripherals.mousepad', weight: 0.8 },
+            ],
+          }).search(q).map((r) => r.item)
+        : filtered;
+    if (filtered.length === 0 && resolved.length > 0) {
+      return resolved;
+    }
     if (sortMode === 'traffic_30d') {
-      return [...filtered].sort((a, b) => {
+      return [...resolved].sort((a, b) => {
         const cmp = compareByDailyTraffic(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name));
         if (cmp !== 0) return cmp;
         return (visits[b.id] || 0) - (visits[a.id] || 0);
@@ -436,7 +473,7 @@ export function ProDatabasePage({
         const f = getPlayerRoleFlags(p);
         return f.isPro ? 0 : f.isCC ? 1 : 2;
       };
-      return [...filtered].sort((a, b) => {
+      return [...resolved].sort((a, b) => {
         const tDiff = tierOf(a) - tierOf(b);
         if (tDiff !== 0) return tDiff;
         const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
@@ -445,9 +482,9 @@ export function ProDatabasePage({
       });
     }
     if (sortMode === 'visits') {
-      return [...filtered].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
+      return [...resolved].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
-    return [...filtered].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
+    return [...resolved].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
   }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, liveMap]);
 
   // Region counts for Liquipedia tab
@@ -515,6 +552,35 @@ export function ProDatabasePage({
       wikiText.set(p, hay);
       return hay.includes(q);
     });
+
+    if (list.length === 0 && q.length >= 3) {
+      const basePool = liquipediaDb.players.filter((p) => {
+        if (regionFilter !== 'all' && p.region !== regionFilter) return false;
+        if (teamFilter === '__free__' && p.team) return false;
+        if (teamFilter !== 'all' && teamFilter !== '__free__' && p.team !== teamFilter) return false;
+        if (onlyFullHw && !p.hasFullHardware) return false;
+        if (onlyRecent) {
+          const d = (p.lastUpdated || '').slice(0, 10);
+          const cutoff = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
+          if (!d || d < cutoff) return false;
+        }
+        return true;
+      });
+      const fuzzyMatches = new Fuse(basePool, {
+        threshold: 0.34,
+        ignoreLocation: true,
+        keys: [
+          { name: 'name', weight: 3 },
+          { name: 'wikiTitle', weight: 2.5 },
+          { name: 'bio.alternateIds', weight: 2.2 },
+          { name: 'bio.romanizedName', weight: 2 },
+          { name: 'team', weight: 2 },
+          { name: 'peripherals.mouse', weight: 1 },
+          { name: 'peripherals.keyboard', weight: 1 },
+        ],
+      }).search(q).map((r) => r.item);
+      if (fuzzyMatches.length > 0) return fuzzyMatches;
+    }
 
     const sorted = [...list].sort((a, b) => {
       if (sortMode === 'traffic_30d') {
