@@ -1,14 +1,14 @@
 {
-  "version": "0.1.14",
-  "pub_date": "2026-12-26T03:12:41Z",
-  "notes": "小水怪实验室 v0.1.14：包含最新功能修复与优化，支持应用内校验 SHA-256 一键下载安装更新。",
-  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.14/XiaoShuiGuaiLab_0.1.14_x64-setup.exe",
-  "sha256": "a3096ef70be6b7dfd01e9c43b5aa2a5679722104260560843e2afb83cf8a6ebb",
+  "version": "0.1.15",
+  "pub_date": "2026-12-26T03:40:23Z",
+  "notes": "小水怪实验室 v0.1.15：包含最新功能修复与优化，支持应用内校验 SHA-256 一键下载安装更新。",
+  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.15/XiaoShuiGuaiLab_0.1.15_x64-setup.exe",
+  "sha256": "070feebfe179dc80bca4a3ea42a181afdf8c2410e8f1d7e9a255f82909af64c3",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.14/XiaoShuiGuaiLab_0.1.14_x64-setup.exe",
-      "sha256": "a3096ef70be6b7dfd01e9c43b5aa2a5679722104260560843e2afb83cf8a6ebb",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.15/XiaoShuiGuaiLab_0.1.15_x64-setup.exe",
+      "sha256": "070feebfe179dc80bca4a3ea42a181afdf8c2410e8f1d7e9a255f82909af64c3",
       "signature": ""
     }
   }
