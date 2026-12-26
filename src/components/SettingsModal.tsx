@@ -53,14 +53,27 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
   { id: 'custom', label: '自定义端口' },
 ];
 
-const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string }[] = [
+const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string; swatch?: string }[] = [
   { id: 'mono', label: 'Apple 石墨黑白 · 默认', color: '#1d1d1f' },
+  {
+    id: 'cobalt',
+    label: '深空钴蓝 · Cobalt Eclipse',
+    color: '#4338ca',
+    swatch: 'radial-gradient(circle at 30% 28%, #eef2ff 0%, #818cf8 36%, #4338ca 70%, #070918 100%)',
+  },
   { id: 'blue', label: 'Apple 系统蓝', color: '#0071e3' },
   { id: 'vkg', label: 'VKG 翡翠绿', color: '#04ec90' },
   { id: 'crimson', label: 'Apex 绯红', color: '#fa2d48' },
   { id: 'amber', label: '暖琥珀金', color: '#d97706' },
   { id: 'emerald', label: '翡翠松绿', color: '#10b981' },
 ];
+
+const COBALT_TOKENS = [
+  { label: '主高光', hex: '#EEF2FF' },
+  { label: '氛围光', hex: '#818CF8' },
+  { label: '层次色', hex: '#4338CA' },
+  { label: '深底色', hex: '#070918' },
+] as const;
 
 const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [
   { id: 'auto', label: '自动日夜', desc: '07:00–19:00 白天，其余黑夜', icon: Clock },
@@ -301,8 +314,8 @@ export function SettingsModal({
                 主题强调色
                 <span className="text-[var(--accent-text)]">{ACCENT_OPTIONS.find(opt => opt.id === accent)?.label}</span>
               </h3>
-              <div className="flex gap-3" role="group" aria-label="主题强调色">
-                {ACCENT_OPTIONS.map(({ id, label, color }) => (
+              <div className="flex flex-wrap gap-3" role="group" aria-label="主题强调色">
+                {ACCENT_OPTIONS.map(({ id, label, color, swatch }) => (
                   <button
                     key={id}
                     type="button"
@@ -311,12 +324,26 @@ export function SettingsModal({
                     aria-pressed={accent === id}
                     onClick={() => onChangeAccent(id)}
                     className="grid h-8 w-8 place-items-center rounded-full shadow-sm transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-[var(--accent-text)] aria-pressed:ring-offset-2 aria-pressed:ring-offset-[var(--bg-canvas)]"
-                    style={{ backgroundColor: color }}
+                    style={{ background: swatch ?? color }}
                   >
                     {accent === id && <CheckCircle2 className="h-5 w-5 text-white drop-shadow" />}
                   </button>
                 ))}
               </div>
+              {accent === 'cobalt' && (
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border px-3 py-2 text-[11px]" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
+                  {COBALT_TOKENS.map((t) => (
+                    <span key={t.hex} className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                      <span
+                        className="h-3 w-3 rounded-full border border-black/15 dark:border-white/25"
+                        style={{ backgroundColor: t.hex }}
+                      />
+                      <span>{t.label}</span>
+                      <span className="font-mono text-[10.5px] text-[var(--text-muted)]">{t.hex}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
               <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
                 <div>
                   <div className="font-medium" style={{ color: 'var(--text-primary)' }}>透明圆角窗口</div>

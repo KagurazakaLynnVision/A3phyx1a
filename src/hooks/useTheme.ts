@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 export type ThemeMode = 'auto' | 'system' | 'light' | 'dark';
 
-export type AccentTheme = 'vkg' | 'crimson' | 'mono' | 'amber' | 'emerald' | 'blue';
+export type AccentTheme = 'vkg' | 'crimson' | 'mono' | 'amber' | 'emerald' | 'blue' | 'cobalt';
 
 const ACCENT_KEY = 'apex-studio-accent-theme-v3';
 const STORAGE_KEY = 'apex-studio-theme-mode';
@@ -29,7 +29,7 @@ export function useTheme() {
   const [accent, setAccent] = useState<AccentTheme>(() => {
     try {
       const saved = localStorage.getItem(ACCENT_KEY) as AccentTheme | null;
-      return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue'].includes(saved) ? saved : 'mono';
+      return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue', 'cobalt'].includes(saved) ? saved : 'mono';
     } catch {
       return 'mono';
     }

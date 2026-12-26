@@ -154,6 +154,21 @@
   --accent-gradient: linear-gradient(180deg, #1a8cff 0%, #0071e3 100%);
 }
 
+:root:not(.dark)[data-accent="cobalt"] {
+  --bg-canvas: #f2f4fc;
+  --bg-hover: rgba(67, 56, 202, 0.06);
+  --accent: #4338ca;
+  --accent-fg: #eef2ff;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --accent-text: #3730a3;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+  --gemini-glow:
+    radial-gradient(ellipse 46% 52% at 6% 24%, rgba(129, 140, 248, 0.28), transparent 68%),
+    radial-gradient(ellipse 38% 46% at 14% 78%, rgba(67, 56, 202, 0.16), transparent 68%),
+    radial-gradient(ellipse 70% 60% at 50% -10%, rgba(238, 242, 255, 0.96), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 92% 90%, rgba(129, 140, 248, 0.18), transparent 70%);
+}
+
 .dark[data-accent="crimson"] {
   --accent: #fa2d48;
   --accent-fg: #0a0a0c;
@@ -200,6 +215,64 @@
   --accent-soft: rgba(10, 132, 255, 0.16);
   --accent-text: #64d2ff;
   --accent-gradient: linear-gradient(180deg, #409cff 0%, #0a84ff 100%);
+}
+
+/* Cobalt Eclipse (深空钴蓝): #EEF2FF highlight · #818CF8 ambient · #4338CA depth · #070918 void */
+.dark[data-accent="cobalt"] {
+  --bg-canvas: #070918;
+  --bg-sidebar: rgba(13, 17, 40, 0.68);
+  --bg-card: rgba(14, 18, 42, 0.72);
+  --bg-card-subtle: rgba(30, 36, 74, 0.56);
+  --bg-input: rgba(67, 56, 202, 0.22);
+  --bg-hover: rgba(129, 140, 248, 0.12);
+  --border-subtle: rgba(238, 242, 255, 0.12);
+  --border-strong: rgba(129, 140, 248, 0.34);
+  --glass-bg: rgba(13, 17, 40, 0.68);
+  --glass-pill-bg: rgba(17, 22, 52, 0.72);
+  --glass-lens-bg: rgba(129, 140, 248, 0.20);
+  --glass-border: rgba(238, 242, 255, 0.20);
+  --glass-border-outer: rgba(7, 9, 24, 0.70);
+  --glass-specular: rgba(238, 242, 255, 0.34);
+  --rim: rgba(238, 242, 255, 0.22);
+  --accent: #4338ca;
+  --accent-fg: #eef2ff;
+  --accent-soft: rgba(129, 140, 248, 0.20);
+  --accent-text: #a5b4fc;
+  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+  --gemini-glow:
+    radial-gradient(ellipse 46% 52% at 6% 24%, rgba(129, 140, 248, 0.28), transparent 68%),
+    radial-gradient(ellipse 42% 50% at 14% 78%, rgba(67, 56, 202, 0.32), transparent 68%),
+    radial-gradient(ellipse 64% 48% at 52% -8%, rgba(238, 242, 255, 0.12), transparent 72%),
+    radial-gradient(ellipse 52% 52% at 88% 92%, rgba(67, 56, 202, 0.26), transparent 70%);
+  --shadow-card: inset 0 1px 0 rgba(238, 242, 255, 0.22), 0 0 0 0.5px rgba(129, 140, 248, 0.22), 0 14px 36px -14px rgba(7, 9, 24, 0.85);
+  --shadow-card-hover: inset 0 1px 0 rgba(238, 242, 255, 0.36), 0 0 0 0.5px rgba(129, 140, 248, 0.42), 0 18px 44px -14px rgba(67, 56, 202, 0.36);
+}
+
+.dark[data-accent="cobalt"] .liquid-glass-sidebar-clear {
+  background-color: rgba(11, 14, 34, 0.42);
+  background-image: linear-gradient(
+    160deg,
+    rgba(238, 242, 255, 0.14) 0%,
+    rgba(129, 140, 248, 0.08) 42%,
+    rgba(67, 56, 202, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(238, 242, 255, 0.34),
+    inset 1px 0 0 rgba(238, 242, 255, 0.18),
+    inset 0 0 0 1px rgba(129, 140, 248, 0.20),
+    0 0 0 1px rgba(7, 9, 24, 0.65),
+    0 24px 56px -16px rgba(7, 9, 24, 0.90);
+}
+
+.dark[data-accent="cobalt"] .liquid-glass-sidebar-clear .sidebar-active-pill {
+  background: linear-gradient(135deg, #eef2ff 0%, #c7d2fe 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 22px -6px rgba(129, 140, 248, 0.65);
+}
+
+.dark[data-accent="cobalt"] .liquid-glass-sidebar-clear .sidebar-nav-active {
+  color: #070918 !important;
 }
 
 h1, h2 { letter-spacing: -0.022em; }
