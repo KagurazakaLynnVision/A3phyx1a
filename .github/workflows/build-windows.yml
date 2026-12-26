@@ -83,6 +83,11 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           $repo = $env:GITHUB_REPOSITORY
           $directUrl = "https://github.com/$repo/releases/download/$tag/$($exe.Name)"
+          $fallbackUrls = @(
+            "https://edgeone.gh-proxy.com/$directUrl",
+            "https://gh-proxy.com/$directUrl",
+            "https://hk.gh-proxy.com/$directUrl"
+          )
           $ver = $tag.TrimStart('v', 'V')
           $manifestPath = "presets/latest.json"
           $manifest = [ordered]@{
@@ -90,11 +95,13 @@ jobs:
             pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
             notes = "小水怪实验室 $tag：包含最新功能修复与优化，支持应用内 SHA-256 校验、静默覆盖安装并自动重启至可用状态。"
             download_url = $directUrl
+            fallback_urls = $fallbackUrls
             sha256 = $sha256
             min_required_version = "0.1.0"
             platforms = [ordered]@{
               "windows-x86_64" = [ordered]@{
                 url = $directUrl
+                fallback_urls = $fallbackUrls
                 sha256 = $sha256
                 signature = ""
               }

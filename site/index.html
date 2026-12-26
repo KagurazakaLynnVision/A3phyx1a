@@ -1102,7 +1102,43 @@
         if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
       };
 
-      // Load optional custom proxyBase / mirrors from ./mirrors.json
+      // Load optional custom proxyBase / proxyPrefixes / mirrors from ./mirrors.json
+      let proxyPrefixes = [];
+      let rawExeUrl = $('exeLink') ? $('exeLink').href : '';
+      const renderMirrorCards = (staticMirrors) => {
+        const wrap = $('mirrorContainer');
+        if (!wrap) return;
+        const dynamicMirrors = !activeProxyBase && safeUrl(rawExeUrl) && rawExeUrl.startsWith(GH_DL_BASE)
+          ? proxyPrefixes
+              .filter((p) => p && safeUrl(p.prefix))
+              .map((p) => ({
+                label: p.label || '国内加速',
+                desc: p.desc || '',
+                url: `${p.prefix.trim().replace(/\/?$/, '/')}${rawExeUrl}`,
+              }))
+          : [];
+        const items = [...dynamicMirrors, ...(Array.isArray(staticMirrors) ? staticMirrors : [])];
+        if (!items.length) return;
+        wrap.textContent = '';
+        items.forEach((m) => {
+          const a = document.createElement('a');
+          a.className = 'mirror-card';
+          a.href = m.url;
+          a.target = '_blank';
+          a.rel = 'noreferrer';
+          a.textContent = m.desc ? `${m.label} · ${m.desc}` : m.label;
+          wrap.appendChild(a);
+          if (m.code) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mirror-code mono';
+            btn.textContent = `提取码 ${m.code}`;
+            btn.addEventListener('click', () => copyText(m.code, '提取码'));
+            wrap.appendChild(btn);
+          }
+        });
+      };
+      let staticMirrors = [];
       const mirrorConfigPromise = fetch('./mirrors.json', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
@@ -1110,6 +1146,9 @@
             activeProxyBase = data.proxyBase.trim().replace(/\/$/, '');
             SOURCES.latest.unshift(`${activeProxyBase}/presets/latest.json`);
             SOURCES.changelog.unshift(`${activeProxyBase}/presets/changelog.json`);
+          }
+          if (data && Array.isArray(data.proxyPrefixes)) {
+            proxyPrefixes = data.proxyPrefixes;
           }
           if (activeProxyBase) {
             const hint = $('mirrorHint');
@@ -1119,27 +1158,8 @@
             if (exeEl) exeEl.href = applyProxy(exeEl.href);
             if (msiEl) msiEl.href = applyProxy(msiEl.href);
           }
-          const valid = (data && Array.isArray(data.mirrors) ? data.mirrors : []).filter((m) => safeUrl(m.url));
-          if (!valid.length) return;
-          const wrap = $('mirrorContainer');
-          wrap.textContent = '';
-          valid.forEach((m) => {
-            const a = document.createElement('a');
-            a.className = 'mirror-card';
-            a.href = m.url;
-            a.target = '_blank';
-            a.rel = 'noreferrer';
-            a.textContent = m.desc ? `${m.label} · ${m.desc}` : m.label;
-            wrap.appendChild(a);
-            if (m.code) {
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'mirror-code mono';
-              btn.textContent = `提取码 ${m.code}`;
-              btn.addEventListener('click', () => copyText(m.code, '提取码'));
-              wrap.appendChild(btn);
-            }
-          });
+          staticMirrors = (data && Array.isArray(data.mirrors) ? data.mirrors : []).filter((m) => safeUrl(m.url));
+          renderMirrorCards(staticMirrors);
         })
         .catch(() => {});
 
@@ -1149,12 +1169,14 @@
         const ver = m.version.replace(/^v/i, '');
         $('verPill').textContent = `v${ver}-beta`;
         if (safeUrl(m.download_url)) {
+          rawExeUrl = m.download_url;
           const exeUrl = applyProxy(m.download_url);
           $('exeLink').href = exeUrl;
           const msiUrl = exeUrl.replace(/_x64-setup\.exe$/i, '_x64_en-US.msi');
           if (msiUrl !== exeUrl) $('msiLink').href = msiUrl;
           const fileName = m.download_url.split('/').pop() || `XiaoShuiGuaiLab_${ver}_x64-setup.exe`;
           $('verifyCmd').textContent = `Get-FileHash .\\${fileName} -Algorithm SHA256`;
+          renderMirrorCards(staticMirrors);
         }
         $('releaseLink').href = `https://github.com/${REPO}/releases/tag/v${ver}`;
         if (typeof m.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(m.sha256)) {

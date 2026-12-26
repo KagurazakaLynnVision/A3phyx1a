@@ -1,5 +1,22 @@
 {
-  "note": "proxyBase 可填自有域名反代前缀（例如 https://apex.example.com），填写后下载页的数据与 .exe/.msi 安装包都会走该域名加速。mirrors 仅作可选备用。",
+  "note": "proxyBase 可填自有域名反代前缀（例如 https://apex.example.com），填写后下载页的数据与 .exe/.msi 安装包都会走该域名加速。proxyPrefixes 为自动跟随最新版的国内镜像前缀列表，mirrors 仅作可选静态备用。",
   "proxyBase": "",
+  "proxyPrefixes": [
+    {
+      "label": "国内加速 · EdgeOne",
+      "desc": "推荐",
+      "prefix": "https://edgeone.gh-proxy.com/"
+    },
+    {
+      "label": "国内加速 · 主镜像",
+      "desc": "gh-proxy",
+      "prefix": "https://gh-proxy.com/"
+    },
+    {
+      "label": "国内加速 · 香港",
+      "desc": "hk",
+      "prefix": "https://hk.gh-proxy.com/"
+    }
+  ],
   "mirrors": []
 }
