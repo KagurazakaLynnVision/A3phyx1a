@@ -631,6 +631,28 @@ const previewOriginal: SystemTweaksStatus = {
 };
 let previewTweaks = previewOriginal;
 
+export type DebloatState = 'on' | 'off' | 'unset' | 'mixed' | 'unavailable';
+export type DebloatId =
+  | 'advertising_id' | 'start_bing_search' | 'start_recommendations' | 'taskbar_widgets'
+  | 'taskbar_chat' | 'content_delivery_suggestions' | 'background_apps' | 'tailored_experiences';
+
+export interface DebloatStatus {
+  supported: boolean;
+  backupDate: string | null;
+  states: Partial<Record<DebloatId, DebloatState>>;
+  warnings: string[];
+}
+
+const previewDebloatOriginal: DebloatStatus = {
+  supported: true, backupDate: null, warnings: [],
+  states: {
+    advertising_id: 'on', start_bing_search: 'mixed', start_recommendations: 'on',
+    taskbar_widgets: 'on', taskbar_chat: 'unset', content_delivery_suggestions: 'mixed',
+    background_apps: 'on', tailored_experiences: 'off',
+  },
+};
+let previewDebloat = previewDebloatOriginal;
+
 export interface ServerLatencyResult {
   id: string;
   name: string;
@@ -766,6 +788,29 @@ export const bridge = {
     if (!previewTweaks.hasBackup) throw new Error('没有可还原的备份');
     previewTweaks = previewOriginal;
     return previewTweaks;
+  },
+
+  async getDebloatStatus(): Promise<DebloatStatus> {
+    return isTauri() ? invoke<DebloatStatus>('get_debloat_status') : previewDebloat;
+  },
+
+  async applySafeDebloatTweaks(selected: DebloatId[]): Promise<DebloatStatus> {
+    if (isTauri()) return invoke<DebloatStatus>('apply_safe_debloat_tweaks', { selected });
+    if (!selected.length || selected.some(id => !Object.hasOwn(previewDebloat.states, id))) {
+      throw new Error('请选择有效的降噪项');
+    }
+    if (selected.every(id => previewDebloat.states[id] === 'off')) return previewDebloat;
+    const states = { ...previewDebloat.states };
+    for (const id of selected) states[id] = 'off';
+    previewDebloat = { ...previewDebloat, states, backupDate: previewDebloat.backupDate ?? new Date().toISOString() };
+    return previewDebloat;
+  },
+
+  async restoreSafeDebloatTweaks(): Promise<DebloatStatus> {
+    if (isTauri()) return invoke<DebloatStatus>('restore_safe_debloat_tweaks');
+    if (!previewDebloat.backupDate) throw new Error('没有可还原的降噪备份');
+    previewDebloat = previewDebloatOriginal;
+    return previewDebloat;
   },
 
   async getHardwareInfo(): Promise<HardwareInfo> {

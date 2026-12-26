@@ -1,4 +1,7 @@
-import { bridge, isTauri, type DetectedProcessItem, type SystemTweaksStatus } from '../lib/tauriBridge';
+import {
+  bridge, isTauri, type DebloatId, type DebloatState, type DebloatStatus,
+  type DetectedProcessItem, type SystemTweaksStatus,
+} from '../lib/tauriBridge';
 import { useEffect, useRef, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import {
@@ -14,6 +17,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { PcOptimizeGuideSection } from '../components/PcOptimizeGuideSection';
+import { Badge } from '../components/ui/Badge';
+import { InfoTip } from '../components/ui/InfoTip';
 import { categories, referenceVideo, shortcuts, systemTweaks, verdictLabels, type Verdict } from '../data/systemTweaks';
 
 const colors: Record<Verdict, string> = {
@@ -76,6 +81,146 @@ function settingState(value: number | null | undefined) {
 function safeModel(value: string) {
   return /^[\p{L}\p{N} ().,@+®™_-]{1,150}$/u.test(value) &&
     !/api[ _-]?key|sk-|token|[\w-]{28,}/i.test(value) ? value : '已隐藏';
+}
+
+const debloatItems: Record<DebloatId, [string, string]> = {
+  advertising_id: ['广告 ID', '限制应用使用广告 ID 跟踪偏好'],
+  start_bing_search: ['开始菜单联网搜索', '减少 Bing 建议和搜索亮点'],
+  start_recommendations: ['开始菜单推荐', '减少开始菜单中的推广内容'],
+  taskbar_widgets: ['任务栏小组件', '隐藏天气和资讯入口'],
+  taskbar_chat: ['任务栏聊天', '隐藏 Chat / Teams 入口，保留应用'],
+  content_delivery_suggestions: ['系统提示与应用推荐', '减少使用提示、推荐应用和静默安装'],
+  background_apps: ['UWP 应用后台运行', '可能延迟应用通知和后台同步'],
+  tailored_experiences: ['个性化体验', '停用基于诊断数据的推荐'],
+};
+const debloatIds = Object.keys(debloatItems) as DebloatId[];
+const debloatLabels: Record<DebloatState, string> = {
+  on: '开启', off: '已关闭', unset: '未设置', mixed: '部分设置', unavailable: '无法读取',
+};
+
+function DebloatPanel({ onToast }: Props) {
+  const preview = !isTauri();
+  const [status, setStatus] = useState<DebloatStatus>();
+  const [selected, setSelected] = useState<DebloatId[]>([]);
+  const [pending, setPending] = useState<'apply' | 'restore'>();
+  const [error, setError] = useState('');
+  const [readError, setReadError] = useState('');
+
+  useEffect(() => {
+    if (pending) return;
+    let active = true;
+    const refresh = () => bridge.getDebloatStatus().then(
+      value => {
+        if (!active) return;
+        setStatus(value);
+        setReadError('');
+      },
+      reason => {
+        if (!active) return;
+        setStatus(undefined);
+        setReadError(String(reason));
+      },
+    );
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refresh);
+    };
+  }, [pending]);
+
+  const available = debloatIds.filter(id => {
+    const state = status?.states[id];
+    return status?.supported && state && state !== 'off' && state !== 'unavailable';
+  });
+  const chosen = available.filter(id => selected.includes(id));
+  const allSelected = chosen.length > 0 && chosen.length === available.length;
+
+  async function change(action: 'apply' | 'restore') {
+    const applying = action === 'apply';
+    if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
+    setPending(action);
+    setError('');
+    try {
+      const next = applying
+        ? await bridge.applySafeDebloatTweaks(chosen)
+        : await bridge.restoreSafeDebloatTweaks();
+      setStatus(next);
+      setSelected([]);
+      const message = applying ? `已关闭所选 ${chosen.length} 项` : '已还原降噪备份';
+      onToast((preview ? '网页模拟：' : '') + message, 'success');
+    } catch (reason) {
+      setError(String(reason));
+    } finally {
+      setPending(undefined);
+    }
+  }
+
+  return (
+    <section aria-labelledby="debloat-title" className="gemini-surface rounded-3xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
+          <h2 id="debloat-title" className="text-base font-semibold">Win11 无用项一键降噪（可逆）</h2>
+          <InfoTip label="降噪备份与状态说明" content="各项首次修改前单独记录原值。还原会撤销本组历次修改，包括之后手动调整的已备份值。未设置表示沿用系统默认，部分设置表示同一组的值不一致或非常规。" />
+          {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
+        </div>
+        {status?.backupDate && (
+          <Badge tone="accent">降噪还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}</Badge>
+        )}
+      </div>
+      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+        仅修改当前用户的注册表，写入前自动备份。状态按注册表值显示，实际效果因 Windows 版本而异。
+      </p>
+      <div className="my-4 grid gap-2 md:grid-cols-2">
+        {debloatIds.map(id => {
+          const [title, description] = debloatItems[id];
+          const state = status?.states[id];
+          const checked = chosen.includes(id);
+          const disabled = !!pending || !available.includes(id);
+          return (
+            <label key={id} className={`flex items-center gap-3 rounded-2xl border px-3.5 py-3 transition-colors ${
+              checked ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]'
+            } ${disabled ? 'cursor-default' : 'cursor-pointer hover:border-[var(--border-strong)]'}`}>
+              <input type="checkbox" aria-label={title} disabled={disabled} checked={checked}
+                className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                onChange={() => setSelected(checked ? chosen.filter(key => key !== id) : [...chosen, id])} />
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm">{title}</strong>
+                <span className={`mt-0.5 block text-xs leading-relaxed ${id === 'background_apps' ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]'}`}>
+                  {description}
+                </span>
+              </span>
+              <Badge tone={state === 'off' ? 'success' : state === 'unavailable' ? 'warning' : 'neutral'}>
+                {state ? debloatLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中'}
+              </Badge>
+            </label>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!!pending || !available.length}
+          onClick={() => setSelected(allSelected ? [] : available)}
+          className="mr-auto cursor-pointer px-1 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-50">
+          {allSelected ? '取消全选' : '全选可关闭项'} · 已选 {chosen.length} 项
+        </button>
+        <button type="button" disabled={!!pending || !chosen.length} onClick={() => change('apply')}
+          className="liquid-glass-btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+          {pending === 'apply' ? '正在备份并关闭…' : '一键关闭所选'}
+        </button>
+        <button type="button" disabled={!!pending || !status?.backupDate} onClick={() => change('restore')}
+          className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:opacity-45">
+          <RotateCcw className="h-4 w-4" />
+          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+        </button>
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+        安全红线 · 本组不碰 Defender / 系统更新 / 商店 / Xbox / 声卡 / Tailscale / 输入法，不会结束进程。
+      </p>
+      {status?.warnings.map(warning => <p key={warning} role="alert" className="mt-2 text-xs text-[var(--warning)]">{warning}</p>)}
+      {(readError || error) && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">{readError || error}</p>}
+    </section>
+  );
 }
 
 export function SystemTweaksPage({ onToast }: Props) {
@@ -312,6 +457,8 @@ export function SystemTweaksPage({ onToast }: Props) {
         )}
       </div>
 
+      <DebloatPanel onToast={onToast} />
+
       {/* 2. Two-Column Action Workbench: Direct Windows Jumps + Bloatware Scanner */}
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: Direct Windows Settings */}
@@ -362,7 +509,7 @@ export function SystemTweaksPage({ onToast }: Props) {
                 后台拖帧软件扫描
               </h2>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                只读扫描正在跑的录屏、动态壁纸、外设灯效、旧内存清理工具（不会强杀进程）。
+                只读扫描录屏、动态壁纸、外设工具、云同步和 Windows 常驻组件，仅提供手动操作建议。
               </p>
             </div>
             <button
@@ -413,7 +560,7 @@ export function SystemTweaksPage({ onToast }: Props) {
                         onClick={() => openSetting(item.settingUri!)}
                         className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline"
                       >
-                        去关闭：{Object.values(shortcuts).find(s => s.uri === item.settingUri)?.label || '打开系统设置'} ↗
+                        {Object.values(shortcuts).find(s => s.uri === item.settingUri)?.label || '打开系统设置'} ↗
                       </button>
                     )}
                   </div>
