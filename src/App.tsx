@@ -2,6 +2,7 @@ import { loadView } from './components/ui/loadView';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { GlassSurfaceProvider } from './components/liquid-glass/glass-surface';
+import { GlassButton } from './components/liquid-glass/glass-button';
 import { Sidebar, NavTab } from './components/Sidebar';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -609,13 +610,12 @@ export function App() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {bolinActive && (
-                <button
-                  type="button"
+                <GlassButton
                   onClick={() => {
                     setToolSection('bolin');
                     navigate('tools');
                   }}
-                  className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                  className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                   style={{
                     borderColor: 'rgba(239,68,68,0.55)',
                     backgroundColor: 'rgba(239,68,68,0.12)',
@@ -625,13 +625,12 @@ export function App() {
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
                   bolin之声 运行中
-                </button>
+                </GlassButton>
               )}
               {ocrActive && (
-                <button
-                  type="button"
+                <GlassButton
                   onClick={() => navigate('stats')}
-                  className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                  className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                   style={{
                     borderColor: 'var(--success)',
                     backgroundColor: 'var(--success-soft)',
@@ -641,12 +640,11 @@ export function App() {
                 >
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--success)' }} />
                   OCR 哨兵运行中
-                </button>
+                </GlassButton>
               )}
-              <button
-                type="button"
+              <GlassButton
                 onClick={() => setManualGameMode((v) => !v)}
-                className="liquid-glass-btn inline-flex min-h-[28px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
                 style={{
                   borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
                   backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
@@ -659,7 +657,7 @@ export function App() {
                   style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
                 />
                 {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
-              </button>
+              </GlassButton>
             </div>
           </div>
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
