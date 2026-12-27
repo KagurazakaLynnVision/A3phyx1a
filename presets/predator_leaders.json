@@ -1,106 +1,31 @@
 {
   "source": "ApexRanked (实时 S31+ & 近 36 局 RP) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点)",
   "sourceUrl": "https://apexranked.com/?platform=PC",
-  "updatedAt": "2026-12-27 13:44:00 +08:00",
+  "updatedAt": "2026-12-27 21:15:00 +08:00",
   "currentSeason": "S31",
   "currentSplit": "Split 2",
-  "cutoffRp": 17632,
+  "cutoffRp": 17711,
   "liveTop": [
     {
       "rank": 1,
       "name": "Twitch.tv/HikaruEU",
-      "rp": 70923,
-      "legend": "Octane",
+      "rp": 73036,
+      "legend": "Gibraltar",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-hikarueu~pc-f1a9",
       "twitchUrl": "https://www.twitch.tv/HikaruEU",
-      "delta24h": 6609,
-      "games7d": 258,
-      "netRp7d": 43241,
-      "avgRp7d": 167.6,
+      "delta24h": 5681,
+      "games7d": 264,
+      "netRp7d": 44849,
+      "avgRp7d": 169.9,
       "bestGame7d": 589,
       "worstGame7d": -90,
-      "posRate7d": 77.4,
-      "posGames7d": 202,
+      "posRate7d": 77.7,
+      "posGames7d": 206,
       "negGames7d": 59,
       "level": 1256,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 9:26 pm",
-          "delta": -30,
-          "rp": 65179
-        },
-        {
-          "time": "Dec 25 9:44 pm",
-          "delta": 341,
-          "rp": 65520
-        },
-        {
-          "time": "Dec 25 10:18 pm",
-          "delta": 402,
-          "rp": 65922
-        },
-        {
-          "time": "Dec 25 10:56 pm",
-          "delta": 307,
-          "rp": 66229
-        },
-        {
-          "time": "Dec 25 11:11 pm",
-          "delta": 134,
-          "rp": 66363
-        },
-        {
-          "time": "Dec 25 11:23 pm",
-          "delta": -90,
-          "rp": 66273
-        },
-        {
-          "time": "Dec 25 11:59 pm",
-          "delta": 116,
-          "rp": 66218
-        },
-        {
-          "time": "Dec 26 12:11 am",
-          "delta": -82,
-          "rp": 66136
-        },
-        {
-          "time": "Dec 26 12:59 am",
-          "delta": 215,
-          "rp": 66099
-        },
-        {
-          "time": "Dec 26 1:21 am",
-          "delta": 293,
-          "rp": 66392
-        },
-        {
-          "time": "Dec 26 2:38 am",
-          "delta": 351,
-          "rp": 66743
-        },
-        {
-          "time": "Dec 26 2:59 am",
-          "delta": 328,
-          "rp": 67071
-        },
-        {
-          "time": "Dec 26 3:14 am",
-          "delta": 343,
-          "rp": 67414
-        },
-        {
-          "time": "Dec 26 3:38 am",
-          "delta": 249,
-          "rp": 67663
-        },
-        {
-          "time": "Dec 26 3:56 am",
-          "delta": 170,
-          "rp": 67833
-        },
         {
           "time": "Dec 26 4:14 am",
           "delta": 176,
@@ -202,9 +127,84 @@
           "rp": 70712
         },
         {
-          "time": "Dec 26 9:30 pm",
+          "time": "Dec 26 9:13 pm",
           "delta": 211,
           "rp": 70923
+        },
+        {
+          "time": "Dec 26 9:51 pm",
+          "delta": 218,
+          "rp": 71141
+        },
+        {
+          "time": "Dec 26 10:26 pm",
+          "delta": 370,
+          "rp": 71511
+        },
+        {
+          "time": "Dec 26 11:04 pm",
+          "delta": 252,
+          "rp": 71763
+        },
+        {
+          "time": "Dec 26 11:11 pm",
+          "delta": -90,
+          "rp": 71673
+        },
+        {
+          "time": "Dec 26 11:54 pm",
+          "delta": 271,
+          "rp": 71839
+        },
+        {
+          "time": "Dec 27 12:15 am",
+          "delta": 264,
+          "rp": 72103
+        },
+        {
+          "time": "Dec 27 12:54 am",
+          "delta": 93,
+          "rp": 71939
+        },
+        {
+          "time": "Dec 27 1:09 am",
+          "delta": 202,
+          "rp": 72141
+        },
+        {
+          "time": "Dec 27 1:21 am",
+          "delta": 373,
+          "rp": 72514
+        },
+        {
+          "time": "Dec 27 2:24 am",
+          "delta": 351,
+          "rp": 72865
+        },
+        {
+          "time": "Dec 27 2:41 am",
+          "delta": 550,
+          "rp": 73064
+        },
+        {
+          "time": "Dec 27 3:09 am",
+          "delta": 30,
+          "rp": 72964
+        },
+        {
+          "time": "Dec 27 3:30 am",
+          "delta": 151,
+          "rp": 73085
+        },
+        {
+          "time": "Dec 27 4:21 am",
+          "delta": 95,
+          "rp": 73051
+        },
+        {
+          "time": "Dec 27 5:03 am",
+          "delta": -15,
+          "rp": 73036
         }
       ],
       "splitFinishes": [
@@ -243,78 +243,23 @@
     {
       "rank": 2,
       "name": "twitch.tv/rreaa_",
-      "rp": 68897,
+      "rp": 69643,
       "legend": "Octane",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-rreaa~pc-b01d",
       "twitchUrl": "https://www.twitch.tv/rreaa_",
-      "delta24h": 8673,
-      "games7d": 235,
-      "netRp7d": 47964,
-      "avgRp7d": 204.1,
+      "delta24h": 6426,
+      "games7d": 241,
+      "netRp7d": 47296,
+      "avgRp7d": 196.2,
       "bestGame7d": 600,
-      "worstGame7d": -89,
-      "posRate7d": 85.7,
-      "posGames7d": 204,
-      "negGames7d": 34,
+      "worstGame7d": -90,
+      "posRate7d": 84.8,
+      "posGames7d": 207,
+      "negGames7d": 37,
       "level": 1679,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 10:53 pm",
-          "delta": 495,
-          "rp": 62391
-        },
-        {
-          "time": "Dec 25 11:08 pm",
-          "delta": 130,
-          "rp": 62521
-        },
-        {
-          "time": "Dec 25 11:49 pm",
-          "delta": 131,
-          "rp": 62652
-        },
-        {
-          "time": "Dec 26 12:50 am",
-          "delta": -39,
-          "rp": 62491
-        },
-        {
-          "time": "Dec 26 1:01 am",
-          "delta": -31,
-          "rp": 62460
-        },
-        {
-          "time": "Dec 26 1:26 am",
-          "delta": 115,
-          "rp": 62465
-        },
-        {
-          "time": "Dec 26 2:16 am",
-          "delta": 47,
-          "rp": 62512
-        },
-        {
-          "time": "Dec 26 2:47 am",
-          "delta": 249,
-          "rp": 62761
-        },
-        {
-          "time": "Dec 26 3:05 am",
-          "delta": 4,
-          "rp": 62765
-        },
-        {
-          "time": "Dec 26 3:31 am",
-          "delta": 254,
-          "rp": 63019
-        },
-        {
-          "time": "Dec 26 4:05 am",
-          "delta": 461,
-          "rp": 63480
-        },
         {
           "time": "Dec 26 4:26 am",
           "delta": 279,
@@ -436,9 +381,64 @@
           "rp": 68846
         },
         {
-          "time": "Dec 26 9:27 pm",
-          "delta": 48,
+          "time": "Dec 26 9:11 pm",
+          "delta": 17,
           "rp": 68894
+        },
+        {
+          "time": "Dec 26 9:27 pm",
+          "delta": 3,
+          "rp": 68849
+        },
+        {
+          "time": "Dec 26 9:44 pm",
+          "delta": -22,
+          "rp": 68872
+        },
+        {
+          "time": "Dec 26 10:13 pm",
+          "delta": 178,
+          "rp": 69050
+        },
+        {
+          "time": "Dec 26 10:51 pm",
+          "delta": 110,
+          "rp": 69160
+        },
+        {
+          "time": "Dec 26 10:57 pm",
+          "delta": -90,
+          "rp": 69070
+        },
+        {
+          "time": "Dec 26 11:15 pm",
+          "delta": 265,
+          "rp": 69335
+        },
+        {
+          "time": "Dec 26 11:30 pm",
+          "delta": 56,
+          "rp": 69391
+        },
+        {
+          "time": "Dec 26 11:51 pm",
+          "delta": 203,
+          "rp": 69594
+        },
+        {
+          "time": "Dec 27 12:03 am",
+          "delta": -65,
+          "rp": 69529
+        },
+        {
+          "time": "Dec 27 12:21 am",
+          "delta": 129,
+          "rp": 69723
+        },
+        {
+          "time": "Dec 27 12:36 am",
+          "delta": -80,
+          "rp": 69643
         }
       ],
       "splitFinishes": [
@@ -477,78 +477,23 @@
     {
       "rank": 3,
       "name": "twitch.tv/xLily_s",
-      "rp": 66188,
+      "rp": 66964,
       "legend": "Loba",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-xlily-s~pc-941c",
       "twitchUrl": "https://www.twitch.tv/xLily_s",
-      "delta24h": 7107,
-      "games7d": 223,
-      "netRp7d": 45401,
-      "avgRp7d": 203.6,
+      "delta24h": 6524,
+      "games7d": 228,
+      "netRp7d": 44743,
+      "avgRp7d": 196.2,
       "bestGame7d": 595,
-      "worstGame7d": -89,
-      "posRate7d": 86.6,
+      "worstGame7d": -90,
+      "posRate7d": 84.7,
       "posGames7d": 194,
-      "negGames7d": 30,
+      "negGames7d": 35,
       "level": 1280,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 7:02 pm",
-          "delta": 208,
-          "rp": 59343
-        },
-        {
-          "time": "Dec 25 7:23 pm",
-          "delta": 76,
-          "rp": 59419
-        },
-        {
-          "time": "Dec 25 7:47 pm",
-          "delta": 271,
-          "rp": 59614
-        },
-        {
-          "time": "Dec 25 8:32 pm",
-          "delta": 577,
-          "rp": 60191
-        },
-        {
-          "time": "Dec 25 8:50 pm",
-          "delta": 22,
-          "rp": 60213
-        },
-        {
-          "time": "Dec 25 9:08 pm",
-          "delta": 260,
-          "rp": 60473
-        },
-        {
-          "time": "Dec 25 9:37 pm",
-          "delta": 144,
-          "rp": 60617
-        },
-        {
-          "time": "Dec 25 9:46 pm",
-          "delta": 99,
-          "rp": 60467
-        },
-        {
-          "time": "Dec 25 10:13 pm",
-          "delta": 282,
-          "rp": 60749
-        },
-        {
-          "time": "Dec 25 10:31 pm",
-          "delta": 154,
-          "rp": 60903
-        },
-        {
-          "time": "Dec 25 10:53 pm",
-          "delta": 478,
-          "rp": 61227
-        },
         {
           "time": "Dec 25 11:08 pm",
           "delta": 141,
@@ -670,9 +615,64 @@
           "rp": 66137
         },
         {
-          "time": "Dec 26 9:27 pm",
-          "delta": 40,
+          "time": "Dec 26 9:11 pm",
+          "delta": -5,
           "rp": 66177
+        },
+        {
+          "time": "Dec 26 9:27 pm",
+          "delta": -5,
+          "rp": 66132
+        },
+        {
+          "time": "Dec 26 9:44 pm",
+          "delta": -7,
+          "rp": 66170
+        },
+        {
+          "time": "Dec 26 10:13 pm",
+          "delta": 212,
+          "rp": 66382
+        },
+        {
+          "time": "Dec 26 10:51 pm",
+          "delta": 98,
+          "rp": 66480
+        },
+        {
+          "time": "Dec 26 10:57 pm",
+          "delta": -90,
+          "rp": 66390
+        },
+        {
+          "time": "Dec 26 11:15 pm",
+          "delta": 260,
+          "rp": 66650
+        },
+        {
+          "time": "Dec 26 11:30 pm",
+          "delta": 68,
+          "rp": 66718
+        },
+        {
+          "time": "Dec 26 11:51 pm",
+          "delta": 208,
+          "rp": 66926
+        },
+        {
+          "time": "Dec 27 12:03 am",
+          "delta": -65,
+          "rp": 66861
+        },
+        {
+          "time": "Dec 27 12:21 am",
+          "delta": 123,
+          "rp": 67049
+        },
+        {
+          "time": "Dec 27 12:36 am",
+          "delta": -85,
+          "rp": 66964
         }
       ],
       "splitFinishes": [
@@ -711,73 +711,23 @@
     {
       "rank": 4,
       "name": "twitch.tv/Apollonia",
-      "rp": 55956,
-      "legend": "Alter",
+      "rp": 56734,
+      "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/twitch-tv-apollonia~pc-4285",
       "twitchUrl": "https://www.twitch.tv/Apollonia",
-      "delta24h": 7530,
-      "games7d": 170,
-      "netRp7d": 34110,
-      "avgRp7d": 200.6,
+      "delta24h": 6441,
+      "games7d": 175,
+      "netRp7d": 33738,
+      "avgRp7d": 192.8,
       "bestGame7d": 590,
       "worstGame7d": -90,
-      "posRate7d": 87.3,
-      "posGames7d": 151,
-      "negGames7d": 22,
+      "posRate7d": 86.0,
+      "posGames7d": 153,
+      "negGames7d": 25,
       "level": 4839,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:11 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 8:52 pm",
-          "delta": 272,
-          "rp": 49836
-        },
-        {
-          "time": "Dec 25 9:37 pm",
-          "delta": 156,
-          "rp": 49992
-        },
-        {
-          "time": "Dec 25 9:46 pm",
-          "delta": 130,
-          "rp": 49851
-        },
-        {
-          "time": "Dec 25 10:13 pm",
-          "delta": 298,
-          "rp": 50149
-        },
-        {
-          "time": "Dec 25 10:31 pm",
-          "delta": 154,
-          "rp": 50303
-        },
-        {
-          "time": "Dec 25 10:53 pm",
-          "delta": 478,
-          "rp": 50627
-        },
-        {
-          "time": "Dec 25 11:08 pm",
-          "delta": 120,
-          "rp": 50747
-        },
-        {
-          "time": "Dec 25 11:50 pm",
-          "delta": 130,
-          "rp": 50877
-        },
-        {
-          "time": "Dec 25 11:59 pm",
-          "delta": -35,
-          "rp": 50842
-        },
-        {
-          "time": "Dec 26 12:55 am",
-          "delta": 79,
-          "rp": 50921
-        },
         {
           "time": "Dec 26 1:17 am",
           "delta": -2,
@@ -904,9 +854,59 @@
           "rp": 55904
         },
         {
-          "time": "Dec 26 9:27 pm",
-          "delta": 52,
+          "time": "Dec 26 9:11 pm",
+          "delta": 7,
           "rp": 55956
+        },
+        {
+          "time": "Dec 26 9:44 pm",
+          "delta": -18,
+          "rp": 55938
+        },
+        {
+          "time": "Dec 26 10:13 pm",
+          "delta": 201,
+          "rp": 56139
+        },
+        {
+          "time": "Dec 26 10:51 pm",
+          "delta": 102,
+          "rp": 56241
+        },
+        {
+          "time": "Dec 26 10:57 pm",
+          "delta": -90,
+          "rp": 56151
+        },
+        {
+          "time": "Dec 26 11:15 pm",
+          "delta": 265,
+          "rp": 56416
+        },
+        {
+          "time": "Dec 26 11:30 pm",
+          "delta": 68,
+          "rp": 56484
+        },
+        {
+          "time": "Dec 26 11:36 pm",
+          "delta": 208,
+          "rp": 56692
+        },
+        {
+          "time": "Dec 27 12:03 am",
+          "delta": -71,
+          "rp": 56621
+        },
+        {
+          "time": "Dec 27 12:21 am",
+          "delta": 112,
+          "rp": 56804
+        },
+        {
+          "time": "Dec 27 12:36 am",
+          "delta": -70,
+          "rp": 56734
         }
       ],
       "splitFinishes": [
@@ -945,52 +945,22 @@
     {
       "rank": 5,
       "name": "黑神話_波風水門",
-      "rp": 53411,
-      "legend": "Pathfinder",
+      "rp": 53371,
+      "legend": "Seer",
       "platform": "PC",
       "url": "https://apexranked.com/%E9%BB%91%E7%A5%9E%E8%A9%B1_%E6%B3%A2%E9%A2%A8%E6%B0%B4%E9%96%80",
-      "delta24h": 616,
-      "games7d": 202,
-      "netRp7d": 37615,
-      "avgRp7d": 186.2,
+      "delta24h": 826,
+      "games7d": 195,
+      "netRp7d": 35338,
+      "avgRp7d": 181.2,
       "bestGame7d": 596,
       "worstGame7d": -90,
-      "posRate7d": 84.4,
-      "posGames7d": 173,
+      "posRate7d": 83.9,
+      "posGames7d": 167,
       "negGames7d": 32,
       "level": 4422,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 25 9:03 am",
-          "delta": 62,
-          "rp": 48570
-        },
-        {
-          "time": "Dec 25 9:21 am",
-          "delta": 340,
-          "rp": 48848
-        },
-        {
-          "time": "Dec 25 9:39 am",
-          "delta": 142,
-          "rp": 48990
-        },
-        {
-          "time": "Dec 25 10:23 am",
-          "delta": 293,
-          "rp": 49166
-        },
-        {
-          "time": "Dec 25 10:28 am",
-          "delta": 164,
-          "rp": 49037
-        },
-        {
-          "time": "Dec 25 10:47 am",
-          "delta": 355,
-          "rp": 49521
-        },
         {
           "time": "Dec 25 11:28 am",
           "delta": 362,
@@ -1140,6 +1110,36 @@
           "time": "Dec 25 11:34 pm",
           "delta": 228,
           "rp": 53641
+        },
+        {
+          "time": "Dec 26 11:33 pm",
+          "delta": 94,
+          "rp": 53505
+        },
+        {
+          "time": "Dec 26 11:54 pm",
+          "delta": 193,
+          "rp": 53604
+        },
+        {
+          "time": "Dec 27 12:26 am",
+          "delta": 177,
+          "rp": 53522
+        },
+        {
+          "time": "Dec 27 12:35 am",
+          "delta": 122,
+          "rp": 53467
+        },
+        {
+          "time": "Dec 27 1:59 am",
+          "delta": 130,
+          "rp": 53261
+        },
+        {
+          "time": "Dec 27 5:06 am",
+          "delta": 110,
+          "rp": 53371
         }
       ],
       "splitFinishes": [
@@ -1177,22 +1177,255 @@
     },
     {
       "rank": 6,
+      "name": "Reptar",
+      "rp": 45055,
+      "legend": "Loba",
+      "platform": "PC",
+      "url": "https://apexranked.com/Reptar",
+      "delta24h": 4379,
+      "games7d": 152,
+      "netRp7d": 25029,
+      "avgRp7d": 164.7,
+      "bestGame7d": 573,
+      "worstGame7d": -90,
+      "posRate7d": 84.2,
+      "posGames7d": 128,
+      "negGames7d": 24,
+      "level": 4378,
+      "lastObserved": "Dec 27, 5:14 AM PST",
+      "recentTape": [
+        {
+          "time": "Dec 25 11:11 pm",
+          "delta": 146,
+          "rp": 39662
+        },
+        {
+          "time": "Dec 25 11:59 pm",
+          "delta": 96,
+          "rp": 39485
+        },
+        {
+          "time": "Dec 26 12:11 am",
+          "delta": -78,
+          "rp": 39407
+        },
+        {
+          "time": "Dec 26 12:59 am",
+          "delta": 215,
+          "rp": 39367
+        },
+        {
+          "time": "Dec 26 1:20 am",
+          "delta": 222,
+          "rp": 39374
+        },
+        {
+          "time": "Dec 26 1:35 am",
+          "delta": 244,
+          "rp": 39618
+        },
+        {
+          "time": "Dec 26 2:38 am",
+          "delta": 346,
+          "rp": 39964
+        },
+        {
+          "time": "Dec 26 2:59 am",
+          "delta": 339,
+          "rp": 40303
+        },
+        {
+          "time": "Dec 26 3:14 am",
+          "delta": 333,
+          "rp": 40636
+        },
+        {
+          "time": "Dec 26 3:38 am",
+          "delta": 329,
+          "rp": 40965
+        },
+        {
+          "time": "Dec 26 3:53 am",
+          "delta": 185,
+          "rp": 41150
+        },
+        {
+          "time": "Dec 26 4:14 am",
+          "delta": 194,
+          "rp": 41344
+        },
+        {
+          "time": "Dec 26 4:56 pm",
+          "delta": 119,
+          "rp": 41463
+        },
+        {
+          "time": "Dec 26 5:57 pm",
+          "delta": 309,
+          "rp": 41515
+        },
+        {
+          "time": "Dec 26 6:05 pm",
+          "delta": 185,
+          "rp": 41700
+        },
+        {
+          "time": "Dec 26 6:42 pm",
+          "delta": 342,
+          "rp": 42042
+        },
+        {
+          "time": "Dec 26 7:12 pm",
+          "delta": 517,
+          "rp": 42559
+        },
+        {
+          "time": "Dec 26 7:26 pm",
+          "delta": 38,
+          "rp": 42597
+        },
+        {
+          "time": "Dec 26 8:06 pm",
+          "delta": 85,
+          "rp": 42682
+        },
+        {
+          "time": "Dec 26 8:15 pm",
+          "delta": -47,
+          "rp": 42550
+        },
+        {
+          "time": "Dec 26 8:30 pm",
+          "delta": 116,
+          "rp": 42666
+        },
+        {
+          "time": "Dec 26 8:51 pm",
+          "delta": 62,
+          "rp": 42728
+        },
+        {
+          "time": "Dec 26 9:06 pm",
+          "delta": 43,
+          "rp": 42771
+        },
+        {
+          "time": "Dec 26 9:13 pm",
+          "delta": 189,
+          "rp": 42960
+        },
+        {
+          "time": "Dec 26 9:51 pm",
+          "delta": 259,
+          "rp": 43219
+        },
+        {
+          "time": "Dec 26 10:26 pm",
+          "delta": 316,
+          "rp": 43535
+        },
+        {
+          "time": "Dec 26 11:04 pm",
+          "delta": 162,
+          "rp": 43697
+        },
+        {
+          "time": "Dec 26 11:54 pm",
+          "delta": 293,
+          "rp": 43885
+        },
+        {
+          "time": "Dec 27 12:15 am",
+          "delta": 254,
+          "rp": 44139
+        },
+        {
+          "time": "Dec 27 12:54 am",
+          "delta": 93,
+          "rp": 43979
+        },
+        {
+          "time": "Dec 27 1:09 am",
+          "delta": 162,
+          "rp": 44141
+        },
+        {
+          "time": "Dec 27 1:21 am",
+          "delta": 67,
+          "rp": 44208
+        },
+        {
+          "time": "Dec 27 2:24 am",
+          "delta": 264,
+          "rp": 44472
+        },
+        {
+          "time": "Dec 27 2:48 am",
+          "delta": 345,
+          "rp": 45152
+        },
+        {
+          "time": "Dec 27 3:09 am",
+          "delta": 38,
+          "rp": 44925
+        },
+        {
+          "time": "Dec 27 3:30 am",
+          "delta": 168,
+          "rp": 45055
+        }
+      ],
+      "splitFinishes": [
+        {
+          "season": "S31",
+          "split": "Split 1",
+          "rp": 32080,
+          "rank": "#262"
+        },
+        {
+          "season": "S30",
+          "split": "Split 2",
+          "rp": 271987,
+          "rank": "#2"
+        },
+        {
+          "season": "S30",
+          "split": "Split 1",
+          "rp": 28845,
+          "rank": "#1"
+        },
+        {
+          "season": "S29",
+          "split": "Split 2",
+          "rp": 21093,
+          "rank": "#1"
+        },
+        {
+          "season": "S29",
+          "split": "Split 1",
+          "rp": 41123,
+          "rank": "#944"
+        }
+      ]
+    },
+    {
+      "rank": 7,
       "name": "Fabu",
       "rp": 44884,
       "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/Fabu",
-      "delta24h": 4818,
-      "games7d": 128,
-      "netRp7d": 23533,
-      "avgRp7d": 183.9,
+      "delta24h": 1965,
+      "games7d": 125,
+      "netRp7d": 23389,
+      "avgRp7d": 187.1,
       "bestGame7d": 588,
       "worstGame7d": -90,
-      "posRate7d": 82.4,
-      "posGames7d": 108,
-      "negGames7d": 23,
+      "posRate7d": 82.8,
+      "posGames7d": 106,
+      "negGames7d": 22,
       "level": 4457,
-      "lastObserved": "Dec 26, 9:43 PM PST",
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
         {
           "time": "Dec 25 8:07 am",
@@ -1403,322 +1636,24 @@
       ]
     },
     {
-      "rank": 7,
-      "name": "Reptar",
-      "rp": 42960,
-      "legend": "Loba",
-      "platform": "PC",
-      "url": "https://apexranked.com/Reptar",
-      "delta24h": 5515,
-      "games7d": 145,
-      "netRp7d": 23033,
-      "avgRp7d": 158.8,
-      "bestGame7d": 573,
-      "worstGame7d": -90,
-      "posRate7d": 82.8,
-      "posGames7d": 120,
-      "negGames7d": 25,
-      "level": 4378,
-      "lastObserved": "Dec 26, 9:43 PM PST",
-      "recentTape": [
-        {
-          "time": "Dec 25 12:52 am",
-          "delta": 203,
-          "rp": 37320
-        },
-        {
-          "time": "Dec 25 1:33 am",
-          "delta": -22,
-          "rp": 37298
-        },
-        {
-          "time": "Dec 25 1:51 am",
-          "delta": 68,
-          "rp": 37388
-        },
-        {
-          "time": "Dec 25 2:04 am",
-          "delta": 147,
-          "rp": 37535
-        },
-        {
-          "time": "Dec 25 2:48 am",
-          "delta": 80,
-          "rp": 37615
-        },
-        {
-          "time": "Dec 25 7:56 pm",
-          "delta": 154,
-          "rp": 37769
-        },
-        {
-          "time": "Dec 25 8:16 pm",
-          "delta": 573,
-          "rp": 38342
-        },
-        {
-          "time": "Dec 25 8:56 pm",
-          "delta": 195,
-          "rp": 38537
-        },
-        {
-          "time": "Dec 25 9:26 pm",
-          "delta": -7,
-          "rp": 38530
-        },
-        {
-          "time": "Dec 25 9:44 pm",
-          "delta": 308,
-          "rp": 38838
-        },
-        {
-          "time": "Dec 25 10:18 pm",
-          "delta": 382,
-          "rp": 39220
-        },
-        {
-          "time": "Dec 25 10:56 pm",
-          "delta": 296,
-          "rp": 39516
-        },
-        {
-          "time": "Dec 25 11:11 pm",
-          "delta": 146,
-          "rp": 39662
-        },
-        {
-          "time": "Dec 25 11:59 pm",
-          "delta": 96,
-          "rp": 39485
-        },
-        {
-          "time": "Dec 26 12:11 am",
-          "delta": -78,
-          "rp": 39407
-        },
-        {
-          "time": "Dec 26 12:59 am",
-          "delta": 215,
-          "rp": 39367
-        },
-        {
-          "time": "Dec 26 1:20 am",
-          "delta": 222,
-          "rp": 39374
-        },
-        {
-          "time": "Dec 26 1:35 am",
-          "delta": 244,
-          "rp": 39618
-        },
-        {
-          "time": "Dec 26 2:38 am",
-          "delta": 346,
-          "rp": 39964
-        },
-        {
-          "time": "Dec 26 2:59 am",
-          "delta": 339,
-          "rp": 40303
-        },
-        {
-          "time": "Dec 26 3:14 am",
-          "delta": 333,
-          "rp": 40636
-        },
-        {
-          "time": "Dec 26 3:38 am",
-          "delta": 329,
-          "rp": 40965
-        },
-        {
-          "time": "Dec 26 3:53 am",
-          "delta": 185,
-          "rp": 41150
-        },
-        {
-          "time": "Dec 26 4:14 am",
-          "delta": 194,
-          "rp": 41344
-        },
-        {
-          "time": "Dec 26 4:56 pm",
-          "delta": 119,
-          "rp": 41463
-        },
-        {
-          "time": "Dec 26 5:57 pm",
-          "delta": 309,
-          "rp": 41515
-        },
-        {
-          "time": "Dec 26 6:05 pm",
-          "delta": 185,
-          "rp": 41700
-        },
-        {
-          "time": "Dec 26 6:42 pm",
-          "delta": 342,
-          "rp": 42042
-        },
-        {
-          "time": "Dec 26 7:12 pm",
-          "delta": 517,
-          "rp": 42559
-        },
-        {
-          "time": "Dec 26 7:26 pm",
-          "delta": 38,
-          "rp": 42597
-        },
-        {
-          "time": "Dec 26 8:06 pm",
-          "delta": 85,
-          "rp": 42682
-        },
-        {
-          "time": "Dec 26 8:15 pm",
-          "delta": -47,
-          "rp": 42550
-        },
-        {
-          "time": "Dec 26 8:30 pm",
-          "delta": 116,
-          "rp": 42666
-        },
-        {
-          "time": "Dec 26 8:51 pm",
-          "delta": 62,
-          "rp": 42728
-        },
-        {
-          "time": "Dec 26 9:06 pm",
-          "delta": 43,
-          "rp": 42771
-        },
-        {
-          "time": "Dec 26 9:30 pm",
-          "delta": 189,
-          "rp": 42960
-        }
-      ],
-      "splitFinishes": [
-        {
-          "season": "S31",
-          "split": "Split 1",
-          "rp": 32080,
-          "rank": "#262"
-        },
-        {
-          "season": "S30",
-          "split": "Split 2",
-          "rp": 271987,
-          "rank": "#2"
-        },
-        {
-          "season": "S30",
-          "split": "Split 1",
-          "rp": 28845,
-          "rank": "#1"
-        },
-        {
-          "season": "S29",
-          "split": "Split 2",
-          "rp": 21093,
-          "rank": "#1"
-        },
-        {
-          "season": "S29",
-          "split": "Split 1",
-          "rp": 41123,
-          "rank": "#944"
-        }
-      ]
-    },
-    {
       "rank": 8,
       "name": "Twitch Slab",
-      "rp": 41415,
+      "rp": 44610,
       "legend": "Octane",
       "platform": "PC",
       "url": "https://apexranked.com/Twitch%20Slab",
       "twitchUrl": "https://www.twitch.tv/Slab",
-      "delta24h": 995,
-      "games7d": 116,
-      "netRp7d": 18738,
-      "avgRp7d": 161.5,
+      "delta24h": 4452,
+      "games7d": 124,
+      "netRp7d": 20652,
+      "avgRp7d": 166.5,
       "bestGame7d": 513,
       "worstGame7d": -90,
-      "posRate7d": 83.3,
-      "posGames7d": 100,
-      "negGames7d": 20,
-      "lastObserved": "Dec 26, 9:41 PM PST",
+      "posRate7d": 85.5,
+      "posGames7d": 112,
+      "negGames7d": 19,
+      "lastObserved": "Dec 27, 5:14 AM PST",
       "recentTape": [
-        {
-          "time": "Dec 23 4:05 pm",
-          "delta": 475,
-          "rp": 37069
-        },
-        {
-          "time": "Dec 23 4:10 pm",
-          "delta": 263,
-          "rp": 37332
-        },
-        {
-          "time": "Dec 23 4:47 pm",
-          "delta": 333,
-          "rp": 37665
-        },
-        {
-          "time": "Dec 23 5:28 pm",
-          "delta": 31,
-          "rp": 37595
-        },
-        {
-          "time": "Dec 23 6:14 pm",
-          "delta": 442,
-          "rp": 38037
-        },
-        {
-          "time": "Dec 24 2:51 pm",
-          "delta": 335,
-          "rp": 38372
-        },
-        {
-          "time": "Dec 24 3:12 pm",
-          "delta": 255,
-          "rp": 38627
-        },
-        {
-          "time": "Dec 24 3:31 pm",
-          "delta": 230,
-          "rp": 38857
-        },
-        {
-          "time": "Dec 24 3:45 pm",
-          "delta": 513,
-          "rp": 39140
-        },
-        {
-          "time": "Dec 24 4:24 pm",
-          "delta": 303,
-          "rp": 39443
-        },
-        {
-          "time": "Dec 24 4:41 pm",
-          "delta": 335,
-          "rp": 39778
-        },
-        {
-          "time": "Dec 24 5:06 pm",
-          "delta": 367,
-          "rp": 40145
-        },
-        {
-          "time": "Dec 24 5:27 pm",
-          "delta": 360,
-          "rp": 40505
-        },
         {
           "time": "Dec 24 6:09 pm",
           "delta": 96,
@@ -1833,6 +1768,71 @@
           "time": "Dec 26 2:51 pm",
           "delta": 248,
           "rp": 41415
+        },
+        {
+          "time": "Dec 26 11:39 pm",
+          "delta": 296,
+          "rp": 41711
+        },
+        {
+          "time": "Dec 26 11:59 pm",
+          "delta": 312,
+          "rp": 42023
+        },
+        {
+          "time": "Dec 27 12:16 am",
+          "delta": 294,
+          "rp": 42317
+        },
+        {
+          "time": "Dec 27 12:33 am",
+          "delta": 265,
+          "rp": 42582
+        },
+        {
+          "time": "Dec 27 12:54 am",
+          "delta": 305,
+          "rp": 42887
+        },
+        {
+          "time": "Dec 27 1:16 am",
+          "delta": 305,
+          "rp": 43192
+        },
+        {
+          "time": "Dec 27 1:31 am",
+          "delta": 294,
+          "rp": 43486
+        },
+        {
+          "time": "Dec 27 1:51 am",
+          "delta": 338,
+          "rp": 43824
+        },
+        {
+          "time": "Dec 27 2:24 am",
+          "delta": 172,
+          "rp": 43874
+        },
+        {
+          "time": "Dec 27 2:42 am",
+          "delta": 163,
+          "rp": 44037
+        },
+        {
+          "time": "Dec 27 2:56 am",
+          "delta": 321,
+          "rp": 44358
+        },
+        {
+          "time": "Dec 27 3:28 am",
+          "delta": 280,
+          "rp": 44638
+        },
+        {
+          "time": "Dec 27 4:00 am",
+          "delta": 112,
+          "rp": 44750
         }
       ],
       "splitFinishes": [
@@ -1875,17 +1875,17 @@
       "legend": "Pathfinder",
       "platform": "PC",
       "url": "https://apexranked.com/Alfnzy",
-      "delta24h": 3682,
-      "games7d": 138,
-      "netRp7d": 21854,
-      "avgRp7d": 158.4,
+      "delta24h": 2245,
+      "games7d": 132,
+      "netRp7d": 20461,
+      "avgRp7d": 155.0,
       "bestGame7d": 600,
       "worstGame7d": -90,
-      "posRate7d": 78.6,
-      "posGames7d": 110,
+      "posRate7d": 77.6,
+      "posGames7d": 104,
       "negGames7d": 30,
       "level": 1682,
-      "lastObserved": "Dec 26, 9:41 PM PST",
+      "lastObserved": "Dec 27, 5:11 AM PST",
       "recentTape": [
         {
           "time": "Dec 25 4:59 pm",
@@ -2103,234 +2103,234 @@
     },
     {
       "rank": 10,
-      "name": "XUL4D",
-      "rp": 39404,
-      "legend": "Alter",
+      "name": "ST_Gqzeln",
+      "rp": 40045,
+      "legend": "Pathfinder",
       "platform": "PC",
-      "url": "https://apexranked.com/XUL4D",
-      "delta24h": 6649,
-      "games7d": 124,
-      "netRp7d": 24200,
-      "avgRp7d": 195.2,
-      "bestGame7d": 570,
+      "url": "https://apexranked.com/ST_Gqzeln",
+      "delta24h": 4452,
+      "games7d": 135,
+      "netRp7d": 21690,
+      "avgRp7d": 160.7,
+      "bestGame7d": 584,
       "worstGame7d": -90,
-      "posRate7d": 84.1,
-      "posGames7d": 111,
-      "negGames7d": 21,
-      "level": 4411,
-      "lastObserved": "Dec 26, 9:41 PM PST",
+      "posRate7d": 80.0,
+      "posGames7d": 108,
+      "negGames7d": 27,
+      "level": 4876,
+      "lastObserved": "Dec 27, 5:15 AM PST",
       "recentTape": [
         {
-          "time": "Dec 25 7:16 pm",
-          "delta": 259,
-          "rp": 33442
+          "time": "Dec 25 12:43 pm",
+          "delta": -15,
+          "rp": 35046
         },
         {
-          "time": "Dec 25 7:35 pm",
-          "delta": 514,
-          "rp": 33697
+          "time": "Dec 25 1:32 pm",
+          "delta": 244,
+          "rp": 35167
         },
         {
-          "time": "Dec 25 7:58 pm",
-          "delta": 301,
-          "rp": 33998
+          "time": "Dec 25 2:19 pm",
+          "delta": 114,
+          "rp": 35281
         },
         {
-          "time": "Dec 25 8:06 pm",
-          "delta": 201,
-          "rp": 33898
-        },
-        {
-          "time": "Dec 25 8:26 pm",
-          "delta": 258,
-          "rp": 34256
-        },
-        {
-          "time": "Dec 26 10:26 am",
-          "delta": 282,
-          "rp": 34413
-        },
-        {
-          "time": "Dec 26 10:42 am",
-          "delta": 34,
-          "rp": 34447
-        },
-        {
-          "time": "Dec 26 11:02 am",
-          "delta": 520,
-          "rp": 34967
-        },
-        {
-          "time": "Dec 26 11:41 am",
-          "delta": 278,
-          "rp": 35245
-        },
-        {
-          "time": "Dec 26 12:01 pm",
-          "delta": 333,
-          "rp": 35578
-        },
-        {
-          "time": "Dec 26 12:20 pm",
-          "delta": 538,
-          "rp": 35783
-        },
-        {
-          "time": "Dec 26 12:41 pm",
-          "delta": 527,
-          "rp": 36105
-        },
-        {
-          "time": "Dec 26 1:21 pm",
+          "time": "Dec 25 2:56 pm",
           "delta": 188,
-          "rp": 35888
+          "rp": 35469
         },
         {
-          "time": "Dec 26 1:59 pm",
-          "delta": 523,
-          "rp": 36411
+          "time": "Dec 25 3:17 pm",
+          "delta": 154,
+          "rp": 35623
         },
         {
-          "time": "Dec 26 2:33 pm",
-          "delta": 385,
-          "rp": 36796
+          "time": "Dec 25 3:37 pm",
+          "delta": 203,
+          "rp": 35826
         },
         {
-          "time": "Dec 26 2:56 pm",
+          "time": "Dec 25 4:17 pm",
+          "delta": 141,
+          "rp": 35967
+        },
+        {
+          "time": "Dec 25 4:44 pm",
+          "delta": 267,
+          "rp": 36234
+        },
+        {
+          "time": "Dec 25 5:05 pm",
           "delta": 324,
-          "rp": 37120
+          "rp": 36558
         },
         {
-          "time": "Dec 26 3:11 pm",
-          "delta": 361,
-          "rp": 37481
+          "time": "Dec 26 2:24 pm",
+          "delta": 300,
+          "rp": 36858
         },
         {
-          "time": "Dec 26 3:27 pm",
-          "delta": 272,
-          "rp": 37753
+          "time": "Dec 26 2:35 pm",
+          "delta": 480,
+          "rp": 37038
         },
         {
-          "time": "Dec 26 3:45 pm",
-          "delta": 333,
-          "rp": 38086
+          "time": "Dec 26 3:30 pm",
+          "delta": 249,
+          "rp": 37173
         },
         {
-          "time": "Dec 26 4:05 pm",
-          "delta": 42,
-          "rp": 38128
+          "time": "Dec 26 3:49 pm",
+          "delta": 180,
+          "rp": 37353
         },
         {
-          "time": "Dec 26 4:16 pm",
-          "delta": 182,
-          "rp": 38310
+          "time": "Dec 26 4:18 pm",
+          "delta": 181,
+          "rp": 37534
         },
         {
-          "time": "Dec 26 4:51 pm",
-          "delta": 248,
-          "rp": 38558
+          "time": "Dec 26 4:36 pm",
+          "delta": 314,
+          "rp": 37848
         },
         {
-          "time": "Dec 26 5:12 pm",
-          "delta": 340,
-          "rp": 38898
+          "time": "Dec 26 5:00 pm",
+          "delta": 145,
+          "rp": 37993
         },
         {
-          "time": "Dec 26 5:27 pm",
-          "delta": -86,
-          "rp": 38812
+          "time": "Dec 26 5:17 pm",
+          "delta": 160,
+          "rp": 38153
         },
         {
-          "time": "Dec 26 5:44 pm",
-          "delta": 45,
-          "rp": 38857
+          "time": "Dec 26 5:57 pm",
+          "delta": 332,
+          "rp": 38485
         },
         {
-          "time": "Dec 26 5:53 pm",
-          "delta": -69,
-          "rp": 38743
+          "time": "Dec 26 6:14 pm",
+          "delta": 584,
+          "rp": 39020
         },
         {
-          "time": "Dec 26 6:32 pm",
-          "delta": 193,
-          "rp": 38936
-        },
-        {
-          "time": "Dec 26 6:40 pm",
-          "delta": 83,
-          "rp": 38826
-        },
-        {
-          "time": "Dec 26 7:09 pm",
+          "time": "Dec 26 6:50 pm",
           "delta": -79,
-          "rp": 38747
+          "rp": 38941
         },
         {
-          "time": "Dec 26 7:29 pm",
-          "delta": -45,
-          "rp": 38702
+          "time": "Dec 26 7:33 pm",
+          "delta": 69,
+          "rp": 39010
         },
         {
-          "time": "Dec 26 7:41 pm",
-          "delta": -47,
-          "rp": 38655
+          "time": "Dec 26 7:48 pm",
+          "delta": 50,
+          "rp": 39060
         },
         {
-          "time": "Dec 26 8:06 pm",
-          "delta": 112,
-          "rp": 38767
+          "time": "Dec 26 8:09 pm",
+          "delta": 215,
+          "rp": 39275
         },
         {
-          "time": "Dec 26 8:24 pm",
-          "delta": 303,
-          "rp": 39070
+          "time": "Dec 26 8:33 pm",
+          "delta": 165,
+          "rp": 39440
         },
         {
-          "time": "Dec 26 8:46 pm",
-          "delta": 307,
-          "rp": 39377
+          "time": "Dec 26 8:51 pm",
+          "delta": -89,
+          "rp": 39231
         },
         {
-          "time": "Dec 26 9:30 pm",
-          "delta": 96,
-          "rp": 39363
+          "time": "Dec 26 9:15 pm",
+          "delta": 145,
+          "rp": 39376
         },
         {
-          "time": "Dec 26 9:39 pm",
-          "delta": 126,
-          "rp": 39489
+          "time": "Dec 26 9:57 pm",
+          "delta": 24,
+          "rp": 39400
+        },
+        {
+          "time": "Dec 26 10:06 pm",
+          "delta": -41,
+          "rp": 39359
+        },
+        {
+          "time": "Dec 26 10:27 pm",
+          "delta": 101,
+          "rp": 39460
+        },
+        {
+          "time": "Dec 26 10:39 pm",
+          "delta": -75,
+          "rp": 39385
+        },
+        {
+          "time": "Dec 26 11:51 pm",
+          "delta": 235,
+          "rp": 39620
+        },
+        {
+          "time": "Dec 27 12:10 am",
+          "delta": 22,
+          "rp": 39642
+        },
+        {
+          "time": "Dec 27 1:00 am",
+          "delta": 45,
+          "rp": 39440
+        },
+        {
+          "time": "Dec 27 1:21 am",
+          "delta": 351,
+          "rp": 39791
+        },
+        {
+          "time": "Dec 27 2:15 am",
+          "delta": 282,
+          "rp": 40073
+        },
+        {
+          "time": "Dec 27 2:51 am",
+          "delta": 107,
+          "rp": 40045
         }
       ],
       "splitFinishes": [
         {
           "season": "S31",
           "split": "Split 1",
-          "rp": 32706,
-          "rank": "#235"
+          "rp": 26799,
+          "rank": "#907"
         },
         {
           "season": "S30",
           "split": "Split 2",
-          "rp": 66361,
-          "rank": "#134"
+          "rp": 79601,
+          "rank": "#88"
         },
         {
           "season": "S30",
           "split": "Split 1",
-          "rp": 44540,
-          "rank": "#472"
+          "rp": 46349,
+          "rank": "#378"
         },
         {
           "season": "S29",
           "split": "Split 2",
-          "rp": 48215,
-          "rank": "#557"
+          "rp": 49154,
+          "rank": "#486"
         },
         {
           "season": "S29",
           "split": "Split 1",
-          "rp": 73454,
-          "rank": "#287"
+          "rp": 11000,
+          "rank": "—"
         }
       ]
     }
