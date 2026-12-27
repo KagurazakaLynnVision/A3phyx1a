@@ -6,6 +6,9 @@ import {
   TrendingUp,
   Wrench,
 } from 'lucide-react';
+import { HoverGlowCard } from '../components/fx/HoverGlowCard';
+import { StaggerIn } from '../components/fx/StaggerIn';
+import { TextEffect } from '../components/fx/TextEffect';
 import type { NavTab } from '../components/Sidebar';
 
 interface HomeFeatureCard {
@@ -90,52 +93,52 @@ interface HomePageProps {
 export function HomePage({ onNavigate, onPreload }: HomePageProps) {
   return (
     <section className="home-features" aria-labelledby="home-features-heading">
-      <h1 id="home-features-heading" className="home-features-title">
-        核心功能
+      <h1 id="home-features-heading" className="home-features-title type-display">
+        <TextEffect page="home">核心功能</TextEffect>
       </h1>
       <div className="home-feat-grid">
-        {HOME_FEATURES.map((item) => {
+        {HOME_FEATURES.map((item, index) => {
           const Icon = item.icon;
           return (
-            <button
-              key={item.num}
-              type="button"
-              className="home-feat-card"
-              aria-label={item.title}
-              aria-describedby={`home-detail-${item.num}`}
-              onClick={() => onNavigate(item.tab)}
-              onPointerEnter={() => onPreload?.(item.tab)}
-              onFocus={() => onPreload?.(item.tab)}
-            >
-              <span className="home-feat-num font-mono" aria-hidden="true">
-                {item.num}
-              </span>
-              <span className="home-feat-head">
-                <span className="home-feat-icon" aria-hidden="true">
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            <StaggerIn key={item.num} index={index}>
+              <HoverGlowCard
+                className="home-feat-card"
+                aria-label={item.title}
+                aria-describedby={`home-detail-${item.num}`}
+                onClick={() => onNavigate(item.tab)}
+                onPointerEnter={() => onPreload?.(item.tab)}
+                onFocus={() => onPreload?.(item.tab)}
+              >
+                <span className="home-feat-num type-label font-mono" aria-hidden="true">
+                  {item.num}
                 </span>
-                <span className="home-feat-title">{item.title}</span>
-              </span>
-              <span className="home-feat-hint">{item.hint}</span>
-              <span className="home-feat-detail" id={`home-detail-${item.num}`}>
-                <span className="home-feat-desc">
-                  {item.descLine1}
-                  <br />
-                  {item.descLine2}
+                <span className="home-feat-head">
+                  <span className="home-feat-icon" aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                  </span>
+                  <span className="home-feat-title type-title">{item.title}</span>
                 </span>
-                <span className="home-feat-tags">
-                  {item.tags.map((tag) => (
-                    <span key={tag} className="home-feat-tag">
-                      {tag}
-                    </span>
-                  ))}
+                <span className="home-feat-hint">{item.hint}</span>
+                <span className="home-feat-detail" id={`home-detail-${item.num}`}>
+                  <span className="home-feat-desc type-caption">
+                    {item.descLine1}
+                    <br />
+                    {item.descLine2}
+                  </span>
+                  <span className="home-feat-tags">
+                    {item.tags.map((tag) => (
+                      <span key={tag} className="home-feat-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </span>
                 </span>
-              </span>
-            </button>
+              </HoverGlowCard>
+            </StaggerIn>
           );
         })}
       </div>
-      <p className="home-features-footnote">
+      <p className="home-features-footnote type-caption">
         全部能力均在游戏外完成，支持退出自动还原
       </p>
     </section>

@@ -77,15 +77,15 @@ export function AutoDuckCard() {
   const s = useSyncExternalStore(subscribe, () => state);
   const status = s.busy ? '正在调整音量…' : s.ducked ? (s.testing ? '测试降音中' : '倒地已降音')
     : s.machine.phase === 'Ended' ? '结算已复原' : s.machine.phase === 'Knocked' ? '倒地 · 未降音' : '正常';
-  return <div className="gemini-surface space-y-5 rounded-[28px] p-6 text-sm">
+  return <div className="gemini-surface form-groups type-body rounded-[28px] p-5 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-semibold"><Volume2 size={21}/>倒地降音</h2>
+      <h2 className="flex items-center gap-2 type-title"><Volume2 size={21}/>倒地降音</h2>
       <button role="switch" aria-checked={s.enabled} onClick={() => toggle(!s.enabled)}
         disabled={!s.enabled && (s.testing || s.busy || s.ducked)}
         className="liquid-glass-btn-primary rounded-xl px-4 py-2 disabled:opacity-50">
         {s.enabled ? '关闭并复原' : '开启自动降音'}</button>
     </div>
-    <div className="liquid-glass-segment flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
+    <div className="flex flex-col gap-1">
       <strong className="text-[var(--accent-text)]" role="status">{status}</strong>
       <span className="text-xs">{!isTauri() ? '网页模拟 · 不改系统音量' : !s.enabled ? '自动检测已关闭' : s.ready ? '仅识别前台 Apex 窗口' : '正在启动 Windows OCR…'}</span>
     </div>
@@ -101,8 +101,8 @@ export function AutoDuckCard() {
         onClick={() => volume(true, true)}>测试降音 · 5 秒</button>
       <button className="liquid-glass-btn rounded-xl px-4 py-2" onClick={() => volume(false)}>手动复原</button>
     </div>
-    {s.error && <p role="alert" className="break-words text-amber-600">{s.error}</p>}
-    <p className="flex items-start gap-2 text-xs leading-5 text-[var(--text-muted)]"><ShieldCheck size={17} className="shrink-0"/>
+    {s.error && <p role="alert" className="break-words text-[var(--warning)]">{s.error}</p>}
+    <p className="flex items-start gap-2 type-caption reading-width text-[var(--text-muted)]"><ShieldCheck size={17} className="shrink-0"/>
       只调节未静音的 r5apex*.exe 会话，OOPZ、Discord 和音乐音量保持不变。无注入，不读写游戏内存，不拦截键鼠。Windows OCR 连续 3 次识别倒地后降音，拉起或结算连续 2 次后复原。切换工具不会停止检测。</p>
   </div>;
 }

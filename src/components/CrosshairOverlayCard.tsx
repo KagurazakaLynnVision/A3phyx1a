@@ -182,10 +182,10 @@ export function CrosshairOverlayCard() {
   const missingScreen = config.monitorIndex > 0 && !screens.some(m => m.index === config.monitorIndex);
 
   return (
-    <section className="gemini-surface space-y-5 rounded-3xl p-5 sm:p-6">
+    <section className="gemini-surface form-groups rounded-3xl p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-semibold"><Crosshair size={19} />外置准星</h2>
+          <h2 className="flex items-center gap-2 type-title"><Crosshair size={19} />外置准星</h2>
           <span className="text-xs text-[var(--text-muted)]" role="status">{state}</span>
         </div>
         <button role="switch" aria-label="启用外置准星" aria-checked={enabled} disabled={!status?.supported || busy}
@@ -196,17 +196,17 @@ export function CrosshairOverlayCard() {
           </span>
         </button>
       </div>
-      {(error || status?.lastError) && <p role="alert" className="text-sm text-red-500">{error || status?.lastError}</p>}
+      {(error || status?.lastError) && <p role="alert" className="text-sm text-[var(--danger)]">{error || status?.lastError}</p>}
       <fieldset disabled={busy} className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
             <span className="font-medium">像素预览 <span className="ml-2 font-mono text-[var(--text-muted)]">{raster.width} × {raster.height} px</span></span>
             <div className="flex gap-1">
               {[1, 4].map(z => <button key={z} aria-pressed={zoom === z} onClick={() => setZoom(z)}
                 className={`cursor-pointer rounded-lg px-3 py-1 font-mono ${selected(zoom === z)}`}>{z}×</button>)}
             </div>
           </div>
-          <div className="relative h-56 overflow-hidden rounded-2xl border border-[var(--border-subtle)]" style={{ background: backgrounds[bg] }}>
+          <div className="relative h-56 overflow-hidden rounded-2xl" style={{ background: backgrounds[bg] }}>
             {bg === '灰蓝靶场' && <div aria-hidden className="absolute inset-0" style={{
               background: 'repeating-radial-gradient(circle at center, transparent 0 33px, #ffffff38 33px 34px)',
             }} />}
@@ -225,7 +225,7 @@ export function CrosshairOverlayCard() {
                 <span className="size-3 rounded border border-zinc-400" style={{ background: backgrounds[name] }} />{name}
               </button>)}
           </div>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
             {thumbnails.map(p => (
               <button key={p.id} title={p.id} aria-pressed={config.presetId === p.id}
                 onClick={() => edit(selectCrosshairPreset(config, p.id))}
@@ -240,7 +240,7 @@ export function CrosshairOverlayCard() {
             </button>
           </div>
         </div>
-        <div className="min-w-0 space-y-4 text-xs">
+        <div className="min-w-0 form-groups type-caption">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {(['color', 'outlineColor'] as const).map(key => (
               <label className="flex items-center gap-1.5" key={key}>
@@ -260,7 +260,7 @@ export function CrosshairOverlayCard() {
           <Slider label="描边宽" min={0} max={3} value={config.outlineEnabled ? config.outlineWidth : 0}
             change={n => edit({ outlineWidth: n, outlineEnabled: n > 0, presetId: n && config.presetId === 'circle-open' ? 'ring-outlined' : config.presetId })} />
           <Slider label="缩放" min={1} max={4} unit="×" value={config.scale} change={scale => edit({ scale })} />
-          <div className="space-y-3 rounded-2xl bg-[var(--bg-card-subtle)] p-3">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">自定义十字</span>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={config.dot}
@@ -270,7 +270,7 @@ export function CrosshairOverlayCard() {
             <Slider label="臂长" min={1} max={24} value={config.length} change={length => custom({ length })} />
             <Slider label="间距" min={0} max={24} value={config.gap} change={gap => custom({ gap })} />
             <Slider label="点大小" min={1} max={10} value={config.dotSize} change={dotSize => custom({ dotSize, dot: true })} />
-            <p className="text-[11px] text-[var(--text-muted)]">调整本组参数会切换到自定义。为保持对称，非零间距与粗细奇偶不同时，间距增加 1px。</p>
+            <p className="type-caption text-[var(--text-muted)]">调整本组参数会切换到自定义。为保持对称，非零间距与粗细奇偶不同时，间距增加 1px。</p>
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="crosshair-screen">显示器</label>
@@ -296,11 +296,11 @@ export function CrosshairOverlayCard() {
               {HOTKEY_KEYS.map(key => <option key={key}>{key}</option>)}
             </select>
           </div>
-          <p className="text-[var(--text-muted)]">开启图层后按 {config.hotkey} 切换显隐，关闭图层即释放热键。</p>
+          <p className="type-hint text-[var(--text-muted)]">开启图层后按 {config.hotkey} 切换显隐，关闭图层即释放热键。</p>
           {config.hotkey === 'F9' && <p>「战绩与追分」也使用 F9 抓拍。需要同时使用时，请为准星加上修饰键。</p>}
         </div>
       </fieldset>
-      <div className="space-y-1 border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+      <div className="space-y-1 type-caption reading-width text-[var(--text-secondary)]">
         <p>纯桌面顶层穿透图层，零注入，不读写游戏内存，不 Hook DirectX。部分赛事或平台禁用外部准星，请先核对规则。</p>
         <p>Win11 无边框或 DX12 全屏优化下通常可见。若被真正的独占全屏挡住，请切换到无边框，或用显示器硬件准星。</p>
         <p>透明顶层可能改变 MPO 呈现模式，建议在游戏内对比开关前后的帧时间。</p>

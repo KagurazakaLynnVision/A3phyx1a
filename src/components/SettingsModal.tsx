@@ -1,3 +1,5 @@
+import { PressableButton } from './fx/PressableButton';
+import { useMotionDisabled } from '../hooks/useMotionDisabled';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   X,
@@ -104,19 +106,19 @@ function SettingsDrawer({ icon: Icon, title, summary, children }: {
   return (
     <details
       name="settings"
-      className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]"
+      className="group rounded-2xl bg-[var(--bg-card)]"
       onToggle={(event) => {
         const drawer = event.currentTarget;
         if (drawer.open) drawer.querySelector('summary')?.scrollIntoView({ block: 'nearest' });
       }}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3.5 hover:bg-[var(--bg-hover)] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-2xl px-4 py-3.5 hover:bg-[var(--bg-hover)] [&::-webkit-details-marker]:hidden">
         <Icon className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
-        <span className="text-[13px] font-semibold text-[var(--text-primary)]">{title}</span>
-        <span className="ml-auto truncate text-[11px] text-[var(--text-muted)]">{summary}</span>
+        <span className="type-body shrink-0 font-semibold text-[var(--text-primary)]">{title}</span>
+        <span className="ml-auto type-caption text-right text-[var(--text-muted)]">{summary}</span>
         <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
       </summary>
-      <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4">
+      <div className="form-groups px-4 pb-4">
         {children}
       </div>
     </details>
@@ -145,6 +147,7 @@ export function SettingsModal({
   onImportPlayerPreset,
   isGameMode = false,
 }: SettingsModalProps) {
+  const motionDisabled = useMotionDisabled();
   const storedGlassMode = useStoredGlassMode();
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [showAlsKey, setShowAlsKey] = useState(false);
@@ -282,7 +285,8 @@ export function SettingsModal({
       {open && (
         <div data-glass-skip="" className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={motionDisabled ? false : { opacity: 0 }}
+            transition={{ duration: motionDisabled ? 0 : 0.18 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
@@ -292,18 +296,18 @@ export function SettingsModal({
             role="dialog"
             aria-modal="true"
             aria-label="设置与动态同步"
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={motionDisabled ? false : { opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass relative z-10 flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-[28px]"
+            transition={{ duration: motionDisabled ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="liquid-glass settings-panel relative z-10 flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-[28px]"
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
+            <div className="flex shrink-0 items-center justify-between px-4 sm:px-6 pt-5 pb-3">
               <div>
-                <h2 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <h2 className="type-title" style={{ color: 'var(--text-primary)' }}>
                   设置与动态同步
                 </h2>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <p className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                   外观主题、ALS 接口、无名动态热更新与开源致谢
                 </p>
               </div>
@@ -311,21 +315,21 @@ export function SettingsModal({
                 type="button"
                 onClick={onClose}
                 aria-label="关闭设置"
-                className="cursor-pointer rounded-full p-2 transition-colors hover:bg-[var(--bg-hover)]"
+                className="cursor-pointer rounded-full p-2 hover:bg-[var(--bg-hover)]"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-6 py-4">
+            <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-4 sm:px-6 py-1">
               <SettingsDrawer
                 icon={Palette}
                 title="外观与配色"
                 summary={ACCENT_OPTIONS.find(opt => opt.id === accent)?.label}
               >
-                <section className="mb-4">
-                  <h3 className="mb-2.5 text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                <section>
+                  <h3 className="mb-2.5 type-label font-semibold" style={{ color: 'var(--text-muted)' }}>
                     外观模式
                   </h3>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -336,10 +340,11 @@ export function SettingsModal({
                         <button
                           key={opt.id}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => onChangeThemeMode(opt.id)}
-                          className="flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-left transition-colors"
+                          className="flex min-w-0 cursor-pointer flex-col sm:flex-row items-start gap-2 rounded-2xl border p-3 text-left"
                           style={{
-                            borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                            borderColor: active ? 'var(--accent-text)' : 'transparent',
                             backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
                           }}
                         >
@@ -348,7 +353,7 @@ export function SettingsModal({
                             <div className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
                               {opt.label}
                             </div>
-                            <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                               {opt.desc}
                             </div>
                           </div>
@@ -359,11 +364,11 @@ export function SettingsModal({
                 </section>
 
                 <section className="space-y-3">
-                  <h3 className="flex justify-between text-xs font-semibold text-[var(--text-muted)]">
+                  <h3 className="flex justify-between type-caption font-semibold text-[var(--text-muted)]">
                     主题强调色
                     <span className="text-[var(--accent-text)]">{ACCENT_OPTIONS.find(opt => opt.id === accent)?.label}</span>
                   </h3>
-                  <div className="flex flex-wrap gap-3" role="group" aria-label="主题强调色">
+                  <div className="flex flex-wrap gap-2 sm:gap-3" role="group" aria-label="主题强调色">
                     {ACCENT_OPTIONS.map(({ id, label, color, swatch }) => (
                       <button
                         key={id}
@@ -372,7 +377,7 @@ export function SettingsModal({
                         aria-label={label}
                         aria-pressed={accent === id}
                         onClick={() => onChangeAccent(id)}
-                        className="grid h-8 w-8 place-items-center rounded-full shadow-sm transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-[var(--accent-text)] aria-pressed:ring-offset-2 aria-pressed:ring-offset-[var(--bg-canvas)]"
+                        className="grid h-8 w-8 place-items-center rounded-full shadow-sm transition-transform aria-pressed:ring-2 aria-pressed:ring-[var(--accent-text)] aria-pressed:ring-offset-2 aria-pressed:ring-offset-[var(--bg-canvas)]"
                         style={{ background: swatch ?? color }}
                       >
                         {accent === id && <CheckCircle2 className="h-5 w-5 text-white drop-shadow" />}
@@ -380,7 +385,7 @@ export function SettingsModal({
                     ))}
                   </div>
                   {accent === 'cobalt' && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-2xl border px-3 py-2 text-[11px]" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)' }}>
+                    <div className="flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 type-caption" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
                       {COBALT_TOKENS.map((t) => (
                         <span key={t.hex} className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
                           <span
@@ -393,7 +398,7 @@ export function SettingsModal({
                       ))}
                     </div>
                   )}
-                  <div className="pt-1">
+                  <div className="pt-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
                         <Sparkles className="h-3.5 w-3.5" />
@@ -405,7 +410,7 @@ export function SettingsModal({
                         </span>
                       )}
                     </div>
-                    <div className="grid grid-cols-3 gap-2" role="group" aria-label="液态玻璃材质">
+                    <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="液态玻璃材质">
                       {GLASS_MODE_OPTIONS.map((opt) => {
                         const active = storedGlassMode === opt.id;
                         return (
@@ -414,16 +419,16 @@ export function SettingsModal({
                             type="button"
                             aria-pressed={active}
                             onClick={() => setGlassModePreference(opt.id)}
-                            className="cursor-pointer rounded-2xl border px-2.5 py-2 text-left transition-colors"
+                            className="cursor-pointer rounded-2xl border px-2.5 py-2 text-left"
                             style={{
-                              borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                              borderColor: active ? 'var(--accent-text)' : 'transparent',
                               backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
                             }}
                           >
                             <div className="text-xs font-semibold" style={{ color: active ? 'var(--accent-text)' : 'var(--text-primary)' }}>
                               {opt.label}
                             </div>
-                            <div className="mt-0.5 text-[10.5px] leading-snug" style={{ color: 'var(--text-muted)' }}>
+                            <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                               {opt.desc}
                             </div>
                           </button>
@@ -431,10 +436,10 @@ export function SettingsModal({
                       })}
                     </div>
                   </div>
-                  <label className="mt-2 flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-xs" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
+                  <label className="flex cursor-pointer items-center justify-between gap-3 pt-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
                     <div>
                       <div className="font-medium" style={{ color: 'var(--text-primary)' }}>透明圆角窗口</div>
-                      <div className="text-[10.5px]" style={{ color: 'var(--text-muted)' }}>关闭后切换为实色直角窗口，可略微降低部分双屏/老显卡的 dwm 合成开销</div>
+                      <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>关闭后切换为实色直角窗口，可略微降低部分双屏/老显卡的 dwm 合成开销</div>
                     </div>
                     <input
                       type="checkbox"
@@ -452,7 +457,7 @@ export function SettingsModal({
                 summary={draft.alsApiKey.trim() ? '已填写 Key' : '未填写 Key'}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+                  <h3 className="type-label font-semibold" style={{ color: 'var(--text-muted)' }}>
                     Apex Legends Status API（查战绩与自动追分必填）
                   </h3>
                   <button
@@ -469,14 +474,14 @@ export function SettingsModal({
                   <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
                     个人 ALS API Key（仅存本机；用 Discord 登录 My API Access 免费生成，勿填 Steam64 ID）
                   </label>
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative min-w-0 flex-auto basis-44">
                       <input
                         type={showAlsKey ? 'text' : 'password'}
                         value={draft.alsApiKey}
                         onChange={(e) => setDraft({ ...draft, alsApiKey: e.target.value })}
                         placeholder="粘贴 portal.apexlegendsapi.com 复制的免费 Key（留空无法查实时战绩）"
-                        className="w-full rounded-xl border py-2 pl-3 pr-9 font-mono text-xs outline-none transition-colors focus:border-[var(--accent)]"
+                        className="w-full rounded-xl border py-2 pl-3 pr-9 font-mono text-xs outline-none focus:border-[var(--accent)]"
                         style={{
                           backgroundColor: 'var(--bg-input)',
                           borderColor: 'var(--border-subtle)',
@@ -543,7 +548,7 @@ export function SettingsModal({
                       粘贴
                     </button>
                   </div>
-                  <p className="mt-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                     想一键测试 Key 是否连通或查看 401/429 常见报错自查，可前往「战绩与追分」页面顶部直接测试。
                   </p>
                 </div>
@@ -558,7 +563,7 @@ export function SettingsModal({
                       ? handleSelectChannel('worker', e.target.value)
                       : setDraft({ ...draft, workerUrl: e.target.value })}
                     placeholder="https://apex-proxy.your-domain.workers.dev"
-                    className="w-full rounded-xl border px-3 py-2 text-xs outline-none transition-colors focus:border-[var(--accent)]"
+                    className="w-full rounded-xl border px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
                     style={{
                       backgroundColor: 'var(--bg-input)',
                       borderColor: 'var(--border-subtle)',
@@ -573,7 +578,7 @@ export function SettingsModal({
                 title="软件更新与数据同步"
                 summary={UPDATE_CHANNELS.find(ch => ch.id === draft.updateChannel)?.label}
               >
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       软件与数据更新端口
@@ -584,7 +589,7 @@ export function SettingsModal({
                         v{APP_VERSION}-beta
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                       无名快照：{remotePreset?.version ?? '2026-12-22'} · FOV {remotePreset?.fov ?? 116} · {remotePreset?.resolution ?? '1920x1440 (4:3)'}
                     </div>
                   </div>
@@ -593,7 +598,7 @@ export function SettingsModal({
                       type="button"
                       onClick={handleCheckAppUpdate}
                       disabled={checkingApp || checkingUpdate || updateBusy}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium transition-colors"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium"
                       style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                     >
                       <RefreshCw className={`h-3 w-3 ${checkingApp ? 'animate-spin' : ''}`} />
@@ -603,7 +608,7 @@ export function SettingsModal({
                       type="button"
                       onClick={handleSyncHotData}
                       disabled={syncingData}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
                       style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
                     >
                       <RefreshCw className={`h-3 w-3 ${syncingData ? 'animate-spin' : ''}`} />
@@ -613,7 +618,7 @@ export function SettingsModal({
                 </div>
 
                 {/* Channel pills */}
-                <div className="mb-3 flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {UPDATE_CHANNELS.map((ch) => {
                     const active = draft.updateChannel === ch.id;
                     return (
@@ -621,9 +626,9 @@ export function SettingsModal({
                         key={ch.id}
                         type="button"
                         onClick={() => handleSelectChannel(ch.id)}
-                        className="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors"
+                        className="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium"
                         style={{
-                          borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                          borderColor: active ? 'var(--accent-text)' : 'transparent',
                           backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
                           color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
                         }}
@@ -637,7 +642,7 @@ export function SettingsModal({
                 {/* 3 Reserved Endpoint URLs */}
                 <div className="space-y-2">
                   <div>
-                    <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <label className="mb-1 block type-caption" style={{ color: 'var(--text-muted)' }}>
                       1. 软件更新清单端口（latest.json / GitHub Releases API）
                     </label>
                     <input
@@ -649,7 +654,7 @@ export function SettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <label className="mb-1 block type-caption" style={{ color: 'var(--text-muted)' }}>
                       2. 无名（iHateTheWorld）动态热更端口（presets/noname.json）
                     </label>
                     <input
@@ -661,7 +666,7 @@ export function SettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <label className="mb-1 block type-caption" style={{ color: 'var(--text-muted)' }}>
                       3. 主播合集热更端口（presets/players.json）
                     </label>
                     <input
@@ -673,7 +678,7 @@ export function SettingsModal({
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <label className="mb-1 block type-caption" style={{ color: 'var(--text-muted)' }}>
                       4. 液体百科选手库热更端口（presets/liquipedia_players.json）
                     </label>
                     <input
@@ -734,7 +739,7 @@ export function SettingsModal({
                           <>
                             <div className="font-semibold">发现新版本 v{appUpdate.latestVersion}</div>
                             {appUpdate.notes && (
-                              <p className="mt-0.5 line-clamp-2 opacity-90">{appUpdate.notes}</p>
+                              <p className="type-hint reading-width line-clamp-2">{appUpdate.notes}</p>
                             )}
                           </>
                         ) : appUpdate.status === 'up_to_date' ? (
@@ -769,24 +774,24 @@ export function SettingsModal({
               </SettingsDrawer>
 
               <SettingsDrawer icon={FileJson2} title="社区预设导入 / 导出" summary="开源致谢">
-                <div className="mb-2 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <div className="mb-1 text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                   社区主播预设导入 / 导出（.json）
                 </div>
-                <p className="mb-3 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                <p className="reading-width type-caption" style={{ color: 'var(--text-muted)' }}>
                   针对直播间滚动文字、没有公开 API 的主播，社区玩家可手动整理成 <code className="font-mono">.json</code> 文件相互分享并一键导入侧边栏预设库。
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={handleExportPreset}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
                     style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
                   >
                     <Download className="h-3.5 w-3.5" />
                     导出当前预设 ({activePlayer.id})
                   </button>
                   <label
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
                     style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                   >
                     <Upload className="h-3.5 w-3.5" />
@@ -794,7 +799,7 @@ export function SettingsModal({
                     <input type="file" accept=".json,application/json" onChange={handleImportFile} className="hidden" />
                   </label>
                 </div>
-                <section className="rounded-2xl border p-3.5 text-[11.5px] leading-relaxed" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
+                <section className="reading-width type-caption" style={{ color: 'var(--text-secondary)' }}>
                   <div className="mb-1 flex items-center gap-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
                     <Heart className="h-3.5 w-3.5 text-rose-500" />
                     开源致谢
@@ -805,10 +810,10 @@ export function SettingsModal({
                     <span className="font-mono">1048231075476668425</span>）。
                     <ExternalLink className="ml-1 inline h-3 w-3 opacity-60" />
                   </p>
-                  <p className="mt-1 opacity-80">
+                  <p className="type-hint">
                     本工具开源遵循 MIT 协议，不注入游戏进程、不读写内存；但任何第三方辅助仍无法保证 100% 零反作弊误判，使用前请自行评估。
                   </p>
-                  <p className="mt-1 opacity-80">
+                  <p className="type-hint">
                     第三方素材、选手档案与参数出处见仓库 <span className="font-mono">THIRD_PARTY_NOTICES.md</span>。如权利人、选手本人或 UP 主认为内容有误或需下架，<strong>可联系修正或移除</strong>：
                     邮箱{' '}
                     <a href="mailto:A3phyx1a@gmail.com" className="font-mono underline hover:text-[var(--accent-text)]">
@@ -816,7 +821,7 @@ export function SettingsModal({
                     </a>{' '}
                     · GitHub Issues。
                   </p>
-                  <p className="mt-1 opacity-80">
+                  <p className="type-hint">
                     AI 协作声明：本项目开发、界面优化与文档整理过程中使用了 AI 辅助工具（<strong>Gemini</strong> 与 <strong>Astra / gpt-6.3-astra</strong>）；全部源码与变更记录已在 GitHub 公开，可随时核查与反馈。
                   </p>
                   <p className="mt-1 font-medium text-[var(--warning)]">
@@ -826,23 +831,22 @@ export function SettingsModal({
               </SettingsDrawer>
             </div>
 
-            <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border-subtle)] px-6 py-3">
+            <div className="flex shrink-0 justify-end gap-2 px-4 sm:px-6 py-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-medium hover:bg-[var(--bg-hover)]"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 取消
               </button>
-              <button
-                type="button"
+              <PressableButton
                 onClick={handleSave}
-                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90"
+                className="cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold shadow-sm hover:opacity-95"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 保存设置
-              </button>
+              </PressableButton>
             </div>
           </motion.div>
         </div>

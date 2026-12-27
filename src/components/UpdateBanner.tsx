@@ -1,3 +1,6 @@
+import { AnimatedShinyText } from './fx/AnimatedShinyText';
+import { BorderBeam } from './fx/BorderBeam';
+import { PressableButton } from './fx/PressableButton';
 import { canAutoInstall } from '../lib/appUpdate';
 import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
@@ -69,18 +72,20 @@ export function UpdateBanner({
 
   return (
     <div
-      className="page-view bg-[var(--bg-canvas)] rounded-2xl border px-4 py-3 text-xs"
+      className="page-view relative bg-[var(--bg-canvas)] rounded-2xl border px-4 py-3 text-xs"
       style={{ borderColor: error ? 'var(--warning)' : 'var(--accent)', color: 'var(--text-primary)' }}
     >
+      {!busy && !error && <BorderBeam />}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="min-w-0 flex-auto basis-64 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+            <AnimatedShinyText
+              key={update.latestVersion}
+              className="type-label rounded-full px-2 py-0.5 font-mono font-semibold"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               NEW
-            </span>
+            </AnimatedShinyText>
             <strong className="text-[13px]">发现新版本 v{update.latestVersion}</strong>
             <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               当前 v{update.currentVersion}
@@ -98,7 +103,7 @@ export function UpdateBanner({
             )}
           </div>
           {update.notes && !busy && !error && (
-            <div className="line-clamp-2 text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+            <div className="line-clamp-2 type-caption reading-width" style={{ color: 'var(--text-secondary)' }}>
               <GlassMarkdown inline>{update.notes}</GlassMarkdown>
             </div>
           )}
@@ -114,12 +119,11 @@ export function UpdateBanner({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2">
+          <PressableButton
             disabled={busy || (!direct && !update.downloadUrl)}
             onClick={() => onStartUpdate(update)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-80"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {busy ? (
@@ -142,7 +146,7 @@ export function UpdateBanner({
                       : update.downloadUrl ? '前往下载' : '暂无下载地址'
               }
             />
-          </button>
+          </PressableButton>
           {update.downloadUrl && direct && !busy && error && (
             <button
               type="button"

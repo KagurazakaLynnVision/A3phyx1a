@@ -24,7 +24,7 @@ export function ChangelogModal({ open, onClose, entries, currentVersion }: Chang
         <Dialog.Overlay data-glass-skip="" className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md" />
         <Dialog.Content
           aria-describedby="changelog-modal-desc"
-          className="liquid-glass fixed left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(92vw,36rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] p-6 outline-none"
+          className="liquid-glass fixed! left-1/2 top-1/2 z-50 max-h-[86vh] w-[min(92vw,36rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] p-6 outline-none"
         >
           <div className="mb-5 flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -35,10 +35,10 @@ export function ChangelogModal({ open, onClose, entries, currentVersion }: Chang
                 <Sparkles className="h-4.5 w-4.5" />
               </div>
               <div>
-                <Dialog.Title className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>
+                <Dialog.Title className="type-title" style={{ color: 'var(--text-primary)' }}>
                   版本更新日志
                 </Dialog.Title>
-                <Dialog.Description id="changelog-modal-desc" className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <Dialog.Description id="changelog-modal-desc" className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
                   每次小版本更新的具体变化都会记录在这里（支持 Markdown 排版）
                 </Dialog.Description>
               </div>
@@ -99,7 +99,7 @@ export function ChangelogModal({ open, onClose, entries, currentVersion }: Chang
                   <h3 className="mt-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {entry.title}
                   </h3>
-                  <ul className="mt-2 space-y-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <ul className="type-hint space-y-1.5 type-caption" style={{ color: 'var(--text-secondary)' }}>
                     {entry.items.map((line, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <span
