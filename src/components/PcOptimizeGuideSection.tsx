@@ -77,8 +77,8 @@ function InfographicPreview() {
   return (
     <>
       <button type="button" onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
-        className="flex shrink-0 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-2 pr-3 text-xs text-[var(--accent-text)] hover:border-[var(--accent)]">
-        <img src={infographic} alt="" className="h-14 w-12 rounded-lg object-cover object-top" />
+        className="flex max-w-full items-center gap-3 rounded-2xl bg-[var(--bg-card-subtle)] p-2 pr-3 type-caption text-[var(--accent-text)] hover:bg-[var(--bg-hover)]">
+        <img src={infographic} alt="" className="h-14 w-12 shrink-0 rounded-lg object-cover object-top" />
         查看原图长图（支持放大滚动）<Expand size={16} />
       </button>
       <dialog ref={dialog} aria-label="电脑优化一图流" onClose={() => setOriginal(false)}
@@ -116,11 +116,11 @@ export function PcOptimizeGuideSection({ onToast }: Props) {
   }
 
   return (
-    <section className="gemini-surface rounded-3xl p-5 space-y-4 text-sm text-[var(--text-primary)]">
+    <section className="form-groups type-body text-[var(--text-primary)]">
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex-1 basis-96">
-          <h2 className="text-lg font-semibold">电脑优化一图流 · AI Agent 全自动与 Apex 游戏调优</h2>
-          <p className="mt-1 leading-6 text-[var(--text-secondary)]">提炼自 5 阶段安全调优流程（v3.0 · 2026-12-09）：先只读体检再动配置，可一键复制各阶段 AI 提示词发给 Antigravity / Cursor / Claude Code / Codex。</p>
+        <div className="min-w-0 flex-1 basis-96">
+          <h2 className="type-title">电脑优化一图流 · AI Agent 全自动与 Apex 游戏调优</h2>
+          <p className="type-hint reading-width text-[var(--text-secondary)]">提炼自 5 阶段安全调优流程（v3.0 · 2026-12-09）：先只读体检再动配置，可一键复制各阶段 AI 提示词发给 Antigravity / Cursor / Claude Code / Codex。</p>
         </div>
         <InfographicPreview />
       </div>

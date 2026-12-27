@@ -60,12 +60,12 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
  */
 export function GlassMarkdown({ children, inline = false, className = '' }: GlassMarkdownProps) {
   if (inline) {
-    return <span className={`inline ${className}`}>{renderInline(children, 'in')}</span>;
+    return <span className={`reading-width inline ${className}`}>{renderInline(children, 'in')}</span>;
   }
 
   const lines = children.split(/\r?\n/);
   return (
-    <div className={`space-y-1.5 ${className}`}>
+    <div className={`reading-width space-y-1.5 ${className}`}>
       {lines.map((line, i) => {
         const trimmed = line.trim();
         if (!trimmed) return null;

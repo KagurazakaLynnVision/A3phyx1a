@@ -62,3 +62,37 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 
 - [ALGS 官方赛季](https://algs.ea.com/en/season-overview)、[挑战者巡回赛与预选赛榜单](https://algs.ea.com/en/leaderboards?tab=players)及[冠军积分](https://algs.ea.com/en/championship-points?tab=players)提供 Year 4–6 的公开参赛记录。赛事阵容仅纳入队长和选手。缺少官方 ID 的名称单列，同名不证明身份相同。照片链接来自官方公开资料。
 - [Liquipedia Players](https://liquipedia.net/apexlegends/Category:Players) 和 [Staffs](https://liquipedia.net/apexlegends/Category:Staffs) 提供选手及转岗人员信息。档案、硬件和队史经筛选、字段转换和地区名称规范化，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 署名并共享。各词条可从详情页回溯。照片使用来源站点缩略图链接，版权归原权利人。
+
+## 界面动效参考与许可
+
+- [Magic UI 免费组件](https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)（MIT） · Copyright (c) Magic UI。参考 BorderBeam、AnimatedShinyText。
+- [Motion Primitives](https://github.com/ibelick/motion-primitives/blob/main/LICENCE.md)（MIT） · Copyright (c) 2024 ibelick。参考 TextEffect、AnimatedBackground、Spotlight。
+- [Cult UI 核心](https://github.com/nolly-studio/cult-ui/blob/main/LICENSE.md)（MIT） · Copyright (c) 2023 Jordan-Gilliam。仅评估展开交互，未引入其组件或源码。
+
+以上项目的 MIT 许可正文如下。
+
+```text
+MIT License
+
+Copyright (c) Magic UI
+Copyright (c) 2024 ibelick
+Copyright (c) 2023 Jordan-Gilliam
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

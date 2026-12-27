@@ -598,12 +598,12 @@ export function App() {
           >
             <div className="flex items-center gap-2">
               <span
-                className="rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+                className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
               >
                 BETA
               </span>
-              <span>
+              <span className="reading-width type-caption">
                 当前为 <strong>v{APP_VERSION}-beta 测试版</strong> · <strong>官方原版永久免费开源（MIT），若有人冒充收费出售请立即退款！</strong> 每次修改游戏文件前均会自动备份。
               </span>
             </div>

@@ -124,3 +124,11 @@ $$\text{外圆角} = \text{内圆角} + \text{内边距/间距}$$
   4. **拒绝四种 AI 动效模板味**：禁止满屏 `translateY(20px)` 淡入、脉冲霓虹光晕、无意义漂移 `@keyframes` 循环和抖宽计数器。
   5. **可逆与确定性**：动效由物理/数学状态驱动并服从 `html.game-mode` 与 `prefers-reduced-motion`；每拍只保留一个视觉焦点动作。
 - **不要清单（Anti-Slop）**：禁止无意义的深黑霓虹光晕、装饰性背景网格线、四角十字准星、角落虚构读数、强塞彩色折射条纹、无用长说明；改动动效/布局后先截帧验证再提交。
+
+## 动效与排版准则
+
+- 新动效放在 `src/components/fx/`，只改变 transform 和 opacity。用 `useMotionDisabled()` 响应 `.game-mode` 和 `prefers-reduced-motion`，切换时取消正在播放的动画，静态状态直接显示信息。避免常驻渲染循环、粒子、额外的 backdrop-filter 和重复入场。
+- 标题每页首次显示才逐词淡入。列表每项错开 36ms，最多等待 180ms。仅在支持悬停的设备上追踪光斑、扫过边缘或按压回弹。键盘聚焦同样可读到卡片详情，标签条支持左右方向键、Home 和 End。首页整卡负责导航，不另设展开动作。
+- 参照 [Cuvii 排版笔记](https://cuvii.dev/notes/typography/)，用 `.type-hint` 把说明放在标签下方 4px，用 `.form-groups` 分隔相距 24px 的组。保留控件、选中和焦点边界，避免逐行画线。
+- `.type-display` 大标题行高 1.12，拉丁字距 −0.03em，中文保持自然字距。`.type-title` 用于卡片标题。`.type-body` 和 `.type-caption` 行高 1.5，中文 1.65。`.type-label` 用于 11px 大写标签，字距 0.075em。数值用 tabular-nums。`.reading-width` 限制长文为 65ch，中文为 42em。保留按钮和徽标下伸部空间，浅色、深色和深空钴蓝的文字对比度至少为 4.5∶1。
+- 复制 Magic UI 免费组件、Motion Primitives 或 Cult UI 核心前，核对仓库当前 MIT 许可，在文件顶部保留来源与版权，并更新 THIRD_PARTY_NOTICES.md。项目禁止复制 [React Bits](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md)、[Animate UI](https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md)（均含 Commons Clause）、[Aceternity UI](https://ui.aceternity.com/licence)（自定义许可）或任何 Pro、付费块的代码。同类效果只可独立实现。

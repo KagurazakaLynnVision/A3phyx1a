@@ -1,3 +1,4 @@
+import { SectionTabs } from '../components/ui/SectionTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { Radio, Volume2, BatteryFull, Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, MousePointerClick, Music, Smartphone, Sparkles } from 'lucide-react';
 import { AutoDuckCard } from '../components/AutoDuckCard';
@@ -85,14 +86,14 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
   }, [myDpi]);
 
   return (
-    <section className="space-y-5 text-[var(--text-primary)]">
+    <section className="form-groups text-[var(--text-primary)]">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2 type-display">
             <Sparkles className="h-6 w-6 text-[var(--accent)]" />
             神秘小工具
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
+          <p className="type-body type-hint text-[var(--text-muted)]">
             开箱保底、活动金属计算、死后自动刷抖音、灵敏度换算和舒尔特热身都收在这儿，主页面保持清爽。
           </p>
         </div>
@@ -116,26 +117,7 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
         )}
       </header>
 
-      <div className="liquid-glass-segment inline-flex flex-wrap items-center gap-1 rounded-2xl p-1">
-        {TOOL_TABS.map(({ id, label, icon: Icon }) => {
-          const isActive = active === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActive(id)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-                isActive
-                  ? 'liquid-glass-lens text-[var(--accent-text)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <SectionTabs glass items={TOOL_TABS} value={active} onChange={setActive} ariaLabel="神秘小工具" />
 
       {active === 'heirloom' && <HeirloomCounterCard account={selectedAccount || undefined} />}
       {active === 'metals' && <CraftingMetalsCalculator account={selectedAccount || undefined} />}

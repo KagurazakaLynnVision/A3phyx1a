@@ -5,12 +5,12 @@ import { browserInput, ObsWebSocket } from '../lib/obsWebSocket';
 import { bridge } from '../lib/tauriBridge';
 
 type Props = { onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void };
-const panel = 'gemini-surface space-y-4 rounded-[26px] p-5';
-const title = 'flex items-center gap-2 text-base font-semibold';
+const panel = 'gemini-surface form-groups rounded-[26px] p-5';
+const title = 'flex items-center gap-2 type-title';
 const button = 'liquid-glass-btn inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium disabled:opacity-45';
 const primary = button.replace('glass-btn', 'glass-btn-primary');
-const field = 'liquid-glass-input min-w-0 w-full rounded-xl px-3 py-2 text-sm';
-const hint = 'text-xs leading-5 text-[var(--text-muted)]';
+const field = 'liquid-glass-input block mt-1 min-w-0 w-full rounded-xl px-3 py-2 text-sm';
+const hint = 'type-caption reading-width text-[var(--text-muted)]';
 const guides = [
   ['Zergatul/Zergatul.Obs.InputOverlay', 'MIT', ''],
   ['m51v5/overlay-input', 'MIT', ''],
@@ -74,7 +74,7 @@ export function StreamWorkshopCard({ onToast }: Props) {
     catch { onToast?.('无法写入剪贴板，请检查权限', 'warning'); }
   }
 
-  return <div className="space-y-4 text-sm">
+  return <div className="form-groups type-body">
     <section className={panel}>
       <h2 className={title}><ImagePlus size={19}/>PNGTuber 皮套</h2>
       <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(220px,1fr)_2fr]">
@@ -83,9 +83,9 @@ export function StreamWorkshopCard({ onToast }: Props) {
             className="h-60 w-full border-0"/> : <div className="space-y-2 text-center text-[var(--text-muted)]">
             <ImagePlus className="mx-auto" size={30}/><p>上传第一帧预览动作</p></div>}
         </div>
-        <div className="space-y-4">
+        <div className="form-groups">
           <p className={hint}>第一格可按顺序多选。单图随声音弹跳并持续呼吸，补齐帧后可张嘴、眨眼。预览模拟说话，不开启麦克风。</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {frameNames.map((name, i) => <div key={name} className="relative">
               <label className="liquid-glass-input flex cursor-pointer flex-col items-center gap-2 rounded-xl px-1 py-3 text-xs focus-within:ring-2">
                 {frames[i] ? <img alt="" className="h-10 w-14 object-contain" src={frames[i]}/> : <ImagePlus className="h-10 opacity-50" size={21}/>}
@@ -117,12 +117,12 @@ export function StreamWorkshopCard({ onToast }: Props) {
         <h2 className={title}><Gamepad2 size={20}/>手柄、键鼠与眼动</h2>
         <button className={button} disabled={exporting} onClick={() => save('gamepad')}><Download size={15}/>导出手柄 HTML</button>
       </div>
-      <p className={hint}>将手柄 HTML 添加为 800 × 420 的 OBS 本地浏览器源，按键激活。仅使用浏览器 Gamepad API，需运行环境支持。键鼠仅提供外部指引，不安装全局钩子。使用第三方工具前请自查 EAC 与赛事规则。</p>
+      <p className={`${hint} type-hint`}>将手柄 HTML 添加为 800 × 420 的 OBS 本地浏览器源，按键激活。仅使用浏览器 Gamepad API，需运行环境支持。键鼠仅提供外部指引，不安装全局钩子。使用第三方工具前请自查 EAC 与赛事规则。</p>
       <div className="grid gap-2 lg:grid-cols-2">
         {guides.map(([repo, license, suffix]) => {
           const link = 'https://github.com/' + repo + suffix;
-          return <div className="liquid-glass-segment flex items-center justify-between gap-2 rounded-2xl p-3" key={repo}>
-            <div className="min-w-0">
+          return <div className="flex items-center justify-between gap-2 py-2" key={repo}>
+            <div className="min-w-0 space-y-1">
               <a className="break-all text-xs font-semibold text-[var(--accent-text)]" href={link} target="_blank" rel="noreferrer"
                 onClick={e => { e.preventDefault(); bridge.openExternalUrl(link).catch(err => onToast?.(String(err), 'warning')); }}>
                 {repo} <ExternalLink size={12} className="inline"/></a>
@@ -223,7 +223,7 @@ function ObsConsole({ path, setPath, onToast }: Props & { path: string; setPath:
       <h2 className={title}><Radio size={20}/>OBS 控台</h2>
       <span className="text-xs font-semibold" role="status">{version ? `已连接 OBS ${version} · ${stream}` : connecting ? '连接中…' : '未连接'}</span>
     </div>
-    <p className={hint}>在 OBS 的「工具 → WebSocket 服务器设置」启用 v5 服务。仅在本机或可信网络使用，密码不保存。添加来源时请填写 OBS 所在电脑的本地路径，移动文件会使来源失效。</p>
+    <p className={`${hint} type-hint`}>在 OBS 的「工具 → WebSocket 服务器设置」启用 v5 服务。仅在本机或可信网络使用，密码不保存。添加来源时请填写 OBS 所在电脑的本地路径，移动文件会使来源失效。</p>
     <div className="grid items-end gap-2 sm:grid-cols-[1.1fr_0.6fr_1fr_auto]">
       <label className={hint}>主机<input className={field} value={host} disabled={!!version || connecting} onChange={e => setHost(e.target.value)}/></label>
       <label className={hint}>端口<input className={field} type="number" value={port} disabled={!!version || connecting} onChange={e => setPort(e.target.value)}/></label>
@@ -246,6 +246,6 @@ function ObsConsole({ path, setPath, onToast }: Props & { path: string; setPath:
         onToast?.(`已将 ${name} 加入场景「${scene}」`, 'success');
       })}>加入当前场景</button>
     </div>
-    {error && <p className="break-words text-xs text-amber-600" role="alert">{error}</p>}
+    {error && <p className="break-words text-xs text-[var(--warning)]" role="alert">{error}</p>}
   </section>;
 }
