@@ -65,6 +65,7 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 
 ## 界面动效参考与许可
 
+- [Liquid Glass (`bilalgursen/liquid-glass`)](https://github.com/bilalgursen/liquid-glass)（MIT） · Copyright (c) 2026 Bilal Abdullah Gürşen。`src/components/liquid-glass/` WebGL2 折射引擎与交互玻璃控件（完整 MIT 许可正文见 `src/components/liquid-glass/LICENSE`）。
 - [Magic UI 免费组件](https://github.com/magicuidesign/magicui/blob/main/LICENSE.md)（MIT） · Copyright (c) Magic UI。参考 BorderBeam、AnimatedShinyText。
 - [Motion Primitives](https://github.com/ibelick/motion-primitives/blob/main/LICENCE.md)（MIT） · Copyright (c) 2024 ibelick。参考 TextEffect、AnimatedBackground、Spotlight。
 - [Cult UI 核心](https://github.com/nolly-studio/cult-ui/blob/main/LICENSE.md)（MIT） · Copyright (c) 2023 Jordan-Gilliam。仅评估展开交互，未引入其组件或源码。

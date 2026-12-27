@@ -2,6 +2,8 @@ import type { LucideIcon } from 'lucide-react';
 import { tabIndexForKey } from '../fx/tabs';
 import { AnimatedBackground } from '../fx/AnimatedBackground';
 
+import { GlassTabs } from '../liquid-glass/glass-tabs';
+
 export interface SectionTabItem<T extends string = string> {
   id: T;
   label: string;
@@ -20,12 +22,19 @@ interface SectionTabsProps<T extends string> {
 export function SectionTabs<T extends string>({
   items, value, onChange, ariaLabel = '切换分区', className = '', glass = false,
 }: SectionTabsProps<T>) {
-  const surface = glass
-    ? 'liquid-glass-segment rounded-2xl'
-    : 'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]';
-  const indicator = glass
-    ? 'liquid-glass-lens'
-    : 'border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-sm';
+  if (glass) {
+    return (
+      <GlassTabs
+        items={items}
+        value={value}
+        onChange={onChange}
+        ariaLabel={ariaLabel}
+        className={className}
+      />
+    );
+  }
+  const surface = 'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]';
+  const indicator = 'border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-sm';
   return (
     <AnimatedBackground
       value={value}
