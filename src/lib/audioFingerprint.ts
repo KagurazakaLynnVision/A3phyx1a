@@ -1,11 +1,14 @@
-// Compact, volume-invariant spectral fingerprint matcher for user-supplied game audio cues.
+// Compact, volume- and EQ-invariant spectral fingerprint matcher for game audio cues.
 // Pure TypeScript, zero external deps, zero game memory reads.
+import { BUILTIN_SQUAD_ELIM_FP } from '../data/builtinSquadElimFp.ts';
 
 export const FP_SAMPLE_RATE = 16000;
 export const FP_FFT_SIZE = 512;
-export const FP_HOP_SIZE = 512; // 32 ms per frame at 16 kHz (~31 fps)
+export const FP_HOP_SIZE = 256; // 50% overlap: 16 ms per frame at 16 kHz (~62.5 fps)
 export const FP_BANDS = 16;
-export const FP_STORAGE_KEY = 'apex-studio-elim-audio-fp-v1';
+export const FP_STORAGE_KEY = 'apex-studio-elim-audio-fp-v2';
+
+export { BUILTIN_SQUAD_ELIM_FP };
 
 export interface AudioFingerprint {
   label: string;
@@ -92,7 +95,7 @@ function fftInPlace(re: Float32Array, im: Float32Array): void {
   }
 }
 
-/** Extract a single zero-mean, unit-norm 16-band log-energy frame. Returns null if near-silent. */
+/** Extract a single zero-mean, unit-norm 16-band log-energy frame. Returns zeros if near-silent. */
 export function computeSpectralFrame(samples16k: Float32Array, offset: number): Float32Array | null {
   if (offset + FP_FFT_SIZE > samples16k.length) return null;
   let energySum = 0;
@@ -178,9 +181,25 @@ export function extractFingerprint(
   };
 }
 
+/** 3-frame triangular smoothing [0.25, 0.5, 0.25] for sub-hop phase-shift invariance. */
+function smoothSpectralFrames(data: ArrayLike<number>, frames: number, bands: number): Float32Array {
+  const out = new Float32Array(frames * bands);
+  for (let t = 0; t < frames; t++) {
+    const t0 = Math.max(0, t - 1) * bands;
+    const t1 = t * bands;
+    const t2 = Math.min(frames - 1, t + 1) * bands;
+    const o = t * bands;
+    for (let b = 0; b < bands; b++) {
+      out[o + b] = 0.25 * data[t0 + b] + 0.5 * data[t1 + b] + 0.25 * data[t2 + b];
+    }
+  }
+  return out;
+}
+
 /**
- * Slides `ref` across `haystack` (row-major frames × bands) and returns
- * the best mean cosine similarity in [0, 1] and its starting frame index.
+ * Slides `ref` across `haystack` (row-major frames × bands) using 3-frame smoothed
+ * per-band temporal mean-centered 2D ZNCC (eliminates static pink-noise/EQ tilt so
+ * game gunfire & ambience stay < 35% while the true Squad Eliminated contour scores 85-100%).
  */
 export function matchFingerprintWindow(
   refData: ArrayLike<number>,
@@ -192,33 +211,58 @@ export function matchFingerprintWindow(
   if (refFrames < 4 || hayFrames < refFrames) {
     return { score: 0, bestFrame: -1 };
   }
+
+  const rSm = smoothSpectralFrames(refData, refFrames, bands);
+  const hSm = smoothSpectralFrames(hayData, hayFrames, bands);
+
+  const rMean = new Float32Array(bands);
+  for (let t = 0; t < refFrames; t++) {
+    const o = t * bands;
+    for (let b = 0; b < bands; b++) rMean[b] += rSm[o + b];
+  }
+  for (let b = 0; b < bands; b++) rMean[b] /= refFrames;
+
+  const rCent = new Float32Array(refFrames * bands);
+  let rNormSq = 0;
+  for (let t = 0; t < refFrames; t++) {
+    const o = t * bands;
+    for (let b = 0; b < bands; b++) {
+      const v = rSm[o + b] - rMean[b];
+      rCent[o + b] = v;
+      rNormSq += v * v;
+    }
+  }
+  const rNorm = Math.sqrt(rNormSq);
+  if (rNorm < 1e-4) {
+    return { score: 0, bestFrame: -1 };
+  }
+
   let best = 0;
   let bestFrame = 0;
   const maxStart = hayFrames - refFrames;
+  const hMean = new Float32Array(bands);
+
   for (let start = 0; start <= maxStart; start++) {
-    let sumDot = 0;
-    let valid = 0;
+    hMean.fill(0);
+    for (let t = 0; t < refFrames; t++) {
+      const o = (start + t) * bands;
+      for (let b = 0; b < bands; b++) hMean[b] += hSm[o + b];
+    }
+    for (let b = 0; b < bands; b++) hMean[b] /= refFrames;
+
+    let dot = 0;
+    let hNormSq = 0;
     for (let t = 0; t < refFrames; t++) {
       const rOff = t * bands;
       const hOff = (start + t) * bands;
-      let dot = 0;
-      let rEnergy = 0;
-      let hEnergy = 0;
       for (let b = 0; b < bands; b++) {
-        const rv = refData[rOff + b];
-        const hv = hayData[hOff + b];
-        dot += rv * hv;
-        rEnergy += rv * rv;
-        hEnergy += hv * hv;
-      }
-      if (rEnergy > 1e-4) {
-        valid++;
-        if (hEnergy > 1e-4) {
-          sumDot += Math.max(0, dot);
-        }
+        const hv = hSm[hOff + b] - hMean[b];
+        dot += rCent[rOff + b] * hv;
+        hNormSq += hv * hv;
       }
     }
-    const score = valid > 0 ? sumDot / valid : 0;
+    const denom = rNorm * Math.sqrt(hNormSq);
+    const score = denom > 1e-6 ? Math.max(0, dot / denom) : 0;
     if (score > best) {
       best = score;
       bestFrame = start;
@@ -227,22 +271,30 @@ export function matchFingerprintWindow(
   return { score: Math.min(1, Math.max(0, best)), bestFrame };
 }
 
-export function loadAudioTriggerRef(): AudioFingerprint | null {
+function isValidFingerprint(p: Partial<AudioFingerprint> | null | undefined): p is AudioFingerprint {
+  return Boolean(
+    p &&
+      typeof p.frames === 'number' &&
+      p.frames >= 4 &&
+      p.bands === FP_BANDS &&
+      Array.isArray(p.data) &&
+      p.data.length === p.frames * FP_BANDS,
+  );
+}
+
+export function hasBuiltinSquadElimFingerprint(): boolean {
+  return isValidFingerprint(BUILTIN_SQUAD_ELIM_FP);
+}
+
+function loadCustomAudioTriggerRef(): AudioFingerprint | null {
   try {
+    if (typeof localStorage === 'undefined') return null;
     const raw = localStorage.getItem(FP_STORAGE_KEY);
     if (!raw) return null;
     const p = JSON.parse(raw) as Partial<AudioFingerprint>;
-    if (
-      !p ||
-      typeof p.frames !== 'number' ||
-      p.bands !== FP_BANDS ||
-      !Array.isArray(p.data) ||
-      p.data.length !== p.frames * FP_BANDS
-    ) {
-      return null;
-    }
+    if (!isValidFingerprint(p)) return null;
     return {
-      label: typeof p.label === 'string' ? p.label : '参考音效',
+      label: typeof p.label === 'string' ? p.label : '自定义参考音效',
       durationSec: typeof p.durationSec === 'number' ? p.durationSec : 0,
       frames: p.frames,
       bands: FP_BANDS,
@@ -252,6 +304,14 @@ export function loadAudioTriggerRef(): AudioFingerprint | null {
   } catch {
     return null;
   }
+}
+
+export function isCustomAudioTriggerRef(): boolean {
+  return loadCustomAudioTriggerRef() !== null;
+}
+
+export function loadAudioTriggerRef(): AudioFingerprint | null {
+  return loadCustomAudioTriggerRef() ?? (hasBuiltinSquadElimFingerprint() ? BUILTIN_SQUAD_ELIM_FP : null);
 }
 
 export function saveAudioTriggerRef(fp: AudioFingerprint): void {

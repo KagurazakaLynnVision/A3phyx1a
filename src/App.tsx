@@ -37,6 +37,7 @@ import { initDeathDouyinGlobal } from './lib/deathDouyin';
 import { ensureSoundboardListeners } from './lib/eventSoundBoard';
 import { getSummarySessionState, subscribeSummarySession } from './lib/summarySession';
 import { getBolinSessionState, subscribeBolinSession } from './lib/bolinSession';
+import { getAudioElimSessionState, subscribeAudioElimSession } from './lib/audioElimSession';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
@@ -179,6 +180,7 @@ export function App() {
   const [manualGameMode, setManualGameMode] = useState(false);
   const [ocrActive, setOcrActive] = useState(() => getSummarySessionState().active);
   const [bolinActive, setBolinActive] = useState(() => getBolinSessionState().active);
+  const [audioElimActive, setAudioElimActive] = useState(() => getAudioElimSessionState().listening);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
   const [sidebarFocusMode, setSidebarFocusMode] = useState(() => {
     try {
@@ -203,6 +205,7 @@ export function App() {
 
   useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
   useEffect(() => subscribeBolinSession((s) => setBolinActive(s.active)), []);
+  useEffect(() => subscribeAudioElimSession((s) => setAudioElimActive(s.listening)), []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('game-mode', isGameMode);
@@ -627,6 +630,21 @@ export function App() {
                   bolin之声 运行中
                 </GlassButton>
               )}
+              {audioElimActive && (
+                <GlassButton
+                  onClick={() => navigate('stats')}
+                  className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                  style={{
+                    borderColor: 'var(--accent)',
+                    backgroundColor: 'var(--accent-soft)',
+                    color: 'var(--accent-text)',
+                  }}
+                  title="全队阵亡音效锚点正在后台监听（切页不中断），点击前往战绩与追分管理"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
+                  灭队音效锚点监听中
+                </GlassButton>
+              )}
               {ocrActive && (
                 <GlassButton
                   onClick={() => navigate('stats')}
@@ -636,7 +654,7 @@ export function App() {
                     backgroundColor: 'var(--success-soft)',
                     color: 'var(--success)',
                   }}
-                  title="低内存 OCR 哨兵正在后台运行（切页不中断），点击前往战绩与追分管理"
+                  title="全语言 OCR 哨兵正在后台运行（切页不中断），点击前往战绩与追分管理"
                 >
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--success)' }} />
                   OCR 哨兵运行中

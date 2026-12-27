@@ -368,6 +368,258 @@ pub fn apply_low_shadow_cfg(
     ))
 }
 
+const BINDS_BEGIN: &str = "// --- XiaoShuiGuaiLab Official Binds BEGIN ---";
+const BINDS_END: &str = "// --- XiaoShuiGuaiLab Official Binds END ---";
+
+pub fn sync_official_binds_only(cfg_path: String) -> Result<String, String> {
+    if !cfg!(windows) {
+        return Err("一键搬运官服键位到 R5 仅支持 Windows 桌面版。".into());
+    }
+    let path = validate_r5_cfg_path(&cfg_path)?;
+    let official = parse_official_settings();
+    if official.binds.is_empty() {
+        return Err(
+            "未在官服 Saved Games\\Respawn\\Apex\\local\\settings.cfg 中检测到 bind_US_standard 按键行，请先运行一次官服 Apex。".into(),
+        );
+    }
+
+    let bak = path.with_file_name("config_default_pc.cfg.bak");
+    if !bak.is_file() {
+        fs::copy(&path, &bak).map_err(|e| {
+            format!("创建备份失败（若在 Program Files 下请右键以管理员身份运行本软件）：{}", e)
+        })?;
+    }
+
+    let existing = fs::read_to_string(&path).map_err(|e| format!("读取 R5 配置失败：{}", e))?;
+    let mut kept_lines: Vec<String> = Vec::new();
+    let mut in_managed_block = false;
+    for line in existing.lines() {
+        let t = line.trim();
+        if t == BINDS_BEGIN {
+            in_managed_block = true;
+            continue;
+        }
+        if t == BINDS_END {
+            in_managed_block = false;
+            continue;
+        }
+        if in_managed_block {
+            continue;
+        }
+        // Strip old bind_US_standard / bind_held_US_standard lines so there are no duplicate conflicts,
+        // while preserving all sensitivity, FOV, visual/low-shadow, and custom commands intact.
+        if t.starts_with("bind_US_standard ")
+            || t.starts_with("bind_held_US_standard ")
+            || t == "// Official Apex keybinds (read-only copy from settings.cfg)"
+        {
+            continue;
+        }
+        kept_lines.push(line.to_string());
+    }
+
+    while kept_lines.last().map(|l| l.trim().is_empty()).unwrap_or(false) {
+        kept_lines.pop();
+    }
+
+    let mut out = kept_lines.join("\n");
+    if !out.is_empty() {
+        out.push_str("\n\n");
+    }
+    out.push_str(BINDS_BEGIN);
+    out.push('\n');
+    for b in &official.binds {
+        out.push_str(b);
+        out.push('\n');
+    }
+    out.push_str(BINDS_END);
+    out.push('\n');
+
+    fs::write(&path, out.as_bytes()).map_err(|e| {
+        format!("写入失败（若在 Program Files 下请右键以管理员身份运行本软件）：{}", e)
+    })?;
+
+    Ok(format!(
+        "已自动无损搬运 {} 条官服 bind_US_standard 键位到 R5（保留了原有其他配置并自动备份 .bak）！进游戏后请到「设置 → 鼠标/键盘」点「重置键鼠设置」生效。",
+        official.binds.len()
+    ))
+}
+
+const LAUNCH_BEGIN: &str = "// --- XiaoShuiGuaiLab Launch Options BEGIN ---";
+const LAUNCH_END: &str = "// --- XiaoShuiGuaiLab Launch Options END ---";
+
+fn update_launcher_json_args(json_path: &Path, launch_options: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(json_path).map_err(|e| e.to_string())?;
+    let mut val: serde_json::Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    let keys = [
+        "launchArgs",
+        "launchOptions",
+        "launch_options",
+        "commandLine",
+        "commandLineArgs",
+        "customArgs",
+        "additionalArgs",
+        "advancedArgs",
+        "startupArgs",
+    ];
+
+    fn patch_obj(obj: &mut serde_json::Map<String, serde_json::Value>, keys: &[&str], args: &str) -> bool {
+        for k in keys {
+            if let Some(slot) = obj.get_mut(*k) {
+                if slot.is_string() || slot.is_null() {
+                    *slot = serde_json::Value::String(args.to_string());
+                    return true;
+                }
+            }
+        }
+        for nested in ["advanced", "advancedSettings", "settings", "launch", "game"] {
+            if let Some(serde_json::Value::Object(sub)) = obj.get_mut(nested) {
+                if patch_obj(sub, keys, args) {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    let updated = match val {
+        serde_json::Value::Object(ref mut obj) => patch_obj(obj, &keys, launch_options),
+        _ => false,
+    };
+    if !updated {
+        return Ok(false);
+    }
+    let bak = json_path.with_extension("json.bak");
+    if !bak.is_file() {
+        let _ = fs::copy(json_path, &bak);
+    }
+    let formatted = serde_json::to_string_pretty(&val).map_err(|e| e.to_string())?;
+    fs::write(json_path, formatted.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+pub fn apply_r5_launch_options(cfg_path: String, launch_options: String) -> Result<String, String> {
+    if !cfg!(windows) {
+        return Err("一键自动写入 R5 启动项仅支持 Windows 桌面版。".into());
+    }
+    let cleaned = launch_options.trim();
+    if cleaned.is_empty() {
+        return Err("请先勾选至少一项 R5 启动参数。".into());
+    }
+    let path = validate_r5_cfg_path(&cfg_path)?;
+    let cfg_dir = path
+        .parent()
+        .ok_or_else(|| "无法定位 R5 cfg 目录".to_string())?;
+    let live_dir = cfg_dir.parent().unwrap_or(cfg_dir);
+
+    let mut written_targets: Vec<String> = Vec::new();
+
+    // 1. Write to R5Reloaded native startup_retail.cfg (platform/cfg/startup_retail.cfg preferred).
+    let platform_cfg_dir = live_dir.join("platform").join("cfg");
+    let startup_path = if platform_cfg_dir.join("startup_retail.cfg").is_file() {
+        platform_cfg_dir.join("startup_retail.cfg")
+    } else if cfg_dir.join("startup_retail.cfg").is_file() {
+        cfg_dir.join("startup_retail.cfg")
+    } else if platform_cfg_dir.is_dir() {
+        platform_cfg_dir.join("startup_retail.cfg")
+    } else {
+        cfg_dir.join("startup_retail.cfg")
+    };
+
+    let existing_startup = if startup_path.is_file() {
+        let bak = startup_path.with_file_name("startup_retail.cfg.bak");
+        if !bak.is_file() {
+            let _ = fs::copy(&startup_path, &bak);
+        }
+        fs::read_to_string(&startup_path).unwrap_or_default()
+    } else {
+        String::new()
+    };
+
+    let mut kept: Vec<String> = Vec::new();
+    let mut in_block = false;
+    for line in existing_startup.lines() {
+        let t = line.trim();
+        if t == LAUNCH_BEGIN {
+            in_block = true;
+            continue;
+        }
+        if t == LAUNCH_END {
+            in_block = false;
+            continue;
+        }
+        if !in_block {
+            kept.push(line.to_string());
+        }
+    }
+    while kept.last().map(|l| l.trim().is_empty()).unwrap_or(false) {
+        kept.pop();
+    }
+    let mut next_startup = kept.join("\n");
+    if !next_startup.is_empty() {
+        next_startup.push_str("\n\n");
+    }
+    next_startup.push_str(LAUNCH_BEGIN);
+    next_startup.push('\n');
+    next_startup.push_str(cleaned);
+    next_startup.push('\n');
+    next_startup.push_str(LAUNCH_END);
+    next_startup.push('\n');
+
+    fs::write(&startup_path, next_startup.as_bytes()).map_err(|e| {
+        format!(
+            "写入 {} 失败（若在 Program Files 下请右键以管理员身份运行本软件）：{}",
+            startup_path.display(),
+            e
+        )
+    })?;
+    written_targets.push(
+        startup_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("startup_retail.cfg")
+            .to_string(),
+    );
+
+    // 2. Also patch R5R Launcher JSON settings if detected on disk.
+    let mut json_candidates: Vec<PathBuf> = Vec::new();
+    if let Some(launcher_exe) = find_launcher_near(&path) {
+        if let Some(ldir) = launcher_exe.parent() {
+            for fname in ["settings.json", "config.json", "launcher.json"] {
+                json_candidates.push(ldir.join(fname));
+            }
+        }
+    }
+    if let Some(app_data) = dirs::config_dir() {
+        for sub in ["R5R Launcher", "r5r-launcher", "R5Reloaded", "r5reloaded"] {
+            for fname in ["settings.json", "config.json", "launcher.json"] {
+                json_candidates.push(app_data.join(sub).join(fname));
+            }
+        }
+    }
+    if let Some(local_data) = dirs::data_local_dir() {
+        for sub in ["R5R Launcher", "r5r-launcher", "R5Reloaded"] {
+            for fname in ["settings.json", "config.json", "launcher.json"] {
+                json_candidates.push(local_data.join(sub).join(fname));
+            }
+        }
+    }
+    for cand in json_candidates {
+        if cand.is_file() {
+            if let Ok(true) = update_launcher_json_args(&cand, cleaned) {
+                written_targets.push(format!(
+                    "启动器 {}",
+                    cand.file_name().and_then(|n| n.to_str()).unwrap_or("settings.json")
+                ));
+            }
+        }
+    }
+
+    Ok(format!(
+        "已自动写入 R5 启动项（{}，已自动备份原文件）！直接启动 R5 即可生效，无需手动粘贴。",
+        written_targets.join(" + ")
+    ))
+}
+
 pub fn restore_cfg_backup(cfg_path: String) -> Result<String, String> {
     if !cfg!(windows) {
         return Err("仅支持 Windows 桌面版。".into());

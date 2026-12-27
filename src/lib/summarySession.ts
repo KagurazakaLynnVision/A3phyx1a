@@ -26,6 +26,8 @@ type OcrEvent = {
   path?: string;
   lines?: string[];
   manual?: boolean;
+  audioAnchored?: boolean;
+  anchorMissed?: boolean;
 };
 
 export interface SummarySessionState {
@@ -158,16 +160,12 @@ export async function startSummarySession(opts: {
         emit();
       } else if (e.ready) {
         const langs = Array.isArray(e.langs) ? e.langs : [];
-        const langHint = langs.length > 0 ? ` · OCR 语言包：${langs.join('/')}` : '';
-        const enTip = langs.length > 0 && !langs.some((l) => l.toLowerCase().startsWith('en'))
-          ? ' · 提示：英文版 Apex 建议安装 Windows 英语 OCR 语言包'
-          : '';
         state = {
           ...state,
           langs,
           status: e.hotkey
-            ? `HALFTONE OCR 哨兵运行中（1280px 无损 · 淘汰后 400ms 高频稳帧抓结算 · F9 可抓拍${langHint}${enTip}）`
-            : `HALFTONE OCR 哨兵运行中（淘汰后 400ms 高频稳帧抓结算${langHint}${enTip}）· F9 已被占用`,
+            ? '全语言通用几何 OCR 哨兵运行中（免装额外语言包 · 淘汰/音效锚点高频稳帧抓结算 · F9 可抓拍）'
+            : '全语言通用几何 OCR 哨兵运行中（免装额外语言包 · 淘汰/音效锚点高频稳帧抓结算）· F9 已被占用',
         };
         emit();
       } else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
@@ -181,6 +179,13 @@ export async function startSummarySession(opts: {
           },
           state.account || undefined,
         );
+      } else if (e.anchorMissed) {
+        state = {
+          ...state,
+          status: '已回到大厅，但本次全队阵亡音效锚点后未检测到结算页停留（可能已跳过结算页；可在大厅按 F9 手动补抓或核对战绩）',
+        };
+        emit();
+        window.dispatchEvent(new CustomEvent('apex-summary-anchor-missed', { detail: { account: state.account, time: Date.now() } }));
       } else if (e.dead && !e.path) {
         window.dispatchEvent(
           new CustomEvent('apex-player-dead', {
@@ -291,9 +296,17 @@ export async function startSummarySession(opts: {
   }
 }
 
-export async function triggerSummaryBurst(): Promise<void> {
+export function noteAudioAnchorHit(score: number, source: string): void {
+  state = {
+    ...state,
+    status: `命中全队阵亡音效锚点（${source} · ${score}%）→ 已锁定 90s 高频（250ms）结算抓拍窗口`,
+  };
+  emit();
+}
+
+export async function triggerSummaryBurst(source: 'audio' | 'ocr' = 'audio'): Promise<void> {
   try {
-    await invoke('trigger_summary_burst');
+    await invoke('trigger_summary_burst', { source });
   } catch {
     // ignore outside Windows Tauri runtime
   }

@@ -74,21 +74,40 @@ APEX_TOPIC_RE = re.compile(
 
 ZH_RE = re.compile(r"[\u4e00-\u9fff]")
 
+# Pre-translation rules prevent literal machine-translation bloopers (e.g. "Akimbo" -> "双手叉腰").
+PRE_TRANSLATE_RULES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bAkimbo\s+Wingman\b", re.I), "dual-wield Wingman"),
+    (re.compile(r"\bAkimbo\s+P2020\b", re.I), "dual-wield P2020"),
+    (re.compile(r"\bAkimbo\s+Mozambique\b", re.I), "dual-wield Mozambique"),
+    (re.compile(r"\bAkimbo\b", re.I), "dual-wield"),
+    (re.compile(r"\bSolo\s+Ranked\b", re.I), "solo queue Ranked"),
+    (re.compile(r"\bRumble\s+LTM\b", re.I), "Rumble limited-time brawl mode"),
+    (re.compile(r"\bRP\s+Refund\b", re.I), "Ranked RP loss refund"),
+    (re.compile(r"\bAssault\s+Class\b", re.I), "Assault Legend Class"),
+    (re.compile(r"\bCare\s+Package\b", re.I), "Supply Drop"),
+]
+
 # Keep Apex Legends community terminology natural after machine translation.
 APEX_GLOSSARY: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"Apex\s*传奇|顶点传奇|顶点英雄"), "Apex 英雄"),
-    (re.compile(r"RP\s*退款"), "RP 返分"),
-    (re.compile(r"排位赛?退款|排名退款"), "排位返分"),
+    (re.compile(r"双手叉腰的?\s*小帮手|双臂叉腰的?\s*小帮手|叉腰的?\s*小帮手"), "双持小帮手"),
+    (re.compile(r"双手叉腰的?|双臂叉腰的?|叉腰的?"), "双持"),
+    (re.compile(r"Apex\s*传奇|顶点传奇|顶点英雄", re.I), "Apex 英雄"),
+    (re.compile(r"RP\s*退[款还]", re.I), "RP 返分"),
+    (re.compile(r"排位赛?退[款还]|排名退[款还]"), "排位返分"),
+    (re.compile(r"独奏排位赛?"), "单排排位"),
+    (re.compile(r"限时隆隆模式|隆隆模式"), "限时乱斗模式"),
+    (re.compile(r"全新?半程赛第\s*2\s*阶段|新赛季第\s*2\s*阶段"), "下半赛季（Split 2）"),
+    (re.compile(r"突击兵职业"), "突击型传奇"),
     (re.compile(r"平线|平面线"), "平行步枪"),
     (re.compile(r"和平卫士|维和者"), "和平捍卫者"),
-    (re.compile(r"翼人|僚机"), "小帮手"),
     (re.compile(r"双持翼人|双翼人"), "双持小帮手"),
+    (re.compile(r"翼人|僚机"), "小帮手"),
     (re.compile(r"复仇女神号"), "复仇女神"),
     (re.compile(r"莫桑比克号"), "莫桑比克"),
-    (re.compile(r"护理包|补给箱"), "空投"),
+    (re.compile(r"护理包|关怀包|补给箱"), "空投"),
     (re.compile(r"加密者|密码者|加密货币"), "密客 (Crypto)"),
-    (re.compile(r"暴风雨新传奇"), "新传奇 Tempest"),
-    (re.compile(r"传承|传家宝武器"), "传家宝"),
+    (re.compile(r"暴风雨新传奇|新传奇角色暴风"), "新传奇 Tempest"),
+    (re.compile(r"传承武器|传家宝武器"), "传家宝"),
     (re.compile(r"重新着色|重新上色"), "换色"),
     (re.compile(r"冬季快车"), "冬季快车"),
 ]
@@ -96,6 +115,13 @@ APEX_GLOSSARY: list[tuple[re.Pattern[str], str]] = [
 
 def has_chinese(text: str) -> bool:
     return bool(ZH_RE.search(text or ""))
+
+
+def preprocess_en_for_zh(text: str) -> str:
+    out = text
+    for pat, repl in PRE_TRANSLATE_RULES:
+        out = pat.sub(repl, out)
+    return out
 
 
 def apply_apex_glossary(text: str) -> str:
@@ -109,7 +135,7 @@ def translate_en_to_zh(text: str) -> str:
     clean = (text or "").strip()
     if not clean or has_chinese(clean):
         return clean
-    query_text = clean[:480]
+    query_text = preprocess_en_for_zh(clean)[:480]
 
     # Primary: MyMemory (free, zero API key, reliable across macOS & GitHub Actions).
     mm_url = (
