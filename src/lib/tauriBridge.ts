@@ -654,6 +654,31 @@ const previewDebloatOriginal: DebloatStatus = {
 };
 let previewDebloat = previewDebloatOriginal;
 
+export type LatencyTweakState = 'optimized' | 'default' | 'mixed' | 'unavailable';
+export type LatencyTweakId =
+  | 'mouse_raw_precision'
+  | 'windowed_game_optimizations'
+  | 'game_dvr_fse_disable';
+
+export interface LatencyTweaksStatus {
+  supported: boolean;
+  backupDate: string | null;
+  states: Partial<Record<LatencyTweakId, LatencyTweakState>>;
+  warnings: string[];
+}
+
+const previewLatencyOriginal: LatencyTweaksStatus = {
+  supported: true,
+  backupDate: null,
+  warnings: [],
+  states: {
+    mouse_raw_precision: 'default',
+    windowed_game_optimizations: 'default',
+    game_dvr_fse_disable: 'default',
+  },
+};
+let previewLatency = previewLatencyOriginal;
+
 export interface ServerLatencyResult {
   id: string;
   name: string;
@@ -876,6 +901,33 @@ export const bridge = {
     if (!previewDebloat.backupDate) throw new Error('没有可还原的降噪备份');
     previewDebloat = previewDebloatOriginal;
     return previewDebloat;
+  },
+
+  async getLatencyTweaksStatus(): Promise<LatencyTweaksStatus> {
+    return isTauri() ? invoke<LatencyTweaksStatus>('get_latency_tweaks_status') : previewLatency;
+  },
+
+  async applySafeLatencyTweaks(selected: LatencyTweakId[]): Promise<LatencyTweaksStatus> {
+    if (isTauri()) return invoke<LatencyTweaksStatus>('apply_safe_latency_tweaks', { selected });
+    if (!selected.length || selected.some(id => !Object.hasOwn(previewLatency.states, id))) {
+      throw new Error('请选择有效的低延迟优化项');
+    }
+    if (selected.every(id => previewLatency.states[id] === 'optimized')) return previewLatency;
+    const states = { ...previewLatency.states };
+    for (const id of selected) states[id] = 'optimized';
+    previewLatency = {
+      ...previewLatency,
+      states,
+      backupDate: previewLatency.backupDate ?? new Date().toISOString(),
+    };
+    return previewLatency;
+  },
+
+  async restoreSafeLatencyTweaks(): Promise<LatencyTweaksStatus> {
+    if (isTauri()) return invoke<LatencyTweaksStatus>('restore_safe_latency_tweaks');
+    if (!previewLatency.backupDate) throw new Error('没有可还原的低延迟备份');
+    previewLatency = previewLatencyOriginal;
+    return previewLatency;
   },
 
   async getHardwareInfo(): Promise<HardwareInfo> {

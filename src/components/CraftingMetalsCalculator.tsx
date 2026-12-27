@@ -1,333 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calculator, ChevronDown, Coins, Sparkles, Wallet } from 'lucide-react';
+import { AlertTriangle, Calculator, ChevronDown, Coins, ListOrdered, RotateCcw, Sparkles, Wallet } from 'lucide-react';
 import { type WalletStore, loadWalletStore } from '../lib/currencySync';
+import {
+  EVENT_PRESETS,
+  type CoinBundlePlan,
+  type EventModeId,
+  type EventPreset,
+  type MilestoneDiscountTier,
+  calculateEventCost,
+  milestonePackPrice,
+  sanitizeMilestoneTiers,
+  solveCheapestCoinPlan,
+} from '../lib/eventCostCalc';
 
-type EventModeId = 'milestone_36' | 'collection_24' | 'collection_24_half' | 'custom_volt';
-
-interface EventPreset {
-  id: EventModeId;
-  name: string;
-  badge: string;
-  desc: string;
-  kind: 'milestone' | 'collection' | 'custom';
-  defaultTotalPacks: number;
-  defaultPackPriceAc: number;
-  defaultAllowMetals: boolean;
-  defaultMetalsPerPack: number;
-  epicCount?: number;
-  epicMetals?: number;
-  legendaryCount?: number;
-  legendaryMetals?: number;
-}
-
-const EVENT_PRESETS: EventPreset[] = [
-  {
-    id: 'milestone_36',
-    name: '里程碑 36 箱',
-    badge: '阶梯价',
-    desc: '经典神话里程碑活动：第 1 箱 100 AC、2–6 箱 500 AC、7–14 箱 700 AC、15–36 箱 1,000 AC；金属 1,650/箱（自动先买便宜档、金属抵扣最贵档）。',
-    kind: 'milestone',
-    defaultTotalPacks: 36,
-    defaultPackPriceAc: 1000,
-    defaultAllowMetals: true,
-    defaultMetalsPerPack: 1650,
-  },
-  {
-    id: 'collection_24',
-    name: '收集活动 24 件',
-    badge: '标准价',
-    desc: '12 紫（800 金属）+ 12 金（2,400 金属），直购 700 AC/箱。自动优先用金属合紫装再合金装，最省钱。',
-    kind: 'collection',
-    defaultTotalPacks: 24,
-    defaultPackPriceAc: 700,
-    defaultAllowMetals: true,
-    defaultMetalsPerPack: 2400,
-    epicCount: 12,
-    epicMetals: 800,
-    legendaryCount: 12,
-    legendaryMetals: 2400,
-  },
-  {
-    id: 'collection_24_half',
-    name: '半价收集 24 件',
-    badge: '半价',
-    desc: '周年庆等半价收集规则：12 紫（400 金属）+ 12 金（1,200 金属），直购 700 AC/箱。',
-    kind: 'collection',
-    defaultTotalPacks: 24,
-    defaultPackPriceAc: 700,
-    defaultAllowMetals: true,
-    defaultMetalsPerPack: 1200,
-    epicCount: 12,
-    epicMetals: 400,
-    legendaryCount: 12,
-    legendaryMetals: 1200,
-  },
-  {
-    id: 'custom_volt',
-    name: '最新神话 / 电冲',
-    badge: '可自定义',
-    desc: '针对 S31 电冲（Volt · Cryptic Core）及后续新活动：不同期数箱数、单价与是否开放金属兑换可能调整，请按游戏内实际规则微调参数。',
-    kind: 'custom',
-    defaultTotalPacks: 36,
-    defaultPackPriceAc: 700,
-    defaultAllowMetals: false,
-    defaultMetalsPerPack: 1650,
-  },
-];
-
-// Official Steam CN Apex Coins pricing (RMB)
-const STEAM_CN_PACKS: { coins: number; price: number }[] = [
-  { coins: 1000, price: 68 },
-  { coins: 2150, price: 138 },
-  { coins: 4350, price: 238 },
-  { coins: 6700, price: 298 },
-  { coins: 11500, price: 498 },
-];
-
-export function milestonePackPrice(oneBasedIndex: number): number {
-  if (oneBasedIndex <= 1) return 100;
-  if (oneBasedIndex <= 6) return 500;
-  if (oneBasedIndex <= 14) return 700;
-  return 1000;
-}
-
-export interface CoinBundlePlan {
-  totalRmb: number;
-  totalCoins: number;
-  surplusCoins: number;
-  items: { coins: number; unitPrice: number; count: number }[];
-}
-
-/** Exact DP solver for cheapest combination of official Steam CN coin packs covering `neededCoins`. */
-export function solveCheapestCoinPlan(neededCoins: number, eaPlayDiscount: boolean): CoinBundlePlan {
-  const target = Math.max(0, Math.min(1_000_000, Math.ceil(Number.isFinite(neededCoins) ? neededCoins : 0)));
-  if (target === 0) {
-    return { totalRmb: 0, totalCoins: 0, surplusCoins: 0, items: [] };
-  }
-
-  const packs = STEAM_CN_PACKS.map((p) => ({
-    coins: p.coins,
-    price: eaPlayDiscount ? Math.round(p.price * 90) / 100 : p.price,
-  }));
-
-  // Scale down coin units by GCD (50) for fast, exact DP
-  const UNIT = 50;
-  const scaledTarget = Math.ceil(target / UNIT);
-  const maxPackScaled = Math.max(...packs.map((p) => Math.ceil(p.coins / UNIT)));
-  const limit = scaledTarget + maxPackScaled;
-
-  // Use integer cents to avoid floating-point drift
-  const priceCents = packs.map((p) => Math.round(p.price * 100));
-  const coinUnits = packs.map((p) => p.coins / UNIT);
-
-  const dp = new Int32Array(limit + 1);
-  dp.fill(0x3fffffff);
-  const prevPack = new Int8Array(limit + 1);
-  prevPack.fill(-1);
-  dp[0] = 0;
-
-  for (let i = 1; i <= limit; i++) {
-    for (let j = 0; j < packs.length; j++) {
-      const c = coinUnits[j];
-      if (i >= c && dp[i - c] + priceCents[j] < dp[i]) {
-        dp[i] = dp[i - c] + priceCents[j];
-        prevPack[i] = j;
-      }
-    }
-  }
-
-  let bestState = scaledTarget;
-  for (let i = scaledTarget + 1; i <= limit; i++) {
-    if (dp[i] < dp[bestState] || (dp[i] === dp[bestState] && i < bestState)) {
-      bestState = i;
-    }
-  }
-
-  const counts = new Array(packs.length).fill(0);
-  let cur = bestState;
-  while (cur > 0 && prevPack[cur] !== -1) {
-    const pIdx = prevPack[cur];
-    counts[pIdx] += 1;
-    cur -= coinUnits[pIdx];
-  }
-
-  const items = packs
-    .map((p, idx) => ({ coins: p.coins, unitPrice: p.price, count: counts[idx] }))
-    .filter((item) => item.count > 0)
-    .reverse();
-
-  const totalCoins = items.reduce((sum, item) => sum + item.coins * item.count, 0);
-  return {
-    totalRmb: Math.round(dp[bestState]) / 100,
-    totalCoins,
-    surplusCoins: Math.max(0, totalCoins - target),
-    items,
-  };
-}
-
-interface EventCostBreakdown {
-  baseCoinsNoMetals: number;
-  craftedEpics: number;
-  craftedLegendaries: number;
-  craftedPacks: number;
-  metalsUsed: number;
-  remainingMetals: number;
-  remainingPaidPacks: number;
-  coinsAfterMetals: number;
-  coinsSavedByMetals: number;
-  nextMetalGap: number | null;
-  nextStepHint: string;
-}
-
-export function calculateEventCost(params: {
-  preset: EventPreset;
-  currentMetals: number;
-  freePacks: number;
-  alreadyOwned: number;
-  customTotalPacks: number;
-  customPackPriceAc: number;
-  customAllowMetals: boolean;
-  customMetalsPerPack: number;
-}): EventCostBreakdown {
-  const { preset } = params;
-  const metals = Math.max(0, Math.floor(params.currentMetals) || 0);
-  const owned = Math.max(0, Math.floor(params.alreadyOwned) || 0);
-  const free = Math.max(0, Math.floor(params.freePacks) || 0);
-
-  if (preset.kind === 'collection') {
-    const epicTotal = preset.epicCount ?? 12;
-    const legTotal = preset.legendaryCount ?? 12;
-    const epicCost = preset.epicMetals ?? 800;
-    const legCost = preset.legendaryMetals ?? 2400;
-    const packPrice = preset.defaultPackPriceAc;
-    const totalNeeded = Math.max(0, epicTotal + legTotal - owned - free);
-
-    // Greedy optimal: craft cheapest (Epic) items first to remove the maximum number of 700 AC packs
-    const maxEpicByRemaining = Math.min(epicTotal, totalNeeded);
-    const craftedEpics = Math.min(maxEpicByRemaining, Math.floor(metals / epicCost));
-    let remMetals = metals - craftedEpics * epicCost;
-
-    const maxLegByRemaining = Math.max(0, Math.min(legTotal, totalNeeded - craftedEpics));
-    const craftedLegendaries = Math.min(maxLegByRemaining, Math.floor(remMetals / legCost));
-    remMetals -= craftedLegendaries * legCost;
-
-    const craftedPacks = craftedEpics + craftedLegendaries;
-    const remainingPaidPacks = Math.max(0, totalNeeded - craftedPacks);
-    const baseCoinsNoMetals = totalNeeded * packPrice;
-    const coinsAfterMetals = remainingPaidPacks * packPrice;
-
-    let nextMetalGap: number | null = null;
-    let nextStepHint = '';
-    if (remainingPaidPacks > 0) {
-      if (craftedEpics < maxEpicByRemaining) {
-        nextMetalGap = epicCost - remMetals;
-        nextStepHint = `再攒 ${nextMetalGap.toLocaleString()} 金属可多合 1 件紫装，再省 ${packPrice} 金币`;
-      } else if (craftedLegendaries < maxLegByRemaining) {
-        nextMetalGap = legCost - remMetals;
-        nextStepHint = `再攒 ${nextMetalGap.toLocaleString()} 金属可多合 1 件金装，再省 ${packPrice} 金币`;
-      }
-    }
-
-    return {
-      baseCoinsNoMetals,
-      craftedEpics,
-      craftedLegendaries,
-      craftedPacks,
-      metalsUsed: metals - remMetals,
-      remainingMetals: remMetals,
-      remainingPaidPacks,
-      coinsAfterMetals,
-      coinsSavedByMetals: baseCoinsNoMetals - coinsAfterMetals,
-      nextMetalGap,
-      nextStepHint,
-    };
-  }
-
-  if (preset.kind === 'milestone') {
-    const totalPool = preset.defaultTotalPacks;
-    const effectiveOwned = Math.min(totalPool, owned);
-    const remainingAfterOwned = Math.max(0, totalPool - effectiveOwned);
-    const effectiveFree = Math.min(remainingAfterOwned, free);
-    const itemsToAcquire = Math.max(0, remainingAfterOwned - effectiveFree);
-
-    // Free packs fill the earliest indices first; paid packs scale from lowest to highest
-    const startIdx = effectiveOwned + effectiveFree + 1;
-    const prices: number[] = [];
-    for (let i = startIdx; i <= totalPool; i++) {
-      prices.push(milestonePackPrice(i));
-    }
-    const baseCoinsNoMetals = prices.reduce((a, b) => a + b, 0);
-
-    const metalsPerPack = preset.defaultMetalsPerPack;
-    const craftedPacks = Math.min(itemsToAcquire, Math.floor(metals / metalsPerPack));
-    const metalsUsed = craftedPacks * metalsPerPack;
-    const remainingMetals = metals - metalsUsed;
-
-    // Optimal strategy: buy cheapest AC packs first, replace the MOST expensive packs with Crafting Metals
-    const remainingPaidPacks = Math.max(0, itemsToAcquire - craftedPacks);
-    const coinsAfterMetals = prices.slice(0, remainingPaidPacks).reduce((a, b) => a + b, 0);
-
-    let nextMetalGap: number | null = null;
-    let nextStepHint = '';
-    if (remainingPaidPacks > 0) {
-      nextMetalGap = metalsPerPack - remainingMetals;
-      const savedNext = prices[remainingPaidPacks - 1];
-      nextStepHint = `再攒 ${nextMetalGap.toLocaleString()} 金属可再抵 1 箱，多省 ${savedNext} 金币`;
-    }
-
-    return {
-      baseCoinsNoMetals,
-      craftedEpics: 0,
-      craftedLegendaries: 0,
-      craftedPacks,
-      metalsUsed,
-      remainingMetals,
-      remainingPaidPacks,
-      coinsAfterMetals,
-      coinsSavedByMetals: baseCoinsNoMetals - coinsAfterMetals,
-      nextMetalGap,
-      nextStepHint,
-    };
-  }
-
-  // Custom event mode (e.g., S31 Mythic Volt Cryptic Core or any future event)
-  const totalPool = Math.max(1, Math.min(100, Math.floor(params.customTotalPacks) || 36));
-  const packPrice = Math.max(100, Math.min(3000, Math.floor(params.customPackPriceAc) || 700));
-  const itemsToAcquire = Math.max(0, totalPool - owned - free);
-  const baseCoinsNoMetals = itemsToAcquire * packPrice;
-
-  const metalsPerPack = Math.max(100, Math.floor(params.customMetalsPerPack) || 1650);
-  const craftedPacks = params.customAllowMetals
-    ? Math.min(itemsToAcquire, Math.floor(metals / metalsPerPack))
-    : 0;
-  const metalsUsed = craftedPacks * metalsPerPack;
-  const remainingMetals = metals - metalsUsed;
-  const remainingPaidPacks = Math.max(0, itemsToAcquire - craftedPacks);
-  const coinsAfterMetals = remainingPaidPacks * packPrice;
-
-  let nextMetalGap: number | null = null;
-  let nextStepHint = '';
-  if (params.customAllowMetals && remainingPaidPacks > 0) {
-    nextMetalGap = metalsPerPack - remainingMetals;
-    nextStepHint = `再攒 ${nextMetalGap.toLocaleString()} 金属可多换 1 箱，省 ${packPrice} 金币`;
-  } else if (!params.customAllowMetals && itemsToAcquire > 0) {
-    nextStepHint = '当前模式设为不支持金属兑换；若游戏内开放了合成，请勾选上方开关。';
-  }
-
-  return {
-    baseCoinsNoMetals,
-    craftedEpics: 0,
-    craftedLegendaries: 0,
-    craftedPacks,
-    metalsUsed,
-    remainingMetals,
-    remainingPaidPacks,
-    coinsAfterMetals,
-    coinsSavedByMetals: baseCoinsNoMetals - coinsAfterMetals,
-    nextMetalGap,
-    nextStepHint,
-  };
-}
+export { milestonePackPrice, solveCheapestCoinPlan, calculateEventCost, type CoinBundlePlan };
 
 interface SavedCalcState {
   modeId: EventModeId;
@@ -340,46 +26,76 @@ interface SavedCalcState {
   customPackPriceAc: number;
   customAllowMetals: boolean;
   customMetalsPerPack: number;
+  customUseTiers: boolean;
+  tierOverrides: Partial<Record<EventModeId, MilestoneDiscountTier[]>>;
 }
 
 const STORAGE_KEY = 'apex-studio-metals-calc-v1';
 
 const DEFAULT_STATE: SavedCalcState = {
-  modeId: 'milestone_36',
+  modeId: 'milestone_36_new',
   currentMetals: 0,
   currentCoins: 0,
   freePacks: 0,
   alreadyOwned: 0,
   eaPlay: false,
   customTotalPacks: 36,
-  customPackPriceAc: 700,
-  customAllowMetals: false,
+  customPackPriceAc: 1000,
+  customAllowMetals: true,
   customMetalsPerPack: 1650,
+  customUseTiers: true,
+  tierOverrides: {},
 };
+
+function migrateModeId(raw: unknown): EventModeId {
+  if (raw === 'milestone_36') return 'milestone_36_new';
+  if (typeof raw === 'string' && EVENT_PRESETS.some((p) => p.id === raw)) {
+    return raw as EventModeId;
+  }
+  return DEFAULT_STATE.modeId;
+}
 
 function loadState(account?: string): SavedCalcState {
   try {
     const raw = localStorage.getItem(account ? `${STORAGE_KEY}:${account}` : STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw) as Partial<SavedCalcState>;
-    const validMode = EVENT_PRESETS.some((p) => p.id === parsed.modeId)
-      ? (parsed.modeId as EventModeId)
-      : DEFAULT_STATE.modeId;
+    const parsed = JSON.parse(raw) as Partial<SavedCalcState> & { modeId?: string };
+    const modeId = migrateModeId(parsed.modeId);
+    const tierOverrides: Partial<Record<EventModeId, MilestoneDiscountTier[]>> = {};
+    if (parsed.tierOverrides && typeof parsed.tierOverrides === 'object') {
+      for (const [k, v] of Object.entries(parsed.tierOverrides)) {
+        const key = migrateModeId(k);
+        if (Array.isArray(v) && v.length > 0) {
+          tierOverrides[key] = sanitizeMilestoneTiers(v);
+        }
+      }
+    }
     return {
-      modeId: validMode,
+      modeId,
       currentMetals: Math.max(0, Number(parsed.currentMetals) || 0),
       currentCoins: Math.max(0, Number(parsed.currentCoins) || 0),
       freePacks: Math.max(0, Number(parsed.freePacks) || 0),
       alreadyOwned: Math.max(0, Number(parsed.alreadyOwned) || 0),
       eaPlay: Boolean(parsed.eaPlay),
       customTotalPacks: Math.max(1, Math.min(100, Number(parsed.customTotalPacks) || 36)),
-      customPackPriceAc: Math.max(100, Math.min(3000, Number(parsed.customPackPriceAc) || 700)),
-      customAllowMetals: Boolean(parsed.customAllowMetals),
+      customPackPriceAc: Math.max(100, Math.min(3000, Number(parsed.customPackPriceAc) || 1000)),
+      customAllowMetals: parsed.customAllowMetals === undefined ? true : Boolean(parsed.customAllowMetals),
       customMetalsPerPack: Math.max(100, Number(parsed.customMetalsPerPack) || 1650),
+      customUseTiers: parsed.customUseTiers === undefined ? true : Boolean(parsed.customUseTiers),
+      tierOverrides,
     };
   } catch {
     return DEFAULT_STATE;
   }
+}
+
+function getDefaultTiersForPreset(preset: EventPreset): MilestoneDiscountTier[] {
+  return (preset.defaultTiers ?? [
+    { price: 100, count: 1 },
+    { price: 300, count: 2 },
+    { price: 500, count: 2 },
+    { price: 700, count: 7 },
+  ]).map((t) => ({ ...t }));
 }
 
 export function CraftingMetalsCalculator({ account }: { account?: string }) {
@@ -419,6 +135,42 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
   }, [account, state]);
 
   const preset = EVENT_PRESETS.find((p) => p.id === state.modeId) ?? EVENT_PRESETS[0];
+  const isTieredActive =
+    preset.kind === 'milestone' || (preset.kind === 'custom' && state.customUseTiers);
+
+  const activeTiers = useMemo(() => {
+    const override = state.tierOverrides[preset.id];
+    return override && override.length > 0 ? override : getDefaultTiersForPreset(preset);
+  }, [preset, state.tierOverrides]);
+
+  const hasCustomTierOverride = Boolean(state.tierOverrides[preset.id]);
+
+  const updateTierCount = (tierIdx: number, nextCount: number) => {
+    const safeCount = Math.max(0, Math.min(100, Math.floor(nextCount) || 0));
+    setState((prev) => {
+      const base = prev.tierOverrides[preset.id]
+        ? prev.tierOverrides[preset.id]!.map((t) => ({ ...t }))
+        : getDefaultTiersForPreset(preset);
+      if (base[tierIdx]) {
+        base[tierIdx].count = safeCount;
+      }
+      return {
+        ...prev,
+        tierOverrides: {
+          ...prev.tierOverrides,
+          [preset.id]: base,
+        },
+      };
+    });
+  };
+
+  const resetTiers = () => {
+    setState((prev) => {
+      const nextOverrides = { ...prev.tierOverrides };
+      delete nextOverrides[preset.id];
+      return { ...prev, tierOverrides: nextOverrides };
+    });
+  };
 
   const breakdown = useMemo(
     () =>
@@ -431,8 +183,10 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
         customPackPriceAc: state.customPackPriceAc,
         customAllowMetals: state.customAllowMetals,
         customMetalsPerPack: state.customMetalsPerPack,
+        customTiers: isTieredActive ? activeTiers : undefined,
+        customUseTiers: state.customUseTiers,
       }),
-    [preset, state]
+    [preset, state, isTieredActive, activeTiers]
   );
 
   const coinsToTopUp = Math.max(0, breakdown.coinsAfterMetals - state.currentCoins);
@@ -448,6 +202,8 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
   );
 
   const rmbSaved = Math.max(0, Math.round((noMetalPlan.totalRmb - coinPlan.totalRmb) * 100) / 100);
+  const effectiveMetalsPerPack =
+    preset.kind === 'custom' ? state.customMetalsPerPack : preset.defaultMetalsPerPack;
 
   return (
     <section className="gemini-surface rounded-3xl p-5 text-[var(--text-primary)]">
@@ -540,7 +296,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
           </div>
 
           {/* Event mode selector */}
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {EVENT_PRESETS.map((p) => {
               const active = p.id === state.modeId;
               return (
@@ -617,7 +373,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
               />
             </label>
             <label className="grid min-w-0 gap-1 text-xs">
-              <span className="truncate text-[var(--text-secondary)]">免费活动箱数</span>
+              <span className="truncate text-[var(--text-secondary)]">未开免费活动箱数</span>
               <input
                 type="number"
                 min={0}
@@ -651,9 +407,9 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
             </div>
           </div>
 
-          {/* Custom rule fields for latest Mythic Volt / new events */}
+          {/* Custom rule fields for latest Mythic / new events */}
           {preset.kind === 'custom' && (
-            <div className="grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/75 p-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/75 p-3.5 sm:grid-cols-2 lg:grid-cols-5">
               <label className="grid gap-1 text-xs">
                 <span className="text-[var(--text-secondary)]">活动总箱数</span>
                 <input
@@ -671,7 +427,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                 />
               </label>
               <label className="grid gap-1 text-xs">
-                <span className="text-[var(--text-secondary)]">单箱金币价 (AC)</span>
+                <span className="text-[var(--text-secondary)]">原价单箱 (AC)</span>
                 <input
                   type="number"
                   min={100}
@@ -680,7 +436,7 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                   onChange={(e) =>
                     setState((prev) => ({
                       ...prev,
-                      customPackPriceAc: Math.max(100, Math.min(3000, Number(e.target.value) || 700)),
+                      customPackPriceAc: Math.max(100, Math.min(3000, Number(e.target.value) || 1000)),
                     }))
                   }
                   className="liquid-glass-input h-9 rounded-xl px-3 font-mono text-xs font-semibold outline-none"
@@ -717,13 +473,74 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
                   }`}
                 >
-                  <span>允许金属兑换箱子</span>
+                  <span>允许金属兑换</span>
                   <span
                     className={`h-2.5 w-2.5 rounded-full ${
                       state.customAllowMetals ? 'bg-[var(--accent)]' : 'bg-slate-400/60'
                     }`}
                   />
                 </button>
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={state.customUseTiers}
+                  onClick={() =>
+                    setState((prev) => ({ ...prev, customUseTiers: !prev.customUseTiers }))
+                  }
+                  className={`flex h-9 w-full cursor-pointer items-center justify-between rounded-xl border px-3 text-xs font-medium transition-colors ${
+                    state.customUseTiers
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <span>启用阶梯折扣</span>
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      state.customUseTiers ? 'bg-[var(--accent)]' : 'bg-slate-400/60'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Editable milestone discount tiers */}
+          {isTieredActive && (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/75 p-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-[var(--text-primary)]">
+                  折扣阶梯箱数设置
+                  <span className="ml-2 font-mono text-[11px] font-normal text-[var(--text-muted)]">
+                    当前共 {breakdown.discountCutoff} 箱折扣 · 第 {Math.min(breakdown.totalPool, breakdown.discountCutoff + 1)}–{breakdown.totalPool} 箱原价
+                  </span>
+                </div>
+                {hasCustomTierOverride && (
+                  <button
+                    type="button"
+                    onClick={resetTiers}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:bg-[var(--bg-hover)]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    恢复默认阶梯
+                  </button>
+                )}
+              </div>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {activeTiers.map((tier, idx) => (
+                  <label key={`${tier.price}-${idx}`} className="grid gap-1">
+                    <span className="text-[11px] text-[var(--text-secondary)]">{tier.price} AC 档箱数</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={breakdown.totalPool}
+                      value={tier.count}
+                      onChange={(e) => updateTierCount(idx, Number(e.target.value))}
+                      className="liquid-glass-input h-9 rounded-xl px-2.5 font-mono text-xs font-semibold outline-none"
+                    />
+                  </label>
+                ))}
               </div>
             </div>
           )}
@@ -802,6 +619,45 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
               )}
             </div>
           </div>
+
+          {/* Optimal purchase / crafting order */}
+          {breakdown.optimalOrderSteps.length > 0 && (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/75 p-3.5 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                <ListOrdered className="h-3.5 w-3.5 text-[var(--accent)]" />
+                推荐执行顺序（避免踩坑多花金币）
+              </div>
+              <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[11.5px] text-[var(--text-secondary)]">
+                {breakdown.optimalOrderSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {/* Warnings for suboptimal free-pack order or metals displacing discounted tiers */}
+          {(breakdown.freePackOrderPenaltyAc > 0 || breakdown.metalsDisplacingDiscount > 0) && (
+            <div className="space-y-2">
+              {breakdown.freePackOrderPenaltyAc > 0 && (
+                <div className="flex items-start gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-[11.5px] text-[var(--warning)]">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <strong>别先开免费箱！</strong>如果你把 {state.freePacks} 个免费箱留到最后再开，可抵扣最贵的原价槽位；如果现在先开，会吃掉前排低价折扣档，白白多花{' '}
+                    <strong className="font-mono">{breakdown.freePackOrderPenaltyAc.toLocaleString()} AC</strong>。
+                  </span>
+                </div>
+              )}
+              {breakdown.metalsDisplacingDiscount > 0 && (
+                <div className="flex items-start gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-[11.5px] text-[var(--warning)]">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    <strong>金属溢出折扣档提醒：</strong>拉满共需用金属兑 {breakdown.craftedPacks} 箱，其中有 {breakdown.metalsDisplacingDiscount} 箱会顶替掉低价折扣档（不如留金属下期抵 1,000 AC 原价箱）。若想金属价值最大化，本期最多只用金属兑{' '}
+                    <strong className="font-mono">{breakdown.recommendedCraftedPacks}</strong> 箱（{(breakdown.recommendedCraftedPacks * effectiveMetalsPerPack).toLocaleString()} 金属），其余折扣箱用金币直购。
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
           {breakdown.nextStepHint && (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/70 px-3.5 py-2 text-[11.5px] text-[var(--text-secondary)]">

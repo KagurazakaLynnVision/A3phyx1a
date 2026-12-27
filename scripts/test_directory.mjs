@@ -104,5 +104,41 @@ test('G-Wolves (游狼) mouse lineup & peripheral usage ranking sort descending 
   }
   const mouseRanking = buildPeripheralUsageRanking('mouse', curated, livePlayers);
   assert.ok(mouseRanking.entries.some((e) => e.key === 'gwolves_warg_8k' && e.count >= 1));
+
+  // Verify zero "未入库型号" labels and bare-brand filtering across all 4 categories
+  for (const cat of RANKED_PERIPHERAL_CATEGORIES) {
+    const ranking = buildPeripheralUsageRanking(cat, curated, livePlayers);
+    const uncataloged = ranking.entries.filter((e) => e.brand === '未入库型号');
+    assert.equal(uncataloged.length, 0, `${cat} must have 0 未入库型号 entries`);
+  }
+
+  // Verify bare brand strings are filtered and fresher wiki gear supersedes older curated gear
+  const freshTest = buildPeripheralUsageRanking(
+    'mouse',
+    [
+      {
+        id: 'test_pro',
+        name: 'TestPro',
+        verifiedDate: '2025-01-01',
+        peripherals: { mouse: 'Logitech G Pro X Superlight' },
+      },
+      {
+        id: 'bare_brand_pro',
+        name: 'BareBrandPro',
+        verifiedDate: '2025-01-01',
+        peripherals: { mouse: 'Logitech' },
+      },
+    ],
+    [
+      {
+        id: 'test_pro',
+        name: 'TestPro',
+        lastUpdated: '2026-06-01',
+        peripherals: { mouse: 'Razer Viper V3 Pro' },
+      },
+    ],
+  );
+  assert.equal(freshTest.totalPlayers, 1, 'bare brand string should be filtered out');
+  assert.equal(freshTest.entries[0].key, 'razer_viper_v3_pro', 'fresher wiki peripheral should supersede older curated');
 });
 

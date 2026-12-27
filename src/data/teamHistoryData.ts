@@ -1,5 +1,5 @@
-import { loadLiquipediaDb } from './liquipediaPlayers';
-import { BUILTIN_PLAYER_PRESETS, type TeamHistoryItem } from './playerPresets';
+import { loadLiquipediaDb, type LiquipediaPlayerEntry } from './liquipediaPlayers';
+import { BUILTIN_PLAYER_PRESETS, type PlayerPresetProfile, type TeamHistoryItem } from './playerPresets';
 import { getTeamLogoPath } from './teamLogos';
 import { getOfficialPlayerMoveOnTeam, getOfficialTeamActivity } from './algsTransactions';
 
@@ -653,7 +653,11 @@ export function buildPlayerTimeline(history: TeamHistoryItem[] | undefined): Car
 /**
  * Perspective 2: Team -> Players (Y axis = players, X axis = time).
  */
-export function buildTeamTimeline(teamName: string): CareerTimelineModel {
+export function buildTeamTimeline(
+  teamName: string,
+  curatedPlayers: readonly PlayerPresetProfile[] = BUILTIN_PLAYER_PRESETS,
+  wikiPlayers: readonly LiquipediaPlayerEntry[] = loadLiquipediaDb().players,
+): CareerTimelineModel {
   const key = canonicalTeamKey(teamName);
   const profile = TEAM_ARCHIVE_PROFILES[key];
   const allowedKeys = new Set<string>([key, ...(profile?.lineageKeys ?? [])]);
@@ -703,10 +707,10 @@ export function buildTeamTimeline(teamName: string): CareerTimelineModel {
     if (group.stints.length > 0) byPlayer.set(norm, group);
   }
 
-  for (const p of BUILTIN_PLAYER_PRESETS) {
+  for (const p of curatedPlayers) {
     collect(p.name, p.bio?.teamHistory, { avatarUrl: p.avatarUrl, region: p.region });
   }
-  for (const entry of loadLiquipediaDb().players) {
+  for (const entry of wikiPlayers) {
     collect(entry.name, entry.bio?.teamHistory, { avatarUrl: entry.photoUrl, region: entry.region });
   }
 
@@ -733,7 +737,10 @@ export function buildTeamTimeline(teamName: string): CareerTimelineModel {
 /**
  * Aggregated Team Directory for the dedicated Teams tab in ProDatabasePage.
  */
-export function buildTeamDirectory(): TeamDirectoryEntry[] {
+export function buildTeamDirectory(
+  curatedPlayers: readonly PlayerPresetProfile[] = BUILTIN_PLAYER_PRESETS,
+  wikiPlayers: readonly LiquipediaPlayerEntry[] = loadLiquipediaDb().players,
+): TeamDirectoryEntry[] {
   interface MutableTeam {
     key: string;
     displayName: string;
@@ -826,19 +833,46 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
     }
   }
 
+  const isoDate = (s?: string) => (s ? (s.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '') : '');
+  const fresherWikiTeamByPlayer = new Map<string, { team: string; key: string; date: string; former: boolean }>();
+  for (const entry of wikiPlayers) {
+    const rawTeam = entry.team ? cleanTeamDisplayName(entry.team) : '';
+    if (!rawTeam || isNonTeamStatus(rawTeam)) continue;
+    const pk = canonicalPlayerKey(entry.name);
+    const key = resolveKey(rawTeam);
+    const date = isoDate(entry.lastUpdated);
+    if (!pk || !key) continue;
+    const prev = fresherWikiTeamByPlayer.get(pk);
+    if (!prev || (date && (!prev.date || date > prev.date))) {
+      fresherWikiTeamByPlayer.set(pk, { team: rawTeam, key, date, former: Boolean(entry.former) });
+    }
+  }
+
   // 2. Curated players (current team + full teamHistory)
   const playerCurrentKey = new Map<string, string>();
-  for (const p of BUILTIN_PLAYER_PRESETS) {
+  for (const p of curatedPlayers) {
     const pk = canonicalPlayerKey(p.name);
     const curTeam = p.bio?.team ? cleanTeamDisplayName(p.bio.team) : '';
     const curKey = curTeam && !isNonTeamStatus(curTeam) ? resolveKey(curTeam) : '';
-    const isSubOrInactive = p.bio?.status?.toLowerCase() === 'substitute' ||
+    const wikiLatest = fresherWikiTeamByPlayer.get(pk);
+    const curatedDate = isoDate(p.verifiedDate);
+    const wikiSupersedesCurated = Boolean(
+      wikiLatest &&
+      !wikiLatest.former &&
+      wikiLatest.date &&
+      curatedDate &&
+      wikiLatest.date > curatedDate &&
+      wikiLatest.key !== curKey,
+    );
+    const effectiveCurKey = wikiSupersedesCurated ? wikiLatest!.key : curKey;
+    const effectiveCurTeam = wikiSupersedesCurated ? wikiLatest!.team : curTeam;
+    const isSubOrInactive = !wikiSupersedesCurated && (p.bio?.status?.toLowerCase() === 'substitute' ||
       (p.bio?.teamHistory ?? []).some(
         (h) => curKey && resolveKey(h.team) === curKey && /present/i.test(h.period) && detectRoleTone(h.note, true) === 'sub'
-      );
-    if (curKey) {
-      playerCurrentKey.set(pk, curKey);
-      const t = ensureTeam(curTeam, p.region);
+      ));
+    if (effectiveCurKey) {
+      playerCurrentKey.set(pk, effectiveCurKey);
+      const t = ensureTeam(effectiveCurTeam, p.region);
       if (t) {
         if (isSubOrInactive) {
           addMember(t.staff, p.name);
@@ -847,6 +881,10 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
           t.hasPresent = true;
         }
       }
+    }
+    if (wikiSupersedesCurated && curKey) {
+      const oldTeam = ensureTeam(curTeam, p.region);
+      if (oldTeam) addMember(oldTeam.former, p.name);
     }
     for (const h of p.bio?.teamHistory ?? []) {
       const t = ensureTeam(h.team, p.region);
@@ -857,9 +895,11 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
         touchYears(t, parsed.startMs, parsed.endMs, parsed.isPresent);
       }
       const tone = detectRoleTone(h.note, parsed?.isPresent ?? false);
-      if (tone === 'staff' || (tone === 'sub' && parsed?.isPresent)) {
+      if (wikiSupersedesCurated && t.key !== effectiveCurKey) {
+        addMember(t.former, p.name);
+      } else if (tone === 'staff' || (tone === 'sub' && parsed?.isPresent)) {
         addMember(t.staff, p.name);
-      } else if (parsed?.isPresent || (curKey === t.key && !isSubOrInactive)) {
+      } else if (parsed?.isPresent || (effectiveCurKey === t.key && !isSubOrInactive)) {
         addMember(t.active, p.name);
       } else {
         addMember(t.former, p.name);
@@ -868,12 +908,14 @@ export function buildTeamDirectory(): TeamDirectoryEntry[] {
   }
 
   // 3. Liquipedia players (current team tags)
-  for (const entry of loadLiquipediaDb().players) {
+  for (const entry of wikiPlayers) {
     const rawTeam = entry.team ? cleanTeamDisplayName(entry.team) : '';
     if (!rawTeam || isNonTeamStatus(rawTeam)) continue;
     const t = ensureTeam(rawTeam, entry.region);
     if (!t) continue;
-    if (entry.former) {
+    const pk = canonicalPlayerKey(entry.name);
+    const resolvedCur = playerCurrentKey.get(pk);
+    if (entry.former || (resolvedCur && resolvedCur !== t.key)) {
       addMember(t.former, entry.name);
     } else {
       addMember(t.active, entry.name);

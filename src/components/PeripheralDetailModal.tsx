@@ -5,7 +5,8 @@ import {
   PERIPHERAL_CATEGORY_LABELS,
   PeripheralCatalogItem,
   getPeripheralImageUrl,
-  getPeripheralUsagePlayerKey,
+  matchPeripheralCatalog,
+  resolveEffectivePeripheralUsers,
 } from '../data/peripheralCatalog';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
@@ -44,12 +45,7 @@ interface PeripheralDetailModalProps {
   onFilterByGear: (keyword: string) => void;
 }
 
-function fieldValueOf(
-  p: { peripherals?: { mouse?: string; mousepad?: string; keyboard?: string; monitor?: string; headset?: string; controller?: string } } | undefined,
-  category: PeripheralCatalogItem['category'],
-): string {
-  return p?.peripherals?.[category] || '';
-}
+
 
 function curatedSettingSummary(p: PlayerPresetProfile): string {
   if (p.sensitivityMeta?.dpi && p.sensitivityMeta?.sens) {
@@ -85,15 +81,23 @@ export function PeripheralDetailModal({
   }, [item, onClose]);
 
   const users = useMemo(() => {
-    if (!item) return { curated: [] as Array<{ player: PlayerPresetProfile; raw: string }>, wiki: [] as Array<{ player: LiquipediaPlayerEntry; raw: string }> };
-    const matches = (raw: string) => Boolean(raw) && item.matchers.some((re) => re.test(raw));
-    const curated = curatedPlayers
-      .map((player) => ({ player, raw: fieldValueOf(player, item.category) }))
-      .filter((x) => matches(x.raw));
-    const curatedKeys = new Set(curated.map((x) => getPeripheralUsagePlayerKey(x.player)));
-    const wiki = wikiPlayers
-      .map((player) => ({ player, raw: fieldValueOf(player, item.category) }))
-      .filter((x) => matches(x.raw) && !curatedKeys.has(getPeripheralUsagePlayerKey(x.player)));
+    if (!item) {
+      return {
+        curated: [] as Array<{ player: PlayerPresetProfile; raw: string }>,
+        wiki: [] as Array<{ player: LiquipediaPlayerEntry; raw: string }>,
+      };
+    }
+    const resolved = resolveEffectivePeripheralUsers(item.category, curatedPlayers, wikiPlayers);
+    const curated: Array<{ player: PlayerPresetProfile; raw: string }> = [];
+    const wiki: Array<{ player: LiquipediaPlayerEntry; raw: string }> = [];
+    for (const entry of resolved) {
+      if (matchPeripheralCatalog(entry.raw, item.category)?.id !== item.id) continue;
+      if (entry.source === 'curated' && entry.curated) {
+        curated.push({ player: entry.curated, raw: entry.raw });
+      } else if (entry.wiki) {
+        wiki.push({ player: entry.wiki, raw: entry.raw });
+      }
+    }
     return { curated, wiki };
   }, [item, curatedPlayers, wikiPlayers]);
 

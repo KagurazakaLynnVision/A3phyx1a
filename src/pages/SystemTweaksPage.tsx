@@ -1,6 +1,7 @@
 import {
   bridge, isTauri, type DebloatId, type DebloatState, type DebloatStatus,
-  type DetectedProcessItem, type SystemTweaksStatus,
+  type DetectedProcessItem, type LatencyTweakId, type LatencyTweakState,
+  type LatencyTweaksStatus, type SystemTweaksStatus,
 } from '../lib/tauriBridge';
 import { useEffect, useRef, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
@@ -81,6 +82,206 @@ function settingState(value: number | null | undefined) {
 function safeModel(value: string) {
   return /^[\p{L}\p{N} ().,@+®™_-]{1,150}$/u.test(value) &&
     !/api[ _-]?key|sk-|token|[\w-]{28,}/i.test(value) ? value : '已隐藏';
+}
+
+const latencyItems: Record<LatencyTweakId, { title: string; desc: string; impact: string }> = {
+  windowed_game_optimizations: {
+    title: 'Win11 窗口化游戏优化（翻转模型）',
+    desc: '启用 DirectX SwapEffectUpgradeEnable=1，无边框全屏可绕过旧桌面合成队列，实测少 1–2 帧渲染延迟。',
+    impact: '降 3–8 ms',
+  },
+  mouse_raw_precision: {
+    title: '关闭 Windows 指针加速（提高指针精确度）',
+    desc: '将 Control Panel\\Mouse 指针加速归零，保证桌面与原生输入手感一致、无非线性漂移。',
+    impact: '跟手稳定',
+  },
+  game_dvr_fse_disable: {
+    title: '关闭全屏优化/DVR 合成接管',
+    desc: '设置 GameDVR_FSEBehaviorMode=2，减少全屏/无边框切换时的 DWM 叠加层额外缓冲。',
+    impact: '降 1–3 ms',
+  },
+};
+const latencyIds = Object.keys(latencyItems) as LatencyTweakId[];
+const latencyLabels: Record<LatencyTweakState, string> = {
+  optimized: '已优化',
+  default: '未优化',
+  mixed: '部分设置',
+  unavailable: '无法读取',
+};
+
+function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting: (uri: string) => void }) {
+  const preview = !isTauri();
+  const [status, setStatus] = useState<LatencyTweaksStatus>();
+  const [selected, setSelected] = useState<LatencyTweakId[]>(latencyIds);
+  const [pending, setPending] = useState<'apply' | 'restore'>();
+  const [error, setError] = useState('');
+  const [readError, setReadError] = useState('');
+
+  useEffect(() => {
+    if (pending) return;
+    let active = true;
+    const refresh = () => bridge.getLatencyTweaksStatus().then(
+      value => {
+        if (!active) return;
+        setStatus(value);
+        setReadError('');
+      },
+      reason => {
+        if (!active) return;
+        setStatus(undefined);
+        setReadError(String(reason));
+      },
+    );
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refresh);
+    };
+  }, [pending]);
+
+  const available = latencyIds.filter(id => {
+    const state = status?.states[id];
+    return status?.supported && state && state !== 'optimized' && state !== 'unavailable';
+  });
+  const chosen = available.filter(id => selected.includes(id));
+  const allOptimized = Boolean(
+    status?.supported && latencyIds.every(id => status.states[id] === 'optimized'),
+  );
+
+  async function change(action: 'apply' | 'restore') {
+    const applying = action === 'apply';
+    if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
+    setPending(action);
+    setError('');
+    try {
+      const next = applying
+        ? await bridge.applySafeLatencyTweaks(chosen)
+        : await bridge.restoreSafeLatencyTweaks();
+      setStatus(next);
+      const hasSkipWarning = applying && next.warnings.length > 0;
+      const msg = applying
+        ? hasSkipWarning
+          ? '已应用其余可写低延迟项，部分受保护项已跳过'
+          : `已备份并应用 ${chosen.length} 项低延迟优化`
+        : '已还原低延迟注册表备份';
+      onToast((preview ? '网页模拟：' : '') + msg, hasSkipWarning ? 'warning' : 'success');
+    } catch (reason) {
+      setError(String(reason));
+    } finally {
+      setPending(undefined);
+    }
+  }
+
+  return (
+    <section aria-labelledby="latency-tweaks-title" className="gemini-surface rounded-3xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Zap className="h-4 w-4 text-[var(--accent)]" />
+          <h2 id="latency-tweaks-title" className="type-title">游戏操作 / 渲染延迟一键压低（可逆）</h2>
+          {allOptimized && <Badge tone="success">3 项全部已优化</Badge>}
+          {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
+        </div>
+        {status?.backupDate && (
+          <Badge tone="accent">低延迟还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}</Badge>
+        )}
+      </div>
+      <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
+        右上角显示的 ~10 ms 通常是 <strong>PC / 渲染延迟</strong>（单帧生成时间 + 显卡渲染队列 + 输入管线；例如 144Hz 单帧约 6.9 ms，显卡 99% 满载会把队列拖到 10–25 ms）。以下 3 项为安全可逆的当前用户级（HKCU）系统优化，写入前自动备份：
+      </p>
+
+      <div className="my-5 grid gap-3 md:grid-cols-3">
+        {latencyIds.map(id => {
+          const item = latencyItems[id];
+          const state = status?.states[id];
+          const checked = chosen.includes(id);
+          const disabled = !!pending || !available.includes(id);
+          return (
+            <label
+              key={id}
+              className={`flex flex-col gap-2 rounded-2xl px-3.5 py-3 ${
+                checked ? 'bg-[var(--accent-soft)]' : 'bg-[var(--bg-card-subtle)]'
+              } ${disabled ? 'cursor-default' : 'cursor-pointer hover:bg-[var(--bg-hover)]'}`}
+            >
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  aria-label={item.title}
+                  disabled={disabled}
+                  checked={checked}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  onChange={() => setSelected(checked ? chosen.filter(k => k !== id) : [...chosen, id])}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <strong className="text-sm text-[var(--text-primary)]">{item.title}</strong>
+                    <Badge tone={state === 'optimized' ? 'success' : state === 'unavailable' ? 'warning' : 'neutral'}>
+                      {state ? latencyLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中'}
+                    </Badge>
+                  </div>
+                  <p className="type-hint mt-1 type-caption text-[var(--text-muted)]">{item.desc}</p>
+                </div>
+              </div>
+              <div className="mt-auto pl-6 text-[11px] font-medium text-[var(--accent-text)]">
+                预期收益：{item.impact}
+              </div>
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={!!pending || !chosen.length}
+          onClick={() => change('apply')}
+          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Zap className="h-4 w-4" />
+          {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
+        </button>
+        <button
+          type="button"
+          disabled={!!pending || !status?.backupDate}
+          onClick={() => change('restore')}
+          className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          <RotateCcw className="h-4 w-4" />
+          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenSetting('ms-settings:display-advancedgraphics')}
+          className="liquid-glass-btn ml-auto inline-flex cursor-pointer items-center gap-1 rounded-2xl px-3 py-2 text-xs font-medium text-[var(--accent-text)]"
+        >
+          打开显卡设置 (HAGS/窗口优化) <ExternalLink className="h-3 w-3" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenSetting('ms-settings:display-advanced')}
+          className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1 rounded-2xl px-3 py-2 text-xs font-medium text-[var(--accent-text)]"
+        >
+          检查刷新率 <ExternalLink className="h-3 w-3" />
+        </button>
+      </div>
+
+      {/* In-game Apex low-latency checklist */}
+      <div className="mt-4 rounded-2xl bg-[var(--bg-card-subtle)] p-3.5 text-xs">
+        <div className="mb-2 font-semibold text-[var(--text-primary)]">
+          配合 Apex 游戏内 4 项设置，才能把 10 ms 真正压到 4–6 ms：
+        </div>
+        <div className="grid gap-2 text-[var(--text-secondary)] sm:grid-cols-2">
+          <div><strong>1. NVIDIA Reflex：</strong>设为「已启用 + 增强」（A 卡开 Anti-Lag），直接清空 GPU 渲染队列。</div>
+          <div><strong>2. 帧率上限留余量：</strong>在启动项设 <code className="font-mono">+fps_max</code> 让显卡占用保持 85–95%，切忌 99% 满载。</div>
+          <div><strong>3. 垂直同步：</strong>游戏内务必关闭 V-Sync；如用 G-Sync/FreeSync，帧率上限设为刷新率 - 3。</div>
+          <div><strong>4. 鼠标回报率与接收器：</strong>设为 1000–4000Hz，无线接收器用延长线放到桌面靠近鼠标。</div>
+        </div>
+      </div>
+
+      {status?.warnings.map(w => <p key={w} role="alert" className="mt-2 text-xs text-[var(--warning)]">{w}</p>)}
+      {(readError || error) && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">{readError || error}</p>}
+    </section>
+  );
 }
 
 const debloatItems: Record<DebloatId, [string, string]> = {
@@ -461,6 +662,8 @@ export function SystemTweaksPage({ onToast }: Props) {
           <p role="alert" className="mt-3 text-xs text-[var(--danger)]">{error}</p>
         )}
       </div>
+
+      <LatencyTweaksPanel onToast={onToast} onOpenSetting={openSetting} />
 
       <DebloatPanel onToast={onToast} />
 
