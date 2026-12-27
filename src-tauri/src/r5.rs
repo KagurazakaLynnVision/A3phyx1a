@@ -469,6 +469,14 @@ fn update_launcher_json_args(json_path: &Path, launch_options: &str) -> Result<b
                     *slot = serde_json::Value::String(args.to_string());
                     return true;
                 }
+                if slot.is_array() {
+                    let tokens: Vec<serde_json::Value> = args
+                        .split_whitespace()
+                        .map(|t| serde_json::Value::String(t.to_string()))
+                        .collect();
+                    *slot = serde_json::Value::Array(tokens);
+                    return true;
+                }
             }
         }
         for nested in ["advanced", "advancedSettings", "settings", "launch", "game"] {
