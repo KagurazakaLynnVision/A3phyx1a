@@ -442,14 +442,7 @@ public static class BolinMic {
 
 #[cfg(windows)]
 fn run_mic_ps(action_script: &str) -> Result<String, String> {
-    use std::os::windows::process::CommandExt;
-    let script = format!(
-        "$OutputEncoding=[System.Text.Encoding]::UTF8; [Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; Add-Type -TypeDefinition @'\n{}\n'@; {}",
-        CORE_AUDIO_CS, action_script
-    );
-    let out = std::process::Command::new("powershell.exe")
-        .creation_flags(0x0800_0000)
-        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+    let out = audio_ps_command(CORE_AUDIO_CS, action_script)
         .output()
         .map_err(|e| format!("调用系统音频控制失败：{}", e))?;
     if !out.status.success() {
@@ -457,6 +450,19 @@ fn run_mic_ps(action_script: &str) -> Result<String, String> {
         return Err(format!("麦克风控制失败：{}", err.trim()));
     }
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+#[cfg(windows)]
+pub(crate) fn audio_ps_command(cs: &str, action_script: &str) -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    let script = format!(
+        "$OutputEncoding=[System.Text.Encoding]::UTF8; [Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $ErrorActionPreference='Stop'; Add-Type -TypeDefinition @'\n{}\n'@; {}",
+        cs, action_script
+    );
+    let mut command = std::process::Command::new("powershell.exe");
+    command.creation_flags(0x0800_0000)
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script]);
+    command
 }
 
 #[cfg(windows)]

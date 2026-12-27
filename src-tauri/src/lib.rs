@@ -1,4 +1,5 @@
 mod als;
+mod auto_duck;
 mod crosshair;
 mod db;
 mod display_filter;
@@ -497,6 +498,24 @@ async fn switch_default_mic_to_virtual(
         .map_err(|e| e.to_string())?
 }
 
+// Only create a new HTML file in Downloads. Never accept a destination from the WebView.
+#[tauri::command]
+async fn export_overlay(app: tauri::AppHandle, kind: String, html: String) -> Result<String, String> {
+    if !matches!(kind.as_str(), "avatar" | "gamepad") || html.len() > 40 * 1024 * 1024 {
+        return Err("导出类型无效或文件超过 40 MB".into());
+    }
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::Write;
+        let name = format!("apex-{}-{}.html", kind, chrono::Utc::now().timestamp_millis());
+        let path = dir.join(name);
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path)
+            .map_err(|e| e.to_string())?;
+        file.write_all(html.as_bytes()).map_err(|e| e.to_string())?;
+        Ok::<String, String>(path.to_string_lossy().into_owned())
+    }).await.map_err(|e| e.to_string())?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -504,6 +523,11 @@ pub fn run() {
         .manage(display_filter::DisplayFilterState::default())
         .manage(display_res::DisplayResState::default())
         .manage(mic::MicBoostState::default())
+        .manage(auto_duck::AutoDuck::default())
+        .setup(|app| {
+            app.state::<auto_duck::AutoDuck>().recover(app.handle(), false);
+            Ok(())
+        })
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
@@ -525,6 +549,9 @@ pub fn run() {
             apply_apo_bolin,
             clear_apo_bolin,
             switch_default_mic_to_virtual,
+            auto_duck::start_auto_duck,
+            auto_duck::stop_auto_duck,
+            auto_duck::set_auto_duck,
             summary::start_summary,
             summary::stop_summary,
             summary::trigger_summary_burst,
@@ -579,6 +606,7 @@ pub fn run() {
             check_app_update,
             install_app_update,
             fetch_remote_json,
+            export_overlay,
             open_external_url,
             get_peripheral_telemetry,
             check_bilibili_live_status,
@@ -587,6 +615,7 @@ pub fn run() {
         .expect("error while building ApexStudio")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                app.state::<auto_duck::AutoDuck>().recover(app, true);
                 crosshair::cleanup_on_exit(&app.state::<crosshair::CrosshairState>());
                 let state = app.state::<display_filter::DisplayFilterState>();
                 // Stop the watcher and restore any active ramp/DVC before exit.

@@ -771,7 +771,36 @@ let previewCrosshair: CrosshairStatus = {
   supported: false, config: DEFAULT_CROSSHAIR_CONFIG, visible: false, lastError: null,
 };
 
+export interface DuckEvent {
+  ready?: boolean;
+  ended?: boolean;
+  error?: string;
+  lines?: string[];
+  exited?: boolean;
+}
+
 export const bridge = {
+  async startAutoDuck(onEvent: (event: DuckEvent) => void): Promise<void> {
+    if (!isTauri()) return onEvent({ ready: true });
+    const events = new Channel<DuckEvent>();
+    events.onmessage = onEvent;
+    return invoke('start_auto_duck', { events });
+  },
+  async stopAutoDuck(): Promise<void> {
+    if (isTauri()) await invoke('stop_auto_duck');
+  },
+  async setAutoDuck(percent: number | null, chime: boolean): Promise<void> {
+    if (isTauri()) await invoke('set_auto_duck', { percent, chime });
+  },
+  async exportOverlay(kind: 'avatar' | 'gamepad', html: string): Promise<string> {
+    if (isTauri()) return invoke('export_overlay', { kind, html });
+    const link = document.createElement('a');
+    link.download = `apex-${kind}.html`;
+    link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    return '';
+  },
   async getCrosshairStatus(): Promise<CrosshairStatus> {
     return isTauri() ? invoke('get_crosshair_status') : previewCrosshair;
   },

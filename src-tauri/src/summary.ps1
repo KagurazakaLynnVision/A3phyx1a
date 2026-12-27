@@ -38,6 +38,7 @@ public static class SummaryWindow {
   $installedLangs = @($engine.RecognizerLanguage.LanguageTag)
   $primaryTag = $engine.RecognizerLanguage.LanguageTag.ToLowerInvariant()
   $preferredPrefixes = @('en','zh-hans','zh-hant','ja','ko','ru','fr','de','es','pt','it')
+  if ($env:APEX_DUCK -eq '1') { $preferredPrefixes = @('en','zh-hans','zh-hant') }
   foreach ($lang in [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages) {
     if ($ocrEngines.Count -ge 4) { break }
     $tag = $lang.LanguageTag.ToLowerInvariant()
@@ -149,11 +150,23 @@ public static class SummaryWindow {
       $random = [IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($ms)
       $decoder = Wait-WinRT ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($random)) ([Windows.Graphics.Imaging.BitmapDecoder])
       $soft = Wait-WinRT ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+      if ($duck) { $hud = [Collections.Generic.List[string]]::new() }
       $best = $null
       $idx = 0
       foreach ($eng in $ocrEngines) {
         if ($idx -gt 0 -and !$useAllLangs) { break }
         $result = Wait-WinRT ($eng.RecognizeAsync($soft)) ([Windows.Media.Ocr.OcrResult])
+        if ($duck) {
+          # Skip the upper-right kill feed. No images or OCR text are persisted.
+          foreach ($line in $result.Lines) {
+            if (!$line.Words.Count) { continue }
+            $pos = $line.Words[0].BoundingRect
+            if ($pos.X -lt $bmp.Width * 0.68 -or $pos.Y -gt $bmp.Height * 0.55) {
+              $hud.Add([string]$line.Text)
+            }
+          }
+          continue
+        }
         $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual)
         if ($null -eq $best -or $parsed.score -gt $best.score) { $best = $parsed }
         if ($parsed.summary -and $parsed.score -ge 14) {
@@ -166,6 +179,7 @@ public static class SummaryWindow {
         }
         $idx++
       }
+      if ($duck) { return @{lines=$hud.ToArray()} }
       return $best
     } finally {
       if ($soft) { $soft.Dispose() }
@@ -312,6 +326,7 @@ public static class SummaryWindow {
   }
 
   $parent = Get-Process -Id ([int]$env:APEX_PARENT)
+  $duck = ($env:APEX_DUCK -eq '1')
   $deathOnly = ($env:APEX_DEATH_ONLY -eq '1')
   $hotkey = $false
   if (!$deathOnly) {
@@ -330,7 +345,7 @@ public static class SummaryWindow {
   $lastCurrencySig = ''
   $burstUntil = [datetime]::MinValue
   $burstFlag = Join-Path $env:TEMP ("xsg_burst_" + $env:APEX_PARENT)
-  if (Test-Path $burstFlag) { Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue }
+  if (!$duck -and (Test-Path $burstFlag)) { Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue }
   $lastOwnerCheck = [datetime]::MinValue
   $lastOwnerPid = [uint32]0
   $lastOwnerApex = $false
@@ -343,7 +358,7 @@ public static class SummaryWindow {
     Start-Sleep -Milliseconds 80
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
     $now = [datetime]::UtcNow
-    if (Test-Path $burstFlag) {
+    if (!$duck -and (Test-Path $burstFlag)) {
       Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue
       $burstUntil = $now.AddSeconds(30)
       $next = [datetime]::MinValue
@@ -352,15 +367,21 @@ public static class SummaryWindow {
     $inBurst = ($now -lt $burstUntil)
     # Idle: 1500ms; Burst (after death/LIVE/SUMMARY tab/Requeue): 400ms to catch brief Match Summary glances.
     $next = if ($inBurst) { $now.AddMilliseconds(400) } else { $now.AddMilliseconds(1500) }
+    if ($duck) { $next = $now.AddMilliseconds(500) }
     $window = [SummaryWindow]::GetForegroundWindow()
     [uint32]$owner = 0
     [void][SummaryWindow]::GetWindowThreadProcessId($window,[ref]$owner)
-    if ($owner -ne $lastOwnerPid -or ($now - $lastOwnerCheck).TotalSeconds -ge 2) {
+    if ($duck -or $owner -ne $lastOwnerPid -or ($now - $lastOwnerCheck).TotalSeconds -ge 2) {
       $lastOwnerPid = $owner
       $lastOwnerCheck = $now
-      $lastOwnerApex = (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName -in @('r5apex','r5apex_dx12')
+      $name = (Get-Process -Id $owner -ErrorAction SilentlyContinue).ProcessName
+      $lastOwnerApex = if ($duck) { $name -like 'r5apex*' } else { $name -in @('r5apex','r5apex_dx12') }
     }
     if (!$lastOwnerApex) {
+      if ($duck) {
+        $running = [bool](Get-Process -Name 'r5apex*' -ErrorAction SilentlyContinue)
+        Send-Result @{exited=(!$running);lines=@()}
+      }
       if ($manual) { Send-Result @{error='F9: Apex must be in foreground'} }
       continue
     }
@@ -389,12 +410,18 @@ public static class SummaryWindow {
         $dstDc = $guardGraphics.GetHdc()
         [void][SummaryWindow]::SetStretchBltMode($dstDc, 4)
         [void][SummaryWindow]::SetBrushOrgEx($dstDc, 0, 0, [IntPtr]::Zero)
-        [void][SummaryWindow]::StretchBlt($dstDc, 0, 0, $guardW, $guardH, $srcDc, $r.left, $r.top, $r.right, $r.bottom, 0x00CC0020)
+        $copied = [SummaryWindow]::StretchBlt($dstDc, 0, 0, $guardW, $guardH, $srcDc, $r.left, $r.top, $r.right, $r.bottom, 0x00CC0020)
       } finally {
         if ($dstDc -ne [IntPtr]::Zero) { $guardGraphics.ReleaseHdc($dstDc) }
         if ($srcDc -ne [IntPtr]::Zero) { [void][SummaryWindow]::ReleaseDC([IntPtr]::Zero, $srcDc) }
       }
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
+      if ($duck) {
+        if (!$copied -or !(Test-IsLitFrame $guardBmp)) { Send-Result @{lines=@()}; continue }
+        $hit = Read-Summary $guardBmp $guardStream $true
+        Send-Result @{lines=$hit.lines}
+        continue
+      }
       $scanAllLangs = $inBurst -or ($ocrEngines.Count -le 2)
       $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs
       $gSummary = $guardOcr.summary
