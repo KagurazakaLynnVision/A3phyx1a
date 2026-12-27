@@ -150,14 +150,24 @@ mod windows_settings {
         Ok(values)
     }
 
+    fn open_for_write(root: &RegKey, path: &str) -> io::Result<RegKey> {
+        match root.open_subkey_with_flags(path, KEY_SET_VALUE) {
+            Ok(key) => Ok(key),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                root.create_subkey_with_flags(path, KEY_SET_VALUE).map(|(key, _)| key)
+            }
+            Err(e) => Err(e),
+        }
+    }
+
     fn write(root: &RegKey, before: Values, target: Values) -> Result<(), String> {
         for (i, (path, name)) in SETTINGS.into_iter().enumerate() {
             if target[i] == before[i] {
                 continue;
             }
             match target[i] {
-                Some(value) => root.create_subkey_with_flags(path, KEY_SET_VALUE)
-                    .and_then(|(key, _)| key.set_value(name, &value)),
+                Some(value) => open_for_write(root, path)
+                    .and_then(|key| key.set_value(name, &value)),
                 None => root.open_subkey_with_flags(path, KEY_SET_VALUE)
                     .and_then(|key| key.delete_value(name)),
             }.map_err(|e| format!("修改 {name} 失败：{e}"))?;
@@ -307,20 +317,41 @@ mod windows_settings {
         })
     }
 
-    fn set_verified(root: &RegKey, (path, name): Entry, target: Original) -> Result<(), String> {
+    enum WriteError {
+        PermissionDenied(String),
+        Other(String),
+    }
+
+    impl WriteError {
+        fn into_message(self) -> String {
+            match self {
+                Self::PermissionDenied(m) | Self::Other(m) => m,
+            }
+        }
+    }
+
+    fn set_verified(root: &RegKey, (path, name): Entry, target: Original) -> Result<(), WriteError> {
         let value = target.value();
-        if read_value(root, path, name)?.value() == value {
+        if read_value(root, path, name).map_err(WriteError::Other)?.value() == value {
             return Ok(());
         }
-        match value {
-            Some(n) => root.create_subkey_with_flags(path, KEY_SET_VALUE)
-                .and_then(|(key, _)| key.set_value(name, &n)),
+        let res = match value {
+            Some(n) => open_for_write(root, path)
+                .and_then(|key| key.set_value(name, &n)),
             // Never remove a shared key, even if it did not exist at snapshot time.
             None => root.open_subkey_with_flags(path, KEY_SET_VALUE)
                 .and_then(|key| key.delete_value(name)),
-        }.map_err(|e| format!("修改 {name} 失败：{e}"))?;
-        if read_value(root, path, name)?.value() != value {
-            return Err(format!("{name} 回读校验失败"));
+        };
+        if let Err(e) = res {
+            let msg = format!("修改 {name} 失败：{e}");
+            return if e.kind() == io::ErrorKind::PermissionDenied {
+                Err(WriteError::PermissionDenied(msg))
+            } else {
+                Err(WriteError::Other(msg))
+            };
+        }
+        if read_value(root, path, name).map_err(WriteError::Other)?.value() != value {
+            return Err(WriteError::Other(format!("{name} 回读校验失败")));
         }
         Ok(())
     }
@@ -369,46 +400,102 @@ mod windows_settings {
                 if before.value() == target.value() {
                     continue;
                 }
-                if matches!(action, Action::Apply) {
-                    let saved = backup.get_or_insert_with(|| DebloatBackup {
-                        timestamp: chrono::Local::now().to_rfc3339(),
-                        originals: BTreeMap::new(),
-                    });
-                    saved.originals.entry(name.to_owned()).or_insert(before);
-                }
                 changes.push(((path, name), before, target));
             }
         }
+
         let applying = matches!(action, Action::Apply);
+        let restoring = matches!(action, Action::Restore);
+        let mut action_warnings: Vec<String> = Vec::new();
+        let mut applied_entries: Vec<(Entry, Original)> = Vec::new();
+        let mut skipped_names: Vec<&'static str> = Vec::new();
+
         if applying && !changes.is_empty() {
-            save_debloat(&file, backup.as_ref()).map_err(|e| format!("降噪备份失败，未修改设置：{e}"))?;
+            let mut planned_backup = backup.clone().unwrap_or_else(|| DebloatBackup {
+                timestamp: chrono::Local::now().to_rfc3339(),
+                originals: BTreeMap::new(),
+            });
+            for &((_, name), before, _) in &changes {
+                planned_backup.originals.entry(name.to_owned()).or_insert(before);
+            }
+            save_debloat(&file, Some(&planned_backup))
+                .map_err(|e| format!("降噪备份失败，未修改设置：{e}"))?;
+            backup = Some(planned_backup);
         }
-        for (i, &(entry, _, target)) in changes.iter().enumerate() {
-            if let Err(error) = set_verified(&root, entry, target) {
-                // Include the failing write: the write may have succeeded before readback failed.
-                let mut failures = Vec::new();
-                for &(key, before, _) in changes[..=i].iter().rev() {
-                    if let Err(e) = set_verified(&root, key, before) {
-                        failures.push(e);
+
+        for &(entry, before, target) in &changes {
+            match set_verified(&root, entry, target) {
+                Ok(()) => applied_entries.push((entry, before)),
+                Err(WriteError::PermissionDenied(_)) if applying || restoring => {
+                    // On Windows 11 23H2/24H2+, keys like HKCU\...\Search (BingSearchEnabled)
+                    // can be locked by Windows Search ACL or security software. Skip only the
+                    // blocked key instead of aborting every other healthy tweak.
+                    skipped_names.push(entry.1);
+                    action_warnings.push(format!(
+                        "{} 被 Windows 系统权限或安全软件拦截（拒绝访问），已跳过该项；其余已选项正常生效。如需强行修改请右键以管理员身份运行或临时放行注册表保护。",
+                        entry.1
+                    ));
+                }
+                Err(err) => {
+                    let error = err.into_message();
+                    let mut failures = Vec::new();
+                    for &(key, orig) in applied_entries.iter().rev() {
+                        if let Err(e) = set_verified(&root, key, orig) {
+                            failures.push(e.into_message());
+                        }
                     }
+                    if let Err(e) = set_verified(&root, entry, before) {
+                        failures.push(e.into_message());
+                    }
+                    if !failures.is_empty() {
+                        return Err(format!("{error}。回退未完成，已保留降噪备份：{}", failures.join("；")));
+                    }
+                    if applying {
+                        save_debloat(&file, previous.as_ref())
+                            .map_err(|e| format!("{error}。已回退设置，但无法还原备份文件：{e}"))?;
+                    }
+                    return Err(format!("{error}。已回退至操作前状态"));
                 }
-                if !failures.is_empty() {
-                    return Err(format!("{error}。回退未完成，已保留降噪备份：{}", failures.join("；")));
-                }
-                if applying {
-                    save_debloat(&file, previous.as_ref())
-                        .map_err(|e| format!("{error}。已回退设置，但无法还原备份文件：{e}"))?;
-                }
-                return Err(format!("{error}。已回退至操作前状态"));
             }
         }
-        if matches!(action, Action::Restore) {
-            save_debloat(&file, None).map_err(|e| format!("已还原设置，{e}"))?;
-            backup = None;
+
+        if applying && !skipped_names.is_empty() {
+            if applied_entries.is_empty() {
+                let _ = save_debloat(&file, previous.as_ref());
+                return Err(format!(
+                    "所选项（{}）均被 Windows 系统权限或安全软件拦截（拒绝访问 / os error 5），未修改任何设置。请右键以管理员身份运行本软件，或取消勾选受保护项后重试。",
+                    skipped_names.join("、")
+                ));
+            }
+            if let Some(mut saved) = backup.take() {
+                for name in &skipped_names {
+                    let existed_before = previous
+                        .as_ref()
+                        .map(|p| p.originals.contains_key(*name))
+                        .unwrap_or(false);
+                    if !existed_before {
+                        saved.originals.remove(*name);
+                    }
+                }
+                backup = if saved.originals.is_empty() { None } else { Some(saved) };
+                let _ = save_debloat(&file, backup.as_ref());
+            }
+        }
+
+        if restoring {
+            if skipped_names.is_empty() {
+                save_debloat(&file, None).map_err(|e| format!("已还原设置，{e}"))?;
+                backup = None;
+            } else if let Some(mut saved) = backup.take() {
+                saved.originals.retain(|k, _| skipped_names.iter().any(|s| *s == k.as_str()));
+                backup = if saved.originals.is_empty() { None } else { Some(saved) };
+                save_debloat(&file, backup.as_ref()).map_err(|e| format!("已还原其余设置，{e}"))?;
+            }
         }
         let mut status = DebloatStatus {
             supported: true,
             backup_date: backup.map(|b| b.timestamp),
+            warnings: action_warnings,
             ..DebloatStatus::default()
         };
         for &(id, off, entries) in GROUPS {

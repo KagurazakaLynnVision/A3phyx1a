@@ -147,8 +147,13 @@ function DebloatPanel({ onToast }: Props) {
         : await bridge.restoreSafeDebloatTweaks();
       setStatus(next);
       setSelected([]);
-      const message = applying ? `已关闭所选 ${chosen.length} 项` : '已还原降噪备份';
-      onToast((preview ? '网页模拟：' : '') + message, 'success');
+      const hasSkipWarning = applying && next.warnings.length > 0;
+      const message = applying
+        ? hasSkipWarning
+          ? '已关闭其余可写项，部分受系统权限保护项已跳过（见下方提示）'
+          : `已关闭所选 ${chosen.length} 项`
+        : '已还原降噪备份';
+      onToast((preview ? '网页模拟：' : '') + message, hasSkipWarning ? 'warning' : 'success');
     } catch (reason) {
       setError(String(reason));
     } finally {

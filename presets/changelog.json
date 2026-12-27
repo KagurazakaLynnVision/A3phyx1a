@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.1.21",
+    "label": "0.1.21-beta",
+    "date": "2026-12-27",
+    "title": "修复 Win11 一键降噪遇到 BingSearchEnabled 拒绝访问（os error 5）导致整组回退的问题",
+    "items": [
+      "修复 Windows 11 系统优化「一键降噪」写入 `BingSearchEnabled` 等受系统权限或安全软件保护的注册表项时报错 `os error 5` 并导致其余全部降噪项被迫回退的问题：现优先以 `KEY_SET_VALUE` 打开已有键，遇权限拦截仅跳过受保护单项并给出清晰提示，其余所选项正常生效且备份保持准确一致"
+    ]
+  },
+  {
     "version": "0.1.20",
     "label": "0.1.20-beta",
     "date": "2026-12-27",
