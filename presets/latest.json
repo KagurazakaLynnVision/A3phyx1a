@@ -1,24 +1,24 @@
 {
-  "version": "0.1.18",
-  "pub_date": "2026-12-27T03:23:23Z",
-  "notes": "小水怪实验室 v0.1.18：包含最新功能修复与优化，支持应用内 SHA-256 校验、静默覆盖安装并自动重启至可用状态。",
-  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
+  "version": "0.1.19",
+  "pub_date": "2026-12-27T08:12:42Z",
+  "notes": "小水怪实验室 v0.1.19：包含最新功能修复与优化，支持应用内 SHA-256 校验、静默覆盖安装并自动重启至可用状态。",
+  "download_url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
   "fallback_urls": [
-    "https://edgeone.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
-    "https://gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
-    "https://hk.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe"
+    "https://edgeone.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
+    "https://gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
+    "https://hk.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe"
   ],
-  "sha256": "61d9e07981ee1861aa2ca9176b5db6e04e8b8cf1aebba1a86574c861eea1219a",
+  "sha256": "9860a3084b41eec2447df88bdae5892f6657113fa28940364fe866f4458d5dd5",
   "min_required_version": "0.1.0",
   "platforms": {
     "windows-x86_64": {
-      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
+      "url": "https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
       "fallback_urls": [
-        "https://edgeone.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
-        "https://gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe",
-        "https://hk.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.18/XiaoShuiGuaiLab_0.1.18_x64-setup.exe"
+        "https://edgeone.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
+        "https://gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe",
+        "https://hk.gh-proxy.com/https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.19/XiaoShuiGuaiLab_0.1.19_x64-setup.exe"
       ],
-      "sha256": "61d9e07981ee1861aa2ca9176b5db6e04e8b8cf1aebba1a86574c861eea1219a",
+      "sha256": "9860a3084b41eec2447df88bdae5892f6657113fa28940364fe866f4458d5dd5",
       "signature": ""
     }
   }
