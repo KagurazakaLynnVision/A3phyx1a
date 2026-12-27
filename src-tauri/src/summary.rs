@@ -21,15 +21,17 @@ pub fn stop_summary(state: tauri::State<'_, Monitor>) {
 }
 
 #[tauri::command]
-pub fn trigger_summary_burst() -> Result<(), String> {
+pub fn trigger_summary_burst(source: Option<String>) -> Result<(), String> {
     #[cfg(not(windows))]
     {
+        let _ = source;
         Ok(())
     }
     #[cfg(windows)]
     {
+        let tag = source.unwrap_or_else(|| "audio".to_string());
         let path = std::env::temp_dir().join(format!("xsg_burst_{}", std::process::id()));
-        std::fs::write(path, b"1").map_err(|e| e.to_string())
+        std::fs::write(path, tag.as_bytes()).map_err(|e| e.to_string())
     }
 }
 

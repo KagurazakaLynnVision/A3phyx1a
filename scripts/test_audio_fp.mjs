@@ -80,3 +80,18 @@ test('unrelated broadband noise or different pitch is rejected cleanly', () => {
   const wrongRes = matchFingerprintWindow(fp.data, fp.frames, wrongHay.data, wrongHay.frames, FP_BANDS);
   assert.ok(wrongRes.score < 0.55, `Expected wrong tone < 0.55, got ${wrongRes.score}`);
 });
+
+test('builtin Squad Eliminated fingerprint is populated and self-matches', async () => {
+  const mod = await import('../src/lib/audioFingerprint.ts');
+  assert.equal(mod.hasBuiltinSquadElimFingerprint(), true);
+  assert.equal(mod.BUILTIN_SQUAD_ELIM_FP.frames, 124);
+  assert.equal(mod.BUILTIN_SQUAD_ELIM_FP.data.length, 124 * FP_BANDS);
+  const res = matchFingerprintWindow(
+    mod.BUILTIN_SQUAD_ELIM_FP.data,
+    mod.BUILTIN_SQUAD_ELIM_FP.frames,
+    mod.BUILTIN_SQUAD_ELIM_FP.data,
+    mod.BUILTIN_SQUAD_ELIM_FP.frames,
+    FP_BANDS,
+  );
+  assert.ok(res.score > 0.99, `Expected self-match > 0.99, got ${res.score}`);
+});

@@ -1668,6 +1668,20 @@ export const bridge = {
     return `预览模式：将从备份还原 ${cfgPath}。`;
   },
 
+  async syncR5OfficialBinds(cfgPath: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('sync_r5_official_binds', { cfgPath });
+    }
+    return `预览模式：将仅从官服 settings.cfg 无损搬运 68 条 bind_US_standard 键位到 ${cfgPath}（不覆盖其他配置）。`;
+  },
+
+  async applyR5LaunchOptions(cfgPath: string, launchOptions: string): Promise<string> {
+    if (isTauri()) {
+      return invoke<string>('apply_r5_launch_options', { cfgPath, launchOptions });
+    }
+    return `预览模式：已自动写入 R5 启动项（startup_retail.cfg）：${launchOptions}`;
+  },
+
   async launchR5Launcher(launcherPath: string): Promise<string> {
     if (isTauri()) {
       return invoke<string>('launch_r5_launcher', { launcherPath });

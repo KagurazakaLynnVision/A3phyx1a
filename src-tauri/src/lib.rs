@@ -310,6 +310,16 @@ fn apply_r5_low_shadow(
 }
 
 #[tauri::command]
+fn sync_r5_official_binds(cfg_path: String) -> Result<String, String> {
+    r5::sync_official_binds_only(cfg_path)
+}
+
+#[tauri::command]
+fn apply_r5_launch_options(cfg_path: String, launch_options: String) -> Result<String, String> {
+    r5::apply_r5_launch_options(cfg_path, launch_options)
+}
+
+#[tauri::command]
 fn restore_r5_cfg(cfg_path: String) -> Result<String, String> {
     r5::restore_cfg_backup(cfg_path)
 }
@@ -598,6 +608,8 @@ pub fn run() {
             open_nvidia_tools_dir,
             scan_r5_installs,
             apply_r5_low_shadow,
+            sync_r5_official_binds,
+            apply_r5_launch_options,
             restore_r5_cfg,
             launch_r5_launcher,
             open_r5_cfg_dir,

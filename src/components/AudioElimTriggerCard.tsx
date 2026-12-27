@@ -1,20 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { AudioLines, CheckCircle2, FolderOpen, Mic, MonitorSpeaker, Square, Trash2, Upload } from 'lucide-react';
+import { AudioLines, CheckCircle2, FolderOpen, Mic, MonitorSpeaker, RotateCcw, Square, Upload } from 'lucide-react';
 import {
   FP_BANDS,
   FP_FFT_SIZE,
   FP_HOP_SIZE,
   FP_SAMPLE_RATE,
-  type AudioFingerprint,
-  clearAudioTriggerRef,
   computeSpectralFrame,
   extractFingerprint,
-  loadAudioTriggerRef,
+  hasBuiltinSquadElimFingerprint,
+  isCustomAudioTriggerRef,
   matchFingerprintWindow,
   resampleTo16k,
-  saveAudioTriggerRef,
 } from '../lib/audioFingerprint';
-import { triggerSummaryBurst } from '../lib/summarySession';
+import {
+  getAudioElimSessionState,
+  resetAudioElimReference,
+  setAudioElimReference,
+  setAudioElimThreshold,
+  startAudioElimSession,
+  stopAudioElimSession,
+  subscribeAudioElimSession,
+  type AudioElimSessionState,
+} from '../lib/audioElimSession';
+import { GlassSlider } from './liquid-glass/glass-slider';
 
 export function AudioElimTriggerCard({
   onToast,
@@ -23,26 +31,24 @@ export function AudioElimTriggerCard({
   onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   onTrigger?: (score: number, source: string) => void;
 }) {
-  const [refFp, setRefFp] = useState<AudioFingerprint | null>(() => loadAudioTriggerRef());
-  const [threshold, setThreshold] = useState(80);
-  const [listening, setListening] = useState(false);
-  const [listenMode, setListenMode] = useState<'system' | 'mic'>('system');
-  const [liveScore, setLiveScore] = useState(0);
+  const [session, setSession] = useState<AudioElimSessionState>(() => getAudioElimSessionState());
   const [testResult, setTestResult] = useState<{ name: string; score: number; hit: boolean } | null>(null);
-  const [triggerCount, setTriggerCount] = useState(0);
-
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-  const procRef = useRef<ScriptProcessorNode | null>(null);
-  const ringRef = useRef<number[]>([]);
-  const sampleBufRef = useRef<number[]>([]);
-  const lastHitAtRef = useRef(0);
-  const refFpRef = useRef<AudioFingerprint | null>(refFp);
-  const thresholdRef = useRef(threshold);
+  const lastSeenHitRef = useRef<number | null>(session.lastHitAt);
 
-  useEffect(() => { refFpRef.current = refFp; }, [refFp]);
-  useEffect(() => { thresholdRef.current = threshold; }, [threshold]);
+  useEffect(() => subscribeAudioElimSession((next) => {
+    setSession(next);
+    if (next.lastHitAt && next.lastHitAt !== lastSeenHitRef.current && next.lastHitScore !== null) {
+      lastSeenHitRef.current = next.lastHitAt;
+      const srcLabel = next.listenMode === 'system' ? '系统音频' : '麦克风';
+      onTrigger?.(next.lastHitScore, srcLabel);
+      onToast?.(`命中全队阵亡音效锚点（相似度 ${next.lastHitScore}%）！已锁定 90s 高频结算抓拍`, 'success');
+    }
+  }), [onToast, onTrigger]);
+
+  const { refFp, threshold, listening, listenMode, liveScore, triggerCount } = session;
+  const isCustom = isCustomAudioTriggerRef();
+  const hasBuiltin = hasBuiltinSquadElimFingerprint();
 
   // Draw compact spectral fingerprint heatmap preview.
   useEffect(() => {
@@ -67,31 +73,6 @@ export function AudioElimTriggerCard({
       }
     }
   }, [refFp]);
-
-  const stopListen = async () => {
-    try {
-      procRef.current?.disconnect();
-    } catch {
-      // ignore disconnect errors
-    }
-    procRef.current = null;
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    if (ctxRef.current) {
-      try {
-        await ctxRef.current.close();
-      } catch {
-        // ignore close errors
-      }
-      ctxRef.current = null;
-    }
-    ringRef.current = [];
-    sampleBufRef.current = [];
-    setListening(false);
-    setLiveScore(0);
-  };
-
-  useEffect(() => () => { void stopListen(); }, []);
 
   const decodeAudioFile = async (file: File): Promise<{ pcm: Float32Array; rate: number }> => {
     const arr = await file.arrayBuffer();
@@ -119,10 +100,9 @@ export function AudioElimTriggerCard({
         onToast?.('这段音频太短或几乎静音，请截取 1–5 秒清晰的阵亡音效', 'warning');
         return;
       }
-      saveAudioTriggerRef(fp);
-      setRefFp(fp);
+      setAudioElimReference(fp);
       setTestResult(null);
-      onToast?.(`已提取声纹特征：${fp.durationSec}s · ${fp.frames} 帧（仅存本机）`, 'success');
+      onToast?.(`已提取自定义声纹特征：${fp.durationSec}s · ${fp.frames} 帧（仅存本机）`, 'success');
     } catch (err) {
       onToast?.(`音频解码失败：${String(err)}`, 'warning');
     }
@@ -145,116 +125,15 @@ export function AudioElimTriggerCard({
       const pct = Math.round(res.score * 100);
       const hit = pct >= threshold;
       setTestResult({ name: file.name, score: pct, hit });
-      onToast?.(`测试匹配度 ${pct}%（${hit ? '会触发抓图！' : '未达阈值，已过滤'}）`, hit ? 'success' : 'info');
+      onToast?.(`测试匹配度 ${pct}%（${hit ? '会触发 90s 高频结算抓图！' : '未达阈值，已过滤'}）`, hit ? 'success' : 'info');
     } catch (err) {
       onToast?.(`测试音频解码失败：${String(err)}`, 'warning');
     }
   };
 
-  const startListen = async (mode: 'system' | 'mic') => {
-    if (!refFp) {
-      onToast?.('请先导入一段 1–5 秒的「全队阵亡音效」参考样本', 'warning');
-      return;
-    }
-    try {
-      let stream: MediaStream;
-      if (mode === 'system') {
-        stream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false,
-          } as MediaTrackConstraints,
-        });
-        // We only need audio tracks; stop video track immediately to save GPU/RAM.
-        stream.getVideoTracks().forEach((t) => t.stop());
-        if (stream.getAudioTracks().length === 0) {
-          stream.getTracks().forEach((t) => t.stop());
-          onToast?.('未勾选「共享系统音频」，请重新点击并勾选音频', 'warning');
-          return;
-        }
-      } else {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        });
-      }
-
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      const src = audioCtx.createMediaStreamSource(stream);
-      const proc = audioCtx.createScriptProcessor(4096, 1, 1);
-      const silentGain = audioCtx.createGain();
-      silentGain.gain.value = 0;
-
-      const srcRate = audioCtx.sampleRate;
-      ringRef.current = [];
-      sampleBufRef.current = [];
-
-      proc.onaudioprocess = (ev) => {
-        const ref = refFpRef.current;
-        if (!ref) return;
-        const ch = ev.inputBuffer.getChannelData(0);
-        const resampled = resampleTo16k(ch, srcRate);
-        const sBuf = sampleBufRef.current;
-        for (let i = 0; i < resampled.length; i++) sBuf.push(resampled[i]);
-
-        const ring = ringRef.current;
-        let appended = 0;
-        while (sBuf.length >= FP_FFT_SIZE) {
-          const chunk = new Float32Array(sBuf.slice(0, FP_FFT_SIZE));
-          sBuf.splice(0, FP_HOP_SIZE);
-          const f = computeSpectralFrame(chunk, 0);
-          if (!f) continue;
-          for (let b = 0; b < FP_BANDS; b++) ring.push(f[b]);
-          appended++;
-        }
-        if (appended === 0) return;
-
-        // Keep slightly more than reference duration in the sliding ring buffer.
-        const maxFrames = ref.frames + 16;
-        const maxLen = maxFrames * FP_BANDS;
-        if (ring.length > maxLen) {
-          ring.splice(0, ring.length - maxLen);
-        }
-        const hayFrames = Math.floor(ring.length / FP_BANDS);
-        if (hayFrames < ref.frames) return;
-
-        const { score } = matchFingerprintWindow(ref.data, ref.frames, ring, hayFrames, FP_BANDS);
-        const pct = Math.round(score * 100);
-        setLiveScore(pct);
-
-        const now = Date.now();
-        if (pct >= thresholdRef.current && now - lastHitAtRef.current >= 20_000) {
-          lastHitAtRef.current = now;
-          setTriggerCount((c) => c + 1);
-          void triggerSummaryBurst();
-          window.dispatchEvent(new CustomEvent('apex-audio-elim-trigger', { detail: { score: pct, time: now } }));
-          window.dispatchEvent(new CustomEvent('apex-player-dead', {
-            detail: { summary: false, keyword: `阵亡音效匹配 ${pct}%`, time: now },
-          }));
-          onTrigger?.(pct, mode === 'system' ? '系统音频' : '麦克风');
-          onToast?.(`命中阵亡音效声纹（相似度 ${pct}%）！已触发定向结算检查`, 'success');
-        }
-      };
-
-      src.connect(proc);
-      proc.connect(silentGain);
-      silentGain.connect(audioCtx.destination);
-
-      stream.getAudioTracks()[0]?.addEventListener('ended', () => {
-        void stopListen();
-      });
-
-      streamRef.current = stream;
-      ctxRef.current = audioCtx;
-      procRef.current = proc;
-      setListenMode(mode);
-      setListening(true);
-      onToast?.(`已开启音效声纹监听（${mode === 'system' ? '桌面音频' : '麦克风'} · 阈值 ${threshold}%）`, 'success');
-    } catch (err) {
-      onToast?.(`无法开启音频监听：${String(err)}`, 'warning');
-    }
+  const handleStart = async (mode: 'system' | 'mic') => {
+    const res = await startAudioElimSession(mode);
+    onToast?.(res.message, res.ok ? 'success' : 'warning');
   };
 
   return (
@@ -262,16 +141,20 @@ export function AudioElimTriggerCard({
       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-medium" style={{ color: 'var(--text-primary)' }}>
         <span className="inline-flex items-center gap-1.5">
           <AudioLines className="h-4 w-4" style={{ color: 'var(--accent-text)' }} />
-          全队阵亡音效声纹触发（实验性 · 零内存读取）
+          全队阵亡音效锚点（后台常驻 · 切页不中断 · 零内存读取）
         </span>
         <span className="font-mono text-[10.5px]" style={{ color: listening ? 'var(--success)' : 'var(--text-muted)' }}>
-          {listening ? `监听中 · 相似度 ${liveScore}%` : refFp ? `已加载 ${refFp.durationSec}s 样本` : '待导入样本'}
+          {listening
+            ? `监听中 · 相似度 ${liveScore}%`
+            : refFp
+              ? `${isCustom ? '自定义' : '内置锚点'} · ${refFp.durationSec}s`
+              : '待导入样本'}
         </span>
       </summary>
 
       <div className="mt-3 space-y-3">
         <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          不用音量大小瞎猜，而是提取你自己的 <strong>16 频段频谱声纹</strong>（抗音量变化）。开源仓库不含官方音效素材，请从自己的游戏录像截取 1–5 秒「小队全灭音效」导入，仅保存在本机。
+          已内置基于实录提取的 <strong>16 频段全小队灭亡声纹锚点</strong>（纯数值特征、抗音量变化、切页持续监听）。命中后自动锁定 <strong>90 秒 · 250ms 高频结算抓拍窗口</strong>（若未开启 OCR 哨兵也会自动拉起），解决死后秒退或结算页一闪而过导致漏记对局的问题。
         </p>
 
         {/* Reference clip controls */}
@@ -281,7 +164,7 @@ export function AudioElimTriggerCard({
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <Upload className="h-3.5 w-3.5" />
-            导入参考音效 (.wav/.mp3/.webm)
+            导入自定义音效 (.wav/.mp3/.webm)
             <input
               type="file"
               accept="audio/*,video/webm"
@@ -312,21 +195,21 @@ export function AudioElimTriggerCard({
                 />
               </label>
 
-              <button
-                type="button"
-                onClick={() => {
-                  clearAudioTriggerRef();
-                  setRefFp(null);
-                  setTestResult(null);
-                  void stopListen();
-                  onToast?.('已清除参考声纹样本', 'info');
-                }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] hover:bg-[var(--bg-hover)]"
-                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
-              >
-                <Trash2 className="h-3 w-3" />
-                清除
-              </button>
+              {isCustom && hasBuiltin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetAudioElimReference();
+                    setTestResult(null);
+                    onToast?.('已恢复内置全小队灭亡音效锚点', 'info');
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] hover:bg-[var(--bg-hover)]"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  恢复内置锚点
+                </button>
+              )}
             </>
           )}
         </div>
@@ -360,25 +243,26 @@ export function AudioElimTriggerCard({
 
         {/* Threshold & Live Listen */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex min-w-[190px] flex-1 items-center gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+          <div className="flex min-w-[200px] flex-1 items-center gap-2.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
             <span className="shrink-0">触发阈值</span>
-            <input
-              type="range"
-              min={55}
+            <GlassSlider
+              min={45}
               max={95}
+              step={1}
               value={threshold}
-              onChange={(e) => setThreshold(Number(e.target.value))}
-              className="w-full accent-[var(--accent)]"
+              onChange={setAudioElimThreshold}
+              ariaLabel="全队阵亡音效触发阈值"
+              className="flex-1"
             />
-            <span className="w-9 shrink-0 font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{threshold}%</span>
-          </label>
+            <span className="w-9 shrink-0 text-right font-mono font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>{threshold}%</span>
+          </div>
 
           {!listening ? (
             <>
               <button
                 type="button"
                 disabled={!refFp}
-                onClick={() => void startListen('system')}
+                onClick={() => void handleStart('system')}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
               >
@@ -388,7 +272,7 @@ export function AudioElimTriggerCard({
               <button
                 type="button"
                 disabled={!refFp}
-                onClick={() => void startListen('mic')}
+                onClick={() => void handleStart('mic')}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
               >
@@ -399,7 +283,7 @@ export function AudioElimTriggerCard({
           ) : (
             <button
               type="button"
-              onClick={() => void stopListen()}
+              onClick={() => void stopAudioElimSession()}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-white"
               style={{ backgroundColor: '#dc2626' }}
             >
@@ -421,7 +305,7 @@ export function AudioElimTriggerCard({
                 }}
               />
             </div>
-            <div className="flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            <div className="flex justify-between font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
               <span>实时相似度 {liveScore}%</span>
               <span>已触发 {triggerCount} 次 · 冷却 20s</span>
             </div>

@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Send-Result($data) { [Console]::WriteLine(($data | ConvertTo-Json -Depth 5 -Compress)) }
 try {
@@ -88,7 +88,7 @@ public static class SummaryWindow {
   $lobbyPattern = '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS|準備完了|プレイ|ロビー|ストア|レジェンド|ロードアウト|パック|준비|플레이|로비|상점|레전드|로드아웃|팩|ГОТОВ|ИГРАТЬ|ЛОББИ|МАГАЗИН|ЛЕГЕНДЫ|СНАРЯЖЕНИЕ|НАБОРЫ|PRÊT|JOUER|BEREIT|SPIELEN|LISTO|JUGAR'
   $matchCodeRegex = '[a-fA-F0-9]{8}:\d+:\d+:\d+|\d+:\d+:\d+:[a-fA-F0-9]{8}'
 
-  function Parse-OcrHit($result, $bmpW, $bmpH, $includeBoxes) {
+  function Parse-OcrHit($result, $bmpW, $bmpH, $includeBoxes, $audioAnchored = $false) {
     $rawLines = @(foreach ($line in $result.Lines) { [string]$line.Text })
     $rawText = ($rawLines -join "`n")
     # Chinese Windows OCR misreads English capital glyphs as CJK lookalikes (seen in real 4:3 English captures).
@@ -105,23 +105,53 @@ public static class SummaryWindow {
     }
     $tripleCount = ([regex]::Matches($normText, '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')).Count
     $hasRank = ($text -match 'SQUADPLACED#?\d{1,2}|PLACED#?\d{1,2}|小[队隊]排名#?\d{1,2}|#\d{1,2}') -or ($hasChampion -and $statHits -ge 2)
-    $hasId = ($normText -match '\bID\s*[:：]\s*(?:\d[ \t]*){15,22}')
+    $hasId = ($normText -match '\bID\s*[:：]\s*(?:\d[ \t]*){15,22}') -or ($normText -match '(?<!\d)\d{17,22}(?!\d)')
     $codeMatch = [regex]::Match(($normText -replace '[ \t]*[:：][ \t]*', ':'), $matchCodeRegex)
     $matchCode = if ($codeMatch.Success) { $codeMatch.Value.ToLowerInvariant() } else { '' }
 
+    # Language-agnostic geometric Match Summary detector (works across EN/ZH/JA/KO/RU/EU on a zh-Hans-CN-only PC):
+    # Digits (K/A/K triples and MM:SS survival times) are recognized universally by any Windows OCR pack.
+    $triplePts = @()
+    $survivalCount = 0
+    foreach ($line in $result.Lines) {
+      if (!$line.Words.Count) { continue }
+      $rect = $line.Words[0].BoundingRect
+      $nx = [double]$rect.X / $bmpW
+      $ny = [double]$rect.Y / $bmpH
+      $lt = [string]$line.Text
+      if ($ny -ge 0.18 -and $ny -le 0.78 -and ($lt -match '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')) {
+        $triplePts += [PSCustomObject]@{ x = $nx; y = $ny }
+      }
+      if ($ny -ge 0.22 -and $ny -le 0.85 -and ($lt -match '\b\d{1,2}\s*:\s*[0-5]\d\b')) {
+        $survivalCount++
+      }
+    }
+    $alignedTriples = 0
+    foreach ($p in $triplePts) {
+      $row = @($triplePts | Where-Object { [Math]::Abs($_.y - $p.y) -le 0.055 } | Sort-Object x)
+      if ($row.Count -ge 2 -and ($row[$row.Count - 1].x - $row[0].x) -ge 0.12) {
+        if ($row.Count -gt $alignedTriples) { $alignedTriples = $row.Count }
+      }
+    }
+    $geoSummary = ($alignedTriples -ge 2) -and (
+      ($survivalCount -ge 2) -or $hasRank -or $hasId -or [bool]$matchCode -or $audioAnchored -or ($statHits -ge 1)
+    )
+
     # High-precision summary rule: reject LIVE/ELIMINATED/SELECT/REQUEUE false positives,
-    # while catching real Match Summary even if the heading is partially occluded or OCR-mangled.
+    # while catching real Match Summary in ANY Apex client language even if headings are mangled.
     $summary = (!$hasHardNon) -and (
       ($statHits -ge 3) -or
       ($statHits -ge 2 -and ($hasSummaryHeading -or $hasChampion -or $hasSummaryTab) -and !$hasLiveReject) -or
-      ($tripleCount -ge 3 -and $statHits -ge 2)
+      ($tripleCount -ge 3 -and $statHits -ge 2) -or
+      ($geoSummary -and !$hasLiveReject) -or
+      ($audioAnchored -and ($geoSummary -or ($statHits -ge 2 -and ($hasSummaryHeading -or $hasChampion -or $hasSummaryTab -or $hasRank -or $tripleCount -ge 2))))
     )
     $pack = (!$summary) -and ($text -match $packPattern)
     $deadMatch = if (!$pack) { [regex]::Match($text, $deadPattern) } else { $null }
     $dead = [bool]($deadMatch -and $deadMatch.Success)
     $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
     $armBurst = (!$summary -and !$pack -and !$hasHardNon) -and ($dead -or $hasSummaryTab -or ($text -match 'REQUEUE'))
-    $score = ($tripleCount * 4) + ($statHits * 2) + $(if ($hasSummaryHeading) { 3 } else { 0 }) + $(if ($hasRank) { 2 } else { 0 }) + $(if ($hasId) { 2 } else { 0 }) + $(if ($matchCode) { 3 } else { 0 })
+    $score = ($alignedTriples * 5) + ($tripleCount * 3) + ([Math]::Min(3, $survivalCount) * 2) + ($statHits * 2) + $(if ($hasSummaryHeading) { 3 } else { 0 }) + $(if ($hasRank) { 2 } else { 0 }) + $(if ($hasId) { 2 } else { 0 }) + $(if ($matchCode) { 3 } else { 0 })
 
     $boxes = @()
     if ($summary -or $includeBoxes) {
@@ -140,7 +170,7 @@ public static class SummaryWindow {
     }
   }
 
-  function Read-Summary($bmp,$unusedStream,$useAllLangs=$false,$format=[Drawing.Imaging.ImageFormat]::Bmp) {
+  function Read-Summary($bmp,$unusedStream,$useAllLangs=$false,$format=[Drawing.Imaging.ImageFormat]::Bmp,$audioAnchored=$false) {
     $ms = $soft = $random = $null
     try {
       # Allocate a fresh MemoryStream per call because disposing AsRandomAccessStream closes the backing stream.
@@ -167,7 +197,7 @@ public static class SummaryWindow {
           }
           continue
         }
-        $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual)
+        $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual) $audioAnchored
         if ($null -eq $best -or $parsed.score -gt $best.score) { $best = $parsed }
         if ($parsed.summary -and $parsed.score -ge 14) {
           if (!$parsed.boxes.Count -and $manual) { $parsed.boxes = $best.boxes }
@@ -344,6 +374,8 @@ public static class SummaryWindow {
   $lastCurrencyCheck = [datetime]::MinValue
   $lastCurrencySig = ''
   $burstUntil = [datetime]::MinValue
+  $audioAnchorUntil = [datetime]::MinValue
+  $audioAnchorPending = $false
   $burstFlag = Join-Path $env:TEMP ("xsg_burst_" + $env:APEX_PARENT)
   if (!$duck -and (Test-Path $burstFlag)) { Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue }
   $lastOwnerCheck = [datetime]::MinValue
@@ -359,14 +391,24 @@ public static class SummaryWindow {
     $manual = if ($deathOnly) { $false } else { [SummaryWindow]::Pressed() }
     $now = [datetime]::UtcNow
     if (!$duck -and (Test-Path $burstFlag)) {
+      $flagSrc = ''
+      try { $flagSrc = ((Get-Content -Raw $burstFlag -ErrorAction SilentlyContinue) -as [string]).Trim().ToLowerInvariant() } catch {}
       Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue
-      $burstUntil = $now.AddSeconds(30)
+      if (!$flagSrc -or $flagSrc -eq 'audio' -or $flagSrc -eq '1') {
+        # Squad Eliminated audio anchor: arm a 90s high-frequency window covering Kill Recap / spectating.
+        $audioAnchorUntil = $now.AddSeconds(90)
+        $audioAnchorPending = $true
+        $burstUntil = $audioAnchorUntil
+      } else {
+        $burstUntil = $now.AddSeconds(30)
+      }
       $next = [datetime]::MinValue
     }
     if (!$manual -and ($env:APEX_AUTO -ne '1' -or $now -lt $next)) { continue }
-    $inBurst = ($now -lt $burstUntil)
-    # Idle: 1500ms; Burst (after death/LIVE/SUMMARY tab/Requeue): 400ms to catch brief Match Summary glances.
-    $next = if ($inBurst) { $now.AddMilliseconds(400) } else { $now.AddMilliseconds(1500) }
+    $inAudioAnchor = ($now -lt $audioAnchorUntil)
+    $inBurst = ($now -lt $burstUntil) -or $inAudioAnchor
+    # Idle: 1500ms; OCR Burst: 400ms; Audio Anchor Burst: 250ms to catch fast post-death Match Summary transitions.
+    $next = if ($inAudioAnchor) { $now.AddMilliseconds(250) } elseif ($inBurst) { $now.AddMilliseconds(400) } else { $now.AddMilliseconds(1500) }
     if ($duck) { $next = $now.AddMilliseconds(500) }
     $window = [SummaryWindow]::GetForegroundWindow()
     [uint32]$owner = 0
@@ -423,12 +465,17 @@ public static class SummaryWindow {
         continue
       }
       $scanAllLangs = $inBurst -or ($ocrEngines.Count -le 2)
-      $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs
+      $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
       $gSummary = $guardOcr.summary
       $gPack = $guardOcr.pack
       $gDead = $guardOcr.dead
       $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
       $gIsLobby = (!$gSummary -and !$gDead -and !$guardOcr.armBurst) -and ($gLobbyText -match $lobbyPattern)
+      if ($gIsLobby -and $audioAnchorPending -and (($now - $last).TotalSeconds -ge 20)) {
+        $audioAnchorPending = $false
+        $audioAnchorUntil = [datetime]::MinValue
+        Send-Result @{ anchorMissed = $true }
+      }
       if (($gIsLobby -or $gPack) -and (($now - $lastCurrencyCheck).TotalSeconds -ge 6 -or $gPack)) {
         $lastCurrencyCheck = $now
         $cur = Read-CurrencyStrip $r.left $r.top $r.right $r.bottom
@@ -485,7 +532,7 @@ public static class SummaryWindow {
         continue
       }
       $stream = [IO.MemoryStream]::new()
-      $ocr = Read-Summary $bmp $stream $true
+      $ocr = Read-Summary $bmp $stream $true ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
       # Best-frame stabilization: if score looks incomplete (e.g. fade-in animation), grab 1 follow-up frame 420ms later.
       if (!$manual -and $ocr.summary -and $ocr.score -lt 14) {
         Start-Sleep -Milliseconds 420
@@ -494,7 +541,7 @@ public static class SummaryWindow {
           try {
             $bmp2 = Capture-FullFrame $window $r.left $r.top $r.right $r.bottom
             if (Test-IsLitFrame $bmp2) {
-              $ocr2 = Read-Summary $bmp2 $stream $true
+              $ocr2 = Read-Summary $bmp2 $stream $true ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
               if ($ocr2.summary -and $ocr2.score -ge $ocr.score) {
                 $bmp.Dispose()
                 $bmp = $bmp2
@@ -522,10 +569,14 @@ public static class SummaryWindow {
       }
       $isNewMatch = ($ocr.matchCode -and $ocr.matchCode -ne $lastMatchCode)
       $repeat = !$isNewMatch -and (($now - $last).TotalSeconds -lt 30)
+      $wasAudioAnchored = $false
       if ($summary) {
+        $wasAudioAnchored = $inAudioAnchor -or $audioAnchorPending
         $last = $now
         if ($ocr.matchCode) { $lastMatchCode = $ocr.matchCode }
         $burstUntil = [datetime]::MinValue
+        $audioAnchorUntil = [datetime]::MinValue
+        $audioAnchorPending = $false
       }
       if (!$manual -and $repeat) { continue }
       $retry = @()
@@ -537,7 +588,7 @@ public static class SummaryWindow {
           $smallG = [Drawing.Graphics]::FromImage($small)
           $smallG.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
           $smallG.DrawImage($bmp, 0, 0, 1280, $sh)
-          $retry = (Read-Summary $small $null $true).boxes
+          $retry = (Read-Summary $small $null $true ([Drawing.Imaging.ImageFormat]::Bmp) $wasAudioAnchored).boxes
         } catch { $retry = @() }
         finally {
           if ($smallG) { $smallG.Dispose() }
@@ -547,7 +598,8 @@ public static class SummaryWindow {
       Send-Result @{
         lines=$ocr.lines; boxes=$ocr.boxes; retry=$retry;
         image=(Encode-JpegBase64 $bmp);
-        manual=$manual; summary=$summary; dead=$dead; keyword=$ocr.deadKeyword
+        manual=$manual; summary=$summary; dead=$dead; keyword=$ocr.deadKeyword;
+        audioAnchored=$wasAudioAnchored
       }
     } finally {
       if ($stream) { $stream.Dispose() }

@@ -290,6 +290,45 @@ export function R5CommunityPage({ onToast }: Props) {
       setWriting(false);
     }
   };
+
+  const handleSyncOfficialBindsOnly = async () => {
+    const target = selectedCfgPath.trim();
+    if (!target) {
+      onToast('未检测到 R5 安装目录，请先在上方「重新扫描本机 R5」或填入 config_default_pc.cfg 路径', 'warning');
+      return;
+    }
+    setWriting(true);
+    try {
+      const msg = await bridge.syncR5OfficialBinds(target);
+      onToast(msg, 'success');
+      await runScan();
+    } catch (e) {
+      onToast(String(e), 'warning');
+    } finally {
+      setWriting(false);
+    }
+  };
+
+  const handleApplyLaunchOptions = async () => {
+    const target = selectedCfgPath.trim();
+    if (!target) {
+      onToast('未检测到 R5 安装目录，请先在下方「重新扫描本机 R5」或填入 config_default_pc.cfg 路径', 'warning');
+      return;
+    }
+    if (!command.trim()) {
+      onToast('请先勾选至少一项启动参数', 'warning');
+      return;
+    }
+    setWriting(true);
+    try {
+      const msg = await bridge.applyR5LaunchOptions(target, command);
+      onToast(msg, 'success');
+    } catch (e) {
+      onToast(String(e), 'warning');
+    } finally {
+      setWriting(false);
+    }
+  };
   const command = R5_LAUNCH_OPTIONS.filter((_, i) => enabled[i])
     .map(option => 'presets' in option ? `${option.command} ${presetValues[option.command] ?? option.defaultPreset}` : option.command).join(' ');
   const snippet = getR5LowShadowSnippet(sensitivity);
@@ -674,8 +713,20 @@ export function R5CommunityPage({ onToast }: Props) {
         </div>
         <pre className={preview + ' whitespace-pre-wrap break-all'}>{command || '请选择启动项'}</pre>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span>粘贴到启动器 Settings → Advanced Settings 的启动项中。[2]</span>
-          <button className={action} disabled={!command} onClick={() => copy(command)}><Copy size={15} />复制启动项</button>
+          <span>小水怪可自动写入 R5 启动配置（<code>startup_retail.cfg</code> / 启动器设置，自动备份），无需手动粘贴到 Advanced Settings。[2]</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={writing || !command || !selectedCfgPath.trim()}
+              onClick={() => void handleApplyLaunchOptions()}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-55"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            >
+              <Sparkles size={15} />
+              {writing ? '写入中…' : '一键自动写入 R5 启动项'}
+            </button>
+            <button type="button" className={action} disabled={!command} onClick={() => copy(command)}><Copy size={15} />复制备用</button>
+          </div>
         </div>
       </section>
 
@@ -835,15 +886,27 @@ export function R5CommunityPage({ onToast }: Props) {
           </div>
 
           <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
-            <div className="font-semibold text-[var(--text-primary)]">2. 官服键位无损搬运到 R5</div>
-            <p>打开官服 <code>settings.cfg</code>，只复制里面的 <code>bind_US_standard</code> 按键行粘贴到 R5 目录的 <code>config_default_pc.cfg</code>，不要整份覆盖。</p>
-            <button
-              type="button"
-              onClick={() => copy(String.raw`%USERPROFILE%\Saved Games\Respawn\Apex\local\settings.cfg`)}
-              className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:brightness-95"
-            >
-              <Copy size={12} /> 复制官服 settings.cfg 路径
-            </button>
+            <div className="font-semibold text-[var(--text-primary)]">2. 官服键位无损搬运到 R5（全自动）</div>
+            <p>自动只读读取官服 <code>settings.cfg</code> 中的 <code>bind_US_standard</code> 按键行并合并到 R5 的 <code>config_default_pc.cfg</code>（自动备份 <code>.bak</code>，绝不覆盖灵敏度/画质等其他设置）。</p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                disabled={writing || !selectedCfgPath.trim()}
+                onClick={() => void handleSyncOfficialBindsOnly()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:cursor-default disabled:opacity-55"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                <Sparkles size={12} />
+                {writing ? '搬运中…' : `一键自动搬运官服键位${scanResult?.officialBindCount ? `（${scanResult.officialBindCount} 条）` : ''}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => copy(String.raw`%USERPROFILE%\Saved Games\Respawn\Apex\local\settings.cfg`)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+              >
+                <Copy size={12} /> 复制路径备用
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">

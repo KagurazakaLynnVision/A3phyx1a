@@ -32,6 +32,7 @@ import {
   type WeaponTtkData,
 } from '../lib/weaponStats';
 import { AppSettings, bridge, isValidNewsData, isValidWeaponMeta, loadCachedHotJson } from '../lib/tauriBridge';
+import { sanitizeApexZh } from '../lib/apexGlossary';
 
 const DEFAULT_WEAPON_TTK = rawTtkData as unknown as WeaponTtkData;
 
@@ -242,7 +243,10 @@ function NewsCard({ item }: { item: NewsItem }) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const gallery: string[] = [...new Set([item.image, ...(item.images ?? [])]
     .map(safeNewsImage).filter((src): src is string => !!src))];
-  const bilingual = !!(item.detailTranslation && item.originalText);
+  const title = sanitizeApexZh(item.title);
+  const summary = sanitizeApexZh(item.summary);
+  const detailTranslation = item.detailTranslation ? sanitizeApexZh(item.detailTranslation) : undefined;
+  const bilingual = !!(detailTranslation && item.originalText);
   const parallel = bilingual && detailMode === 'both';
   const detailClass = 'whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]';
 
@@ -275,13 +279,13 @@ function NewsCard({ item }: { item: NewsItem }) {
         </div>
         <PlatformMark platform={item.platform} />
       </header>
-      <h2 className="mt-4 text-base font-bold">{item.title}</h2>
-      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
-      {(item.detailTranslation || item.originalText) && (
+      <h2 className="mt-4 text-base font-bold">{title}</h2>
+      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">{summary}</p>
+      {(detailTranslation || item.originalText) && (
         <div className="mt-3">
           <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}
             className="text-xs font-medium text-[var(--accent-text)] hover:underline">
-            {item.detailTranslation
+            {detailTranslation
               ? expanded ? '收起详情' : bilingual ? '展开详细译文与英文原文' : '展开详细译文'
               : expanded ? '收起英文原文' : '展开英文原文'}
           </button>
@@ -298,10 +302,10 @@ function NewsCard({ item }: { item: NewsItem }) {
                 </div>
               )}
               <div className={parallel ? 'grid grid-cols-1 gap-4 md:grid-cols-2' : undefined}>
-                {item.detailTranslation && (!bilingual || detailMode !== 'en') && (
+                {detailTranslation && (!bilingual || detailMode !== 'en') && (
                   <div className="min-w-0">
                     {parallel && <h3 className="mb-1 text-xs font-semibold text-[var(--accent-text)]">中文译文</h3>}
-                    <p className={detailClass}>{item.detailTranslation}</p>
+                    <p className={detailClass}>{detailTranslation}</p>
                   </div>
                 )}
                 {item.originalText && (!bilingual || detailMode !== 'zh') && (

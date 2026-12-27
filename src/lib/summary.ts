@@ -4,11 +4,11 @@ const fullCode = new RegExp('^(?:' + matchCodePattern + ')$');
 
 export function parseSummary(lines: string[]) {
   // IDs are opaque strings. Even 64-bit IDs lose precision as JS numbers.
-  // Chinese Windows OCR often reads English capital 'I' as CJK '丨' (U+4E28).
+  // Non-English Windows OCR packs (e.g. zh-Hans-CN) often read English capital 'I' as CJK '丨' or 'l'/'1'.
   const ids = new Set<string>();
   const normalized = lines
     .join('\n')
-    .replace(/[丨｜∣]\s*(?=D\s*[:：])/gi, 'I')
+    .replace(/[丨｜∣l1]\s*(?=D\s*[:：])/gi, 'I')
     .replace(/\bIO\s*[:：;](?=\s*\d{15,22})/gi, 'ID:')
     .replace(/(\bID[ \t]*[:：])[ \t]*\n(?=\d)/gi, '$1');
   for (const line of normalized.split('\n')) {
@@ -16,10 +16,19 @@ export function parseSummary(lines: string[]) {
       ids.add(match[1].replace(/\s/g, ''));
     }
   }
+  // Fallback: if the "ID:" prefix itself was mangled by a non-Latin OCR pack, capture standalone 17-22 digit EA UIDs
+  // while still rejecting explicit debug prefixes like "UID:".
+  if (ids.size === 0) {
+    for (const line of normalized.split('\n')) {
+      if (/\bUID\s*[:：]/i.test(line)) continue;
+      const m = line.match(/^\s*(?:[^A-Za-z0-9\s]{0,4}\s*[:：]?\s*)?(\d{17,22})\s*$/);
+      if (m) ids.add(m[1]);
+    }
+  }
   const raw = lines.join('\n');
   const champions = lines.some(line =>
     /^(?:champions|冠军|冠軍|チャンピオン|챔피언|чемпионы|campeones|campeões|campioni)$/i.test(line.replace(/\s/g, '')),
-  ) && /damage\s*dealt|survival\s*time|造成伤害|造成傷害|生存时间|生存時間|与ダメージ|ダメージ|生存時間|가한\s*피해량|피해량|생존\s*시간|нанес[её]нный\s*урон|время\s*выживания|урон|dégâts|degats|schaden|daño|dano|danni/i.test(raw);
+  ) && /damage\s*dealt|survival\s*time|造成伤害|造成傷害|生存时间|生存時間|与ダメージ|ダメージ|生存時間|가한\s*피해량|피해량|생존\s*시간|нанес[её]нный\s*урон|время\s*выживания|урон|dégâts|degats|schaden|daño|dano|danni|\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{1,2}/i.test(raw);
   const rank = champions ? '1' : raw.match(
     /(?:SQUAD\s*PLACED|小[队隊]排名|部隊\s*順位|스쿼드\s*순위|МЕСТО\s*ОТРЯДА|ЗАНЯТОЕ\s*МЕСТО|CLASSEMENT|PLATZIERUNG|PUESTO|POSIÇÃO|POSIZIONE)\s*#?\s*(20|1\d|[1-9])\b/i,
   )?.[1]
@@ -53,21 +62,61 @@ export function encounters(records: SummaryRecord[], resolveUid = (uid: string) 
 export type TextBox = {text:string; x:number; y:number};
 export type Card = {combat:string; damage:string; survival:string; name?:string};
 
+function findAlignedAnchors(lines: TextBox[]): TextBox[] {
+  const candidates = lines
+    .filter(b => /^\d{1,2}\/\d{1,2}\/\d{1,2}\/?$/.test(b.text) && b.y > 0.18 && b.y < 0.76)
+    .sort((a, b) => a.x - b.x);
+  if (candidates.length < 3) return [];
+  let bestRow: TextBox[] = [];
+  for (const seed of candidates) {
+    const row: TextBox[] = [];
+    for (const c of candidates) {
+      if (Math.abs(c.y - seed.y) > 0.06) continue;
+      if (row.length === 0 || c.x - row[row.length - 1].x >= 0.13) {
+        row.push(c);
+      }
+    }
+    if (row.length > bestRow.length && row.length <= 3) bestRow = row;
+  }
+  return bestRow.length === 3 ? bestRow : [];
+}
+
 function cardStats(boxes: TextBox[]) {
-  // Use position, not recognition order. A numeric player name is not damage.
+  // Language-agnostic geometry-first extraction:
+  // Works across ALL Apex client languages even on a zh-Hans-CN-only Windows PC whose OCR pack
+  // mangles English/JP/KR/RU "DAMAGE DEALT" headings into arbitrary non-numeric text.
   const lines = boxes.map(b => ({...b, text:b.text.replace(/\s/g,'').replace(/：/g,':')}));
   const rawLines = boxes.map(b => ({...b, text:b.text.trim()}));
-  const anchors = lines.filter(b => /^\d{1,2}\/\d{1,2}\/\d{1,2}\/?$/.test(b.text)
-    && b.y > 0.2 && b.y < 0.7).sort((a,b)=>a.x-b.x);
-  if (anchors.length !== 3 || anchors[1].x-anchors[0].x < 0.14 ||
-      anchors[2].x-anchors[1].x < 0.14 || anchors.some(a=>Math.abs(a.y-anchors[1].y)>0.055)) return [];
+  const anchors = findAlignedAnchors(lines);
+  if (anchors.length !== 3) return [];
   return anchors.map(a => {
-    const column = lines.filter(b=> Math.abs(a.x-b.x)<0.048 && b.y>a.y && b.y-a.y<0.16)
-      .sort((l,r)=>l.y-r.y);
-    const label = column.find(b=>/^(damagedealt|造成伤害|造成傷害|伤害|傷害|与ダメージ|ダメージ|가한피해량|피해량|нанес[её]нныйурон|урон|dégâtsinfligés|dégâts|degats|schaden|dañoinfligido|daño|danocausado|dano|dannoinflitti|danni)$/i.test(b.text) && b.y-a.y<0.065);
-    const damage = label && column.find(b=>b.y>label.y && b.y-label.y<0.039 &&
-      /^(?:\d{1,5}|\d{1,2}[,，]\d{3})$/.test(b.text));
-    const survival = column.find(b=>/^\d{1,2}:[0-5]\d$/.test(b.text));
+    const column = lines
+      .filter(b => Math.abs(a.x - b.x) < 0.055 && b.y > a.y && b.y - a.y < 0.19)
+      .sort((l, r) => l.y - r.y);
+    const survival = column.find(b => /^\d{1,2}:[0-5]\d$/.test(b.text));
+    // Match either a recognized localized label OR any non-numeric OCR-mangled heading sitting directly below K/A/K.
+    const exactLabel = column.find(
+      b =>
+        /^(damagedealt|造成伤害|造成傷害|伤害|傷害|与ダメージ|ダメージ|가한피해량|피해량|нанес[её]нныйурон|урон|dégâtsinfligés|dégâts|degats|schaden|dañoinfligido|daño|danocausado|dano|dannoinflitti|danni)$/i.test(
+          b.text,
+        ) && b.y - a.y < 0.07,
+    );
+    const geoLabel = exactLabel ?? column.find(
+      b =>
+        b.y - a.y > 0.01 &&
+        b.y - a.y < 0.07 &&
+        !/^[\d,，.:/]+$/.test(b.text) &&
+        b.text.length >= 2,
+    );
+    const damage =
+      geoLabel &&
+      column.find(b => {
+        if (b.y <= geoLabel.y || b.y - geoLabel.y >= 0.042) return false;
+        if (survival && b.y >= survival.y) return false;
+        if (!/^(?:\d{1,5}|\d{1,2}[,，]\d{3})$/.test(b.text)) return false;
+        const val = Number(b.text.replace(/[,，]/g, ''));
+        return Number.isFinite(val) && val >= 0 && val <= 15000;
+      });
     // Extract player name sitting directly above the K/A/D anchor (skipping pure numeric levels/tags).
     const nameCand = rawLines
       .filter(b => Math.abs(b.x - a.x) < 0.08 && b.y < a.y && a.y - b.y > 0.015 && a.y - b.y < 0.24)
@@ -75,9 +124,9 @@ function cardStats(boxes: TextBox[]) {
       .filter(b => !/^(kills|assists|knockdowns|击杀|助攻|击倒|champion|champions|冠军|match summary|squad placed)/i.test(b.text))
       .sort((l, r) => r.y - l.y)[0];
     return {
-      combat:a.text.replace(/\/$/,''),
-      damage:damage?.text.replace(/[,，]/g,'') ?? '',
-      survival:survival?.text ?? '',
+      combat: a.text.replace(/\/$/, ''),
+      damage: damage?.text.replace(/[,，]/g, '') ?? '',
+      survival: survival?.text ?? '',
       ...(nameCand ? { name: nameCand.text } : {}),
     };
   });
