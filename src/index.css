@@ -482,31 +482,49 @@ html.tauri-frameless #root {
   border-right: 1px solid var(--border-subtle);
 }
 .liquid-glass-sidebar-focus .sidebar-muted-icon {
-  opacity: 0.62;
+  opacity: 0.68;
   transition: opacity 160ms ease;
 }
 .liquid-glass-sidebar-focus button:hover .sidebar-muted-icon,
 .liquid-glass-sidebar-focus button[aria-current="page"] .sidebar-muted-icon {
   opacity: 1;
 }
-@media (max-height: 980px) {
-  .liquid-glass-sidebar nav section { gap: 0; margin-top: 0; }
-  .liquid-glass-sidebar nav .sidebar-overview { display: none; }
-  .liquid-glass-sidebar-focus nav button { height: 28px; }
-  .liquid-glass-sidebar-focus .sidebar-actions {
-    display: grid;
-    grid-template-columns: repeat(2, 28px);
-    justify-content: center;
-    gap: 4px;
-  }
-  .liquid-glass-sidebar-focus .sidebar-actions button {
-    width: 28px;
-    height: 28px;
-  }
-  .liquid-glass-sidebar-focus .sidebar-actions button:last-child {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
+/* Soft inner frosted wash over the WebGL2 bezel refraction layer so sidebar text stays crisp */
+.sidebar-mist {
+  inset: 10px;
+  z-index: 0;
+  background-color: rgba(255, 255, 255, 0.56);
+  mask-image:
+    linear-gradient(to bottom, transparent, black 10px, black calc(100% - 10px), transparent),
+    linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);
+  mask-composite: intersect;
+}
+.dark .sidebar-mist { background-color: rgba(14, 16, 24, 0.72); }
+.dark[data-accent="cobalt"] .sidebar-mist { background-color: rgba(9, 12, 30, 0.74); }
+.sidebar-preset-card {
+  border-color: var(--border-subtle);
+  background-color: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 1px 0 var(--rim), 0 4px 14px -8px rgba(0, 0, 0, 0.08);
+}
+.dark .sidebar-preset-card {
+  background-color: rgba(255, 255, 255, 0.045);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px -10px rgba(0, 0, 0, 0.45);
+}
+.sidebar-hover-pill {
+  background-color: rgba(0, 0, 0, 0.048);
+}
+.dark .sidebar-hover-pill {
+  background-color: rgba(255, 255, 255, 0.085);
+}
+.sidebar-nav-scroll {
+  scrollbar-width: thin;
+}
+.sidebar-nav-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+@media (max-height: 820px) {
+  .liquid-glass-sidebar nav section { margin-top: 4px; }
+  .liquid-glass-sidebar-focus nav button { height: 32px; width: 32px; }
 }
 /* The outer rim refracts. A separate, non-interactive wash protects the ink. */
 .liquid-glass-pill {
@@ -780,7 +798,10 @@ input[type="range"].gemini-slider:active::-moz-range-thumb {
   backdrop-filter: none !important;
 }
 [data-glass-mode="off"] .dock-mist,
+[data-glass-mode="off"] .sidebar-mist,
 [data-glass-mode="off"] [class*="liquid-glass"]::before { display: none; }
+.game-mode .sidebar-mist { display: none !important; }
+.game-mode .sidebar-preset-card { background-color: var(--bg-card-subtle) !important; box-shadow: none !important; }
 [data-glass-mode="off"] .liquid-glass-lens {
   background-color: var(--bg-canvas);
   outline: 1px solid var(--accent-text);
@@ -840,7 +861,7 @@ html.game-mode *, html.game-mode *::before, html.game-mode *::after {
     background-color: var(--bg-canvas) !important;
     background-image: none !important;
   }
-  [class*="liquid-glass"]::before, .dock-mist { display: none; }
+  [class*="liquid-glass"]::before, .dock-mist, .sidebar-mist { display: none; }
   [class*="backdrop-blur"], [class*="liquid-glass"], dialog::backdrop {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
