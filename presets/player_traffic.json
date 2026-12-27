@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-26T11:10:25Z",
+  "updatedAt": "2026-12-27T11:19:11Z",
   "windowNote": "Twitch 流量指标取自 TwitchTracker 近 30 天公开统计面板；粉丝数来自 api.ivr.fi 与 B站公开 relation/stat。",
   "players": {
     "3mz": {
       "bilibiliUid": "38979291",
-      "bilibiliFollowers": 341830,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 341827,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "aceu": {
       "twitchLogin": "aceu",
-      "twitchFollowers": 2886730,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 2886660,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 2476,
       "peakViewers30d": 3332,
       "hoursStreamed30d": 8,
@@ -19,166 +19,166 @@
     },
     "albralelie": {
       "twitchLogin": "albralelie",
-      "twitchFollowers": 601033,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 151,
-      "peakViewers30d": 864,
-      "hoursStreamed30d": 208,
-      "followersGained30d": -352,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchFollowers": 601020,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 130,
+      "peakViewers30d": 486,
+      "hoursStreamed30d": 196,
+      "followersGained30d": -426,
+      "twitchTrafficDate": "2026-12-27"
     },
     "apex_jr": {
       "bilibiliUid": "174322669",
-      "bilibiliFollowers": 107013,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 107006,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "apex_qq": {
       "bilibiliUid": "3461575992150130",
-      "bilibiliFollowers": 248885,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 248936,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "bubblegum": {
       "twitchLogin": "bubblegum",
-      "twitchFollowers": 69051,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 299,
+      "twitchFollowers": 69060,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 300,
       "peakViewers30d": 898,
-      "hoursStreamed30d": 187,
-      "followersGained30d": 1170,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 182,
+      "followersGained30d": 1145,
+      "twitchTrafficDate": "2026-12-27"
     },
     "crylix": {
       "twitchLogin": "crylixblooom",
-      "twitchFollowers": 273389,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 273382,
+      "twitchFollowersDate": "2026-12-27"
     },
     "dandanshu": {
       "bilibiliUid": "1230315976",
-      "bilibiliFollowers": 263042,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 263465,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "euriece": {
       "twitchLogin": "euriece",
-      "twitchFollowers": 379206,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 2004,
+      "twitchFollowers": 379277,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 1978,
       "peakViewers30d": 6067,
-      "hoursStreamed30d": 166,
-      "followersGained30d": 3390,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 160,
+      "followersGained30d": 3309,
+      "twitchTrafficDate": "2026-12-27"
     },
     "extesyy": {
       "twitchLogin": "extesyy",
-      "twitchFollowers": 327768,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 556,
+      "twitchFollowers": 327783,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 559,
       "peakViewers30d": 1650,
-      "hoursStreamed30d": 224,
-      "followersGained30d": 1280,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 216,
+      "followersGained30d": 1238,
+      "twitchTrafficDate": "2026-12-27"
     },
     "faide": {
       "twitchLogin": "faide",
-      "twitchFollowers": 1283432,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 2246,
-      "peakViewers30d": 3344,
-      "hoursStreamed30d": 141,
-      "followersGained30d": 2999,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchFollowers": 1283727,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 2281,
+      "peakViewers30d": 3479,
+      "hoursStreamed30d": 149,
+      "followersGained30d": 3262,
+      "twitchTrafficDate": "2026-12-27"
     },
     "funfps": {
       "twitchLogin": "funfps",
-      "twitchFollowers": 133529,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 133524,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 30,
       "peakViewers30d": 51,
       "hoursStreamed30d": 16,
       "followersGained30d": -72,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "genburten": {
       "twitchLogin": "genburten",
-      "twitchFollowers": 536806,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 482,
-      "peakViewers30d": 1036,
+      "twitchFollowers": 536829,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 498,
+      "peakViewers30d": 1261,
       "hoursStreamed30d": 82,
-      "followersGained30d": 101,
-      "twitchTrafficDate": "2026-12-26"
+      "followersGained30d": 206,
+      "twitchTrafficDate": "2026-12-27"
     },
     "gild": {
       "twitchLogin": "gild",
-      "twitchFollowers": 77272,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 117,
+      "twitchFollowers": 77277,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 118,
       "peakViewers30d": 2349,
-      "hoursStreamed30d": 92,
-      "followersGained30d": 351,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 93,
+      "followersGained30d": 331,
+      "twitchTrafficDate": "2026-12-27"
     },
     "gugu_gusenpai": {
       "bilibiliUid": "1696269234",
-      "bilibiliFollowers": 38917,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 38920,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "hinson_xizhuang": {
       "twitchLogin": "hinson1215_hk",
       "twitchFollowers": 346,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowersDate": "2026-12-27",
       "bilibiliUid": "544368710",
-      "bilibiliFollowers": 5884,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 5886,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "hiswattson": {
       "twitchLogin": "hiswattson",
-      "twitchFollowers": 764518,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 764526,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 2809,
       "peakViewers30d": 4333,
       "hoursStreamed30d": 13,
       "followersGained30d": 2231,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "iitztimmy": {
       "twitchLogin": "iitztimmy",
-      "twitchFollowers": 2955798,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 2485,
+      "twitchFollowers": 2955736,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 2580,
       "peakViewers30d": 10309,
-      "hoursStreamed30d": 117,
-      "followersGained30d": 2706,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 123,
+      "followersGained30d": 3031,
+      "twitchTrafficDate": "2026-12-27"
     },
     "imperialhal": {
       "twitchLogin": "imperialhal__",
-      "twitchFollowers": 2112206,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 4373,
+      "twitchFollowers": 2112159,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 4385,
       "peakViewers30d": 25864,
-      "hoursStreamed30d": 149,
-      "followersGained30d": 1354,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 144,
+      "followersGained30d": 1303,
+      "twitchTrafficDate": "2026-12-27"
     },
     "kasssa_kasha": {
       "bilibiliUid": "3493269266762688",
-      "bilibiliFollowers": 296961,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 297253,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "koyful": {
       "twitchLogin": "koyful",
-      "twitchFollowers": 27851,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 27852,
+      "twitchFollowersDate": "2026-12-27"
     },
     "lily": {
       "twitchLogin": "xlily_s",
-      "twitchFollowers": 2092,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 48,
+      "twitchFollowers": 2125,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 50,
       "peakViewers30d": 657,
-      "hoursStreamed30d": 285,
-      "followersGained30d": 712,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 290,
+      "followersGained30d": 757,
+      "twitchTrafficDate": "2026-12-27"
     },
     "lizhi": {
       "bilibiliUid": "345564775",
@@ -187,176 +187,176 @@
     },
     "lqdud_laodiao": {
       "bilibiliUid": "404145981",
-      "bilibiliFollowers": 347344,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 347427,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "lykq": {
       "twitchLogin": "lykq8don",
-      "twitchFollowers": 52360,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 52354,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 162,
       "peakViewers30d": 864,
       "hoursStreamed30d": 89,
       "followersGained30d": 252,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "mande": {
       "twitchLogin": "mande",
-      "twitchFollowers": 713899,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 1841,
+      "twitchFollowers": 714008,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 1833,
       "peakViewers30d": 3583,
-      "hoursStreamed30d": 213,
-      "followersGained30d": 1720,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 215,
+      "followersGained30d": 1756,
+      "twitchTrafficDate": "2026-12-27"
     },
     "monsoon": {
       "twitchLogin": "monsoon",
       "twitchFollowers": 91540,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 118,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 119,
       "peakViewers30d": 448,
-      "hoursStreamed30d": 180,
+      "hoursStreamed30d": 181,
       "followersGained30d": 668,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "noname": {
       "bilibiliUid": "2059735707",
-      "bilibiliFollowers": 294104,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 294362,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "pite174": {
       "bilibiliUid": "13470007",
-      "bilibiliFollowers": 977682,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 977711,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "ras": {
       "twitchLogin": "ras_sama",
-      "twitchFollowers": 259378,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 259366,
+      "twitchFollowersDate": "2026-12-27"
     },
     "reps": {
       "twitchLogin": "tsm_reps",
-      "twitchFollowers": 304339,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 304329,
+      "twitchFollowersDate": "2026-12-27"
     },
     "roieee": {
       "twitchLogin": "roieee",
-      "twitchFollowers": 103668,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 136,
+      "twitchFollowers": 103659,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 133,
       "peakViewers30d": 319,
       "hoursStreamed30d": 20,
-      "followersGained30d": 56,
-      "twitchTrafficDate": "2026-12-26",
+      "followersGained30d": 26,
+      "twitchTrafficDate": "2026-12-27",
       "bilibiliUid": "1949623008",
-      "bilibiliFollowers": 157071,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 157058,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "sacred": {
       "twitchLogin": "sacred",
-      "twitchFollowers": 31551,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 403,
+      "twitchFollowers": 31569,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 404,
       "peakViewers30d": 981,
-      "hoursStreamed30d": 150,
-      "followersGained30d": 2948,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 145,
+      "followersGained30d": 2844,
+      "twitchTrafficDate": "2026-12-27"
     },
     "selly": {
       "twitchLogin": "selly55",
-      "twitchFollowers": 346191,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 346174,
+      "twitchFollowersDate": "2026-12-27"
     },
     "shivfps": {
       "twitchLogin": "shivfps",
-      "twitchFollowers": 1443379,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 249,
+      "twitchFollowers": 1443285,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 254,
       "peakViewers30d": 1290,
-      "hoursStreamed30d": 341,
-      "followersGained30d": -2422,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 343,
+      "followersGained30d": -2410,
+      "twitchTrafficDate": "2026-12-27"
     },
     "sikezz": {
       "twitchLogin": "sikezz",
-      "twitchFollowers": 46547,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 55,
-      "peakViewers30d": 188,
-      "hoursStreamed30d": 81,
-      "followersGained30d": 111,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchFollowers": 46549,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 51,
+      "peakViewers30d": 129,
+      "hoursStreamed30d": 74,
+      "followersGained30d": 83,
+      "twitchTrafficDate": "2026-12-27"
     },
     "ssssshaoooo": {
       "twitchLogin": "ssssshaoooo",
-      "twitchFollowers": 73930,
-      "twitchFollowersDate": "2026-12-26",
-      "avgViewers30d": 1552,
-      "peakViewers30d": 2861,
-      "hoursStreamed30d": 308,
-      "followersGained30d": 2886,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchFollowers": 74006,
+      "twitchFollowersDate": "2026-12-27",
+      "avgViewers30d": 1623,
+      "peakViewers30d": 3994,
+      "hoursStreamed30d": 325,
+      "followersGained30d": 3298,
+      "twitchTrafficDate": "2026-12-27"
     },
     "sweetdreams": {
       "twitchLogin": "sweetdreams",
-      "twitchFollowers": 822898,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 822910,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 664,
       "peakViewers30d": 1624,
       "hoursStreamed30d": 133,
       "followersGained30d": -684,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "verhulst": {
       "twitchLogin": "verhulst",
-      "twitchFollowers": 369917,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 369901,
+      "twitchFollowersDate": "2026-12-27"
     },
     "wxltzy": {
       "twitchLogin": "wxltzy",
-      "twitchFollowers": 75156,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 75155,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 163,
       "peakViewers30d": 557,
       "hoursStreamed30d": 82,
       "followersGained30d": 523,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "xiaokai": {
       "bilibiliUid": "38820250",
-      "bilibiliFollowers": 21869,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 21868,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "xiaore": {
       "bilibiliUid": "339113283",
-      "bilibiliFollowers": 196790,
-      "bilibiliFollowersDate": "2026-12-26"
+      "bilibiliFollowers": 196784,
+      "bilibiliFollowersDate": "2026-12-27"
     },
     "yukaf": {
       "twitchLogin": "iq200yukaf",
-      "twitchFollowers": 274976,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 274973,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 2936,
       "peakViewers30d": 5055,
       "hoursStreamed30d": 62,
       "followersGained30d": 843,
-      "twitchTrafficDate": "2026-12-26"
+      "twitchTrafficDate": "2026-12-27"
     },
     "zer0": {
       "twitchLogin": "zer0",
-      "twitchFollowers": 119917,
-      "twitchFollowersDate": "2026-12-26"
+      "twitchFollowers": 119908,
+      "twitchFollowersDate": "2026-12-27"
     },
     "zuni": {
       "twitchLogin": "zuni",
-      "twitchFollowers": 17460,
-      "twitchFollowersDate": "2026-12-26",
+      "twitchFollowers": 17469,
+      "twitchFollowersDate": "2026-12-27",
       "avgViewers30d": 103,
       "peakViewers30d": 259,
-      "hoursStreamed30d": 220,
-      "followersGained30d": 789,
-      "twitchTrafficDate": "2026-12-26"
+      "hoursStreamed30d": 222,
+      "followersGained30d": 792,
+      "twitchTrafficDate": "2026-12-27"
     }
   }
 }
