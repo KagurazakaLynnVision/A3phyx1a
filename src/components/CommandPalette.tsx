@@ -22,13 +22,13 @@ import {
   Music,
   Pin,
   PinOff,
-  Users,
   Zap,
 } from 'lucide-react';
 import { NAV_GROUPS, type NavTab } from './Sidebar';
 import type { MysteryToolTab } from '../pages/MysteryToolsPage';
 import type { GraphicsSection } from '../pages/GraphicsHubPage';
-import type { PlayerPresetProfile } from '../data/playerPresets';
+import { getBuiltinAvatarUrl, type PlayerPresetProfile } from '../data/playerPresets';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -317,18 +317,22 @@ export function CommandPalette({
 
                 {presetItems.length > 0 && (
                   <Command.Group heading="切换主播 / 职业选手参考预设" className={groupCls}>
-                    {presetItems.map((p) => (
-                      <Command.Item
-                        key={p.id}
-                        value={presetValue(p)}
-                        className={itemCls}
-                        onSelect={() => run(() => onSelectPlayer(p.id))}
-                      >
-                        <Users className="h-4 w-4 shrink-0" />
-                        <span className="font-medium">{p.name}</span>
-                        <span className="ml-auto text-[11px] opacity-65">{p.tag}</span>
-                      </Command.Item>
-                    ))}
+                    {presetItems.map((p) => {
+                      const builtin = getBuiltinAvatarUrl(p.id);
+                      const avatarUrl = p.photoUrl || (builtin ? import.meta.env.BASE_URL + builtin : undefined);
+                      return (
+                        <Command.Item
+                          key={p.id}
+                          value={presetValue(p)}
+                          className={itemCls}
+                          onSelect={() => run(() => onSelectPlayer(p.id))}
+                        >
+                          <PlayerAvatar name={p.name} avatarUrl={avatarUrl} size="xs" rounded="full" className="h-5 w-5" />
+                          <span className="font-medium">{p.name}</span>
+                          <span className="ml-auto text-[11px] opacity-65">{p.tag}</span>
+                        </Command.Item>
+                      );
+                    })}
                   </Command.Group>
                 )}
               </Command.List>

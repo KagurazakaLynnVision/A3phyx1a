@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, Clock, History, Search, Trophy, Users } from 'lucide-react';
 import { buildTeamDirectory, type TeamDirectoryEntry } from '../data/teamHistoryData';
 import { isMonoDarkTeamLogo } from '../data/teamLogos';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface TeamsDirectoryPanelProps {
   query: string;
@@ -25,9 +26,12 @@ function TeamLogoTile({ team }: { team: TeamDirectoryEntry }) {
     );
   }
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-card-subtle)] text-xs font-bold text-[var(--text-secondary)] ring-1 ring-[var(--border-subtle)]">
-      {team.displayName.slice(0, 2).toUpperCase()}
-    </span>
+    <PlayerAvatar
+      name={team.displayName}
+      size="md"
+      rounded="xl"
+      className="h-10 w-10 ring-1 ring-[var(--border-subtle)]"
+    />
   );
 }
 

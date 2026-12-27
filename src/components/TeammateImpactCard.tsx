@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Crown, Flame, Plus, ScanSearch, Skull, Trash2, UserPlus, Users } from 'lucide-react';
 import type { MatchRecord } from '../lib/tauriBridge';
+import { PlayerAvatar } from './PlayerAvatar';
 import type { SeasonRankRecord } from '../lib/rankProfile';
 import { formatSeasonLabel } from '../lib/rankProfile';
 import type { SummaryRecord } from '../lib/summary';
@@ -525,13 +526,16 @@ export function TeammateImpactCard({
                 )}
               </div>
               {bestCarry ? (
-                <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                      {bestCarry.name}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                      {bestCarry.games} 局 · 加分 +{bestCarry.gainRp} / 减分 -{bestCarry.lossRp}
+                <div className="mt-2.5 flex items-center justify-between gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <PlayerAvatar name={bestCarry.name} size="md" rounded="full" />
+                    <div className="min-w-0">
+                      <div className="truncate text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {bestCarry.name}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                        {bestCarry.games} 局 · 加分 +{bestCarry.gainRp} / 减分 -{bestCarry.lossRp}
+                      </div>
                     </div>
                   </div>
                   <div className="shrink-0 text-right font-mono tabular-nums">
@@ -572,13 +576,16 @@ export function TeammateImpactCard({
                 )}
               </div>
               {biggestGriefer ? (
-                <div className="mt-2.5 flex items-baseline justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="truncate text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                      {biggestGriefer.name}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                      {biggestGriefer.games} 局 · 加分 +{biggestGriefer.gainRp} / 减分 -{biggestGriefer.lossRp}
+                <div className="mt-2.5 flex items-center justify-between gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <PlayerAvatar name={biggestGriefer.name} size="md" rounded="full" />
+                    <div className="min-w-0">
+                      <div className="truncate text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {biggestGriefer.name}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                        {biggestGriefer.games} 局 · 加分 +{biggestGriefer.gainRp} / 减分 -{biggestGriefer.lossRp}
+                      </div>
                     </div>
                   </div>
                   <div className="shrink-0 text-right font-mono tabular-nums">
@@ -655,6 +662,7 @@ export function TeammateImpactCard({
                           <span className="w-5 font-mono text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
                             #{idx + 1}
                           </span>
+                          <PlayerAvatar name={item.name} size="xs" rounded="full" className="h-6 w-6" />
                           <strong className="truncate" style={{ color: 'var(--text-primary)' }}>
                             {item.name}
                           </strong>

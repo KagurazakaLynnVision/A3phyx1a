@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Square,
 } from 'lucide-react';
+import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 
 interface Rating {
   label: string;
@@ -83,6 +84,7 @@ export function DecibelMeterCard({
   const useSplRef = useRef(useSpl);
   const splOffsetRef = useRef(splOffset);
   const noiseFloorRef = useRef<number | null>(noiseFloorDb);
+  const loopRef = useRef<() => void>(() => {});
 
   useEffect(() => { useSplRef.current = useSpl; }, [useSpl]);
   useEffect(() => { splOffsetRef.current = splOffset; }, [splOffset]);
@@ -276,6 +278,10 @@ export function DecibelMeterCard({
   const loop = () => {
     const analyser = analyserRef.current;
     if (!analyser) return;
+    if (isBackgroundThrottled()) {
+      rafRef.current = 0;
+      return;
+    }
 
     const data = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(data);
@@ -325,8 +331,18 @@ export function DecibelMeterCard({
       drawChart();
     }
 
-    rafRef.current = window.requestAnimationFrame(loop);
+    rafRef.current = window.requestAnimationFrame(() => loopRef.current());
   };
+  loopRef.current = loop;
+
+  useEffect(() => {
+    if (!active) return;
+    return subscribeThrottleState((throttled) => {
+      if (!throttled && analyserRef.current && !rafRef.current) {
+        rafRef.current = window.requestAnimationFrame(() => loopRef.current());
+      }
+    });
+  }, [active]);
 
   const startMeter = async () => {
     try {
@@ -352,7 +368,9 @@ export function DecibelMeterCard({
 
       setActive(true);
       await refreshDevices();
-      rafRef.current = window.requestAnimationFrame(loop);
+      if (!isBackgroundThrottled()) {
+        rafRef.current = window.requestAnimationFrame(() => loopRef.current());
+      }
       onToast?.('分贝检测已启动（未开启回放，无啸叫风险）', 'success');
     } catch (e) {
       onToast?.(`无法访问麦克风：${String(e)}`, 'warning');

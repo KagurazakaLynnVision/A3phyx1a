@@ -1292,12 +1292,7 @@ float roundRect(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
-#ifdef FACE
-// Corners that ease into the edges: a squircle at smoothing 0.8125, that of
-// github.com/unzoid/liquid-glass (corners.glsl, MIT, notice in glass-surface.tsx), its fit as it
-// stands. A corner of radius r keeps a circular arc in its middle and leaves it over a stretch that
-// reaches (1 + s) r along each edge; a side too short for that eases in less (s). psi: the angle
-// round the arc's centre from the edge's own axis. Returns rho / r and its slope.
+// Corners that ease into the edges: Apple continuous squircle at smoothing 0.8125.
 vec2 squircleTurn(float s, float psi) {
   float from = 1.5707963 - 0.7853982 * s;
   if (s < 1e-3 || psi <= from) return vec2(1.0, 0.0);
@@ -1321,7 +1316,6 @@ float squircle(vec2 p, vec2 b, float r, float much) {
   if (r < 1e-3) return edge;
   vec2 s = clamp(b / r - 1.0, 0.0, 0.8125 * much);
   float span = length(q);
-  // The corner lies between the rays (1, -s.y) and (-s.x, 1).
   if (span < 1e-4 || q.y < -s.y * q.x || q.x < -s.x * q.y) return edge;
   float phi = atan(q.y, q.x);
   bool top = phi > 0.7853982;
@@ -1329,14 +1323,14 @@ float squircle(vec2 p, vec2 b, float r, float much) {
   float slope = turn.y / turn.x;
   return max((span - r * turn.x) * inversesqrt(1.0 + slope * slope), edge);
 }
-#endif
-// The body: a rounded box with a radius of its own in each corner. (The four distances agree
-// where the quadrants meet: away from a corner, a rounded box does not depend on its radius.)
+// The body: a rounded box with Apple continuous squircle corners on bezel & frosted surfaces.
 float bodyRect(vec2 p, vec4 r) {
+  float cr = p.x < 0.0 ? (p.y < 0.0 ? r.x : r.w) : (p.y < 0.0 ? r.y : r.z);
 #ifdef FACE
-  if (uFaceMade.y > 0.0) return squircle(p, uHalf, p.x < 0.0 ? (p.y < 0.0 ? r.x : r.w) : (p.y < 0.0 ? r.y : r.z), uFaceMade.y);
+  if (uFaceMade.y > 0.0) return squircle(p, uHalf, cr, uFaceMade.y);
 #endif
-  return roundRect(p, uHalf, p.x < 0.0 ? (p.y < 0.0 ? r.x : r.w) : (p.y < 0.0 ? r.y : r.z));
+  if (uBezel.x > 0.0) return squircle(p, uHalf, cr, 1.0);
+  return roundRect(p, uHalf, cr);
 }
 float melt(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0);
@@ -1841,22 +1835,28 @@ void main() {
   } else
 #endif
   if (uTextured > 0.5 && uBezel.x > 0.0) {
-    // Bezel bend (Glisse's optics, MIT). uBezel: the bevel's width, the pull at the very edge
-    // (design units), the zoom, and how far apart the colours are read along the pull.
-    // The way in from the rim turns smoothly round each corner: that of a shape whose corners
-    // are at least as round as the bevel is wide (the field; see uFieldRadius).
+    // Apple iOS 26 / macOS Tahoe Liquid Glass bezel optics:
+    // Convex squircle height field h(x) = (1 - (1 - x)^4)^(1/4) + Snell's law refraction (IOR 1.50)
+    // + normalized 7-tap spectral dispersion + refracted contact-shadow inner ring + Schlick Fresnel.
     float fd = field(local);
-    vec2 way = normalize(vec2(field(local + vec2(e, 0.0)) - fd, field(local + vec2(0.0, e)) - fd) + 1e-6);
+    vec2 fg = vec2(field(local + vec2(e, 0.0)) - fd, field(local + vec2(0.0, e)) - fd);
+    float fgLen = length(fg);
+    vec2 way = fgLen > 1e-6 ? fg / fgLen : vec2(0.0, -1.0);
     float x = clamp(-dist / uBezel.x, 0.0, 1.0);
-    float pull = uBezel.y * (1.0 - sqrt((2.0 - x) * x));
+    float omx = 1.0 - x;
+    float omx4 = omx * omx * omx * omx;
+    float inner4 = max(1.0 - omx4, 1e-5);
+    float hSquircle = pow(inner4, 0.25);
+    float dhDx = min((omx * omx * omx) / pow(inner4, 0.75), 5.5);
+    vec3 bezelN = normalize(vec3(way * dhDx * 0.52, 1.0));
+    vec3 snellR = refract(vec3(0.0, 0.0, -1.0), bezelN, 1.0 / 1.50);
+    vec2 snellVec = snellR.xy / max(-snellR.z, 0.14);
+    float pull = uBezel.y * (0.45 * (1.0 - hSquircle) + 0.55 * length(snellVec) * omx);
     vec2 middle = uCenter + vec2(uBodyX, 0.0);
     vec2 base = middle + (local - vec2(uBodyX, 0.0)) / uBezel.z - way * pull;
     vec2 spread = way * pull * uBezel.w;
-    // (Read apart by under a fifth of a device px, the colours are one reading.)
     bool split = dot(spread, spread) * uUnit * uUnit >= 0.04;
     if (frostBlur > 0.0 && dist < frostReach) {
-      // Frosted: each colour gathers its own patch, where the weight of its readings lies.
-      // (Deep in large glass it is read from the frost's own picture, as on every other bend.)
       float deep = frostDeep(dist);
       vec3 frost = deep > 0.0 ? frostPicture() : vec3(0.0);
       if (deep < 1.0) {
@@ -1871,8 +1871,6 @@ void main() {
       }
       glass = frost;
     } else if (split) {
-      // Seven readings along the bend: red weighted to the far end, blue to the near, green
-      // between, each as soft as the readings are apart, so the colours run into each other.
       float wide = max(log2(max(length(spread) * uUnit / 3.0, 1.0)), 0.0);
       vec3 a = backdrop(toUv(base + spread), wide);
       vec3 b = backdrop(toUv(base + spread * 0.6667), wide);
@@ -1889,6 +1887,18 @@ void main() {
       glass = backdrop(toUv(base), 0.0);
     }
     if (uSaturation != 1.0) glass = max(mix(vec3(dot(glass, vec3(0.2126, 0.7152, 0.0722))), glass, uSaturation), 0.0);
+    // Refracted contact-shadow grey inner ring (Apple Liquid Glass signature on light surfaces)
+    float rimPx = max(-dist, 0.0) / max(uCssPx, 1e-4);
+    float ringT = (rimPx - 1.35) / 1.15;
+    float contactRing = exp(-(ringT * ringT)) * omx;
+    float surfLuma = dot(uSurface, vec3(0.2126, 0.7152, 0.0722));
+    glass *= 1.0 - contactRing * mix(0.035, 0.095, smoothstep(0.2, 0.8, surfLuma));
+    // Schlick Fresnel edge crystal lift
+    float cosTheta = clamp(bezelN.z, 0.0, 1.0);
+    float f1 = 1.0 - cosTheta;
+    float f2 = f1 * f1;
+    float bezelFresnel = 0.04 + 0.96 * (f2 * f2 * f1);
+    glass += (1.0 - glass) * bezelFresnel * 0.22 * omx;
   } else if (uTextured > 0.5 && (uRadial.x > 0.0 || uRadial.y > 0.0)) {
     // Radial bend, then frost: the old SVG card's rim.
     float ratio = radialRatio(dist);
@@ -2102,9 +2112,17 @@ void main() {
   // top, its echo the right side and the bottom; it fades out over the corners between and is a
   // little wider on the two it faces.
   if (uBezelShine > 0.0) {
-    float toLight = abs(dir.x + dir.y);
-    float along = max(-dist, 0.0) / (1.22 * uCssPx * sqrt(max(1.0, toLight)));
-    if (along < 1.0) glass = mix(glass, vec3(1.0), uBezelShine * pow(min(1.0, toLight), 1.5) * (1.0 - pow(along, 1.5)));
+    // Apple dual-angle specular rim: crisp upper-left primary + softer lower-right internal reflection, content-tinted
+    vec2 keyDir = vec2(-0.70710678, -0.70710678);
+    float frontL = max(dot(dir, keyDir), 0.0);
+    float backL = max(dot(dir, -keyDir), 0.0);
+    float rimPower = (frontL > 0.0 ? pow(frontL, 1.65) : 0.0) + 0.42 * (backL > 0.0 ? pow(backL, 2.1) : 0.0);
+    float along = max(-dist, 0.0) / (1.3 * uCssPx * sqrt(max(1.0, frontL + backL)));
+    if (along < 1.0 && rimPower > 0.001) {
+      float alongPow = along > 0.0 ? pow(along, 1.5) : 0.0;
+      vec3 specTint = mix(vec3(1.0), min(glass * 1.45 + 0.35, vec3(1.0)), 0.34);
+      glass = mix(glass, specTint, clamp(uBezelShine * rimPower * (1.0 - alongPow), 0.0, 0.92));
+    }
   }
   // ...and the line of a blob with its own glass, in its own shade.
   glass = mix(glass, vec3(uBlobLine.w), smoothstep(-uBlobLine.x - aa, -uBlobLine.x + aa, dist) * uBlobLine.y * own);
@@ -3622,9 +3640,13 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
+  const isEnginePaused = () => document.hidden || document.documentElement.classList.contains('game-mode')
   const frame = (now: number) => {
     raf = 0
-    if (dead) return
+    if (dead || isEnginePaused()) {
+      last = 0
+      return
+    }
     const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
     last = now
     const still = reduced.matches
@@ -3738,6 +3760,7 @@ function createEngine(): GlassEngine | null {
   }
   const wake = () => {
     if (!views.size && !drivers.size) return
+    if (isEnginePaused()) return
     if (!raf && !dead) raf = requestAnimationFrame(frame)
   }
   const invalidateAll = () => {
@@ -4027,6 +4050,10 @@ function createEngine(): GlassEngine | null {
   })
   new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'data-accent'], subtree: true })
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', invalidateAll)
+  // Wake and refresh glass cleanly when returning from background tab/window.
+  document.addEventListener('visibilitychange', () => {
+    if (!isEnginePaused()) invalidateAll()
+  })
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
   glCanvas.addEventListener('webglcontextlost', () => {

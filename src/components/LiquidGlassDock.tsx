@@ -11,9 +11,9 @@ import { useMotionDisabled } from '../hooks/useMotionDisabled';
 import { MOTION_SPRINGS } from '../lib/motion';
 
 const optics: GlassOptics = {
-  bendMode: 'bezel', bendDepth: 0.36, refraction: 1.48, dispersion: 0.04,
-  zoom: 1.02, rimShine: 0.34, saturation: 1.08, light: 0.2, mirror: 0.15,
-  borderAlpha: 0, outlineAlpha: 0, dark: { tintColor: '#14161e', tint: 0.28 },
+  bendMode: 'bezel', bendDepth: 0.44, refraction: 1.5, dispersion: 0.14,
+  zoom: 1.03, rimShine: 0.46, saturation: 1.16, light: 0.24, mirror: 0.26,
+  borderAlpha: 0, outlineAlpha: 0, dark: { tintColor: '#14161e', tint: 0.26 },
 };
 
 interface LiquidGlassDockProps {
