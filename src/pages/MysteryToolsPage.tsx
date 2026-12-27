@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BatteryFull, Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, MousePointerClick, Music, Smartphone, Sparkles } from 'lucide-react';
+import { Radio, Volume2, BatteryFull, Calculator, Crosshair, Gauge, Gift, Grid3X3, Megaphone, MousePointerClick, Music, Smartphone, Sparkles } from 'lucide-react';
+import { AutoDuckCard } from '../components/AutoDuckCard';
+import { StreamWorkshopCard } from '../components/StreamWorkshopCard';
 import { HeirloomCounterCard } from '../components/HeirloomCounterCard';
 import { CraftingMetalsCalculator } from '../components/CraftingMetalsCalculator';
 import { SensitivityCalculator, type CalcSourcePlayer } from '../components/SensitivityCalculator';
@@ -16,6 +18,8 @@ import { loadSavedPlayers } from '../lib/tauriBridge';
 export type MysteryToolTab =
   | 'heirloom'
   | 'metals'
+  | 'autoduck'
+  | 'stream'
   | 'death'
   | 'soundboard'
   | 'bolin'
@@ -36,6 +40,8 @@ interface MysteryToolsPageProps {
 const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'heirloom', label: '传家宝保底', icon: Gift },
   { id: 'metals', label: '金属计算器', icon: Calculator },
+  { id: 'autoduck', label: '倒地降音', icon: Volume2 },
+  { id: 'stream', label: '直播工坊', icon: Radio },
   { id: 'death', label: '死后刷抖音', icon: Smartphone },
   { id: 'soundboard', label: '事件音效', icon: Music },
   { id: 'bolin', label: 'bolin之声', icon: Megaphone },
@@ -133,6 +139,8 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
 
       {active === 'heirloom' && <HeirloomCounterCard account={selectedAccount || undefined} />}
       {active === 'metals' && <CraftingMetalsCalculator account={selectedAccount || undefined} />}
+      {active === 'autoduck' && <AutoDuckCard />}
+      {active === 'stream' && <StreamWorkshopCard onToast={onToast} />}
       {active === 'death' && <DeathDouyinCard onToast={onToast} />}
       {active === 'soundboard' && <EventSoundboardCard onToast={onToast} />}
       {active === 'bolin' && <BolinVoiceCard onToast={onToast} />}

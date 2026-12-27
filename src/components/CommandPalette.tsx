@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Command, defaultFilter } from 'cmdk';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Radio,
+  Volume2,
   Calculator,
   Crosshair,
   Gauge,
@@ -50,6 +52,8 @@ const TOOL_ITEMS: { id: MysteryToolTab; label: string; keywords: string; icon: t
   { id: 'crosshair', label: '神秘小工具 · 外置准星', keywords: '准星 十字 桌面 overlay crosshair kovaak', icon: Crosshair },
   { id: 'heirloom', label: '神秘小工具 · 传家宝 500 箱保底', keywords: '开箱 出金 出红 保底 pack heirloom', icon: Gift },
   { id: 'metals', label: '神秘小工具 · 金属与活动计算器', keywords: '充钱 制造金属 金币 里程碑 metals', icon: Calculator },
+  { id: 'autoduck', label: '神秘小工具 · 倒地降音', keywords: '音量 击倒 autoduck', icon: Volume2 },
+  { id: 'stream', label: '神秘小工具 · 直播工坊', keywords: 'OBS PNGTuber 皮套 手柄', icon: Radio },
   { id: 'death', label: '神秘小工具 · 死后自动刷抖音', keywords: '淘汰 抖音 摸鱼 douyin', icon: Smartphone },
   { id: 'soundboard', label: '神秘小工具 · 事件触发放歌 / 音效', keywords: '音效 放歌 bgm 击杀 阵亡 出红 出金 sound', icon: Music },
   { id: 'bolin', label: '神秘小工具 · bolin之声炸麦', keywords: '炸麦 麦克风 变声 失真 vb-cable', icon: Megaphone },
