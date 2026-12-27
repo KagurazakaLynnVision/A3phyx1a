@@ -60,10 +60,13 @@ let state: AudioElimSessionState = {
 
 let stream: MediaStream | null = null;
 let audioCtx: AudioContext | null = null;
+let srcNode: MediaStreamAudioSourceNode | null = null;
 let proc: ScriptProcessorNode | null = null;
+let silentGain: GainNode | null = null;
 let ring: number[] = [];
 let sampleBuf: number[] = [];
 let lastHitAt = 0;
+let sessionEpoch = 0;
 
 function emit() {
   listeners.forEach((fn) => fn(state));
@@ -105,17 +108,30 @@ export function resetAudioElimReference(): void {
 }
 
 export async function stopAudioElimSession(): Promise<void> {
-  try {
-    proc?.disconnect();
-  } catch { /* ignore */ }
-  proc = null;
+  sessionEpoch += 1;
+  if (proc) {
+    proc.onaudioprocess = null;
+    try { proc.disconnect(); } catch { /* ignore */ }
+    proc = null;
+  }
+  if (srcNode) {
+    try { srcNode.disconnect(); } catch { /* ignore */ }
+    srcNode = null;
+  }
+  if (silentGain) {
+    try { silentGain.disconnect(); } catch { /* ignore */ }
+    silentGain = null;
+  }
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
   if (audioCtx) {
-    try {
-      await audioCtx.close();
-    } catch { /* ignore */ }
+    const ctxToClose = audioCtx;
     audioCtx = null;
+    if (ctxToClose.state !== 'closed') {
+      try {
+        await ctxToClose.close();
+      } catch { /* ignore */ }
+    }
   }
   ring = [];
   sampleBuf = [];
@@ -167,6 +183,7 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
   if (state.listening) {
     await stopAudioElimSession();
   }
+  const myEpoch = ++sessionEpoch;
 
   try {
     let media: MediaStream;
@@ -190,19 +207,32 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     }
+    if (myEpoch !== sessionEpoch) {
+      media.getTracks().forEach((t) => t.stop());
+      return { ok: false, message: '音频监听已取消' };
+    }
 
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch { /* ignore */ }
+    }
+    if (myEpoch !== sessionEpoch) {
+      media.getTracks().forEach((t) => t.stop());
+      try { await ctx.close(); } catch { /* ignore */ }
+      return { ok: false, message: '音频监听已取消' };
+    }
     const src = ctx.createMediaStreamSource(media);
     const node = ctx.createScriptProcessor(4096, 1, 1);
-    const silentGain = ctx.createGain();
-    silentGain.gain.value = 0;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
 
     const srcRate = ctx.sampleRate;
     ring = [];
     sampleBuf = [];
 
     node.onaudioprocess = (ev) => {
+      if (myEpoch !== sessionEpoch) return;
       const currentRef = state.refFp;
       if (!currentRef) return;
       const ch = ev.inputBuffer.getChannelData(0);
@@ -242,16 +272,18 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
     };
 
     src.connect(node);
-    node.connect(silentGain);
-    silentGain.connect(ctx.destination);
+    node.connect(gain);
+    gain.connect(ctx.destination);
 
     media.getAudioTracks()[0]?.addEventListener('ended', () => {
-      void stopAudioElimSession();
+      if (myEpoch === sessionEpoch) { void stopAudioElimSession(); }
     });
 
     stream = media;
     audioCtx = ctx;
+    srcNode = src;
     proc = node;
+    silentGain = gain;
     state = { ...state, refFp: ref, listening: true, listenMode: mode, liveScore: 0 };
     emit();
 

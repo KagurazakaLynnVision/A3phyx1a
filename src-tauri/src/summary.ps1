@@ -113,17 +113,19 @@ public static class SummaryWindow {
     # Digits (K/A/K triples and MM:SS survival times) are recognized universally by any Windows OCR pack.
     $triplePts = @()
     $survivalCount = 0
-    foreach ($line in $result.Lines) {
-      if (!$line.Words.Count) { continue }
-      $rect = $line.Words[0].BoundingRect
-      $nx = [double]$rect.X / $bmpW
-      $ny = [double]$rect.Y / $bmpH
-      $lt = [string]$line.Text
-      if ($ny -ge 0.18 -and $ny -le 0.78 -and ($lt -match '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')) {
-        $triplePts += [PSCustomObject]@{ x = $nx; y = $ny }
-      }
-      if ($ny -ge 0.22 -and $ny -le 0.85 -and ($lt -match '\b\d{1,2}\s*:\s*[0-5]\d\b')) {
-        $survivalCount++
+    if ($bmpW -gt 0 -and $bmpH -gt 0) {
+      foreach ($line in $result.Lines) {
+        if (!$line.Words.Count) { continue }
+        $rect = $line.Words[0].BoundingRect
+        $nx = [double]$rect.X / $bmpW
+        $ny = [double]$rect.Y / $bmpH
+        $lt = [string]$line.Text
+        if ($ny -ge 0.18 -and $ny -le 0.78 -and ($lt -match '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')) {
+          $triplePts += [PSCustomObject]@{ x = $nx; y = $ny }
+        }
+        if ($ny -ge 0.22 -and $ny -le 0.85 -and ($lt -match '\b\d{1,2}\s*:\s*[0-5]\d\b')) {
+          $survivalCount++
+        }
       }
     }
     $alignedTriples = 0
@@ -375,6 +377,7 @@ public static class SummaryWindow {
   $lastCurrencySig = ''
   $burstUntil = [datetime]::MinValue
   $audioAnchorUntil = [datetime]::MinValue
+  $audioAnchorArmedAt = [datetime]::MinValue
   $audioAnchorPending = $false
   $burstFlag = Join-Path $env:TEMP ("xsg_burst_" + $env:APEX_PARENT)
   if (!$duck -and (Test-Path $burstFlag)) { Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue }
@@ -392,10 +395,14 @@ public static class SummaryWindow {
     $now = [datetime]::UtcNow
     if (!$duck -and (Test-Path $burstFlag)) {
       $flagSrc = ''
-      try { $flagSrc = ((Get-Content -Raw $burstFlag -ErrorAction SilentlyContinue) -as [string]).Trim().ToLowerInvariant() } catch {}
+      try {
+        $rawFlag = Get-Content -Raw -Encoding UTF8 $burstFlag -ErrorAction SilentlyContinue
+        $flagSrc = ([string]$rawFlag).Trim().ToLowerInvariant()
+      } catch {}
       Remove-Item -Force $burstFlag -ErrorAction SilentlyContinue
       if (!$flagSrc -or $flagSrc -eq 'audio' -or $flagSrc -eq '1') {
         # Squad Eliminated audio anchor: arm a 90s high-frequency window covering Kill Recap / spectating.
+        $audioAnchorArmedAt = $now
         $audioAnchorUntil = $now.AddSeconds(90)
         $audioAnchorPending = $true
         $burstUntil = $audioAnchorUntil
@@ -406,6 +413,7 @@ public static class SummaryWindow {
     }
     if (!$manual -and ($env:APEX_AUTO -ne '1' -or $now -lt $next)) { continue }
     $inAudioAnchor = ($now -lt $audioAnchorUntil)
+    if (!$inAudioAnchor -and $audioAnchorPending) { $audioAnchorPending = $false }
     $inBurst = ($now -lt $burstUntil) -or $inAudioAnchor
     # Idle: 1500ms; OCR Burst: 400ms; Audio Anchor Burst: 250ms to catch fast post-death Match Summary transitions.
     $next = if ($inAudioAnchor) { $now.AddMilliseconds(250) } elseif ($inBurst) { $now.AddMilliseconds(400) } else { $now.AddMilliseconds(1500) }
@@ -471,7 +479,7 @@ public static class SummaryWindow {
       $gDead = $guardOcr.dead
       $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
       $gIsLobby = (!$gSummary -and !$gDead -and !$guardOcr.armBurst) -and ($gLobbyText -match $lobbyPattern)
-      if ($gIsLobby -and $audioAnchorPending -and (($now - $last).TotalSeconds -ge 20)) {
+      if ($gIsLobby -and $audioAnchorPending -and ($last -lt $audioAnchorArmedAt) -and (($now - $audioAnchorArmedAt).TotalSeconds -ge 4)) {
         $audioAnchorPending = $false
         $audioAnchorUntil = [datetime]::MinValue
         Send-Result @{ anchorMissed = $true }
