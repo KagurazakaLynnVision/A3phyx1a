@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Clock, History, Search, Trophy, Users } from 'lucide-react';
 import { buildTeamDirectory, type TeamDirectoryEntry } from '../data/teamHistoryData';
+import { type LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
+import { type PlayerPresetProfile } from '../data/playerPresets';
 import { isMonoDarkTeamLogo } from '../data/teamLogos';
 import { PlayerAvatar } from './PlayerAvatar';
 
 interface TeamsDirectoryPanelProps {
   query: string;
   setQuery: (val: string) => void;
+  curatedPlayers?: PlayerPresetProfile[];
+  wikiPlayers?: LiquipediaPlayerEntry[];
   onOpenTeam: (teamName: string) => void;
   onOpenPlayer: (playerName: string) => void;
 }
@@ -38,6 +42,8 @@ function TeamLogoTile({ team }: { team: TeamDirectoryEntry }) {
 export function TeamsDirectoryPanel({
   query,
   setQuery,
+  curatedPlayers,
+  wikiPlayers,
   onOpenTeam,
   onOpenPlayer,
 }: TeamsDirectoryPanelProps) {
@@ -46,7 +52,10 @@ export function TeamsDirectoryPanel({
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState(24);
 
-  const allTeams = useMemo(() => buildTeamDirectory(), []);
+  const allTeams = useMemo(
+    () => buildTeamDirectory(curatedPlayers, wikiPlayers),
+    [curatedPlayers, wikiPlayers],
+  );
 
   const yearOptions = useMemo(() => {
     const counts = new Map<number, number>();

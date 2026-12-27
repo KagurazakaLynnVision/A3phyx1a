@@ -39,7 +39,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Logitech G',
     category: 'mouse',
     imagePath: base('gpx_superlight'),
-    matchers: [/g\s*pro\s*x\s*superlight/i, /\bgpx\s*(2|2c|superlight)?\b/i, /\bgpw\b/i],
+    matchers: [/(?:g\s*)?pro(?:\s*x)?\s*superlight/i, /logitech\s*superlight/i, /\bgpx\s*(2|2c|superlight)?\b/i, /\bgpw\s*(2|3|4|2c|superlight|x)\b/i],
     summary: '职业赛场长青对称万金油模具，重心均衡、抓握趴握通吃，二代与 2c 升级至 HERO 2 传感器与更高无线轮询率。',
     specs: [
       { label: '重量', value: '约 60–63g（视代际）' },
@@ -139,7 +139,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Endgame Gear',
     category: 'mouse',
     imagePath: base('endgame_op1_8k'),
-    matchers: [/\bop1\s*(8k|w)/i],
+    matchers: [/\bop1\s*(8k|w)/i, /endgame\s*gear\s*8k/i],
     summary: '窄腰低背小对称竞技鼠，原生有线 8000Hz 极低延迟且支持免焊更换微动，狙击跟枪与精细微调口碑极佳。',
     specs: [
       { label: '重量', value: '约 50.5g' },
@@ -310,7 +310,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'ZOWIE',
     category: 'mouse',
     imagePath: base('zowie_ec2_b'),
-    matchers: [/ec-?2b/i],
+    matchers: [/ec-?2-?b/i],
     summary: '卓威老牌经典右手有线人体工学鼠，搭载 PMW3360 传感器，早年职业选手高频使用。',
     specs: [
       { label: '传感器', value: 'PMW3360' },
@@ -680,6 +680,267 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
       tip: '官网可下载 Skoll / Skoll Mini 专属驱动调节 DPI 与灯效。',
     },
   },
+  {
+    id: 'logitech_g_pro_wireless',
+    name: 'Logitech G PRO Wireless (GPW)',
+    brand: 'Logitech G',
+    category: 'mouse',
+    imagePath: base('logitech_g_pro_wireless'),
+    matchers: [/g\s*pro\s*wireless/i, /^logitech\s*g-?\s*pro$/i, /^g-?pro$/i, /\bgpw\b/i],
+    summary: '罗技初代轻量无线对称旗舰，配备左右可拆卸磁吸侧键，奠定了近几年职业赛场万金油模具标准。',
+    specs: [
+      { label: '重量', value: '约 80g' },
+      { label: '传感器', value: 'HERO 25K' },
+      { label: '连接', value: 'LIGHTSPEED 无线' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '可配好 DPI 与板载配置后退出后台减少资源占用。',
+    },
+  },
+  {
+    id: 'finalmouse_ultralight_2',
+    name: 'Finalmouse Ultralight 2 - Cape Town',
+    brand: 'Finalmouse',
+    category: 'mouse',
+    imagePath: base('finalmouse_ultralight_2'),
+    matchers: [/ultralight\s*2/i, /cape\s*town/i],
+    summary: '超小手轻量化蜂窝有线鼠，附带 Infinityskin 增厚贴片，适合小手抓握与纯指握玩家。',
+    specs: [
+      { label: '重量', value: '约 47g' },
+      { label: '连接', value: '有线免驱' },
+    ],
+    driver: { name: '免驱硬件', tip: '顶部 DPI 键直接切换 400 / 800 / 1600 / 3200。' },
+  },
+  {
+    id: 'glorious_model_o',
+    name: 'Glorious Model O / O-',
+    brand: 'Glorious',
+    category: 'mouse',
+    imagePath: base('glorious_model_o'),
+    matchers: [/glorious\s*model\s*o/i, /\bmodel\s*o-?(\s*wireless)?\b/i],
+    summary: '低背对称蜂窝轻量化经典鼠，提供标准与 Minus 小号尺寸，适合指握与抓握。',
+    specs: [
+      { label: '重量', value: '约 58–69g（视尺寸与无线版）' },
+      { label: '连接', value: '有线 / 无线' },
+    ],
+    driver: {
+      name: 'Glorious CORE',
+      url: 'https://www.gloriousgaming.com/pages/glorious-core',
+      tip: '调整 DPI、防抖时间与回报率。',
+    },
+  },
+  {
+    id: 'razer_viper_v2_pro',
+    name: 'Razer Viper V2 Pro',
+    brand: 'Razer',
+    category: 'mouse',
+    imagePath: base('razer_viper_v2_pro'),
+    matchers: [/viper\s*v2\s*pro/i],
+    summary: '58g 超轻低背对称无线旗舰，配备 Focus Pro 30K 传感器与光学微动，兼容 4K/8K 无线接收器。',
+    specs: [
+      { label: '重量', value: '约 58g' },
+      { label: '传感器', value: 'Focus Pro 30K' },
+      { label: '连接', value: 'HyperSpeed 无线' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '配置 DPI、非对称中止高度与高回报率接收器。',
+    },
+  },
+  {
+    id: 'razer_viper_mini',
+    name: 'Razer Viper Mini / Signature Edition',
+    brand: 'Razer',
+    category: 'mouse',
+    imagePath: base('razer_viper_mini'),
+    matchers: [/viper\s*mini/i],
+    summary: '小手抓握/指握经典低背对称模具，涵盖高性价比有线版与镁合金旗舰 Signature Edition。',
+    specs: [
+      { label: '重量', value: '约 49g (SE) / 约 61g (有线)' },
+      { label: '握持', value: '小手抓握 / 指握' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '调节 DPI、LOD 与回报率设置。',
+    },
+  },
+  {
+    id: 'razer_viper',
+    name: 'Razer Viper / Viper 8KHz',
+    brand: 'Razer',
+    category: 'mouse',
+    imagePath: base('razer_viper'),
+    matchers: [/^razer\s*viper(\s*8k(hz)?)?$/i],
+    summary: '雷蛇对称低背轻量化有线鼠标，8KHz 版原生支持 8000Hz 轮询率与光学微动。',
+    specs: [
+      { label: '重量', value: '约 69–71g' },
+      { label: '连接', value: '有线' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '调整 DPI 与回报率档位。',
+    },
+  },
+  {
+    id: 'razer_deathadder_v2_pro',
+    name: 'Razer DeathAdder V2 / V2 Pro',
+    brand: 'Razer',
+    category: 'mouse',
+    imagePath: base('razer_deathadder_v2_pro'),
+    matchers: [/deathadder\s*v2/i, /deathadder\s*elite/i],
+    summary: '炼狱蝰蛇经典右手人体工学系列，饱满掌心支撑适合中大手趴握。',
+    specs: [
+      { label: '握持', value: '中大手右手人体工学' },
+      { label: '微动', value: 'Razer 光学微动' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '配置 DPI、板载存储与灯光。',
+    },
+  },
+  {
+    id: 'logitech_g703',
+    name: 'Logitech G703 LIGHTSPEED / HERO',
+    brand: 'Logitech G',
+    category: 'mouse',
+    imagePath: base('logitech_g703'),
+    matchers: [/\bg703\b/i],
+    summary: '高背饱满右手人体工学无线鼠，后背撑手扎实，深受中大手抓趴混合握持选手喜爱。',
+    specs: [
+      { label: '重量', value: '约 95g' },
+      { label: '传感器', value: 'HERO 25K' },
+      { label: '连接', value: 'LIGHTSPEED 无线' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '配置 DPI 与板载内存后可关闭后台软件。',
+    },
+  },
+  {
+    id: 'logitech_g403',
+    name: 'Logitech G403 HERO / Prodigy',
+    brand: 'Logitech G',
+    category: 'mouse',
+    imagePath: base('logitech_g403'),
+    matchers: [/\bg403\b/i],
+    summary: '与 G703 同模具的有线右手人体工学经典鼠，橡胶侧裙防滑且握感饱满。',
+    specs: [
+      { label: '重量', value: '约 87g' },
+      { label: '连接', value: '有线 1000Hz' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '支持板载 DPI 与按键配置。',
+    },
+  },
+  {
+    id: 'logitech_g903',
+    name: 'Logitech G903 LIGHTSPEED',
+    brand: 'Logitech G',
+    category: 'mouse',
+    imagePath: base('logitech_g903'),
+    matchers: [/\bg903\b/i],
+    summary: '左右手通用对称旗舰无线鼠，支持双模疾速滚轮与可拆卸磁吸侧键。',
+    specs: [
+      { label: '传感器', value: 'HERO 25K' },
+      { label: '连接', value: 'LIGHTSPEED 无线' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '调节 DPI、回报率与侧键映射。',
+    },
+  },
+  {
+    id: 'xtrfy_m42',
+    name: 'Xtrfy M42 / M42 Wireless',
+    brand: 'CHERRY XTRFY',
+    category: 'mouse',
+    imagePath: base('xtrfy_m42'),
+    matchers: [/xtrfy\s*m42/i, /\bm42\b/i],
+    summary: '附带高低双可换背壳的小对称轻量化竞技鼠，免驱硬件按键即可调整 DPI 与防抖。',
+    specs: [
+      { label: '重量', value: '约 59g（有线）/ 67g（无线）' },
+      { label: '特色', value: '双可换背壳 · 免驱硬件调节' },
+    ],
+    driver: { name: '免驱硬件', tip: '底部物理开关直接切换 DPI 与回报率。' },
+  },
+  {
+    id: 'zowie_ec2_a',
+    name: 'BenQ ZOWIE EC2-A / EC1-A / EC2',
+    brand: 'ZOWIE',
+    category: 'mouse',
+    imagePath: base('zowie_ec2_a'),
+    matchers: [/ec-?[12]-?a\b/i, /zowie\s*ec[12]\b(?!-?(b|cw))/i],
+    summary: '卓威初代传奇右手人体工学有线鼠，免驱即插即用，是众多 FPS 老将的启蒙模具。',
+    specs: [
+      { label: '连接', value: '有线免驱' },
+      { label: '模具', value: 'EC1 / EC2 右手人体工学' },
+    ],
+    driver: { name: '免驱硬件', tip: '底部按钮切换 400 / 800 / 1600 / 3200 DPI。' },
+  },
+  {
+    id: 'pulsar_x2',
+    name: 'Pulsar X2 / X2 Mini / X2V2',
+    brand: 'Pulsar',
+    category: 'mouse',
+    imagePath: base('pulsar_x2'),
+    matchers: [/pulsar\s*x2/i],
+    summary: '平直侧腰后高背超轻对称无线鼠，抓握与指握极其利落，支持 4K 接收器。',
+    specs: [
+      { label: '重量', value: '约 51–56g' },
+      { label: '连接', value: '低延迟无线' },
+    ],
+    driver: {
+      name: 'Pulsar Fusion',
+      url: 'https://www.pulsar.gg/pages/download',
+      tip: '调整 DPI、LOD、Motion Sync 与 4K 回报率。',
+    },
+  },
+  {
+    id: 'coolermaster_mm710',
+    name: 'Cooler Master MM710 / MM711',
+    brand: 'Cooler Master',
+    category: 'mouse',
+    imagePath: base('coolermaster_mm710'),
+    matchers: [/\bmm71[01]\b/i],
+    summary: '53g 轻量化高背短身蜂窝有线鼠，适合中小手抓握。',
+    specs: [
+      { label: '重量', value: '约 53g' },
+      { label: '连接', value: '超柔伞绳有线' },
+    ],
+    driver: {
+      name: 'MasterPlus+',
+      url: 'https://masterplus.coolermaster.com/',
+      tip: '设置 DPI、回报率与表面校准。',
+    },
+  },
+  {
+    id: 'steelseries_rival_300',
+    name: 'SteelSeries Rival 300 / 310 / 600',
+    brand: 'SteelSeries',
+    category: 'mouse',
+    imagePath: base('steelseries_rival_300'),
+    matchers: [/rival\s*(300|310|600|650)/i],
+    summary: '赛睿经典中大手右手人体工学有线鼠系列，重心平稳适合低敏手臂流。',
+    specs: [
+      { label: '握持', value: '中大手右手人体工学' },
+      { label: '连接', value: '有线' },
+    ],
+    driver: {
+      name: 'SteelSeries GG',
+      url: 'https://steelseries.com/gg',
+      tip: '在 Engine 模块调节 CPI 与回报率。',
+    },
+  },
 
   // ===== Keyboards =====
   {
@@ -688,7 +949,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Wooting',
     category: 'keyboard',
     imagePath: base('wooting_60he_plus'),
-    matchers: [/wooting\s*60\s*he/i, /wooting\s*v2/i],
+    matchers: [/wooting\s*60-?\s*he/i, /wooting\s*v2/i],
     summary: 'Apex 职业圈普及率最高的 60% 磁轴键盘，Rapid Trigger 快速触发对急停、Superglide 与高频变向身法极其友好。',
     specs: [
       { label: '配列', value: '60% 紧凑' },
@@ -910,6 +1171,314 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
       tip: '管理 OLED 显示、固件升级与板载灯光/按键配置。',
     },
   },
+  {
+    id: 'logitech_g_pro_keyboard',
+    name: 'Logitech G PRO / G PRO X (TKL)',
+    brand: 'Logitech G',
+    category: 'keyboard',
+    imagePath: base('logitech_g_pro_keyboard'),
+    matchers: [/logitech\s*g\s*pro(\s*x)?/i, /\bg\s*pro\s*x\s*tkl\b/i, /k\/da\s*edition/i],
+    summary: '罗技赛事高频 87 键 TKL 机械键盘，键线分离便携，X 版支持轴体热插拔。',
+    specs: [
+      { label: '配列', value: 'TKL (80%)' },
+      { label: '连接', value: '有线键线分离 / LIGHTSPEED 无线版' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '设置游戏模式屏蔽 Win 键与板载灯效。',
+    },
+  },
+  {
+    id: 'hyperx_alloy_fps',
+    name: 'HyperX Alloy FPS / FPS Pro / Origins',
+    brand: 'HyperX',
+    category: 'keyboard',
+    imagePath: base('hyperx_alloy_fps'),
+    matchers: [/alloy\s*fps/i, /alloy\s*origins/i],
+    summary: '极窄边框钢板机身经典 FPS 机械键盘，坚固耐用且桌面占地小。',
+    specs: [
+      { label: '配列', value: 'TKL / 60% / 100%' },
+      { label: '结构', value: '钢制/铝合金机身' },
+    ],
+    driver: {
+      name: 'HyperX NGENUITY',
+      url: 'https://hyperx.com/pages/ngenuity',
+      tip: '调节游戏模式、灯光与按键映射。',
+    },
+  },
+  {
+    id: 'corsair_k70',
+    name: 'CORSAIR K70 RGB / RAPIDFIRE / PRO',
+    brand: 'CORSAIR',
+    category: 'keyboard',
+    imagePath: base('corsair_k70'),
+    matchers: [/\bk70\b/i],
+    summary: '海盗船标志性拉丝铝全尺寸/TKL 竞技机械键盘，搭载低触发银轴或 OPX 光轴。',
+    specs: [
+      { label: '配列', value: '全尺寸 / TKL' },
+      { label: '材质', value: '航空级拉丝铝合金面板' },
+    ],
+    driver: {
+      name: 'CORSAIR iCUE',
+      url: 'https://www.corsair.com/icue',
+      tip: '设置回报率、游戏模式与板载配置文件。',
+    },
+  },
+  {
+    id: 'corsair_k65',
+    name: 'CORSAIR K65 RGB / MINI / RAPIDFIRE',
+    brand: 'CORSAIR',
+    category: 'keyboard',
+    imagePath: base('corsair_k65'),
+    matchers: [/\bk65\b/i],
+    summary: '海盗船紧凑 TKL / 60% 电竞键盘，节省桌面空间给鼠标更大滑动区域。',
+    specs: [
+      { label: '配列', value: 'TKL / 60% Mini' },
+      { label: '接口', value: 'USB 有线' },
+    ],
+    driver: {
+      name: 'CORSAIR iCUE',
+      url: 'https://www.corsair.com/icue',
+      tip: '调整回报率与按键宏/游戏模式。',
+    },
+  },
+  {
+    id: 'corsair_strafe',
+    name: 'CORSAIR Strafe RGB',
+    brand: 'CORSAIR',
+    category: 'keyboard',
+    imagePath: base('corsair_strafe'),
+    matchers: [/corsair\s*strafe/i, /\bstrafe\s*rgb\b/i],
+    summary: '海盗船经典全尺寸机械键盘，提供 Cherry MX 静音红轴与防滑纹理键帽。',
+    specs: [
+      { label: '配列', value: '全尺寸 100%' },
+      { label: '轴体', value: 'Cherry MX 机械轴' },
+    ],
+    driver: {
+      name: 'CORSAIR iCUE',
+      url: 'https://www.corsair.com/icue',
+      tip: '管理背光与板载游戏模式。',
+    },
+  },
+  {
+    id: 'razer_huntsman_mini',
+    name: 'Razer Huntsman Mini',
+    brand: 'Razer',
+    category: 'keyboard',
+    imagePath: base('razer_huntsman_mini'),
+    matchers: [/huntsman\s*mini/i],
+    summary: '60% 紧凑光轴电竞键盘，触发轻快迅速，极受高空间需求 FPS 选手青睐。',
+    specs: [
+      { label: '配列', value: '60% 紧凑' },
+      { label: '轴体', value: 'Razer 线性红光轴 / 段落紫光轴' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '支持板载配置存储与游戏模式。',
+    },
+  },
+  {
+    id: 'razer_huntsman_te',
+    name: 'Razer Huntsman Tournament Edition (TE)',
+    brand: 'Razer',
+    category: 'keyboard',
+    imagePath: base('razer_huntsman_te'),
+    matchers: [/huntsman\s*(tournament|te\b)/i],
+    summary: '1.0mm 极短触发键程 TKL 光轴电竞键盘，双色 PBT 键帽与键线分离设计。',
+    specs: [
+      { label: '配列', value: 'TKL (80%)' },
+      { label: '触发键程', value: '1.0mm 线性光轴' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '配置游戏模式与板载预设。',
+    },
+  },
+  {
+    id: 'razer_huntsman_elite',
+    name: 'Razer Huntsman Elite / V2',
+    brand: 'Razer',
+    category: 'keyboard',
+    imagePath: base('razer_huntsman_elite'),
+    matchers: [/huntsman\s*(elite|v2)/i],
+    summary: '全尺寸光轴旗舰机械键盘，配磁吸腕托与多媒体旋钮。',
+    specs: [
+      { label: '配列', value: '全尺寸 100%' },
+      { label: '轴体', value: 'Razer 光学轴体' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '调节灯效、回报率与游戏模式。',
+    },
+  },
+  {
+    id: 'razer_blackwidow_v2',
+    name: 'Razer BlackWidow Chroma V2 / TE / Lite',
+    brand: 'Razer',
+    category: 'keyboard',
+    imagePath: base('razer_blackwidow_v2'),
+    matchers: [/blackwidow/i],
+    summary: '雷蛇经典黑寡妇蜘蛛机械键盘家族，涵盖全尺寸、TE 竞技版与 Lite 静音版。',
+    specs: [
+      { label: '配列', value: '全尺寸 / TKL' },
+      { label: '轴体', value: 'Razer 机械轴' },
+    ],
+    driver: {
+      name: 'Razer Synapse 4',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '开启游戏模式屏蔽误触并管理板载配置。',
+    },
+  },
+  {
+    id: 'ducky_one_2',
+    name: 'Ducky One 2 (TKL / SF / Horizon / Full)',
+    brand: 'Ducky',
+    category: 'keyboard',
+    imagePath: base('ducky_one_2'),
+    matchers: [/ducky\s*one\s*2/i, /ducky\s*shine/i],
+    summary: '以扎实 PBT 键帽与免驱硬件宏闻名的经典机械键盘系列。',
+    specs: [
+      { label: '配列', value: 'TKL / 65% SF / 100%' },
+      { label: '键帽', value: '双色 PBT' },
+    ],
+    driver: { name: '免驱硬件', tip: '通过底部 DIP 开关与组合键直接调节功能。' },
+  },
+  {
+    id: 'ducky_miya_pro',
+    name: 'Ducky × Varmilo MIYA Pro',
+    brand: 'Ducky / Varmilo',
+    category: 'keyboard',
+    imagePath: base('ducky_miya_pro'),
+    matchers: [/miya\s*pro/i],
+    summary: 'Ducky 与阿米洛联名 65% 紧凑机械键盘，兼顾方向键实用性与精致主题热升华键帽。',
+    specs: [
+      { label: '配列', value: '65%（带方向键）' },
+      { label: '接口', value: 'USB-C 有线' },
+    ],
+    driver: { name: '免驱硬件', tip: '即插即用，无需后台驱动。' },
+  },
+  {
+    id: 'anne_pro_2',
+    name: 'Obinslab ANNE Pro 2',
+    brand: 'Obinslab',
+    category: 'keyboard',
+    imagePath: base('anne_pro_2'),
+    matchers: [/anne\s*pro\s*2/i],
+    summary: '经典 60% 无线/有线双模机械键盘，支持 Tap 轻点模拟方向键，欧美主播早年高频使用。',
+    specs: [
+      { label: '配列', value: '60% 紧凑' },
+      { label: '连接', value: 'USB-C 有线 / 蓝牙' },
+    ],
+    driver: { name: 'ObinsKit', tip: '配置改键、Tap 方向键与灯光后即可退出软件。' },
+  },
+  {
+    id: 'logitech_g915',
+    name: 'Logitech G915 / G913 (TKL)',
+    brand: 'Logitech G',
+    category: 'keyboard',
+    imagePath: base('logitech_g915'),
+    matchers: [/\bg91[35]\b/i],
+    summary: '超薄铝合金矮轴无线旗舰键盘，低延迟 LIGHTSPEED 连接配合触发轻快的 GL 矮轴。',
+    specs: [
+      { label: '轴体', value: 'GL 机械矮轴' },
+      { label: '连接', value: 'LIGHTSPEED 无线 / 蓝牙' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '设置板载配置文件与游戏模式。',
+    },
+  },
+  {
+    id: 'logitech_g512',
+    name: 'Logitech G512 / G513 / G813 / G815',
+    brand: 'Logitech G',
+    category: 'keyboard',
+    imagePath: base('logitech_g512'),
+    matchers: [/\bg51[23]\b/i, /\bg81[35]\b/i],
+    summary: '罗技铝合金面板有线机械键盘系列，内置 USB 扩展口且结构扎实。',
+    specs: [
+      { label: '配列', value: '全尺寸 100%' },
+      { label: '面板', value: '铝镁合金上盖' },
+    ],
+    driver: {
+      name: 'Logitech G HUB',
+      url: 'https://www.logitechg.com/innovation/g-hub.html',
+      tip: '调整灯光与游戏模式禁用键位。',
+    },
+  },
+  {
+    id: 'steelseries_apex_pro_mini',
+    name: 'SteelSeries Apex Pro Mini / Apex Pro',
+    brand: 'SteelSeries',
+    category: 'keyboard',
+    imagePath: base('steelseries_apex_pro_mini'),
+    matchers: [/apex\s*pro\s*mini/i, /steelseries\s*apex\s*pro\b/i],
+    summary: '赛睿 60% / 全尺寸 OmniPoint 可调磁轴旗舰键盘，支持 Rapid Trigger 与 0.1mm 极短触发。',
+    specs: [
+      { label: '配列', value: '60% Mini / 全尺寸' },
+      { label: '轴体', value: 'OmniPoint 可调磁轴' },
+    ],
+    driver: {
+      name: 'SteelSeries GG',
+      url: 'https://steelseries.com/gg',
+      tip: '在 Engine 中调节触发键程与 Rapid Trigger。',
+    },
+  },
+  {
+    id: 'steelseries_apex_7_tkl',
+    name: 'SteelSeries Apex 7 / Apex 7 TKL',
+    brand: 'SteelSeries',
+    category: 'keyboard',
+    imagePath: base('steelseries_apex_7_tkl'),
+    matchers: [/apex\s*7/i],
+    summary: '配备 OLED 智能显示屏的铝合金机械键盘，手感和结构沿袭 Apex Pro 系列。',
+    specs: [
+      { label: '配列', value: 'TKL / 全尺寸' },
+      { label: '特色', value: 'OLED 小屏 + 金属滚轮' },
+    ],
+    driver: {
+      name: 'SteelSeries GG',
+      url: 'https://steelseries.com/gg',
+      tip: '设置 OLED 显示与板载灯光。',
+    },
+  },
+  {
+    id: 'skyloong_gk61',
+    name: 'Skyloong / Epomaker GK61',
+    brand: 'Skyloong',
+    category: 'keyboard',
+    imagePath: base('skyloong_gk61'),
+    matchers: [/\bgk61\b/i],
+    summary: '高性价比 60% 热插拔光轴/机械轴紧凑键盘，常见于入门与轻量化桌面搭配。',
+    specs: [
+      { label: '配列', value: '60% 紧凑' },
+      { label: '特色', value: '支持热插拔换轴' },
+    ],
+    driver: { name: 'GK6X 驱动', tip: '按需配置改键与灯效后可退出后台。' },
+  },
+  {
+    id: 'drunkdeer_g60',
+    name: 'DrunkDeer G60 / G65 / G75',
+    brand: 'DrunkDeer (醉鹿)',
+    category: 'keyboard',
+    imagePath: base('drunkdeer_g60'),
+    matchers: [/drunkdeer\s*g(60|65|75)/i],
+    summary: '醉鹿紧凑配列霍尔磁轴电竞键盘，支持 Rapid Trigger 与免安装网页驱动调节。',
+    specs: [
+      { label: '配列', value: '60% / 65% / 75%' },
+      { label: '轴体', value: '霍尔磁轴（Rapid Trigger）' },
+    ],
+    driver: {
+      name: 'DrunkDeer Antler 网页驱动',
+      url: 'https://drunkdeer-antler.com/',
+      tip: '浏览器直连调节触发行程与 Rapid Trigger。',
+    },
+  },
 
   // ===== Monitors =====
   {
@@ -1048,21 +1617,21 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
   },
   {
     id: 'zowie_xl2540',
-    name: 'BenQ ZOWIE XL2540',
+    name: 'BenQ ZOWIE XL2540 / XL2540K',
     brand: 'ZOWIE',
     category: 'monitor',
     imagePath: base('zowie_xl2540'),
-    matchers: [/\bxl2540\b/i],
-    summary: '初代 24.5 英寸 240Hz TN 赛事显示器（无 DyAc），自带物理遮光罩与 S Switch。',
+    matchers: [/\bxl2540k?\b/i],
+    summary: '24.5 英寸 240Hz TN 赛事显示器（无 DyAc），XL2540K 换装小底座与 XL Setting to Share。',
     specs: [
       { label: '尺寸 / 面板', value: '24.5″ TN' },
       { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
-      { label: '特色', value: 'Black eQualizer / 遮光罩' },
+      { label: '特色', value: 'Black eQualizer / Color Vibrance' },
     ],
     driver: {
       name: 'ZOWIE 官方支持',
       url: 'https://zowie.benq.com/en-us/support.html',
-      tip: '通过 OSD 或 S Switch 切换亮度与暗部平衡。',
+      tip: '通过 OSD 或 XL Setting to Share 切换亮度与暗部平衡。',
     },
   },
   {
@@ -1083,6 +1652,242 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
       url: 'https://www.asus.com/supportonly/displaywidget%20center/helpdesk_download/',
       tip: '快捷切换游戏模式并管理 OLED 像素养护设置。',
     },
+  },
+  {
+    id: 'zowie_xl2411',
+    name: 'BenQ ZOWIE XL2411P / XL2411K',
+    brand: 'ZOWIE',
+    category: 'monitor',
+    imagePath: base('zowie_xl2411'),
+    matchers: [/\bxl2411[pkz]?\b/i],
+    summary: '24 英寸 144Hz 经典入门赛事 TN 屏，XL2411K 加入 DyAc 与更小巧底座，职业早期普及率极高。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 144Hz' },
+    ],
+    driver: {
+      name: 'ZOWIE 官方支持',
+      url: 'https://zowie.benq.com/en-us/support.html',
+      tip: 'OSD 内可开启 Black eQualizer 提亮暗部敌人。',
+    },
+  },
+  {
+    id: 'zowie_xl2430',
+    name: 'BenQ ZOWIE XL2430 / XL2430T',
+    brand: 'ZOWIE',
+    category: 'monitor',
+    imagePath: base('zowie_xl2430'),
+    matchers: [/\bxl2430t?\b/i],
+    summary: '24 英寸 144Hz 赛事 TN 屏，配备 S Switch 快捷切换器与暗部平衡调节。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 144Hz' },
+    ],
+    driver: { name: 'ZOWIE OSD / S Switch', tip: '通过 S Switch 一键切换游戏色彩预设。' },
+  },
+  {
+    id: 'zowie_xl2740',
+    name: 'BenQ ZOWIE XL2740 / XL2746S',
+    brand: 'ZOWIE',
+    category: 'monitor',
+    imagePath: base('zowie_xl2740'),
+    matchers: [/\bxl274[06][ks]?\b/i],
+    summary: '27 英寸 240Hz 大屏赛事 TN 显示器，自带物理遮光罩与 S Switch。',
+    specs: [
+      { label: '尺寸 / 面板', value: '27″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: 'ZOWIE OSD / S Switch', tip: '通过 OSD 调节暗部平衡与色彩鲜艳度。' },
+  },
+  {
+    id: 'asus_vg248qe',
+    name: 'ASUS VG248QE / VG248QG',
+    brand: 'ASUS',
+    category: 'monitor',
+    imagePath: base('asus_vg248qe'),
+    matchers: [/\bvg248(?:qe|qg|qz)?\b/i],
+    summary: '24 英寸 144Hz/165Hz 经典低延迟 TN 电竞屏，早期 FPS 玩家人手一台的常青型号。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 144Hz / 165Hz' },
+    ],
+    driver: { name: '免驱 OSD', tip: '确认在 Windows 高级显示设置中切到最高刷新率。' },
+  },
+  {
+    id: 'asus_pg258q',
+    name: 'ASUS ROG Swift PG258Q',
+    brand: 'ASUS ROG',
+    category: 'monitor',
+    imagePath: base('asus_pg258q'),
+    matchers: [/\bpg258q\b/i],
+    summary: '24.5 英寸 240Hz 1ms 原生 G-SYNC 旗舰 TN 电竞屏，早年 ALGS 线下赛同级主力屏。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: {
+      name: 'ASUS DisplayWidget Center',
+      url: 'https://www.asus.com/supportonly/displaywidget%20center/helpdesk_download/',
+      tip: '可在桌面调节亮度、暗部提亮与刷新率模式。',
+    },
+  },
+  {
+    id: 'asus_pg259qn',
+    name: 'ASUS ROG Swift PG259QN / PG259QNR',
+    brand: 'ASUS ROG',
+    category: 'monitor',
+    imagePath: base('asus_pg259qn'),
+    matchers: [/\bpg259qnr?\b/i],
+    summary: '24.5 英寸 360Hz Fast IPS 电竞屏，内置 NVIDIA Reflex 延迟分析器与 G-SYNC。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ Fast IPS' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 360Hz' },
+    ],
+    driver: {
+      name: 'ASUS DisplayWidget Center',
+      url: 'https://www.asus.com/supportonly/displaywidget%20center/helpdesk_download/',
+      tip: '开启 Overdrive 正常档平衡响应速度与鬼影。',
+    },
+  },
+  {
+    id: 'asus_vg259qm',
+    name: 'ASUS TUF Gaming VG259QM (280Hz)',
+    brand: 'ASUS TUF',
+    category: 'monitor',
+    imagePath: base('asus_vg259qm'),
+    matchers: [/\bvg259qm\b/i],
+    summary: '24.5 英寸 280Hz Fast IPS 高性价比电竞屏，色彩与 1ms 灰阶响应兼顾。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ Fast IPS' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 280Hz (OC)' },
+    ],
+    driver: { name: '免驱 OSD', tip: 'OSD 中将 Trace Free 设为 60–80 可获清晰跟枪观感。' },
+  },
+  {
+    id: 'asus_xg258q',
+    name: 'ASUS ROG Strix XG258Q',
+    brand: 'ASUS ROG',
+    category: 'monitor',
+    imagePath: base('asus_xg258q'),
+    matchers: [/\bxg258q\b/i],
+    summary: '24.5 英寸 240Hz 1ms 电竞 TN 显示器，支持 FreeSync / G-SYNC 兼容与 ELMB。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: '免驱 OSD', tip: '可在 OSD 开启 Shadow Boost 改善室内暗处可视度。' },
+  },
+  {
+    id: 'asus_xg248q',
+    name: 'ASUS ROG Strix XG248Q',
+    brand: 'ASUS ROG',
+    category: 'monitor',
+    imagePath: base('asus_xg248q'),
+    matchers: [/\bxg248q\b/i],
+    summary: '23.8 英寸 240Hz 1ms 紧凑高刷电竞屏，小桌面与近距离视角友好。',
+    specs: [
+      { label: '尺寸 / 面板', value: '23.8″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: '免驱 OSD', tip: '使用 DP 线以开启完整 240Hz。' },
+  },
+  {
+    id: 'alienware_aw2518',
+    name: 'Alienware AW2518HF / AW2518H (240Hz)',
+    brand: 'Alienware',
+    category: 'monitor',
+    imagePath: base('alienware_aw2518'),
+    matchers: [/\baw2518hf?\b/i],
+    summary: '外星人 24.5 英寸 240Hz 1ms 电竞屏，欧美职业与主播早期高刷主力型号。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: 'Alienware Command Center', tip: '响应时间设为 Fast（避免 Super Fast 出现反相鬼影）。' },
+  },
+  {
+    id: 'alienware_aw2521',
+    name: 'Alienware AW2521H / AW2523HF (360Hz)',
+    brand: 'Alienware',
+    category: 'monitor',
+    imagePath: base('alienware_aw2521'),
+    matchers: [/\baw252[13]h[fl]?\b/i],
+    summary: '外星人 24.5 英寸 240Hz–360Hz Fast IPS 电竞屏，配备六角小底座释放键盘斜放空间。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ Fast IPS' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 360Hz / 240Hz' },
+    ],
+    driver: { name: 'Alienware Command Center', tip: '使用 DP 接口以支持最高刷新率。' },
+  },
+  {
+    id: 'aoc_ag251fz',
+    name: 'AOC AGON AG251FZ / AG251FG',
+    brand: 'AOC',
+    category: 'monitor',
+    imagePath: base('aoc_ag251fz'),
+    matchers: [/\bag251f[zg]\b/i, /aoc\s*agon/i],
+    summary: 'AOC 爱攻 24.5 英寸 240Hz 1ms 赛事级高刷屏，自带外接 OSD 控制键。',
+    specs: [
+      { label: '尺寸 / 面板', value: '24.5″ TN' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: 'AOC G-Menu', tip: '桌面软件可调暗场控制与低输入延迟模式。' },
+  },
+  {
+    id: 'viewsonic_xg2431',
+    name: 'ViewSonic OMNI XG2431 (240Hz)',
+    brand: 'ViewSonic',
+    category: 'monitor',
+    imagePath: base('viewsonic_xg2431'),
+    matchers: [/\bxg2431\b/i],
+    summary: '通过 Blur Busters 2.0 认证的 23.8 英寸 240Hz Fast IPS 电竞屏，PureXP 动态清晰度口碑极佳。',
+    specs: [
+      { label: '尺寸 / 面板', value: '23.8″ Fast IPS' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 240Hz' },
+    ],
+    driver: { name: 'Blur Busters Strobe Utility', tip: '支持自定义 PureXP 插黑强度与亮度平衡。' },
+  },
+  {
+    id: 'iodata_gigacrysta',
+    name: 'I-O DATA GigaCrysta (EX-LDGC / KH250)',
+    brand: 'I-O DATA',
+    category: 'monitor',
+    imagePath: base('iodata_gigacrysta'),
+    matchers: [/gigacrysta/i, /i-?o\s*data/i],
+    summary: '日本 APAC-N 赛区高人气低延迟电竞显示器系列，主打低输入延迟与暗部增强。',
+    specs: [
+      { label: '常见刷新', value: '144Hz / 240Hz' },
+      { label: '特色', value: 'Night Clear Vision 暗部提亮' },
+    ],
+    driver: { name: '免驱 OSD', tip: '在 OSD 开启低延迟模式（スルーモード）。' },
+  },
+  {
+    id: 'acer_xb241h',
+    name: 'Acer Predator XB241H / XB253Q',
+    brand: 'Acer Predator',
+    category: 'monitor',
+    imagePath: base('acer_xb241h'),
+    matchers: [/\bxb241h\b/i, /\bxb253q\b/i, /predator\s*xb/i],
+    summary: '宏碁掠夺者 24–24.5 英寸 144Hz–240Hz G-SYNC 电竞屏。',
+    specs: [
+      { label: '尺寸', value: '24″ / 24.5″' },
+      { label: '分辨率 / 刷新', value: '1920×1080 · 144Hz–240Hz' },
+    ],
+    driver: { name: '免驱 OSD', tip: '将 Overdrive 调至 Normal 档即可。' },
+  },
+  {
+    id: 'acer_kg241q',
+    name: 'Acer KG241Q / Nitro XV252Q',
+    brand: 'Acer',
+    category: 'monitor',
+    imagePath: base('acer_kg241q'),
+    matchers: [/\bkg241q\b/i, /\bxv252q\b/i],
+    summary: '高性价比 144Hz–390Hz 高刷电竞屏系列，入门到进阶均常见。',
+    specs: [
+      { label: '分辨率', value: '1920×1080' },
+      { label: '刷新率', value: '144Hz / 165Hz / 390Hz（视型号）' },
+    ],
+    driver: { name: '免驱 OSD', tip: '确认连接 DP 线并开启最高刷新率。' },
   },
 
   // ===== Mousepads =====
@@ -1540,7 +2345,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Sony',
     category: 'controller',
     imagePath: base('sony_dualshock_4'),
-    matchers: [/dualshock\s*4/i, /\bds4\b/i],
+    matchers: [/dualshock(?:\s*4)?\b/i, /\bds4\b/i, /\bps4\b/i],
     summary: 'Apex 手柄职业圈最经典的对称摇杆手柄，轻量紧凑，PC 玩家常配合有线低延迟使用。',
     specs: [
       { label: '布局', value: 'PS 对称双摇杆' },
@@ -1592,6 +2397,25 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     },
   },
   {
+    id: 'gamesir_g7',
+    name: 'GameSir G7 Pro / G7 SE / G7 HE',
+    brand: 'GameSir (盖世小鸡)',
+    category: 'controller',
+    imagePath: base('gamesir_g7'),
+    matchers: [/gamesir\s*g7/i, /\bg7\s*(pro|se|he)\b/i],
+    summary: 'Xbox 授权高性价比霍尔/TMR 防漂移摇杆竞技手柄，支持 1000Hz 有线回报率与双背键，近两年 ALGS 手柄选手激增。',
+    specs: [
+      { label: '布局', value: 'Xbox 非对称双摇杆' },
+      { label: '摇杆', value: '霍尔 / TMR 磁摇杆' },
+      { label: '轮询率', value: '最高 1000Hz 有线' },
+    ],
+    driver: {
+      name: 'GameSir Nexus',
+      url: 'https://gamesir.com/pages/software',
+      tip: '微软商店下载 GameSir Nexus 可调 0 死区、1000Hz 回报率与背键映射。',
+    },
+  },
+  {
     id: 'razer_wolverine_v3_pro',
     name: 'Razer Wolverine V3 Pro',
     brand: 'Razer',
@@ -1609,6 +2433,150 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
       url: 'https://www.razer.com/gaming-controllers/razer-wolverine-v3-pro',
       tip: '支持设置背键映射、摇杆死区与扳机行程模式。',
     },
+  },
+  {
+    id: 'razer_wolverine_v2',
+    name: 'Razer Wolverine V2 / Ultimate / Tournament',
+    brand: 'Razer',
+    category: 'controller',
+    imagePath: base('razer_wolverine_v2'),
+    matchers: [/wolverine/i],
+    summary: '雷蛇经典有线 Xbox 布局竞技手柄，机械微动按键手感清脆并带顶部额外肩键。',
+    specs: [
+      { label: '布局', value: 'Xbox 非对称双摇杆' },
+      { label: '连接', value: 'USB 有线低延迟' },
+    ],
+    driver: {
+      name: 'Razer Controller Setup',
+      url: 'https://www.razer.com/synapse-4',
+      tip: '配置自定义多功能按键映射与灵敏度离合器。',
+    },
+  },
+  {
+    id: 'xbox_elite_series_2',
+    name: 'Microsoft Xbox Elite Series 2',
+    brand: 'Microsoft Xbox',
+    category: 'controller',
+    imagePath: base('xbox_elite_series_2'),
+    matchers: [/xbox\s*elite/i, /elite\s*series\s*2/i],
+    summary: '微软官方精英二代手柄，支持摇杆张力调节、三段扳机锁与四枚可拆卸金属背键。',
+    specs: [
+      { label: '布局', value: 'Xbox 非对称双摇杆' },
+      { label: '附加按键', value: '4 枚金属背键' },
+    ],
+    driver: { name: 'Xbox Accessories', tip: '在微软商店应用内可自定义摇杆响应曲线与背键映射。' },
+  },
+  {
+    id: 'xbox_series_controller',
+    name: 'Microsoft Xbox Series X / One Controller',
+    brand: 'Microsoft Xbox',
+    category: 'controller',
+    imagePath: base('xbox_series_controller'),
+    matchers: [/xbox\s*(series|one|wireless)?/i],
+    summary: 'Windows PC 原生即插即用非对称手柄，建议有线直连减少蓝牙延迟抖动。',
+    specs: [
+      { label: '布局', value: 'Xbox 非对称双摇杆' },
+      { label: '连接', value: 'USB-C 有线 / 2.4G 适配器 / 蓝牙' },
+    ],
+    driver: { name: 'Xbox Accessories', tip: '保持手柄固件为最新版本即可。' },
+  },
+  {
+    id: 'scuf_impact',
+    name: 'SCUF Impact',
+    brand: 'SCUF',
+    category: 'controller',
+    imagePath: base('scuf_impact'),
+    matchers: [/scuf\s*impact/i],
+    summary: '基于 PS4 架构加宽握把的四背键定制竞技手柄，欧美手柄选手经典装备。',
+    specs: [
+      { label: '布局', value: 'PS 对称双摇杆' },
+      { label: '附加按键', value: '4 枚可拆卸背键' },
+    ],
+    driver: { name: '免驱 / 磁力改键', tip: '支持 EMR 磁力钥匙快速重映射背键。' },
+  },
+  {
+    id: 'scuf_infinity4ps',
+    name: 'SCUF Infinity4PS PRO',
+    brand: 'SCUF',
+    category: 'controller',
+    imagePath: base('scuf_infinity4ps'),
+    matchers: [/infinity\s*4ps/i],
+    summary: '沿用标准 DualShock 4 握持尺寸的双背键赛事定制手柄。',
+    specs: [
+      { label: '布局', value: 'PS 对称双摇杆' },
+      { label: '附加按键', value: '2 枚背键' },
+    ],
+    driver: { name: '免驱 / 磁力改键', tip: '建议 USB 有线连接 PC 获得稳定回报率。' },
+  },
+  {
+    id: 'scuf_reflex',
+    name: 'SCUF Reflex / Reflex FPS',
+    brand: 'SCUF',
+    category: 'controller',
+    imagePath: base('scuf_reflex'),
+    matchers: [/scuf\s*reflex/i],
+    summary: '基于 PS5 DualSense 的四背键定制手柄，FPS 版配备鼠标微动级瞬发扳机。',
+    specs: [
+      { label: '布局', value: 'PS 对称双摇杆' },
+      { label: '附加按键', value: '4 枚背键 · 瞬发扳机' },
+    ],
+    driver: { name: '板载配置切换', tip: '背面模式键可循环切换 3 组背键映射。' },
+  },
+  {
+    id: 'scuf_prestige',
+    name: 'SCUF Prestige / Instinct Pro',
+    brand: 'SCUF',
+    category: 'controller',
+    imagePath: base('scuf_prestige'),
+    matchers: [/scuf\s*(prestige|instinct)/i],
+    summary: 'SCUF Xbox 非对称布局四背键定制竞技手柄，配防滑握把与瞬发扳机切换。',
+    specs: [
+      { label: '布局', value: 'Xbox 非对称双摇杆' },
+      { label: '附加按键', value: '4 枚背键' },
+    ],
+    driver: { name: '板载配置切换', tip: '建议有线连接 PC 使用。' },
+  },
+  {
+    id: 'void_gaming_intuition',
+    name: 'Void Gaming INTUITION / Custom',
+    brand: 'Void Gaming',
+    category: 'controller',
+    imagePath: base('void_gaming_intuition'),
+    matchers: [/void\s*gaming/i, /\bintuition\b/i],
+    summary: '日本定制竞技手柄品牌，APAC-N 赛区职业选手常用微动扳机与背键改装方案。',
+    specs: [
+      { label: '布局', value: 'PS 对称双摇杆' },
+      { label: '特色', value: '日系定制微动扳机与背键' },
+    ],
+    driver: { name: '免驱 / 原生直认', tip: '建议有线连接 PC 游玩 Apex。' },
+  },
+  {
+    id: 'astro_c40_tr',
+    name: 'ASTRO C40 TR',
+    brand: 'ASTRO',
+    category: 'controller',
+    imagePath: base('astro_c40_tr'),
+    matchers: [/astro\s*c40/i, /\bc40\s*tr\b/i],
+    summary: '模块化可互换摇杆/十字键位置的无线竞技手柄，配双背键与可调死区软件。',
+    specs: [
+      { label: '特色', value: '对称/非对称模块化互换' },
+      { label: '附加按键', value: '2 枚背键' },
+    ],
+    driver: { name: 'ASTRO C40 TR Configuration', tip: '可在 PC 软件中调整摇杆灵敏度曲线与扳机死区。' },
+  },
+  {
+    id: 'nacon_revolution_5_pro',
+    name: 'NACON Revolution 5 Pro',
+    brand: 'NACON',
+    category: 'controller',
+    imagePath: base('nacon_revolution_5_pro'),
+    matchers: [/nacon\s*revolution/i],
+    summary: 'PS 官方授权霍尔效应防漂移摇杆非对称竞技手柄，配 4 背键与扳机锁。',
+    specs: [
+      { label: '摇杆', value: '霍尔效应磁摇杆' },
+      { label: '附加按键', value: '4 枚背键' },
+    ],
+    driver: { name: 'NACON Revolution App', tip: '支持自定义摇杆响应曲线与背键映射。' },
   },
 ];
 
@@ -1639,8 +2607,11 @@ export type RankedPeripheralCategory = (typeof RANKED_PERIPHERAL_CATEGORIES)[num
 export interface PeripheralUsageSourcePlayer {
   id: string;
   wikiTitle?: string;
+  verifiedDate?: string;
+  lastUpdated?: string;
+  hardwareUpdated?: string;
   links?: { liquipedia?: string };
-  peripherals?: Partial<Record<PeripheralCategory, string | undefined>>;
+  peripherals?: Partial<Record<PeripheralCategory, string | undefined>> & { updatedAt?: string };
 }
 
 export interface PeripheralUsageEntry {
@@ -1661,6 +2632,82 @@ export interface PeripheralUsageRanking {
 }
 
 const PLACEHOLDER_PERIPHERAL_RE = /^(?:[-–—]+|n\/?a|none|null|unknown|tbd|\?|暂无|未知|无)$/i;
+const BARE_BRAND_ONLY_RE = /^(?:asus|aoc|alienware|acer|benq|zowie|logitech(?:\s*g)?|razer|sony|scuf|corsair|steelseries|hyperx|microsoft|xbox|msi|lg|samsung|dell|hp|gigabyte|ducky|finalmouse|wooting|glorious|pulsar|lamzu|xtrfy|vaxee|artisan|gamesir|astro|nacon)$/i;
+
+const KNOWN_BRAND_RULES: Array<[RegExp, string]> = [
+  [/\blogitech\b|罗技/i, 'Logitech G'],
+  [/\brazer\b|雷蛇/i, 'Razer'],
+  [/\b(?:benq|zowie)\b|卓威/i, 'ZOWIE'],
+  [/\b(?:asus|rog|tuf)\b|华硕/i, 'ASUS'],
+  [/\bsony\b|\binzone\b|索尼/i, 'Sony'],
+  [/\balienware\b|外星人/i, 'Alienware'],
+  [/\bacer\b|宏碁/i, 'Acer'],
+  [/\baoc\b/i, 'AOC'],
+  [/\bmsi\b|微星/i, 'MSI'],
+  [/\blg\b/i, 'LG'],
+  [/\bsamsung\b|三星/i, 'Samsung'],
+  [/\bdell\b|戴尔/i, 'Dell'],
+  [/\bviewsonic\b|优派/i, 'ViewSonic'],
+  [/\bi-?o\s*data\b|gigacrysta/i, 'I-O DATA'],
+  [/\bgigabyte\b|\baorus\b|技嘉/i, 'Gigabyte'],
+  [/\b(?:hp|omen)\b/i, 'HP OMEN'],
+  [/\bcorsair\b|海盗船/i, 'CORSAIR'],
+  [/\bsteelseries\b|赛睿/i, 'SteelSeries'],
+  [/\bhyperx\b/i, 'HyperX'],
+  [/\bwooting\b/i, 'Wooting'],
+  [/\bducky\b/i, 'Ducky'],
+  [/\bfinalmouse\b/i, 'Finalmouse'],
+  [/\bendgame\s*gear\b/i, 'Endgame Gear'],
+  [/\bglorious\b/i, 'Glorious'],
+  [/\bpulsar\b/i, 'Pulsar'],
+  [/\blamzu\b/i, 'LAMZU'],
+  [/\bxtrfy\b/i, 'Xtrfy'],
+  [/\bcooler\s*master\b/i, 'Cooler Master'],
+  [/\bg-?wolves\b|游狼/i, 'G-Wolves'],
+  [/\bvaxee\b/i, 'VAXEE'],
+  [/\bninjutso\b/i, 'Ninjutso'],
+  [/\broccat\b/i, 'ROCCAT'],
+  [/\bscuf\b/i, 'SCUF'],
+  [/\b(?:xbox|microsoft)\b/i, 'Microsoft Xbox'],
+  [/\bgamesir\b|小鸡/i, 'GameSir'],
+  [/\bbattle\s*beaver\b/i, 'Battle Beaver'],
+  [/\bastro\b/i, 'ASTRO'],
+  [/\bnacon\b/i, 'NACON'],
+  [/\bvoid\s*gaming\b/i, 'Void Gaming'],
+  [/\bdrunkdeer\b|醉鹿/i, 'DrunkDeer'],
+  [/\bkeychron\b/i, 'Keychron'],
+  [/\bvarmilo\b|阿米洛/i, 'Varmilo'],
+  [/\bleopold\b/i, 'Leopold'],
+  [/\bfilco\b/i, 'Filco'],
+  [/\bakko\b/i, 'Akko'],
+  [/\b(?:skyloong|epomaker)\b/i, 'Skyloong'],
+  [/\banne\s*pro\b/i, 'Obinslab'],
+  [/\b(?:artisan|剑匠)\b/i, 'Artisan'],
+  [/\b(?:sennheiser|epos)\b|森海/i, 'Sennheiser'],
+  [/\bbeyerdynamic\b|拜雅/i, 'beyerdynamic'],
+  [/\bapple\b|earpods/i, 'Apple'],
+  [/\bshure\b/i, 'Shure'],
+  [/\bbose\b/i, 'Bose'],
+  [/\b(?:iiyama|eizo|philips|lenovo|pixio|sceptre|koorui|hkc|ktc|titan\s*army)\b/i, '显示器品牌'],
+];
+
+export function inferPeripheralBrand(raw: string): string {
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  for (const [re, label] of KNOWN_BRAND_RULES) {
+    if (re.test(cleaned)) {
+      if (label === '显示器品牌') {
+        const first = cleaned.split(/\s+/)[0];
+        return first ? `${first} · 百科收录` : '百科收录';
+      }
+      return `${label} · 百科收录`;
+    }
+  }
+  const firstToken = cleaned.split(/\s+/)[0] || '';
+  if (/^[A-Za-z][A-Za-z0-9-]{1,15}$/.test(firstToken)) {
+    return `${firstToken} · 百科收录`;
+  }
+  return '百科收录';
+}
 
 export function getPeripheralUsagePlayerKey(player: PeripheralUsageSourcePlayer): string {
   const wikiUrl = player.links?.liquipedia;
@@ -1680,11 +2727,94 @@ export function getPeripheralUsagePlayerKey(player: PeripheralUsageSourcePlayer)
   return `id:${player.id.trim().toLowerCase()}`;
 }
 
-function normalizePeripheralRawText(raw?: string | null): string {
+export function normalizePeripheralRawText(raw?: string | null): string {
   if (!raw) return '';
   const cleaned = raw.replace(/\s+/g, ' ').trim();
-  if (!cleaned || PLACEHOLDER_PERIPHERAL_RE.test(cleaned)) return '';
+  if (!cleaned || PLACEHOLDER_PERIPHERAL_RE.test(cleaned) || BARE_BRAND_ONLY_RE.test(cleaned)) {
+    return '';
+  }
   return cleaned;
+}
+
+function extractIsoDate(value?: string): string {
+  if (!value) return '';
+  const m = value.match(/\d{4}-\d{2}-\d{2}/);
+  return m ? m[0] : '';
+}
+
+export interface ResolvedPeripheralUser<
+  TCurated extends PeripheralUsageSourcePlayer = PeripheralUsageSourcePlayer,
+  TWiki extends PeripheralUsageSourcePlayer = PeripheralUsageSourcePlayer,
+> {
+  playerKey: string;
+  source: 'curated' | 'wiki';
+  raw: string;
+  curated?: TCurated;
+  wiki?: TWiki;
+}
+
+export function resolveEffectivePeripheralUsers<
+  TCurated extends PeripheralUsageSourcePlayer,
+  TWiki extends PeripheralUsageSourcePlayer,
+>(
+  category: PeripheralCategory,
+  curatedPlayers: TCurated[],
+  wikiPlayers: TWiki[],
+): Array<ResolvedPeripheralUser<TCurated, TWiki>> {
+  const curatedByKey = new Map<string, { player: TCurated; raw: string; date: string }>();
+  const wikiByKey = new Map<string, { player: TWiki; raw: string; date: string }>();
+  const orderedKeys: string[] = [];
+  const seen = new Set<string>();
+
+  const registerKey = (k: string) => {
+    if (!seen.has(k)) {
+      seen.add(k);
+      orderedKeys.push(k);
+    }
+  };
+
+  for (const player of curatedPlayers) {
+    const raw = normalizePeripheralRawText(player.peripherals?.[category]);
+    if (!raw) continue;
+    const key = getPeripheralUsagePlayerKey(player);
+    const date = extractIsoDate(player.peripherals?.updatedAt) || extractIsoDate(player.verifiedDate);
+    const prev = curatedByKey.get(key);
+    if (!prev || (date && (!prev.date || date > prev.date))) {
+      curatedByKey.set(key, { player, raw, date });
+    }
+    registerKey(key);
+  }
+
+  for (const player of wikiPlayers) {
+    const raw = normalizePeripheralRawText(player.peripherals?.[category]);
+    if (!raw) continue;
+    const key = getPeripheralUsagePlayerKey(player);
+    const date = extractIsoDate(player.hardwareUpdated) || extractIsoDate(player.lastUpdated);
+    const prev = wikiByKey.get(key);
+    if (!prev || (date && (!prev.date || date > prev.date))) {
+      wikiByKey.set(key, { player, raw, date });
+    }
+    registerKey(key);
+  }
+
+  const resolved: Array<ResolvedPeripheralUser<TCurated, TWiki>> = [];
+  for (const key of orderedKeys) {
+    const c = curatedByKey.get(key);
+    const w = wikiByKey.get(key);
+    if (c && w) {
+      const wikiIsNewer = Boolean(w.date && c.date && w.date > c.date && w.raw.toLowerCase() !== c.raw.toLowerCase());
+      if (wikiIsNewer) {
+        resolved.push({ playerKey: key, source: 'wiki', raw: w.raw, curated: c.player, wiki: w.player });
+      } else {
+        resolved.push({ playerKey: key, source: 'curated', raw: c.raw, curated: c.player, wiki: w.player });
+      }
+    } else if (c) {
+      resolved.push({ playerKey: key, source: 'curated', raw: c.raw, curated: c.player });
+    } else if (w) {
+      resolved.push({ playerKey: key, source: 'wiki', raw: w.raw, wiki: w.player });
+    }
+  }
+  return resolved;
 }
 
 export function buildPeripheralUsageRanking(
@@ -1692,7 +2822,7 @@ export function buildPeripheralUsageRanking(
   curatedPlayers: PeripheralUsageSourcePlayer[],
   wikiPlayers: PeripheralUsageSourcePlayer[],
 ): PeripheralUsageRanking {
-  const seenPlayers = new Set<string>();
+  const effectiveUsers = resolveEffectivePeripheralUsers(category, curatedPlayers, wikiPlayers);
   const buckets = new Map<
     string,
     {
@@ -1704,37 +2834,26 @@ export function buildPeripheralUsageRanking(
     }
   >();
 
-  let totalPlayers = 0;
-
-  const processPlayer = (player: PeripheralUsageSourcePlayer) => {
-    const raw = normalizePeripheralRawText(player.peripherals?.[category]);
-    if (!raw) return;
-
-    const playerKey = getPeripheralUsagePlayerKey(player);
-    if (seenPlayers.has(playerKey)) return;
-    seenPlayers.add(playerKey);
-
-    totalPlayers += 1;
-    const matched = matchPeripheralCatalog(raw, category);
-    const bucketKey = matched ? matched.id : `raw:${raw.toLowerCase()}`;
+  for (const user of effectiveUsers) {
+    const matched = matchPeripheralCatalog(user.raw, category);
+    const normRawKey = user.raw.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+    const bucketKey = matched ? matched.id : `raw:${normRawKey}`;
     const existing = buckets.get(bucketKey);
     if (existing) {
       existing.count += 1;
-      return;
+      continue;
     }
 
     buckets.set(bucketKey, {
       key: bucketKey,
-      name: matched ? matched.name : raw,
-      brand: matched ? matched.brand : '未入库型号',
+      name: matched ? matched.name : user.raw,
+      brand: matched ? matched.brand : inferPeripheralBrand(user.raw),
       count: 1,
       catalogItem: matched,
     });
-  };
+  }
 
-  for (const player of curatedPlayers) processPlayer(player);
-  for (const player of wikiPlayers) processPlayer(player);
-
+  const totalPlayers = effectiveUsers.length;
   const sorted = Array.from(buckets.values()).sort((a, b) => {
     if (b.count !== a.count) return b.count - a.count;
     if (Boolean(a.catalogItem) !== Boolean(b.catalogItem)) {

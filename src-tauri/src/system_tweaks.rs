@@ -78,6 +78,84 @@ fn run_debloat(_: tauri::AppHandle, action: Action, _: Vec<String>) -> Result<De
 #[cfg(windows)]
 use windows_settings::run_debloat;
 
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LatencyTweaksStatus {
+    supported: bool,
+    backup_date: Option<String>,
+    states: std::collections::BTreeMap<&'static str, &'static str>,
+    warnings: Vec<String>,
+}
+
+/// Parses semicolon-separated `Key=Val;` tokens in `DirectXUserGlobalSettings`,
+/// preserves all unrelated tokens (e.g. `VRROptimizeEnable=1`), and sets or appends `key=value;`.
+pub fn merge_dx_global_settings(existing: Option<&str>, key: &str, value: &str) -> String {
+    let mut tokens: Vec<String> = Vec::new();
+    let mut replaced = false;
+    if let Some(raw) = existing {
+        for part in raw.split(';') {
+            let trimmed = part.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if let Some((k, _)) = trimmed.split_once('=') {
+                if k.trim().eq_ignore_ascii_case(key) {
+                    if !replaced {
+                        tokens.push(format!("{key}={value}"));
+                        replaced = true;
+                    }
+                    continue;
+                }
+            }
+            tokens.push(trimmed.to_owned());
+        }
+    }
+    if !replaced {
+        tokens.push(format!("{key}={value}"));
+    }
+    format!("{};", tokens.join(";"))
+}
+
+pub fn read_dx_global_setting<'a>(existing: Option<&'a str>, key: &str) -> Option<&'a str> {
+    existing?.split(';').find_map(|part| {
+        let (k, v) = part.trim().split_once('=')?;
+        if k.trim().eq_ignore_ascii_case(key) {
+            Some(v.trim())
+        } else {
+            None
+        }
+    })
+}
+
+#[tauri::command]
+pub fn get_latency_tweaks_status(app: tauri::AppHandle) -> Result<LatencyTweaksStatus, String> {
+    run_latency(app, Action::Status, Vec::new())
+}
+
+#[tauri::command]
+pub fn apply_safe_latency_tweaks(
+    app: tauri::AppHandle,
+    selected: Vec<String>,
+) -> Result<LatencyTweaksStatus, String> {
+    run_latency(app, Action::Apply, selected)
+}
+
+#[tauri::command]
+pub fn restore_safe_latency_tweaks(app: tauri::AppHandle) -> Result<LatencyTweaksStatus, String> {
+    run_latency(app, Action::Restore, Vec::new())
+}
+
+#[cfg(not(windows))]
+fn run_latency(_: tauri::AppHandle, action: Action, _: Vec<String>) -> Result<LatencyTweaksStatus, String> {
+    match action {
+        Action::Status => Ok(LatencyTweaksStatus::default()),
+        _ => Err("仅 Windows 桌面端支持低延迟注册表优化".into()),
+    }
+}
+
+#[cfg(windows)]
+use windows_settings::run_latency;
+
 #[cfg(windows)]
 mod windows_settings {
     use super::*;
@@ -507,6 +585,366 @@ mod windows_settings {
         }
         Ok(status)
     }
+
+    // ---- Low-Latency HKCU-safe registry tweaks ----
+    #[derive(Clone, PartialEq, Serialize, Deserialize)]
+    enum LatencyOriginal {
+        MissingKey,
+        MissingValue,
+        Dword(u32),
+        Sz(String),
+    }
+
+    #[derive(Clone, Copy)]
+    enum LatencyKind {
+        Sz(&'static str),
+        DxGlobalToken(&'static str, &'static str),
+        Dword(u32),
+    }
+
+    type LatencyEntry = (&'static str, &'static str, LatencyKind);
+    const LATENCY_GROUPS: &[(&str, &[LatencyEntry])] = &[
+        ("mouse_raw_precision", &[
+            (r"Control Panel\Mouse", "MouseSpeed", LatencyKind::Sz("0")),
+            (r"Control Panel\Mouse", "MouseThreshold1", LatencyKind::Sz("0")),
+            (r"Control Panel\Mouse", "MouseThreshold2", LatencyKind::Sz("0")),
+        ]),
+        ("windowed_game_optimizations", &[
+            (
+                r"Software\Microsoft\DirectX\UserGpuPreferences",
+                "DirectXUserGlobalSettings",
+                LatencyKind::DxGlobalToken("SwapEffectUpgradeEnable", "1"),
+            ),
+        ]),
+        ("game_dvr_fse_disable", &[
+            (r"System\GameConfigStore", "GameDVR_FSEBehaviorMode", LatencyKind::Dword(2)),
+            (r"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", LatencyKind::Dword(1)),
+            (r"System\GameConfigStore", "GameDVR_DXGIHonorFSEWindowsCompatible", LatencyKind::Dword(1)),
+        ]),
+    ];
+
+    #[derive(Clone, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct LatencyBackup {
+        timestamp: String,
+        originals: BTreeMap<String, LatencyOriginal>,
+    }
+
+    fn read_latency_value(root: &RegKey, path: &str, name: &str, kind: LatencyKind) -> Result<LatencyOriginal, String> {
+        let key = match root.open_subkey_with_flags(path, KEY_QUERY_VALUE) {
+            Ok(key) => key,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(LatencyOriginal::MissingKey),
+            Err(e) => return Err(format!("读取 {name} 失败：{e}")),
+        };
+        match kind {
+            LatencyKind::Dword(_) => match key.get_raw_value(name) {
+                Ok(raw) if raw.vtype == REG_DWORD && raw.bytes.len() == 4 => {
+                    let mut bytes = [0; 4];
+                    bytes.copy_from_slice(&raw.bytes);
+                    Ok(LatencyOriginal::Dword(u32::from_le_bytes(bytes)))
+                }
+                Ok(_) => Err(format!("{name} 不是标准 DWORD，已停止操作")),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(LatencyOriginal::MissingValue),
+                Err(e) => Err(format!("读取 {name} 失败：{e}")),
+            },
+            LatencyKind::Sz(_) | LatencyKind::DxGlobalToken(_, _) => match key.get_value::<String, _>(name) {
+                Ok(s) => Ok(LatencyOriginal::Sz(s)),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(LatencyOriginal::MissingValue),
+                Err(e) => Err(format!("读取 {name} 失败：{e}")),
+            },
+        }
+    }
+
+    fn latency_entry_optimized(orig: &LatencyOriginal, kind: LatencyKind) -> bool {
+        match (orig, kind) {
+            (LatencyOriginal::Sz(s), LatencyKind::Sz(want)) => s.trim() == want,
+            (LatencyOriginal::Sz(s), LatencyKind::DxGlobalToken(k, want)) => {
+                read_dx_global_setting(Some(s.as_str()), k) == Some(want)
+            }
+            (LatencyOriginal::Dword(v), LatencyKind::Dword(want)) => *v == want,
+            _ => false,
+        }
+    }
+
+    fn latency_target(before: &LatencyOriginal, kind: LatencyKind) -> LatencyOriginal {
+        match kind {
+            LatencyKind::Sz(want) => LatencyOriginal::Sz(want.to_owned()),
+            LatencyKind::DxGlobalToken(k, want) => {
+                let existing = match before {
+                    LatencyOriginal::Sz(s) => Some(s.as_str()),
+                    _ => None,
+                };
+                LatencyOriginal::Sz(merge_dx_global_settings(existing, k, want))
+            }
+            LatencyKind::Dword(want) => LatencyOriginal::Dword(want),
+        }
+    }
+
+    fn latency_group_state(root: &RegKey, entries: &[LatencyEntry]) -> Result<&'static str, String> {
+        let mut flags = Vec::with_capacity(entries.len());
+        for &(path, name, kind) in entries {
+            let val = read_latency_value(root, path, name, kind)?;
+            flags.push(latency_entry_optimized(&val, kind));
+        }
+        Ok(if flags.iter().all(|&b| b) {
+            "optimized"
+        } else if flags.iter().all(|&b| !b) {
+            "default"
+        } else {
+            "mixed"
+        })
+    }
+
+    fn set_latency_verified(
+        root: &RegKey,
+        (path, name, kind): LatencyEntry,
+        target: &LatencyOriginal,
+    ) -> Result<(), WriteError> {
+        let current = read_latency_value(root, path, name, kind).map_err(WriteError::Other)?;
+        if &current == target {
+            return Ok(());
+        }
+        let res = match target {
+            LatencyOriginal::Dword(n) => open_for_write(root, path).and_then(|key| key.set_value(name, n)),
+            LatencyOriginal::Sz(s) => open_for_write(root, path).and_then(|key| key.set_value(name, s)),
+            LatencyOriginal::MissingKey | LatencyOriginal::MissingValue => {
+                match root.open_subkey_with_flags(path, KEY_SET_VALUE) {
+                    Ok(key) => match key.delete_value(name) {
+                        Ok(()) => Ok(()),
+                        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+                        Err(e) => Err(e),
+                    },
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+                    Err(e) => Err(e),
+                }
+            }
+        };
+        if let Err(e) = res {
+            let msg = format!("修改 {name} 失败：{e}");
+            return if e.kind() == io::ErrorKind::PermissionDenied {
+                Err(WriteError::PermissionDenied(msg))
+            } else {
+                Err(WriteError::Other(msg))
+            };
+        }
+        let after = read_latency_value(root, path, name, kind).map_err(WriteError::Other)?;
+        let matches = match (target, &after) {
+            (LatencyOriginal::MissingKey | LatencyOriginal::MissingValue, LatencyOriginal::MissingKey | LatencyOriginal::MissingValue) => true,
+            _ => &after == target,
+        };
+        if !matches {
+            return Err(WriteError::Other(format!("{name} 回读校验失败")));
+        }
+        Ok(())
+    }
+
+    fn load_latency_backup(path: &Path) -> Result<Option<LatencyBackup>, String> {
+        let bytes = match fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(format!("无法读取低延迟备份：{e}")),
+        };
+        let saved: LatencyBackup = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("低延迟备份无效，已停止操作：{e}"))?;
+        if saved.originals.is_empty()
+            || saved.timestamp.is_empty()
+            || saved.originals.keys().any(|name| {
+                !LATENCY_GROUPS
+                    .iter()
+                    .any(|&(_, entries)| entries.iter().any(|&(_, n, _)| n == name.as_str()))
+            })
+        {
+            return Err("低延迟备份内容不受支持，已保留文件并停止操作".into());
+        }
+        Ok(Some(saved))
+    }
+
+    fn save_latency_backup(path: &Path, backup: Option<&LatencyBackup>) -> Result<(), String> {
+        if let Some(saved) = backup {
+            let bytes = serde_json::to_vec_pretty(saved).map_err(|e| e.to_string())?;
+            crate::videoconfig::atomic_write(path, &bytes)
+        } else {
+            match fs::remove_file(path) {
+                Ok(()) => Ok(()),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+                Err(e) => Err(format!("无法清除低延迟还原点：{e}")),
+            }
+        }
+    }
+
+    pub(super) fn run_latency(
+        app: tauri::AppHandle,
+        action: Action,
+        selected: Vec<String>,
+    ) -> Result<LatencyTweaksStatus, String> {
+        let _guard = LOCK.lock().map_err(|_| "请重启软件后重试")?;
+        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        let file = dir.join("latency_tweaks_backup.json");
+        let _file_guard = if matches!(action, Action::Status) {
+            None
+        } else {
+            fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            Some(
+                fs::OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .truncate(false)
+                    .share_mode(0)
+                    .open(dir.join("latency.lock"))
+                    .map_err(|e| format!("无法锁定低延迟备份，请稍后重试：{e}"))?,
+            )
+        };
+        let mut backup = load_latency_backup(&file)?;
+        let root = RegKey::predef(HKEY_CURRENT_USER);
+        if matches!(action, Action::Apply)
+            && (selected.is_empty()
+                || selected
+                    .iter()
+                    .any(|id| !LATENCY_GROUPS.iter().any(|&(key, _)| key == id.as_str())))
+        {
+            return Err("请选择有效的低延迟优化项".into());
+        }
+        if matches!(action, Action::Restore) && backup.is_none() {
+            return Err("没有可还原的低延迟备份".into());
+        }
+
+        let mut changes: Vec<(LatencyEntry, LatencyOriginal, LatencyOriginal)> = Vec::new();
+        let previous = backup.clone();
+        for &(id, entries) in LATENCY_GROUPS {
+            for &entry in entries {
+                let (path, name, kind) = entry;
+                let before = read_latency_value(&root, path, name, kind)?;
+                let target = match action {
+                    Action::Apply if selected.iter().any(|s| s == id) => {
+                        if latency_entry_optimized(&before, kind) {
+                            continue;
+                        }
+                        latency_target(&before, kind)
+                    }
+                    Action::Restore => match backup.as_ref().and_then(|b| b.originals.get(name)) {
+                        Some(original) => original.clone(),
+                        None => continue,
+                    },
+                    _ => continue,
+                };
+                if before == target {
+                    continue;
+                }
+                changes.push((entry, before, target));
+            }
+        }
+
+        let applying = matches!(action, Action::Apply);
+        let restoring = matches!(action, Action::Restore);
+        let mut action_warnings: Vec<String> = Vec::new();
+        let mut applied_entries: Vec<(LatencyEntry, LatencyOriginal)> = Vec::new();
+        let mut skipped_names: Vec<&'static str> = Vec::new();
+
+        if applying && !changes.is_empty() {
+            let mut planned_backup = backup.clone().unwrap_or_else(|| LatencyBackup {
+                timestamp: chrono::Local::now().to_rfc3339(),
+                originals: BTreeMap::new(),
+            });
+            for ((_, name, _), before, _) in &changes {
+                planned_backup
+                    .originals
+                    .entry((*name).to_owned())
+                    .or_insert_with(|| before.clone());
+            }
+            save_latency_backup(&file, Some(&planned_backup))
+                .map_err(|e| format!("低延迟备份失败，未修改设置：{e}"))?;
+            backup = Some(planned_backup);
+        }
+
+        for (entry, before, target) in &changes {
+            match set_latency_verified(&root, *entry, target) {
+                Ok(()) => applied_entries.push((*entry, before.clone())),
+                Err(WriteError::PermissionDenied(_)) if applying || restoring => {
+                    skipped_names.push(entry.1);
+                    let tail = if restoring {
+                        "其余可还原项已恢复。"
+                    } else {
+                        "其余已选项正常生效。"
+                    };
+                    action_warnings.push(format!(
+                        "{} 被 Windows 系统权限或安全软件拦截（拒绝访问），已跳过该项；{}",
+                        entry.1, tail
+                    ));
+                }
+                Err(err) => {
+                    let error = err.into_message();
+                    let mut failures = Vec::new();
+                    for (key, orig) in applied_entries.iter().rev() {
+                        if let Err(e) = set_latency_verified(&root, *key, orig) {
+                            failures.push(e.into_message());
+                        }
+                    }
+                    if let Err(e) = set_latency_verified(&root, *entry, before) {
+                        failures.push(e.into_message());
+                    }
+                    if !failures.is_empty() {
+                        return Err(format!("{error}。回退未完成，已保留低延迟备份：{}", failures.join("；")));
+                    }
+                    if applying {
+                        save_latency_backup(&file, previous.as_ref())
+                            .map_err(|e| format!("{error}。已回退设置，但无法还原备份文件：{e}"))?;
+                    }
+                    return Err(format!("{error}。已回退至操作前状态"));
+                }
+            }
+        }
+
+        if applying && !skipped_names.is_empty() {
+            if applied_entries.is_empty() {
+                let _ = save_latency_backup(&file, previous.as_ref());
+                return Err(format!(
+                    "所选项（{}）均被 Windows 系统权限或安全软件拦截（拒绝访问 / os error 5），未修改任何设置。",
+                    skipped_names.join("、")
+                ));
+            }
+            if let Some(mut saved) = backup.take() {
+                for name in &skipped_names {
+                    let existed_before = previous
+                        .as_ref()
+                        .map(|p| p.originals.contains_key(*name))
+                        .unwrap_or(false);
+                    if !existed_before {
+                        saved.originals.remove(*name);
+                    }
+                }
+                backup = if saved.originals.is_empty() { None } else { Some(saved) };
+                if let Err(e) = save_latency_backup(&file, backup.as_ref()) {
+                    action_warnings.push(format!("已跳过受保护项，但更新低延迟备份失败：{e}"));
+                }
+            }
+        }
+
+        if restoring {
+            if skipped_names.is_empty() {
+                save_latency_backup(&file, None).map_err(|e| format!("已还原设置，{e}"))?;
+                backup = None;
+            } else if let Some(mut saved) = backup.take() {
+                saved.originals.retain(|k, _| skipped_names.iter().any(|s| *s == k.as_str()));
+                backup = if saved.originals.is_empty() { None } else { Some(saved) };
+                save_latency_backup(&file, backup.as_ref()).map_err(|e| format!("已还原其余设置，{e}"))?;
+            }
+        }
+
+        let mut status = LatencyTweaksStatus {
+            supported: true,
+            backup_date: backup.map(|b| b.timestamp),
+            warnings: action_warnings,
+            ..LatencyTweaksStatus::default()
+        };
+        for &(id, entries) in LATENCY_GROUPS {
+            let state = latency_group_state(&root, entries).unwrap_or_else(|e| {
+                status.warnings.push(e);
+                "unavailable"
+            });
+            status.states.insert(id, state);
+        }
+        Ok(status)
+    }
 }
 
 #[derive(Serialize)]
@@ -632,5 +1070,34 @@ pub fn open_windows_setting(uri: String) -> Result<(), String> {
             .spawn()
             .map(|_| ())
             .map_err(|e| format!("打开系统设置失败：{e}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn merge_dx_global_settings_handles_empty_and_preserves_other_tokens() {
+        assert_eq!(
+            merge_dx_global_settings(None, "SwapEffectUpgradeEnable", "1"),
+            "SwapEffectUpgradeEnable=1;"
+        );
+        assert_eq!(
+            merge_dx_global_settings(Some("VRROptimizeEnable=1;"), "SwapEffectUpgradeEnable", "1"),
+            "VRROptimizeEnable=1;SwapEffectUpgradeEnable=1;"
+        );
+    }
+
+    #[test]
+    fn merge_dx_global_settings_updates_existing_key_case_insensitively_and_dedups() {
+        let merged = merge_dx_global_settings(
+            Some("VRROptimizeEnable=1;swapeffectupgradeenable=0;AutoHDREnable=0;SwapEffectUpgradeEnable=0;"),
+            "SwapEffectUpgradeEnable",
+            "1",
+        );
+        assert_eq!(merged, "VRROptimizeEnable=1;SwapEffectUpgradeEnable=1;AutoHDREnable=0;");
+        assert_eq!(read_dx_global_setting(Some(&merged), "SwapEffectUpgradeEnable"), Some("1"));
+        assert_eq!(read_dx_global_setting(Some(&merged), "VRROptimizeEnable"), Some("1"));
     }
 }

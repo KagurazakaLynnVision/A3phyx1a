@@ -228,8 +228,19 @@ export function ProDatabasePage({
     const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
     return saved >= 50 && saved <= 32000 ? saved : 800;
   });
+  const allCuratedPlayers = useMemo(() => {
+    const byId = new Map<string, PlayerPresetProfile>();
+    for (const p of BUILTIN_PLAYER_PRESETS) byId.set(p.id, p);
+    for (const p of customStreamers) {
+      if (!p.id.startsWith('lp_')) byId.set(p.id, p);
+    }
+    return Array.from(byId.values());
+  }, [customStreamers]);
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
-  const teamsCount = useMemo(() => buildTeamDirectory().length, [dbRefreshVersion]);
+  const teamsCount = useMemo(
+    () => buildTeamDirectory(allCuratedPlayers, liquipediaDb.players).length,
+    [allCuratedPlayers, liquipediaDb.players],
+  );
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
   const [selectedPeripheral, setSelectedPeripheral] = useState<PeripheralCatalogItem | null>(null);
@@ -782,7 +793,7 @@ export function ProDatabasePage({
           <GearCatalogPanel
             query={query}
             setQuery={setQuery}
-            curatedPlayers={customStreamers}
+            curatedPlayers={allCuratedPlayers}
             wikiPlayers={liquipediaDb.players}
             onSelectGear={setSelectedPeripheral}
           />
@@ -790,6 +801,8 @@ export function ProDatabasePage({
           <TeamsDirectoryPanel
             query={query}
             setQuery={setQuery}
+            curatedPlayers={allCuratedPlayers}
+            wikiPlayers={liquipediaDb.players}
             onOpenTeam={openTeamModal}
             onOpenPlayer={openPlayerByName}
           />
@@ -2117,6 +2130,8 @@ export function ProDatabasePage({
           <TeamRosterModal
             key={selectedTeam.team}
             selection={selectedTeam}
+            curatedPlayers={allCuratedPlayers}
+            wikiPlayers={liquipediaDb.players}
             onClose={() => setSelectedTeam(null)}
             onOpenPlayerProfile={openPlayerByName}
             onSelectTeam={openTeamModal}
@@ -2126,7 +2141,7 @@ export function ProDatabasePage({
         {selectedPeripheral && (
           <PeripheralDetailModal
             item={selectedPeripheral}
-            curatedPlayers={customStreamers}
+            curatedPlayers={allCuratedPlayers}
             wikiPlayers={liquipediaDb.players}
             onClose={() => setSelectedPeripheral(null)}
             onOpenCuratedPlayer={(profile) => {

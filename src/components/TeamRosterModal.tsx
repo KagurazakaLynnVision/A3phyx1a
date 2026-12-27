@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ExternalLink, History, Trophy, X } from 'lucide-react';
-import { loadLiquipediaDb } from '../data/liquipediaPlayers';
-import { BUILTIN_PLAYER_PRESETS } from '../data/playerPresets';
+import { loadLiquipediaDb, type LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
+import { BUILTIN_PLAYER_PRESETS, type PlayerPresetProfile } from '../data/playerPresets';
 import { getTeamLogoPath, isMonoDarkTeamLogo } from '../data/teamLogos';
 import { buildTeamTimeline, canonicalPlayerKey, canonicalTeamKey, getTeamArchiveProfile } from '../data/teamHistoryData';
 import { formatAlgsRoleZh, getOfficialPlayerMoveOnTeam, getOfficialTeamActivity } from '../data/algsTransactions';
@@ -51,12 +51,16 @@ const badgeStyles = {
   retired: 'bg-[var(--bg-card)] text-[var(--text-muted)]',
 };
 
-function resolveRoster({ team, roster = [] }: TeamSelection) {
+function resolveRoster(
+  { team, roster = [] }: TeamSelection,
+  curatedPlayers?: readonly PlayerPresetProfile[],
+  wikiPlayers?: readonly LiquipediaPlayerEntry[],
+) {
   const target = teamKey(team);
   const archive = getTeamArchiveProfile(team);
   const allowedKeys = new Set([target, ...(archive?.lineageKeys ?? [])]);
-  const presetList = BUILTIN_PLAYER_PRESETS;
-  const lpList = loadLiquipediaDb().players;
+  const presetList = curatedPlayers ?? BUILTIN_PLAYER_PRESETS;
+  const lpList = wikiPlayers ?? loadLiquipediaDb().players;
   const presetsByCanon = new Map<string, (typeof presetList)[number]>();
   const lpByCanon = new Map<string, (typeof lpList)[number]>();
   const names = new Map<string, string>();
@@ -102,7 +106,11 @@ function resolveRoster({ team, roster = [] }: TeamSelection) {
     const entry = lpByCanon.get(canonKey);
     const bio = preset?.bio ?? entry?.bio;
     const teamHistory = preset?.bio?.teamHistory ?? entry?.bio?.teamHistory ?? [];
-    const currentTeam = preset?.bio?.team || entry?.team || '';
+    const wikiIsFresher =
+      Boolean(entry?.team) &&
+      Boolean(entry?.lastUpdated) &&
+      (!preset?.verifiedDate || entry!.lastUpdated! > preset.verifiedDate);
+    const currentTeam = (wikiIsFresher ? entry?.team : preset?.bio?.team) || entry?.team || preset?.bio?.team || '';
     const bioStatus = (bio?.status || '').toLowerCase();
     const matchedHistory = teamHistory.filter(h => allowedKeys.has(teamKey(h.team))).at(-1);
     const differentTeam = currentTeam ? !allowedKeys.has(teamKey(currentTeam)) : true;
@@ -207,16 +215,24 @@ function Portrait({ player }: { player: Player }) {
 
 interface Props {
   selection: TeamSelection;
+  curatedPlayers?: readonly PlayerPresetProfile[];
+  wikiPlayers?: readonly LiquipediaPlayerEntry[];
   onClose: () => void;
   onOpenPlayerProfile?: (name: string) => void;
   onSelectTeam?: (teamName: string) => void;
 }
 
-export function TeamRosterModal({ selection, onClose, onOpenPlayerProfile, onSelectTeam }: Props) {
+export function TeamRosterModal({ selection, curatedPlayers, wikiPlayers, onClose, onOpenPlayerProfile, onSelectTeam }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const players = useMemo(() => resolveRoster(selection), [selection]);
+  const players = useMemo(
+    () => resolveRoster(selection, curatedPlayers, wikiPlayers),
+    [selection, curatedPlayers, wikiPlayers],
+  );
   const archive = useMemo(() => getTeamArchiveProfile(selection.team), [selection.team]);
-  const timeline = useMemo(() => buildTeamTimeline(selection.team), [selection.team]);
+  const timeline = useMemo(
+    () => buildTeamTimeline(selection.team, curatedPlayers, wikiPlayers),
+    [selection.team, curatedPlayers, wikiPlayers],
+  );
   const logoSrc = getTeamLogoPath(selection.team);
 
   useEffect(() => {
