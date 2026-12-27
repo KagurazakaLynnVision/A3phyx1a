@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,35 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-265c06c08ce4",
+      "title": "密客 (Crypto)“神话”活动信息！！",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-27",
+      "summary": "“加密”神话级活动信息！！《Apex英雄™》是一款免费的大逃杀游戏，传奇角色在边疆的边缘为荣耀、名望和财富而战。P……",
+      "url": "https://www.youtube.com/watch?v=edmlNG-LDzo",
+      "authorAvatar": "avatars/hypermyst.webp",
+      "originalText": "CRYPTO 'MYTHIC' EVENT INFO.!!\n\nCRYPTO 'MYTHIC' EVENT INFO.!! Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fringes of the Frontier. P…"
+    },
+    {
+      "id": "yt-d452134c75a2",
+      "title": "抢先了解《Apex英雄》全新大逃杀模式改版更新",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-27",
+      "summary": "抢先了解《Apex英雄》全新大逃杀模式重制更新#apexlegendsnews #apexlegendsteaser #apexlegendsupdate",
+      "url": "https://www.youtube.com/watch?v=YWchJIx588I",
+      "originalText": "First Look At New Battle Royal Rework Update In Apex Legends\n\nFirst Look At New Battle Royal Rework Update In Apex Legends #apexlegendsnews #apexlegendsteaser #apexlegendsupdate"
+    },
     {
       "id": "yt-18e307df8e98",
       "title": "🎅🏻🎄💙",
@@ -611,36 +640,6 @@
       "summary": "9 月底，我们将《Apex 英雄》的 PC 版反作弊系统迁移至 EA Javelin。在这次过渡的两个月后，我们想花些时间分享一下我们学到的东西、哪些方面行之有效、哪些方面还有所欠缺……",
       "url": "https://store.steampowered.com/news/app/1172470/view/1849827110447315",
       "originalText": "Apex Legends Anti-Cheat: Javelin Two-Month Post Mortem\n\nAt the end of September, we transitioned Apex Legends' PC anti-cheat system to EA Javelin. Two months into that transition, we want to take some time to share what we've learned, what's working, where we've fallen sho…"
-    },
-    {
-      "id": "steam-1849827110447151",
-      "title": "[问答] 让我们来谈谈武器和传奇的平衡性",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-11-24",
-      "summary": "大家好，r/ApexLegends！我们将在本周三（2026年11月25日）太平洋时间上午10点至中午12点，尽可能多地回答有关武器和传奇角色平衡性的问题。请在我们的AMA之前在下方留言提问，并稍后回来查看……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1849827110447151",
-      "originalText": "[AMA] Let’s talk about Weapons and Legends Balance\n\nHey, r/ApexLegends!We’ll be answering as many questions as possible about Weapon and Legends Balance this Wednesday, November 25th, 2026, from 10 am PT to 12pm PT.Drop your questions below ahead of our AMA and tune ba…"
-    },
-    {
-      "id": "steam-1849827110430249",
-      "title": "反作弊团队最新消息 - 2026年11月19日",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "反作弊",
-      "date": "2026-11-19",
-      "summary": "反作弊更新我们想说明一下最近影响到一些玩家的两个问题。昨天部署的更新无意中导致约 1000 名玩家被错误地封禁。我们很快就发现了……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1849827110430249",
-      "originalText": "An Update from the Anti-Cheat Team - 11/19/2026\n\nAnti-Cheat UpdateWe want to acknowledge two issues that recently impacted some players.An update deployed yesterday inadvertently caused approximately 1,000 players to be incorrectly banned. We quickly identified the…"
     }
   ]
 }
