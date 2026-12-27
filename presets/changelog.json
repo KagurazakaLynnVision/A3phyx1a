@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.1.20",
+    "label": "0.1.20-beta",
+    "date": "2026-12-27",
+    "title": "修复 Windows PowerShell 5.1 下 OCR 几何识别与倒地压音 WinRT 集合兼容问题",
+    "items": [
+      "修复 Windows PowerShell 5.1 中对 WinRT `OcrLine.Words` 使用 `[0]` 下标访问导致的 `Cannot convert System.Object[] to System.Double` 异常，确保全语言通用几何 OCR 结算识别与倒地自动压音在所有 Windows 机器上稳定通过",
+      "继承 v0.1.19 全部特性：苹果 1:1 液态玻璃与全新侧边栏、职业选手真人头像、游戏模式低占用、全队阵亡音效锚点与 R5 一键同步"
+    ]
+  },
+  {
     "version": "0.1.19",
     "label": "0.1.19-beta",
     "date": "2026-12-27",

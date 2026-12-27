@@ -115,8 +115,9 @@ public static class SummaryWindow {
     $survivalCount = 0
     if ($bmpW -gt 0 -and $bmpH -gt 0) {
       foreach ($line in $result.Lines) {
-        if (!$line.Words.Count) { continue }
-        $rect = $line.Words[0].BoundingRect
+        $rect = $null
+        foreach ($word in $line.Words) { $rect = $word.BoundingRect; break }
+        if ($null -eq $rect) { continue }
         $nx = [double]$rect.X / $bmpW
         $ny = [double]$rect.Y / $bmpH
         $lt = [string]$line.Text
@@ -191,9 +192,10 @@ public static class SummaryWindow {
         if ($duck) {
           # Skip the upper-right kill feed. No images or OCR text are persisted.
           foreach ($line in $result.Lines) {
-            if (!$line.Words.Count) { continue }
-            $pos = $line.Words[0].BoundingRect
-            if ($pos.X -lt $bmp.Width * 0.68 -or $pos.Y -gt $bmp.Height * 0.55) {
+            $pos = $null
+            foreach ($word in $line.Words) { $pos = $word.BoundingRect; break }
+            if ($null -eq $pos) { continue }
+            if ([double]$pos.X -lt $bmp.Width * 0.68 -or [double]$pos.Y -gt $bmp.Height * 0.55) {
               $hud.Add([string]$line.Text)
             }
           }
