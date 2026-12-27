@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Server, MapPin, Clock, Radio } from 'lucide-react';
 import { AppSettings, MapRotationEntry, ServerStatusEntry, ServerLatencyResult, bridge, isTauri } from '../lib/tauriBridge';
 import { SlidingNumber, formatCountdown } from '../components/ui/SlidingNumber';
+import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 
 interface MapServerPageProps {
   settings: AppSettings;
@@ -78,10 +79,10 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
     void loadData();
   }, [maps, loading, isLive]);
 
-  // Browsers throttle hidden tabs. Catch up once on return instead of animating missed ticks.
+  // Pause countdown in Game Mode / hidden tab, and catch up once on return.
   useEffect(() => {
     function tick() {
-      if (document.hidden) return;
+      if (isBackgroundThrottled()) return;
       const elapsed = Math.floor((Date.now() - lastTick.current) / 1000);
       if (elapsed <= 0) return;
       lastTick.current += elapsed * 1000;
@@ -90,10 +91,12 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
       })) : prev);
     }
     const timer = window.setInterval(tick, 1000);
-    document.addEventListener('visibilitychange', tick);
+    const unsub = subscribeThrottleState((throttled) => {
+      if (!throttled) tick();
+    });
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
+      unsub();
     };
   }, []);
 
@@ -285,8 +288,16 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
 
   useEffect(() => {
     if (!monitor) return;
-    const timer = window.setInterval(probe, 5000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (!isBackgroundThrottled()) void probe();
+    }, 5000);
+    const unsub = subscribeThrottleState((throttled) => {
+      if (!throttled) void probe();
+    });
+    return () => {
+      window.clearInterval(timer);
+      unsub();
+    };
   }, [monitor, probe]);
 
   const eaRows = run.rows.filter(r => r.category === 'ea');

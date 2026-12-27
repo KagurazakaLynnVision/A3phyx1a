@@ -29,7 +29,6 @@ import {
   Sparkles,
   Search,
   Keyboard,
-  Users,
   Database,
   Trophy,
   Newspaper,
@@ -50,6 +49,7 @@ import { ThemeMode } from '../hooks/useTheme';
 import { getBuiltinAvatarUrl, getPlayerSwitchPlan, PlayerPresetProfile } from '../data/playerPresets';
 import { APP_VERSION } from '../config/endpoints';
 import { BrandIcon } from './BrandIcon';
+import { PlayerAvatar } from './PlayerAvatar';
 import { GlassTooltip } from './ui/GlassTooltip';
 
 const LazyGlassLayer = lazy(() =>
@@ -58,18 +58,18 @@ const LazyGlassLayer = lazy(() =>
 
 const SIDEBAR_OPTICS: GlassOptics = {
   bendMode: 'bezel',
-  bendDepth: 0.22,
-  refraction: 1.32,
-  dispersion: 0.03,
-  zoom: 1.01,
-  rimShine: 0.34,
-  saturation: 1.08,
-  light: 0.22,
-  mirror: 0.14,
+  bendDepth: 0.34,
+  refraction: 1.5,
+  dispersion: 0.12,
+  zoom: 1.02,
+  rimShine: 0.42,
+  saturation: 1.15,
+  light: 0.24,
+  mirror: 0.24,
   borderAlpha: 0,
   outlineAlpha: 0,
-  shadow: 0.75,
-  dark: { tintColor: '#12151f', tint: 0.32 },
+  shadow: 0.78,
+  dark: { tintColor: '#12151f', tint: 0.28 },
 };
 
 export type NavTab = 'home' | 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5' | 'tools' | 'warmup';
@@ -126,52 +126,44 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
   {
     title: '概览',
     items: [
-      { id: 'home', label: '主页', desc: '核心功能总览', icon: Home },
+      { id: 'home', label: '主页', desc: '常用功能一眼直达', icon: Home },
     ],
   },
   {
     title: '优化与设置',
     items: [
-      { id: 'video', label: '画质', desc: 'CFG · 调色 · N 卡', icon: SlidersHorizontal },
-      { id: 'launch', label: 'Steam 启动项', desc: '分辨率 / FOV / 准心', icon: Terminal },
-      { id: 'keybinds', label: '键位预设', desc: '键鼠、手柄与自动备份', icon: Keyboard },
-      { id: 'system', label: '系统与电源优化', desc: '调优证据与风险指南', icon: Zap },
+      { id: 'video', label: '画质与调色', desc: '高帧画质 · 画面色彩增强', icon: SlidersHorizontal },
+      { id: 'launch', label: '启动项设置', desc: '分辨率 / 视野 / 跳过片头', icon: Terminal },
+      { id: 'keybinds', label: '键位备份', desc: '键鼠、手柄键位一键备份', icon: Keyboard },
+      { id: 'system', label: '系统减负', desc: '防掉帧 · 清理拖慢项', icon: Zap },
     ],
   },
   {
     title: '数据与社区',
     items: [
-      { id: 'stats', label: '战绩与追分', desc: 'RP 曲线与自动记录', icon: TrendingUp },
-      { id: 'maps', label: '地图与服务器', desc: '实时轮换与状态', icon: MapIcon },
-      { id: 'r5', label: 'R5 社区服', desc: '下载引导与低光影配置', icon: Server },
-      { id: 'tools', label: '神秘小工具', desc: '保底 · 金属 · 分贝 · bolin', icon: Sparkles },
-      { id: 'prodb', label: '选手数据库', desc: 'ALGS 名单、百科与直播间', icon: Database },
-      { id: 'matches', label: '赛场积分表', desc: 'ALGS 官方赛果', icon: Trophy },
-      { id: 'news', label: '武器榜与资讯', desc: '武器、传奇与海外更新', icon: Newspaper },
+      { id: 'stats', label: '战绩与追分', desc: '排位掉分/上分自动记录', icon: TrendingUp },
+      { id: 'maps', label: '地图与延迟', desc: '当前地图轮换与各服测速', icon: MapIcon },
+      { id: 'r5', label: 'R5 练枪服', desc: '社区练枪服与官服键位同步', icon: Server },
+      { id: 'tools', label: '实用小工具', desc: '保底 · 灵敏度 · 准星 · 娱乐', icon: Sparkles },
+      { id: 'prodb', label: '职业选手库', desc: '选手参数、外设与直播间', icon: Database },
+      { id: 'matches', label: '赛事积分榜', desc: '职业赛赛程与积分', icon: Trophy },
+      { id: 'news', label: '版本与武器榜', desc: '武器强度、传奇胜率与更新', icon: Newspaper },
     ],
   },
 ];
 
 function PresetMiniAvatar({ player, size = 'sm' }: { player?: PlayerPresetProfile; size?: 'sm' | 'md' }) {
-  const [failed, setFailed] = useState(false);
-  const url = player ? getBuiltinAvatarUrl(player.id) : undefined;
+  const builtin = player ? getBuiltinAvatarUrl(player.id) : undefined;
+  const avatarUrl = player?.photoUrl || (builtin ? import.meta.env.BASE_URL + builtin : undefined);
   const dim = size === 'md' ? 'h-7 w-7' : 'h-5 w-5';
-  if (url && !failed) {
-    return (
-      <img
-        src={import.meta.env.BASE_URL + url}
-        alt=""
-        onError={() => setFailed(true)}
-        className={`${dim} shrink-0 rounded-full object-cover object-top ring-1 ring-[var(--border-subtle)]`}
-      />
-    );
-  }
   return (
-    <span
-      className={`${dim} inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]`}
-    >
-      <Users className={size === 'md' ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
-    </span>
+    <PlayerAvatar
+      name={player?.name || '选手'}
+      avatarUrl={avatarUrl}
+      size={size === 'md' ? 'sm' : 'xs'}
+      rounded="full"
+      className={`${dim} ring-1 ring-[var(--border-subtle)]`}
+    />
   );
 }
 
@@ -290,12 +282,12 @@ export function Sidebar({
     : '';
 
   const applySummary = dateHint
-    ? `${!available.length ? '未收录画面' : missing.length ? '部分缺失' : 'CFG+启动项'} · ${dateHint}`
+    ? `${!available.length ? '未收录画面' : missing.length ? '部分缺失' : '画质+启动项'} · ${dateHint}`
     : !available.length
       ? '暂未收录画面配置'
       : missing.length
         ? '部分缺失 · 点击查看'
-        : 'CFG + 启动项 + N 卡';
+        : '画质 + 启动项 + 显卡优化';
 
   const themeModeText = themeMode === 'auto' ? '自动' : themeMode === 'system' ? '跟随系统' : '手动';
   const themeTooltip = `${resolvedTheme === 'light' ? '切换黑夜模式' : '切换白天模式'}（当前：${themeModeText}）`;
@@ -375,7 +367,7 @@ export function Sidebar({
                 </AnimatedShinyText>
               </div>
               <p className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                无注入 · 游戏外调优
+                安全外置 · 不碰游戏内存
               </p>
             </div>
           )}

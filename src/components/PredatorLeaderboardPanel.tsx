@@ -289,6 +289,23 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
     else onOpenWiki(resolved.localMatch.entry);
   };
 
+  const avatarOf = (resolved: ResolvedPredatorProfile): string | undefined => {
+    if (resolved.localMatch?.kind === 'dynamic') {
+      return resolved.localMatch.profile.photoUrl || resolved.localMatch.profile.avatarUrl;
+    }
+    return undefined;
+  };
+
+  const aliasesOf = (resolved: ResolvedPredatorProfile, extra?: readonly string[]): string[] => {
+    const list: string[] = [...(extra ?? [])];
+    if (resolved.localMatch?.kind === 'dynamic') {
+      list.push(resolved.localMatch.profile.id, resolved.localMatch.profile.name);
+    } else if (resolved.localMatch?.kind === 'wiki') {
+      list.push(resolved.localMatch.entry.id, resolved.localMatch.entry.name);
+    }
+    return list;
+  };
+
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -585,8 +602,6 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
             : isSecond
             ? 'order-2 md:order-1'
             : 'order-3 md:order-3';
-          const dynProfile =
-            resolved.localMatch?.kind === 'dynamic' ? resolved.localMatch.profile : undefined;
           const label = displayHandle(row.name);
 
           return (
@@ -606,40 +621,38 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
               {/* Identity + Score */}
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  {dynProfile?.photoUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => openResolved(resolved)}
-                      className="relative shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                      title={`打开 ${label} 站内档案`}
-                    >
+                  <div className="relative shrink-0">
+                    {resolved.localMatch ? (
+                      <button
+                        type="button"
+                        onClick={() => openResolved(resolved)}
+                        className="block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                        title={`打开 ${label} 站内档案`}
+                      >
+                        <PlayerAvatar
+                          name={label}
+                          avatarUrl={avatarOf(resolved)}
+                          aliases={aliasesOf(resolved, [row.name])}
+                          size={isFirst ? 'md' : 'sm'}
+                          rounded="xl"
+                        />
+                      </button>
+                    ) : (
                       <PlayerAvatar
                         name={label}
-                        avatarUrl={dynProfile.photoUrl}
+                        avatarUrl={avatarOf(resolved)}
+                        aliases={aliasesOf(resolved, [row.name])}
                         size={isFirst ? 'md' : 'sm'}
                         rounded="xl"
                       />
-                      <span
-                        className="absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full font-mono text-[10.5px] font-black text-white shadow-sm"
-                        style={{ backgroundColor: accentColor }}
-                      >
-                        {row.rank}
-                      </span>
-                    </button>
-                  ) : (
-                    <div
-                      className={`flex shrink-0 items-center justify-center rounded-2xl border font-mono font-black ${
-                        isFirst ? 'h-11 w-11 text-sm' : 'h-9 w-9 text-xs'
-                      }`}
-                      style={{
-                        borderColor: isFirst ? 'var(--danger)' : 'var(--border-subtle)',
-                        backgroundColor: isFirst ? 'var(--danger-soft)' : 'var(--bg-card)',
-                        color: accentColor,
-                      }}
+                    )}
+                    <span
+                      className="pointer-events-none absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full font-mono text-[10px] font-black text-white shadow-sm"
+                      style={{ backgroundColor: accentColor }}
                     >
-                      {isFirst ? <Crown className="h-4.5 w-4.5" /> : `#${row.rank}`}
-                    </div>
-                  )}
+                      {isFirst ? <Crown className="h-2.5 w-2.5" /> : row.rank}
+                    </span>
+                  </div>
 
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -895,7 +908,15 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                   </div>
 
                   {/* Player Name (clickable!) + subtle Legend/Local badge */}
-                  <div className="flex min-w-0 items-center gap-1.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <PlayerAvatar
+                      name={label}
+                      avatarUrl={avatarOf(resolved)}
+                      aliases={aliasesOf(resolved, [row.name])}
+                      size="xs"
+                      rounded="full"
+                      className="h-6 w-6"
+                    />
                     <PlayerNameAction
                       label={label}
                       rawTitle={row.name}
@@ -1384,22 +1405,31 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                       backgroundColor: 'var(--bg-card)',
                     }}
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="shrink-0 text-[11px] font-medium md:hidden"
-                          style={{ color: 'var(--text-muted)' }}
-                        >
-                          {splitTag}
-                        </span>
-                        <PlayerNameAction
-                          label={entry.player}
-                          rawTitle={entry.note || entry.player}
-                          resolved={resolved}
-                          fallbackUrl={entry.sourceUrl}
-                          onOpenResolved={openResolved}
-                          className="text-[13px] font-bold"
-                        />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <PlayerAvatar
+                        name={entry.player}
+                        avatarUrl={avatarOf(resolved)}
+                        aliases={aliasesOf(resolved, entry.aliases)}
+                        size="xs"
+                        rounded="full"
+                        className="h-6 w-6"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="shrink-0 text-[11px] font-medium md:hidden"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {splitTag}
+                          </span>
+                          <PlayerNameAction
+                            label={entry.player}
+                            rawTitle={entry.note || entry.player}
+                            resolved={resolved}
+                            fallbackUrl={entry.sourceUrl}
+                            onOpenResolved={openResolved}
+                            className="text-[13px] font-bold"
+                          />
                         {resolved.localMatch && (
                           <span
                             className="shrink-0 rounded px-1 py-0 text-[10.5px] font-semibold"
@@ -1425,11 +1455,12 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                           </span>
                         )}
                       </div>
-                      {isBanNote && entry.note && (
-                        <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          {entry.note.split('· 来源')[0].trim()}
-                        </div>
-                      )}
+                        {isBanNote && entry.note && (
+                          <div className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                            {entry.note.split('· 来源')[0].trim()}
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {primaryExt && (
@@ -1503,6 +1534,14 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                         >
                           #{idx + 1}
                         </span>
+                        <PlayerAvatar
+                          name={item.displayName}
+                          avatarUrl={avatarOf(item.resolved)}
+                          aliases={aliasesOf(item.resolved)}
+                          size="xs"
+                          rounded="full"
+                          className="h-6 w-6"
+                        />
                         <PlayerNameAction
                           label={item.displayName}
                           resolved={item.resolved}

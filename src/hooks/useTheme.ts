@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 
 export type ThemeMode = 'auto' | 'system' | 'light' | 'dark';
 
@@ -70,8 +71,16 @@ export function useTheme() {
     }
 
     if (mode === 'auto') {
-      const timer = window.setInterval(apply, 60_000);
-      return () => window.clearInterval(timer);
+      const timer = window.setInterval(() => {
+        if (!isBackgroundThrottled()) apply();
+      }, 60_000);
+      const unsub = subscribeThrottleState((throttled) => {
+        if (!throttled) apply();
+      });
+      return () => {
+        window.clearInterval(timer);
+        unsub();
+      };
     }
   }, [mode]);
 

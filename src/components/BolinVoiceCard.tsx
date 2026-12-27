@@ -15,6 +15,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { bridge, isTauri } from '../lib/tauriBridge';
+import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 import {
   BOLIN_PRESETS,
   EQUALIZER_APO_URL,
@@ -106,6 +107,10 @@ export function BolinVoiceCard({
     }
 
     const drawLoop = () => {
+      if (isBackgroundThrottled()) {
+        rafRef.current = 0;
+        return;
+      }
       const canvas = canvasRef.current;
       const analyser = getBolinAnalyser();
       if (!canvas || !analyser) {
@@ -183,8 +188,16 @@ export function BolinVoiceCard({
       rafRef.current = window.requestAnimationFrame(drawLoop);
     };
 
-    rafRef.current = window.requestAnimationFrame(drawLoop);
+    if (!isBackgroundThrottled()) {
+      rafRef.current = window.requestAnimationFrame(drawLoop);
+    }
+    const unsubThrottle = subscribeThrottleState((throttled) => {
+      if (!throttled && !rafRef.current) {
+        rafRef.current = window.requestAnimationFrame(drawLoop);
+      }
+    });
     return () => {
+      unsubThrottle();
       if (rafRef.current) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;

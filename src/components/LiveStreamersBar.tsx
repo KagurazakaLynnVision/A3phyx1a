@@ -6,6 +6,7 @@ import { getBuiltinAvatarUrl } from '../data/playerPresets';
 import { bridge, type BiliLiveInfo } from '../lib/tauriBridge';
 import { MOTION_SPRINGS } from '../lib/motion';
 import { SlidingNumber } from './ui/SlidingNumber';
+import { PlayerAvatar } from './PlayerAvatar';
 
 interface Props {
   liveMap: Record<string, BiliLiveInfo>;
@@ -30,7 +31,6 @@ function StackedAvatar({
   index: number;
   fanned: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
   const avatar = playerId ? getBuiltinAvatarUrl(playerId) : undefined;
   const shift = fanned ? index * 4 : -index * 8;
   return (
@@ -38,19 +38,16 @@ function StackedAvatar({
       animate={{ x: shift, scale: fanned ? 1.04 : 1 }}
       transition={MOTION_SPRINGS.slide}
       style={{ zIndex: 20 - index }}
-      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--bg-card)] bg-[var(--bg-card-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] shadow-sm"
+      className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--bg-card)] shadow-sm"
       title={name}
     >
-      {avatar && !failed ? (
-        <img
-          src={import.meta.env.BASE_URL + avatar}
-          alt={name}
-          onError={() => setFailed(true)}
-          className="h-full w-full object-cover object-top"
-        />
-      ) : (
-        name.slice(0, 1).toUpperCase()
-      )}
+      <PlayerAvatar
+        name={name}
+        avatarUrl={avatar ? import.meta.env.BASE_URL + avatar : undefined}
+        size="sm"
+        rounded="full"
+        className="h-full w-full"
+      />
     </motion.span>
   );
 }
@@ -246,13 +243,13 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
                       {channel.platform}
                     </span>
                     <span className="mt-2 flex items-center gap-2">
-                      {avatar && (
-                        <img
-                          src={import.meta.env.BASE_URL + avatar}
-                          alt=""
-                          className="h-6 w-6 shrink-0 rounded-full object-cover object-top"
-                        />
-                      )}
+                      <PlayerAvatar
+                        name={channel.name}
+                        avatarUrl={avatar ? import.meta.env.BASE_URL + avatar : undefined}
+                        size="xs"
+                        rounded="full"
+                        className="h-6 w-6"
+                      />
                       <span className="truncate text-sm font-semibold">{channel.name}</span>
                     </span>
                     {detail && <span className="mt-1 block truncate text-xs text-[var(--text-secondary)]">{detail}</span>}

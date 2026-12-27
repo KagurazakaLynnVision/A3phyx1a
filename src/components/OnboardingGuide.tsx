@@ -11,7 +11,7 @@ const GUIDE_STEPS: { num: string; tab: NavTab; title: string; desc: string; icon
     num: '01',
     tab: 'video',
     title: '调画质与滤镜',
-    desc: '选职业预设或 M10S / 卓威调色，自动备份后再应用。',
+    desc: '一键套用职业哥画质或屏幕调色，修改前自动备份原配置。',
     icon: SlidersHorizontal,
   },
   {

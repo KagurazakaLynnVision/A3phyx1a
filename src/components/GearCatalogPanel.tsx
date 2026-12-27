@@ -11,6 +11,24 @@ import {
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
 import { MOTION_SPRINGS } from '../lib/motion';
+import { PlayerAvatar } from './PlayerAvatar';
+
+function GearThumb({ item }: { item: PeripheralCatalogItem }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <PlayerAvatar name={`${item.brand} ${item.name}`} size="xl" rounded="2xl" />;
+  }
+  return (
+    <img
+      src={getPeripheralImageUrl(item)}
+      alt={item.name}
+      loading="lazy"
+      draggable={false}
+      onError={() => setFailed(true)}
+      className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.24)] transition-transform duration-200 group-hover:scale-105"
+    />
+  );
+}
 
 interface GearCatalogPanelProps {
   query: string;
@@ -136,13 +154,7 @@ export function GearCatalogPanel({
                     'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, var(--bg-card-subtle) 75%)',
                 }}
               >
-                <img
-                  src={getPeripheralImageUrl(item)}
-                  alt={item.name}
-                  loading="lazy"
-                  draggable={false}
-                  className="h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.24)] transition-transform duration-200 group-hover:scale-105"
-                />
+                <GearThumb item={item} />
                 <span
                   className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-medium"
                   style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
