@@ -339,6 +339,347 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
       tip: '调整 DPI 与板载回报率（省电模式/性能模式切换）。',
     },
   },
+  // ===== G-Wolves (游狼) Full Mouse Lineup =====
+  {
+    id: 'gwolves_warg_8k',
+    name: 'G-Wolves Warg 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_warg_8k'),
+    matchers: [/g-?wolves.*warg/i, /\bwarg(\s*8k)?\b/i],
+    summary: '游狼新一代无孔碳棒加强超轻对称旗舰无线鼠（Apex-JR 同款），沿袭 HTS Plus 经典中号模具，搭载 PAW3955 + Nordic 54L 与 SPDT 微动，兼顾抓握、趴握与指握。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 28.9g · 117×61×40mm' },
+      { label: '传感器 / 主控', value: 'PixArt PAW3955 + Nordic 54L' },
+      { label: '轮询率', value: '最高 8000Hz（有线/无线）' },
+      { label: '微动 / 结构', value: 'SPDT 微动 · 无孔单壳 + 碳棒加强' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '浏览器直连调整 DPI、8K 回报率、LOD 与固件（备用入口 mouse.fit；充电请接电脑 USB 口勿用手机快充）。',
+    },
+  },
+  {
+    id: 'gwolves_lycan_8k',
+    name: 'G-Wolves LYCAN 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_lycan_8k'),
+    matchers: [/g-?wolves.*lycan/i, /\blycan\s*8k\b/i],
+    summary: '游狼低按键高度中号全封闭超轻对称无线鼠，采用前置 PAW3955 传感器与虚拟传感器中心调节，主打极速触发与敏捷拉枪。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 28.8g · 119×63×37mm' },
+      { label: '传感器 / 主控', value: 'PixArt PAW3955 + Nordic 54L' },
+      { label: '轮询率', value: '最高 8000Hz（有线/无线）' },
+      { label: '微动 / 特色', value: 'SPDT + SR-Latch · 可调虚拟光头中心' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '支持在浏览器中调节虚拟传感器中心、DPI 与 8000Hz 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_vuk_8k',
+    name: 'G-Wolves VUK 8K / VUK Medium 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_vuk_8k'),
+    matchers: [/g-?wolves.*vuk/i, /\bvuk(\s*medium)?\s*8k\b/i],
+    summary: '游狼大/中号对称旗舰无线鼠，VUK 8K 首创双 PAW3950 传感器架构，搭配 SPDT 微动与 8K 回报率，兼顾中大手抓握/趴握。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 35g（Medium 约 29.8g）· 124.8×64.6×38.1mm' },
+      { label: '传感器', value: '双 PixArt PAW3950' },
+      { label: '轮询率', value: '最高 8000Hz' },
+      { label: '微动 / 握持', value: 'SPDT 微动 · 大/中手对称' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '浏览器直连配置传感器模式、DPI 与 8K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_hts_plus_pro_8k',
+    name: 'G-Wolves HTS Plus Pro 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hts_plus_pro_8k'),
+    matchers: [/hts\s*(\+|plus)\s*pro/i],
+    summary: '游狼经典 HTS Plus 模具的 28g 磁微动旗舰升级版，配备 TMR 磁微动（支持 Rapid Trigger）与 PAW3955 + Nordic 54L。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 28g · 117×61×40mm' },
+      { label: '传感器 / 主控', value: 'PixArt PAW3955 + Nordic 54L' },
+      { label: '微动', value: 'TMR 磁微动（支持 Rapid Trigger）' },
+      { label: '轮询率', value: '最高 8000Hz' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '可在网页驱动校准 TMR 磁微动触发行程并设置 8K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_hts_plus',
+    name: 'G-Wolves HTS Plus (8K / 4K / ACE / Classic)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hts_plus'),
+    matchers: [/hts\s*(\+|plus)(?!\s*pro)/i],
+    summary: '游狼最具代表性的经典中号中高背对称无线鼠系列，掌心支撑饱满且重量轻盈，覆盖 8K / 4K / ACE / Classic 多版本。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 46–48g · 117×61×40mm' },
+      { label: '传感器', value: 'PixArt PAW3395 / 3399（视版本）' },
+      { label: '轮询率', value: '1000Hz–8000Hz（视 8K/4K/ACE 版本）' },
+      { label: '握持', value: '中手对称抓握 / 趴握' },
+    ],
+    driver: {
+      name: 'G-Wolves 官方驱动 / mouse.xyz',
+      url: 'https://mouse.xyz/',
+      tip: '8K/新版支持网页驱动 mouse.xyz；早期 4K/ACE 版本可在官网下载对应固件与桌面驱动。',
+    },
+  },
+  {
+    id: 'gwolves_hts_ultra_8k',
+    name: 'G-Wolves HTS Ultra 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hts_ultra_8k'),
+    matchers: [/hts\s*ultra/i],
+    summary: '基于经典 HTS 模具极限减重至 30g 级别的超轻 8K 无线鼠，搭载 PAW3950 传感器与环诺粉点微动。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 29.5–32.9g · 113×61×40mm' },
+      { label: '传感器 / 主控', value: 'PixArt PAW3950 + nRF52840' },
+      { label: '轮询率', value: '最高 8000Hz' },
+      { label: '微动', value: 'Huano 粉点微动' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '浏览器内直连调整 DPI、0.7/1/2mm LOD 与 8K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_hts2_8k',
+    name: 'G-Wolves HT-S2 8K / HT-S2 Pro 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hts2_8k'),
+    matchers: [/ht-?s2(\s*pro)?/i],
+    summary: '游狼紧凑小中号对称 8K 无线鼠，短身中高背设计更利于手腕快速微调，Pro 版升级 PAW3950 并进一步减重至 28.4g。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 32.9g（Pro 约 28.4g）· 110–112×61×37mm' },
+      { label: '传感器', value: 'PAW3395 / PAW3950 (Pro)' },
+      { label: '轮询率', value: '最高 8000Hz' },
+      { label: '握持', value: '小中手紧凑抓握 / 指握' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '免安装网页驱动调节 DPI、回报率与竞技模式。',
+    },
+  },
+  {
+    id: 'gwolves_htx_ultra_8k',
+    name: 'G-Wolves HTX Ultra 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_htx_ultra_8k'),
+    matchers: [/htx\s*ultra/i],
+    summary: '游狼低背宽身对称旗舰 8K 无线鼠（Apex-JR 曾用同款），仅约 32.1g，低趴重心非常适合高速跟枪与精细压枪。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 32.1g · 119.7×64.1×37.1mm' },
+      { label: '传感器', value: 'PixArt PAW3950' },
+      { label: '轮询率', value: '最高 8000Hz' },
+      { label: '握持', value: '中手低背抓握 / 指握' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '通过 mouse.xyz 网页端设置 DPI、LOD 与 8000Hz 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_htx_mini_8k',
+    name: 'G-Wolves HTX Mini 8K / Mini Asym 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_htx_mini_8k'),
+    matchers: [/htx\s*mini/i],
+    summary: '面向小手与指握/混合抓握的超轻缩体 8K 无线鼠，高尔夫球纹理无孔外壳配前置传感器，提供对称与非对称（Asym）双模具。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 26.9g（Asym 约 25.8g）· 109×60×35mm' },
+      { label: '传感器', value: '前置 PAW3950 / PAW3395' },
+      { label: '轮询率 / 电池', value: '最高 8000Hz · 250mAh（1K 约 80h）' },
+      { label: '握持', value: '小手抓握 / 指握混合' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '前置光头对手腕甩枪更灵敏，可在网页驱动细调 DPI 适配手感。',
+    },
+  },
+  {
+    id: 'gwolves_htx_4k_ace',
+    name: 'G-Wolves HTX 4K / HTX ACE (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_htx_4k_ace'),
+    matchers: [/\bhtx\s*(4k|ace)\b/i, /g-?wolves\s*htx(?!\s*(ultra|mini))/i],
+    summary: '游狼经典低背对称无线鼠系列，36–43g 轻量化机身搭配 PAW3395 传感器，是早期 4K 超轻低背鼠代表作。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 36–43g · 119×63.5×36mm' },
+      { label: '传感器', value: 'PixArt PAW3395' },
+      { label: '轮询率', value: '最高 4000Hz（4K 版）/ 1000Hz（ACE）' },
+      { label: '握持', value: '中手低背抓握 / 指握' },
+    ],
+    driver: {
+      name: 'G-Wolves 官方驱动 / mouse.xyz',
+      url: 'https://shop.g-wolves.com/pages/driver-software-for-g-wolves-wireless-mouse',
+      tip: '可下载 G-Wolves 无线驱动升级固件与配置 4K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_htr_8k',
+    name: 'G-Wolves HTR 8K / HTR Pro 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_htr_8k'),
+    matchers: [/g-?wolves\s*htr/i, /\bhtr(\s*pro)?\s*8k\b/i],
+    summary: '游狼 91–92mm 极短全功能对称 8K 无线鼠，保留完整五键布局同时将重量压至 25.3–28g，专为灵活指握/小抓握打造。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 28g（Pro 约 25.3g）· 91–92×57×33–35mm' },
+      { label: '传感器', value: 'PixArt PMW3395' },
+      { label: '轮询率', value: '最高 8000Hz' },
+      { label: '握持', value: '超小对称指握 / 小手抓握' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '浏览器直连调节 DPI、防抖、LED 开关与 8K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_htm_plus_8k',
+    name: 'G-Wolves HTM Plus 8K / HTM ACE (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_htm_plus_8k'),
+    matchers: [/\bhtm\s*(plus|ace)/i, /hati-?m/i, /g-?wolves\s*hati\s*ace/i],
+    summary: '游狼大号对称旗舰无线鼠（127mm 全尺寸），HTM Plus 8K 将大手模具压缩至约 33.5g，搭载 PAW3950 + Nordic 54 主控。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 33.5g（ACE 约 63g）· 127×63×37.3mm' },
+      { label: '传感器 / 主控', value: 'PixArt PAW3950 + Nordic 54' },
+      { label: '轮询率 / 电池', value: '最高 8000Hz · 220mAh' },
+      { label: '握持', value: '中大手趴握 / 抓握' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '支持网页驱动调节 DPI、LOD（0.7/1.0/2.0mm）与 8K 回报率。',
+    },
+  },
+  {
+    id: 'gwolves_hsk_pro',
+    name: 'G-Wolves HSK Pro v2.0 8K / Pro 4K / ACE (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hsk_pro'),
+    matchers: [/hsk\s*pro/i],
+    summary: '游狼标志性 73.7mm 纯指握短机身无线鼠，v2.0 8K 升级至 PAW3950 与 8000Hz 回报率，仅约 26.8g，指尖微调极限灵活。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 26.8g · 73.7×56×29mm' },
+      { label: '传感器', value: 'PAW3950 (v2.0 8K) / PAW3395' },
+      { label: '轮询率', value: '最高 8000Hz（v2.0）/ 4000Hz（4K）' },
+      { label: '握持', value: '纯指握专用短机身' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: 'v2.0 8K 直接使用 mouse.xyz 网页驱动；老款 Pro 4K/ACE 可用官方客户端。',
+    },
+  },
+  {
+    id: 'gwolves_hsk_plus',
+    name: 'G-Wolves HSK Plus (4K / ACE-2 / Lite / Wired)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hsk_plus'),
+    matchers: [/hsk\s*(\+|plus)/i, /g-?wolves\s*hsk(?!\s*pro)/i],
+    summary: '89mm 经典短身指握无线/有线系列（含 4K / ACE-2 / Lite），比 HSK Pro 略长更易上手，兼顾指握灵活性与侧键实用性。',
+    specs: [
+      { label: '重量 / 尺寸', value: '约 38–41g · 89×58×38mm' },
+      { label: '传感器', value: 'PixArt PAW3395 / PMW3389（有线）' },
+      { label: '轮询率', value: '最高 4000Hz（4K 版）' },
+      { label: '握持', value: '短身指握' },
+    ],
+    driver: {
+      name: 'G-Wolves 官方驱动 / mouse.xyz',
+      url: 'https://shop.g-wolves.com/pages/driver-software-for-g-wolves-wireless-mouse',
+      tip: '按版本选用网页驱动或官网无线驱动包。',
+    },
+  },
+  {
+    id: 'gwolves_fenrir_8k',
+    name: 'G-Wolves Fenrir Pro / Asym / Max / Max Asym 8K (游狼)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_fenrir_8k'),
+    matchers: [/\bfenrir\b/i, /g-?wolves\s*fen\s*(pro|max)/i],
+    summary: '游狼极限 20g 级纯指握 8K 无线家族（Fenrir Pro ~18.9g / Asym ~20.4g / Max ~22.4g / Max Asym ~20.8g），覆盖对称与非对称指握人体工学。',
+    specs: [
+      { label: '重量', value: '约 18.9–22.4g（极致超轻）' },
+      { label: '尺寸', value: '约 70.4–81.7×57.4–63×27–31mm' },
+      { label: '传感器', value: 'PixArt PAW3955 / PAW3950' },
+      { label: '轮询率', value: '最高 8000Hz' },
+    ],
+    driver: {
+      name: 'G-Wolves 网页驱动 (mouse.xyz)',
+      url: 'https://mouse.xyz/',
+      tip: '浏览器直连调节 DPI、8K 回报率与按键防抖。',
+    },
+  },
+  {
+    id: 'gwolves_hati_s',
+    name: 'G-Wolves Hati-S (HTS Wireless / ACE / Wired)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_hati_s'),
+    matchers: [/hati-?\s*s\b/i, /hati\s*hts/i],
+    summary: '游狼成名经典小号对称抓握鼠（HTS 一代有线与无线版），高背收腰设计在早期 Apex 与 Aim Trainer 圈口碑极佳。',
+    specs: [
+      { label: '重量', value: '约 45–58g（视有线/无线版）' },
+      { label: '传感器', value: 'PAW3370 / PMW3389 / 3335' },
+      { label: '轮询率', value: '1000Hz' },
+      { label: '握持', value: '小手对称抓握' },
+    ],
+    driver: {
+      name: 'G-Wolves 官方驱动支持',
+      url: 'https://shop.g-wolves.com/pages/driver-software-for-g-wolves-wireless-mouse',
+      tip: '从 G-Wolves 官网支持页下载对应 Hati-S 有线/无线版驱动。',
+    },
+  },
+  {
+    id: 'gwolves_skoll',
+    name: 'G-Wolves Skoll (SK-L / SK-S Mini)',
+    brand: 'G-Wolves (游狼)',
+    category: 'mouse',
+    imagePath: base('gwolves_skoll'),
+    matchers: [/\bskoll\b/i, /g-?wolves\s*sk-?[ls]\b/i],
+    summary: '游狼经典蜂窝镂空右手人体工学有线鼠，提供大号 SK-L 与小号 SK-S Mini（~47g）双尺寸，侧裙贴合度高。',
+    specs: [
+      { label: '重量', value: '约 47g（Mini）/ 约 66g（SK-L）' },
+      { label: '传感器', value: 'PMW3360 / PMW3389' },
+      { label: '连接 / 轮询率', value: '超柔伞绳线有线 · 1000Hz' },
+      { label: '握持', value: '右手人体工学趴握 / 抓握' },
+    ],
+    driver: {
+      name: 'G-Wolves 官方支持',
+      url: 'https://shop.g-wolves.com/pages/driver-software-for-g-wolves-wireless-mouse',
+      tip: '官网可下载 Skoll / Skoll Mini 专属驱动调节 DPI 与灯效。',
+    },
+  },
 
   // ===== Keyboards =====
   {
@@ -1218,7 +1559,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Sony / Battle Beaver',
     category: 'controller',
     imagePath: base('ps5_battle_beaver'),
-    matchers: [/battle\s*beaver/i, /dualsense/i, /\bps5\b/i],
+    matchers: [/battle\s*beaver/i, /du[ae]lsense/i, /\bps5\b/i],
     summary: '基于 PS5 DualSense 改装（或原厂），职业选手常加装背键与微动扳机，缩短蹲跳与开镜触发行程。',
     specs: [
       { label: '布局', value: 'PS 对称双摇杆' },
@@ -1291,3 +1632,132 @@ export function matchPeripheralCatalog(rawText?: string | null, category?: Perip
 export function getPeripheralById(id: string): PeripheralCatalogItem | undefined {
   return PERIPHERAL_CATALOG.find((item) => item.id === id);
 }
+
+export const RANKED_PERIPHERAL_CATEGORIES = ['mouse', 'keyboard', 'monitor', 'controller'] as const;
+export type RankedPeripheralCategory = (typeof RANKED_PERIPHERAL_CATEGORIES)[number];
+
+export interface PeripheralUsageSourcePlayer {
+  id: string;
+  wikiTitle?: string;
+  links?: { liquipedia?: string };
+  peripherals?: Partial<Record<PeripheralCategory, string | undefined>>;
+}
+
+export interface PeripheralUsageEntry {
+  rank: number;
+  key: string;
+  name: string;
+  brand: string;
+  count: number;
+  sharePct: number;
+  catalogItem: PeripheralCatalogItem | null;
+}
+
+export interface PeripheralUsageRanking {
+  category: PeripheralCategory;
+  totalPlayers: number;
+  uniqueModels: number;
+  entries: PeripheralUsageEntry[];
+}
+
+const PLACEHOLDER_PERIPHERAL_RE = /^(?:[-–—]+|n\/?a|none|null|unknown|tbd|\?|暂无|未知|无)$/i;
+
+export function getPeripheralUsagePlayerKey(player: PeripheralUsageSourcePlayer): string {
+  const wikiUrl = player.links?.liquipedia;
+  if (wikiUrl) {
+    const match = wikiUrl.match(/\/apexlegends\/([^?#]+)/i);
+    if (match?.[1]) {
+      try {
+        return `wiki:${decodeURIComponent(match[1]).replace(/\s+/g, '_')}`;
+      } catch {
+        return `wiki:${match[1].replace(/\s+/g, '_')}`;
+      }
+    }
+  }
+  if (player.wikiTitle) {
+    return `wiki:${player.wikiTitle.trim().replace(/\s+/g, '_')}`;
+  }
+  return `id:${player.id.trim().toLowerCase()}`;
+}
+
+function normalizePeripheralRawText(raw?: string | null): string {
+  if (!raw) return '';
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  if (!cleaned || PLACEHOLDER_PERIPHERAL_RE.test(cleaned)) return '';
+  return cleaned;
+}
+
+export function buildPeripheralUsageRanking(
+  category: PeripheralCategory,
+  curatedPlayers: PeripheralUsageSourcePlayer[],
+  wikiPlayers: PeripheralUsageSourcePlayer[],
+): PeripheralUsageRanking {
+  const seenPlayers = new Set<string>();
+  const buckets = new Map<
+    string,
+    {
+      key: string;
+      name: string;
+      brand: string;
+      count: number;
+      catalogItem: PeripheralCatalogItem | null;
+    }
+  >();
+
+  let totalPlayers = 0;
+
+  const processPlayer = (player: PeripheralUsageSourcePlayer) => {
+    const raw = normalizePeripheralRawText(player.peripherals?.[category]);
+    if (!raw) return;
+
+    const playerKey = getPeripheralUsagePlayerKey(player);
+    if (seenPlayers.has(playerKey)) return;
+    seenPlayers.add(playerKey);
+
+    totalPlayers += 1;
+    const matched = matchPeripheralCatalog(raw, category);
+    const bucketKey = matched ? matched.id : `raw:${raw.toLowerCase()}`;
+    const existing = buckets.get(bucketKey);
+    if (existing) {
+      existing.count += 1;
+      return;
+    }
+
+    buckets.set(bucketKey, {
+      key: bucketKey,
+      name: matched ? matched.name : raw,
+      brand: matched ? matched.brand : '未入库型号',
+      count: 1,
+      catalogItem: matched,
+    });
+  };
+
+  for (const player of curatedPlayers) processPlayer(player);
+  for (const player of wikiPlayers) processPlayer(player);
+
+  const sorted = Array.from(buckets.values()).sort((a, b) => {
+    if (b.count !== a.count) return b.count - a.count;
+    if (Boolean(a.catalogItem) !== Boolean(b.catalogItem)) {
+      return a.catalogItem ? -1 : 1;
+    }
+    return a.name.localeCompare(b.name, 'zh-CN');
+  });
+
+  const entries: PeripheralUsageEntry[] = sorted.map((item, idx) => ({
+    rank: idx + 1,
+    key: item.key,
+    name: item.name,
+    brand: item.brand,
+    count: item.count,
+    sharePct: totalPlayers > 0 ? Math.round((item.count / totalPlayers) * 1000) / 10 : 0,
+    catalogItem: item.catalogItem,
+  }));
+
+  return {
+    category,
+    totalPlayers,
+    uniqueModels: entries.length,
+    entries,
+  };
+}
+

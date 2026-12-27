@@ -1,7 +1,9 @@
 // Auto-generated mapping of normalized team keys to local Liquipedia team logos.
-const TEAM_LOGO_ALIASES: Record<string, string> = {
+export const TEAM_LOGO_ALIASES: Record<string, string> = {
   flcn: 'teamfalcons',
   vkg: 'vkgaming',
+  mdyw: 'mdywhite',
+  mdyb: 'mdyblack',
   rrq: 'rexregumqeon',
   tl: 'teamliquid',
   dz: 'darkzeroesports',

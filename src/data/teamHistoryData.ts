@@ -91,6 +91,8 @@ export interface TeamDirectoryEntry {
 export const TEAM_ALIASES: Record<string, string> = {
   wol: 'wolvesesports',
   vkg: 'vkgaming',
+  mdyw: 'mdywhite',
+  mdyb: 'mdyblack',
   rrq: 'rexregumqeon',
   dcg: 'deepcrossgaming',
   flcn: 'teamfalcons',
@@ -161,10 +163,18 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
       },
     ],
     renames: [
-      { name: 'MDY White', period: '2023 – 2024', note: '前身班底' },
-      { name: 'VK Gaming', period: '2024 – Present', note: '现用队名' },
+      { name: 'VK Gaming', period: '2023 – Present', note: '现用队名' },
     ],
-    lineageKeys: ['vkgaming', 'mdywhite'],
+    lineageKeys: ['vkgaming'],
+  },
+  mdywhite: {
+    key: 'mdywhite',
+    displayName: 'MDY White',
+    region: 'APAC-S / CN',
+    renames: [
+      { name: 'MDY White', period: '2021 – Present', note: '独立战队（与 VK Gaming 非同一战队）' },
+    ],
+    lineageKeys: ['mdywhite'],
   },
   dreamfire: {
     key: 'dreamfire',

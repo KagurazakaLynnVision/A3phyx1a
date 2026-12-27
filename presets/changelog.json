@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.1.22",
+    "label": "0.1.22-beta",
+    "date": "2026-12-27",
+    "title": "新增鼠标/键盘/显示器/手柄统计榜、收录游狼 G-Wolves 全系鼠标并修正 MDYW/VKG 战队归属",
+    "items": [
+      "外设图鉴新增 **职业选手外设使用统计表（从高到低）**：按 **鼠标 / 键盘 / 显示器 / 手柄** 四个品类去重统计职业与百科选手使用人数、占比与热度条，支持展开全部型号并点击直达详情或筛选",
+      "收录 **G-Wolves (游狼) 全系鼠标数据库**（17 个系列覆盖官方 28 款主型号及经典款：Warg 8K、LYCAN 8K、VUK / VUK Medium 8K、HTS Plus Pro 8K / HTS Plus / HTS Ultra 8K、HT-S2 / Pro 8K、HTX Ultra / Mini / Mini Asym / 4K / ACE、HTR / Pro 8K、HTM Plus 8K / ACE、HSK Pro v2.0 / HSK Plus、Fenrir Pro / Asym / Max / Max Asym 8K、Hati-S、Skoll），同步更新 **Apex-JR** 鼠标为 **G-Wolves Warg 8K (游狼 WARG)**，接入游狼无线续航预设并补齐外设详情弹窗缺图兜底",
+      "修正战队档案与历史时间轴归属错误：将 **MDY White (MDYW)** 从 **VK Gaming (VKG)** 的更名/血统链中彻底拆分，各自作为独立战队与独立队标展示，并确保 **VKMDY** 不被混同为 **MDY**，同时补充回归测试防止后续误合并"
+    ]
+  },
+  {
     "version": "0.1.21",
     "label": "0.1.21-beta",
     "date": "2026-12-27",

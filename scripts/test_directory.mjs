@@ -42,3 +42,67 @@ test('every ALGS ID is unique and has traceable competition entries',()=>{
   }
   assert.ok(players.filter(p=>p[0]).length>=12947);
 });
+
+test('MDY White (MDYW), VK Gaming (VKG), VKMDY, and MDY remain distinct teams', async () => {
+  const { TEAM_LOGO_ALIASES } = await import('../src/data/teamLogos.ts');
+  assert.equal(TEAM_LOGO_ALIASES.mdyw, 'mdywhite');
+  assert.equal(TEAM_LOGO_ALIASES.mdyb, 'mdyblack');
+  assert.equal(TEAM_LOGO_ALIASES.vkg, 'vkgaming');
+  assert.equal(TEAM_LOGO_ALIASES.vkmdy, undefined);
+
+  const src = readFileSync(new URL('../src/data/teamHistoryData.ts', import.meta.url), 'utf8');
+  const aliasBlock = src.match(/export const TEAM_ALIASES:[\s\S]*?\n\};/)?.[0] ?? '';
+  assert.match(aliasBlock, /\bmdyw:\s*'mdywhite'/);
+  assert.match(aliasBlock, /\bmdyb:\s*'mdyblack'/);
+  assert.match(aliasBlock, /\bvkg:\s*'vkgaming'/);
+  assert.doesNotMatch(aliasBlock, /\bvkmdy\b/);
+  assert.doesNotMatch(aliasBlock, /\bmdyw:\s*'vkgaming'/);
+
+  const vkgBlock = src.match(/vkgaming:\s*\{[\s\S]*?lineageKeys:\s*\[([^\]]*)\]/)?.[1] ?? '';
+  const mdywBlock = src.match(/mdywhite:\s*\{[\s\S]*?lineageKeys:\s*\[([^\]]*)\]/)?.[1] ?? '';
+  assert.ok(vkgBlock.includes("'vkgaming'") && !vkgBlock.includes("'mdywhite'"), `vkgaming lineageKeys: ${vkgBlock}`);
+  assert.ok(mdywBlock.includes("'mdywhite'") && !mdywBlock.includes("'vkgaming'"), `mdywhite lineageKeys: ${mdywBlock}`);
+});
+
+test('G-Wolves (游狼) mouse lineup & peripheral usage ranking sort descending without duplicate players', async () => {
+  const {
+    PERIPHERAL_CATALOG,
+    RANKED_PERIPHERAL_CATEGORIES,
+    matchPeripheralCatalog,
+    buildPeripheralUsageRanking,
+  } = await import('../src/data/peripheralCatalog.ts');
+  const gwolvesItems = PERIPHERAL_CATALOG.filter((item) => item.brand.includes('G-Wolves'));
+  assert.ok(gwolvesItems.length >= 17, `expected >= 17 G-Wolves catalog items, got ${gwolvesItems.length}`);
+  assert.equal(matchPeripheralCatalog('WARG', 'mouse')?.id, 'gwolves_warg_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves Warg 8K (游狼 WARG)', 'mouse')?.id, 'gwolves_warg_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves HTX Ultra 8K', 'mouse')?.id, 'gwolves_htx_ultra_8k');
+  assert.equal(matchPeripheralCatalog('HTX Ultra', 'mouse')?.id, 'gwolves_htx_ultra_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves HTX 4K', 'mouse')?.id, 'gwolves_htx_4k_ace');
+  assert.equal(matchPeripheralCatalog('G-Wolves HTS+ 4K', 'mouse')?.id, 'gwolves_hts_plus');
+  assert.equal(matchPeripheralCatalog('G-Wolves HTS Plus Pro 8K', 'mouse')?.id, 'gwolves_hts_plus_pro_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves HSK Pro V2.0 8khz', 'mouse')?.id, 'gwolves_hsk_pro');
+  assert.equal(matchPeripheralCatalog('G-Wolves Hati-S Wireless', 'mouse')?.id, 'gwolves_hati_s');
+  assert.equal(matchPeripheralCatalog('G-Wolves Hati ACE Wireless', 'mouse')?.id, 'gwolves_htm_plus_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves Skoll', 'mouse')?.id, 'gwolves_skoll');
+  assert.equal(matchPeripheralCatalog('G-Wolves Fenrir Pro 8K', 'mouse')?.id, 'gwolves_fenrir_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves VUK 8K', 'mouse')?.id, 'gwolves_vuk_8k');
+  assert.equal(matchPeripheralCatalog('G-Wolves LYCAN 8K', 'mouse')?.id, 'gwolves_lycan_8k');
+
+  const curated = read('players');
+  const livePlayers = read('liquipedia_players').players;
+  assert.deepEqual(RANKED_PERIPHERAL_CATEGORIES, ['mouse', 'keyboard', 'monitor', 'controller']);
+  for (const cat of RANKED_PERIPHERAL_CATEGORIES) {
+    const ranking = buildPeripheralUsageRanking(cat, curated, livePlayers);
+    assert.ok(ranking.totalPlayers > 0, `${cat} should have ranked players`);
+    assert.ok(ranking.entries.length > 0, `${cat} should have ranked entries`);
+    for (let i = 1; i < ranking.entries.length; i += 1) {
+      assert.ok(
+        ranking.entries[i - 1].count >= ranking.entries[i].count,
+        `${cat} ranking must be sorted descending at index ${i}`,
+      );
+    }
+  }
+  const mouseRanking = buildPeripheralUsageRanking('mouse', curated, livePlayers);
+  assert.ok(mouseRanking.entries.some((e) => e.key === 'gwolves_warg_8k' && e.count >= 1));
+});
+

@@ -1,15 +1,38 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cpu, Download, ExternalLink, Search, Users, X } from 'lucide-react';
 import {
   PERIPHERAL_CATEGORY_LABELS,
   PeripheralCatalogItem,
   getPeripheralImageUrl,
+  getPeripheralUsagePlayerKey,
 } from '../data/peripheralCatalog';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
 import { PlayerAvatar } from './PlayerAvatar';
 import { MOTION_SPRINGS } from '../lib/motion';
+
+function ModalGearImage({ item }: { item: PeripheralCatalogItem }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [item.id]);
+  if (failed) {
+    return <PlayerAvatar name={`${item.brand} ${item.name}`} size="xl" rounded="2xl" />;
+  }
+  return (
+    <motion.img
+      src={getPeripheralImageUrl(item)}
+      alt={item.name}
+      initial={{ scale: 0.92, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={MOTION_SPRINGS.pinch}
+      onError={() => setFailed(true)}
+      className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.28)]"
+      draggable={false}
+    />
+  );
+}
 
 interface PeripheralDetailModalProps {
   item: PeripheralCatalogItem | null;
@@ -67,10 +90,10 @@ export function PeripheralDetailModal({
     const curated = curatedPlayers
       .map((player) => ({ player, raw: fieldValueOf(player, item.category) }))
       .filter((x) => matches(x.raw));
-    const curatedNames = new Set(curated.map((x) => x.player.id.toLowerCase()));
+    const curatedKeys = new Set(curated.map((x) => getPeripheralUsagePlayerKey(x.player)));
     const wiki = wikiPlayers
       .map((player) => ({ player, raw: fieldValueOf(player, item.category) }))
-      .filter((x) => matches(x.raw) && !curatedNames.has(x.player.id.toLowerCase()));
+      .filter((x) => matches(x.raw) && !curatedKeys.has(getPeripheralUsagePlayerKey(x.player)));
     return { curated, wiki };
   }, [item, curatedPlayers, wikiPlayers]);
 
@@ -121,15 +144,7 @@ export function PeripheralDetailModal({
                       'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, var(--bg-card-subtle) 72%)',
                   }}
                 >
-                  <motion.img
-                    src={getPeripheralImageUrl(item)}
-                    alt={item.name}
-                    initial={{ scale: 0.92, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={MOTION_SPRINGS.pinch}
-                    className="h-full w-full object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.28)]"
-                    draggable={false}
-                  />
+                  <ModalGearImage item={item} />
                 </div>
 
                 <div className="min-w-0 pr-6">
