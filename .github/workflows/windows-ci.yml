@@ -31,5 +31,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Build frontend bundle
         run: npm run build
+      - name: Run frontend unit tests
+        run: node --experimental-strip-types --test tests/featureFlags.test.ts
       - name: Run Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml
