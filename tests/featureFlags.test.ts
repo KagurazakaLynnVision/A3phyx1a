@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 
@@ -18,7 +19,7 @@ test('1. 集中开关文件 feature-flags.json 存在且 4 项高危功能默认
 test('2. 前端开关模块 isFeatureEnabled 默认全关且 assertFeatureEnabled 抛出明确错误', async () => {
   const modPath = path.join(ROOT, 'src/config/featureFlags.ts');
   assert.equal(fs.existsSync(modPath), true, 'src/config/featureFlags.ts 必须存在');
-  const mod = await import(modPath);
+  const mod = await import(pathToFileURL(modPath).href);
   for (const key of [
     'displayColorFilter',
     'displayResolutionSwitch',
