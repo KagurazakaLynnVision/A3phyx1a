@@ -64,6 +64,24 @@ jobs:
           Get-ChildItem -Path $toolsDir | Select-Object Name, Length
       - name: Build Tauri 2 Windows bundle
         run: npm run tauri -- build
+      - name: Verify Windows installer before publishing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -notlike 'v*-*' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag and application version differ"
+          }
+          $files = @(Get-ChildItem -Path "src-tauri/target/release/bundle/nsis/*.exe" -File)
+          if ($files.Count -ne 1) { throw "Expected one NSIS installer" }
+          $exe = $files[0]
+          if ($exe.Name -ne "XiaoShuiGuaiLab_${version}_x64-setup.exe") { throw "Unexpected installer name: $($exe.Name)" }
+          & 7z t $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Installer archive integrity check failed" }
+          $list = & 7z l -ba $exe.FullName
+          if ($LASTEXITCODE -ne 0 -or ($list -join "`n") -notmatch '(apex-studio|XiaoShuiGuaiLab)\.exe' -or ($list -join "`n") -notmatch 'nvidiaProfileInspector\.exe') {
+            throw "Missing application or bundled profile inspector"
+          }
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
