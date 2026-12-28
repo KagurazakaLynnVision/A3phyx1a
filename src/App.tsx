@@ -47,6 +47,7 @@ import { useTheme } from './hooks/useTheme';
 import {
   AppSettings,
   AppUpdateInfo,
+  RecoveryReport,
   RemotePresetInfo,
   bridge,
   isTauri,
@@ -153,6 +154,8 @@ export function App() {
   const mainRef = useRef<HTMLElement>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [restoreReport, setRestoreReport] = useState<RecoveryReport | null>(null);
+  const [restoreBannerDismissed, setRestoreBannerDismissed] = useState(false);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
@@ -455,6 +458,9 @@ export function App() {
   useEffect(() => {
     initDeathDouyinGlobal();
     ensureSoundboardListeners();
+    bridge.getSystemRestoreReport().then((r) => {
+      if (r?.hasIssues) setRestoreReport(r);
+    }).catch(() => {});
   }, []);
 
   // Route chunks preload on demand via Sidebar / LiquidGlassDock hover & focus (onPreload).
@@ -693,6 +699,52 @@ export function App() {
               )}
             </div>
           </div>
+          {restoreReport?.hasIssues && !restoreBannerDismissed && (
+            <div
+              role="alert"
+              className="gemini-surface rounded-2xl border px-4 py-3 text-xs space-y-2"
+              style={{
+                borderColor: 'rgba(245, 158, 11, 0.45)',
+                backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="font-semibold" style={{ color: '#f59e0b' }}>
+                  {restoreReport.corruptedStateError
+                    ? '系统还原记录文件已损坏（已保留原文件，未覆盖）'
+                    : `启动自动还原有 ${restoreReport.remainingCount} 项未完成（已保留记录，请按指引手动还原）`}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRestoreBannerDismissed(true)}
+                  className="shrink-0 rounded-full px-2 py-0.5 text-[11px] hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  关闭
+                </button>
+              </div>
+              {restoreReport.corruptedStateError && (
+                <p className="whitespace-pre-line text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  {restoreReport.corruptedStateError}
+                </p>
+              )}
+              {restoreReport.failures.length > 0 && (
+                <ul className="list-disc pl-4 space-y-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  {restoreReport.failures.map((f, idx) => (
+                    <li key={`${f.kind}-${f.target}-${idx}`}>
+                      <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{f.target}</span>：{f.reason}。{f.manualSteps}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {restoreReport.stateFilePath && (
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  记录文件：{restoreReport.stateFilePath}
+                </p>
+              )}
+            </div>
+          )}
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
             <UpdateBanner
               update={appUpdate}

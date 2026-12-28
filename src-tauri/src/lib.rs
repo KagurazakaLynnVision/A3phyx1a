@@ -18,6 +18,7 @@ mod r5;
 mod screenshot;
 mod summary;
 mod steam;
+mod system_restore;
 mod system_tweaks;
 mod tracker;
 mod updater;
@@ -589,21 +590,87 @@ async fn export_overlay(app: tauri::AppHandle, kind: String, html: String) -> Re
     }).await.map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn get_system_restore_report(
+    state: State<'_, system_restore::RecoveryReportState>,
+) -> system_restore::RecoveryReport {
+    state.get()
+}
+
+pub fn maybe_run_cli_restore() -> bool {
+    if !system_restore::is_restore_cli_arg(std::env::args()) {
+        return false;
+    }
+    match system_restore::run_headless_restore() {
+        Ok(report) => {
+            if report.has_issues {
+                eprintln!(
+                    "System restore finished with {} remaining issue(s): {:?}",
+                    report.remaining_count, report.failures
+                );
+            }
+        }
+        Err(err) => {
+            eprintln!("System restore aborted: {err}");
+        }
+    }
+    true
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let _single_instance_guard = match system_restore::SingleInstanceGuard::try_acquire() {
+        system_restore::SingleInstanceOutcome::Acquired(guard) => Some(guard),
+        system_restore::SingleInstanceOutcome::AlreadyRunning => {
+            eprintln!("Another XiaoShuiGuaiLab instance is already running; exiting without running startup restore.");
+            return;
+        }
+        system_restore::SingleInstanceOutcome::Failed(err) => {
+            eprintln!("Single-instance lock failed ({err}); continuing without startup auto-restore.");
+            None
+        }
+    };
+    let is_primary_instance = _single_instance_guard.is_some();
+
     tauri::Builder::default()
         .manage(crosshair::CrosshairState::default())
         .manage(display_filter::DisplayFilterState::default())
         .manage(display_res::DisplayResState::default())
         .manage(mic::MicBoostState::default())
         .manage(auto_duck::AutoDuck::default())
-        .setup(|app| {
-            app.state::<auto_duck::AutoDuck>().recover(app.handle(), false);
+        .manage(system_restore::RecoveryReportState::default())
+        .setup(move |app| {
+            let restore_dir = app
+                .path()
+                .app_data_dir()
+                .ok()
+                .or_else(system_restore::SystemRestoreStore::default_app_data_dir);
+            if let Some(dir) = restore_dir {
+                let store = system_restore::SystemRestoreStore::new(&dir);
+                app.state::<display_filter::DisplayFilterState>()
+                    .attach_restore_store(store.clone());
+                app.state::<mic::MicBoostState>()
+                    .attach_restore_store(store.clone());
+                if let Some(report) = system_restore::startup_recover_if_primary(
+                    is_primary_instance,
+                    &store,
+                    &mut system_restore::LiveRestoreBackend,
+                ) {
+                    if report.has_issues {
+                        eprintln!("Startup system restore reported issues: {:?}", report);
+                    }
+                    app.state::<system_restore::RecoveryReportState>().set(report);
+                }
+            }
+            if is_primary_instance {
+                app.state::<auto_duck::AutoDuck>().recover(app.handle(), false);
+            }
             Ok(())
         })
         .manage(summary::Monitor::default())
         .manage(tracker::TrackerState::default())
         .invoke_handler(tauri::generate_handler![
+            get_system_restore_report,
             crosshair::get_crosshair_status,
             crosshair::set_crosshair_config,
             crosshair::set_crosshair_enabled,

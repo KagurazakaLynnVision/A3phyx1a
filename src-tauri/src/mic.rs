@@ -49,6 +49,7 @@ struct Inner {
     original_mute: Option<bool>,
     original_comm_volume: Option<f32>,
     original_comm_mute: Option<bool>,
+    original_device_volumes: Vec<crate::system_restore::SavedMicVolumeRecord>,
     virtual_mic_switched: bool,
     original_default_console_id: Option<String>,
     original_default_comm_id: Option<String>,
@@ -60,6 +61,7 @@ struct Inner {
     cached_volume_percent: Option<u32>,
     cached_muted: Option<bool>,
     last_error: Option<String>,
+    restore_store: Option<crate::system_restore::SystemRestoreStore>,
 }
 
 /// Match real loopback virtual capture devices and reject remote-desktop/streaming pseudo-mics like ToDesk.
@@ -262,6 +264,7 @@ public static class BolinMic {
   private interface IMMDeviceEnumerator {
     [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection ppDevices);
     [PreserveSig] int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppDevice);
+    [PreserveSig] int GetDevice([MarshalAs(UnmanagedType.LPWStr)] string pwstrId, out IMMDevice ppDevice);
   }
 
   [Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -275,6 +278,7 @@ public static class BolinMic {
     [PreserveSig] int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams, out IAudioEndpointVolume ppInterface);
     [PreserveSig] int OpenPropertyStore(int stgmAccess, out IPropertyStore ppProperties);
     [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string ppstrId);
+    [PreserveSig] int GetState(out uint pdwState);
   }
 
   [Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -432,8 +436,32 @@ public static class BolinMic {
     }
   }
 
+  public static void RestoreDeviceVolume(string deviceId, float level, bool mute) {
+    if (string.IsNullOrWhiteSpace(deviceId)) throw new ArgumentException("deviceId is empty");
+    if (level < 0f) level = 0f;
+    if (level > 1f) level = 1f;
+    var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+    IMMDevice dev;
+    Marshal.ThrowExceptionForHR(enumerator.GetDevice(deviceId, out dev));
+    if (dev == null) throw new InvalidOperationException("未找到目标录音设备");
+    uint state = 0;
+    Marshal.ThrowExceptionForHR(dev.GetState(out state));
+    if (state != 1) throw new InvalidOperationException("目标录音设备未连接或已禁用（state=" + state + "）");
+    var vol = GetVol(dev);
+    Guid empty = Guid.Empty;
+    Marshal.ThrowExceptionForHR(vol.SetMasterVolumeLevelScalar(level, ref empty));
+    Marshal.ThrowExceptionForHR(vol.SetMute(mute, ref empty));
+  }
+
   public static void SetDefaultEndpoint(string deviceId, int role) {
     if (string.IsNullOrWhiteSpace(deviceId)) return;
+    var enumerator = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+    IMMDevice dev;
+    Marshal.ThrowExceptionForHR(enumerator.GetDevice(deviceId, out dev));
+    if (dev == null) throw new InvalidOperationException("未找到目标录音设备");
+    uint state = 0;
+    Marshal.ThrowExceptionForHR(dev.GetState(out state));
+    if (state != 1) throw new InvalidOperationException("目标录音设备未连接或已禁用（state=" + state + "）");
     var pc = (IPolicyConfig)(new PolicyConfigClient());
     Marshal.ThrowExceptionForHR(pc.SetDefaultEndpoint(deviceId, role));
   }
@@ -581,6 +609,46 @@ fn set_default_endpoints(console_id: &str, comm_id: Option<&str>) -> Result<(), 
     Ok(())
 }
 
+#[cfg(windows)]
+pub(crate) fn restore_mic_volume_by_id(device_id: &str, level: f32, mute: bool) -> Result<(), String> {
+    let safe = level.clamp(0.0, 1.0);
+    let id = ps_single_quote(device_id);
+    let cmd = format!(
+        "[BolinMic]::RestoreDeviceVolume({}, [single]{:.4}, ${})",
+        id,
+        safe,
+        if mute { "true" } else { "false" }
+    );
+    run_mic_ps(&cmd)?;
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub(crate) fn restore_mic_volume_by_id(_device_id: &str, _level: f32, _mute: bool) -> Result<(), String> {
+    Err("系统麦克风控制仅支持 Windows 桌面版".into())
+}
+
+pub(crate) fn restore_default_recording_device_by_id(
+    console_id: &str,
+    comm_id: Option<&str>,
+) -> Result<(), String> {
+    set_default_endpoints(console_id, comm_id)
+}
+
+pub(crate) fn restore_apo_config_file(config_path: &str) -> Result<(), String> {
+    let path = Path::new(config_path);
+    if !path.exists() {
+        return Ok(());
+    }
+    let existing = std::fs::read_to_string(path)
+        .map_err(|e| format!("读取 Equalizer APO 配置失败（{}）：{}", config_path, e))?;
+    if existing.contains(APO_BEGIN) {
+        let cleaned = strip_apo_bolin_block(&existing);
+        atomic_write_text(path, &cleaned)?;
+    }
+    Ok(())
+}
+
 #[cfg(not(windows))]
 struct RawRoleInfo {
     level: f32,
@@ -635,6 +703,9 @@ pub fn open_recording_panel() -> Result<(), String> {
 }
 
 impl MicBoostState {
+    pub fn attach_restore_store(&self, store: crate::system_restore::SystemRestoreStore) {
+        self.0.lock().unwrap().restore_store = Some(store);
+    }
     fn cache_snapshot_locked(inner: &mut Inner, snap: &RawMicSnapshot) {
         inner.cached_volume_percent = Some((snap.console.level * 100.0).round() as u32);
         inner.cached_muted = Some(snap.console.mute);
@@ -690,15 +761,51 @@ impl MicBoostState {
         }
         let mut inner = self.0.lock().unwrap();
         let after = if enable {
-            if inner.original_volume.is_none() {
-                let snap = read_raw_snapshot().map_err(|e| {
+            let snap = read_raw_snapshot().map_err(|e| {
+                inner.last_error = Some(e.clone());
+                e
+            })?;
+            let mut records = Vec::new();
+            if !snap.console.id.is_empty() {
+                records.push(crate::system_restore::SavedMicVolumeRecord {
+                    device_id: snap.console.id.clone(),
+                    device_name: (!snap.console.name.is_empty()).then(|| snap.console.name.clone()),
+                    original_volume: snap.console.level,
+                    original_mute: snap.console.mute,
+                });
+            }
+            if let Some(ref comm) = snap.comm {
+                if !comm.id.is_empty() && comm.id != snap.console.id {
+                    records.push(crate::system_restore::SavedMicVolumeRecord {
+                        device_id: comm.id.clone(),
+                        device_name: (!comm.name.is_empty()).then(|| comm.name.clone()),
+                        original_volume: comm.level,
+                        original_mute: comm.mute,
+                    });
+                }
+            }
+            // Persist original mic volume & mute by device ID BEFORE modifying system settings.
+            // If disk write fails or state file is corrupted, abort without touching mic volume.
+            if let Some(ref store) = inner.restore_store {
+                store.record_mic_volume_originals(&records).map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
                 })?;
+            }
+            if inner.original_volume.is_none() {
                 inner.original_volume = Some(snap.console.level);
                 inner.original_mute = Some(snap.console.mute);
                 inner.original_comm_volume = snap.comm.as_ref().map(|c| c.level);
                 inner.original_comm_mute = snap.comm.as_ref().map(|c| c.mute);
+            }
+            for rec in records {
+                if !inner
+                    .original_device_volumes
+                    .iter()
+                    .any(|existing| existing.device_id == rec.device_id)
+                {
+                    inner.original_device_volumes.push(rec);
+                }
             }
             let res = write_raw_mic(1.0, false).map_err(|e| {
                 inner.last_error = Some(e.clone());
@@ -708,24 +815,83 @@ impl MicBoostState {
             inner.last_error = None;
             Some(res)
         } else {
-            let res = if let Some(orig) = inner.original_volume.take() {
+            let mut targets = inner.original_device_volumes.clone();
+            if targets.is_empty() {
+                if let Some(ref store) = inner.restore_store {
+                    match store.load_checked() {
+                        Ok(Some(persisted)) => {
+                            targets = persisted.mic_volumes.into_values().collect();
+                        }
+                        Ok(None) => {}
+                        Err(corrupted) => {
+                            let msg = corrupted.to_user_message();
+                            inner.last_error = Some(msg.clone());
+                            return Err(msg);
+                        }
+                    }
+                }
+            }
+
+            if !targets.is_empty() {
+                let mut succeeded_ids = Vec::new();
+                let mut remaining = Vec::new();
+                let mut errors = Vec::new();
+                for rec in targets {
+                    match restore_mic_volume_by_id(
+                        &rec.device_id,
+                        rec.original_volume,
+                        rec.original_mute,
+                    ) {
+                        Ok(()) => succeeded_ids.push(rec.device_id),
+                        Err(e) => {
+                            errors.push(format!(
+                                "{}。{}",
+                                e,
+                                crate::system_restore::manual_steps_mic_volume(&rec)
+                            ));
+                            remaining.push(rec);
+                        }
+                    }
+                }
+                if !succeeded_ids.is_empty() {
+                    if let Some(ref store) = inner.restore_store {
+                        let _ = store.clear_mic_volumes(&succeeded_ids);
+                    }
+                }
+                inner.original_device_volumes = remaining.clone();
+                if remaining.is_empty() {
+                    inner.original_volume = None;
+                    inner.original_mute = None;
+                    inner.original_comm_volume = None;
+                    inner.original_comm_mute = None;
+                    inner.boosted = false;
+                    inner.last_error = None;
+                } else {
+                    let msg = format!("部分麦克风还原失败，已保留磁盘记录：{}", errors.join("；"));
+                    inner.last_error = Some(msg.clone());
+                    return Err(msg);
+                }
+                read_raw_snapshot().ok()
+            } else if let Some(orig) = inner.original_volume.take() {
                 let orig_mute = inner.original_mute.take().unwrap_or(false);
                 let comm_orig = inner
                     .original_comm_volume
                     .take()
                     .map(|l| (l, inner.original_comm_mute.take().unwrap_or(false)));
-                Some(restore_raw_mic((orig, orig_mute), comm_orig).map_err(|e| {
+                let res = Some(restore_raw_mic((orig, orig_mute), comm_orig).map_err(|e| {
                     inner.last_error = Some(e.clone());
                     e
-                })?)
+                })?);
+                inner.boosted = false;
+                inner.last_error = None;
+                res
             } else {
                 inner.original_comm_volume = None;
                 inner.original_comm_mute = None;
+                inner.boosted = false;
+                inner.last_error = None;
                 read_raw_snapshot().ok()
-            };
-            inner.boosted = false;
-            inner.last_error = None;
-            res
+            }
         };
         drop(inner);
         Ok(self.snapshot(after))
@@ -736,9 +902,13 @@ impl MicBoostState {
             return Err("Equalizer APO 热更新仅支持 Windows 桌面版。".into());
         }
         // Fast path: reuse cached path & device name so slider drags / preset clicks write in <1ms with zero PowerShell spawn.
-        let (cached_path, cached_name) = {
+        let (cached_path, cached_name, restore_store) = {
             let inner = self.0.lock().unwrap();
-            (inner.apo_config_path.clone(), inner.cached_default_mic_name.clone())
+            (
+                inner.apo_config_path.clone(),
+                inner.cached_default_mic_name.clone(),
+                inner.restore_store.clone(),
+            )
         };
         let cfg_path = cached_path
             .filter(|p| p.is_file())
@@ -762,6 +932,11 @@ impl MicBoostState {
             return Err("目标设备是虚拟声卡，为避免双重叠加请直接选择物理麦克风。".into());
         }
         let block = build_apo_bolin_block(&params)?;
+        let cfg_path_str = cfg_path.to_string_lossy().to_string();
+        // Persist Equalizer APO path BEFORE modifying config.txt.
+        if let Some(ref store) = restore_store {
+            store.record_apo_config(&cfg_path_str)?;
+        }
         let existing = std::fs::read_to_string(&cfg_path).unwrap_or_default();
         let next = upsert_apo_bolin_block(&existing, &block);
         atomic_write_text(&cfg_path, &next)?;
@@ -778,20 +953,45 @@ impl MicBoostState {
         if !cfg!(windows) {
             return Ok(self.snapshot(None));
         }
-        let cfg_path = {
+        let (cached_path, restore_store) = {
             let inner = self.0.lock().unwrap();
-            inner.apo_config_path.clone()
+            (inner.apo_config_path.clone(), inner.restore_store.clone())
+        };
+        let mut paths: Vec<String> = Vec::new();
+        if let Some(p) = cached_path.or_else(detect_apo_config_path) {
+            paths.push(p.to_string_lossy().to_string());
         }
-        .or_else(detect_apo_config_path);
-
-        if let Some(path) = cfg_path {
-            if path.is_file() {
-                if let Ok(existing) = std::fs::read_to_string(&path) {
-                    if existing.contains(APO_BEGIN) {
-                        let cleaned = strip_apo_bolin_block(&existing);
-                        atomic_write_text(&path, &cleaned)?;
+        if let Some(ref store) = restore_store {
+            match store.load_checked() {
+                Ok(Some(persisted)) => {
+                    for k in persisted.apo_configs.keys() {
+                        if !paths.contains(k) {
+                            paths.push(k.clone());
+                        }
                     }
                 }
+                Ok(None) => {}
+                Err(corrupted) => {
+                    let msg = corrupted.to_user_message();
+                    self.0.lock().unwrap().last_error = Some(msg.clone());
+                    return Err(msg);
+                }
+            }
+        }
+
+        for path_str in paths {
+            if let Err(err) = restore_apo_config_file(&path_str) {
+                let steps = crate::system_restore::manual_steps_apo(
+                    &crate::system_restore::SavedApoRecord {
+                        config_path: path_str.clone(),
+                    },
+                );
+                let msg = format!("{}。已保留磁盘还原记录；{}", err, steps);
+                self.0.lock().unwrap().last_error = Some(msg.clone());
+                return Err(msg);
+            }
+            if let Some(ref store) = restore_store {
+                let _ = store.clear_apo_config(&path_str);
             }
         }
         {
@@ -807,18 +1007,35 @@ impl MicBoostState {
         if !cfg!(windows) {
             return Err("切换系统默认麦克风仅支持 Windows 桌面版。".into());
         }
+        let restore_store = self.0.lock().unwrap().restore_store.clone();
         let after = if enable {
             let snap = read_raw_snapshot()?;
             let (vc_id, _) = snap
                 .virtual_capture
                 .clone()
                 .ok_or_else(|| "未检测到真实的 VB-Cable / VoiceMeeter 录音设备（已自动排除 ToDesk 等伪虚拟声卡）。".to_string())?;
-            {
+            if !snap.console.id.is_empty() && snap.console.id != vc_id {
+                let rec = crate::system_restore::SavedDefaultRecordingDevice {
+                    console_device_id: snap.console.id.clone(),
+                    console_device_name: (!snap.console.name.is_empty())
+                        .then(|| snap.console.name.clone()),
+                    comm_device_id: snap
+                        .comm
+                        .as_ref()
+                        .map(|c| c.id.clone())
+                        .filter(|id| !id.is_empty() && id != &vc_id),
+                    comm_device_name: snap
+                        .comm
+                        .as_ref()
+                        .filter(|c| !c.id.is_empty() && c.id != &vc_id && !c.name.is_empty())
+                        .map(|c| c.name.clone()),
+                };
+                // Persist original default recording device BEFORE switching.
+                if let Some(ref store) = restore_store {
+                    store.record_default_recording_device(rec)?;
+                }
                 let mut inner = self.0.lock().unwrap();
-                if inner.original_default_console_id.is_none()
-                    && !snap.console.id.is_empty()
-                    && snap.console.id != vc_id
-                {
+                if inner.original_default_console_id.is_none() {
                     inner.original_default_console_id = Some(snap.console.id.clone());
                     inner.original_default_comm_id = snap
                         .comm
@@ -835,16 +1052,57 @@ impl MicBoostState {
             }
             read_raw_snapshot().ok()
         } else {
-            let (orig_c, orig_m) = {
-                let mut inner = self.0.lock().unwrap();
-                inner.virtual_mic_switched = false;
+            let (mut orig_c, mut orig_m, mut orig_name) = {
+                let inner = self.0.lock().unwrap();
                 (
-                    inner.original_default_console_id.take(),
-                    inner.original_default_comm_id.take(),
+                    inner.original_default_console_id.clone(),
+                    inner.original_default_comm_id.clone(),
+                    None::<String>,
                 )
             };
+            if orig_c.is_none() {
+                if let Some(ref store) = restore_store {
+                    match store.load_checked() {
+                        Ok(Some(persisted)) => {
+                            if let Some(saved) = persisted.default_recording_device {
+                                orig_c = Some(saved.console_device_id);
+                                orig_m = saved.comm_device_id;
+                                orig_name = saved.console_device_name;
+                            }
+                        }
+                        Ok(None) => {}
+                        Err(corrupted) => {
+                            let msg = corrupted.to_user_message();
+                            self.0.lock().unwrap().last_error = Some(msg.clone());
+                            return Err(msg);
+                        }
+                    }
+                }
+            }
             if let Some(cid) = orig_c {
-                set_default_endpoints(&cid, orig_m.as_deref())?;
+                if let Err(err) = set_default_endpoints(&cid, orig_m.as_deref()) {
+                    let steps = crate::system_restore::manual_steps_default_recording_device(
+                        &crate::system_restore::SavedDefaultRecordingDevice {
+                            console_device_id: cid,
+                            console_device_name: orig_name,
+                            comm_device_id: orig_m,
+                            comm_device_name: None,
+                        },
+                    );
+                    let msg = format!("{}。已保留磁盘还原记录；{}", err, steps);
+                    self.0.lock().unwrap().last_error = Some(msg.clone());
+                    return Err(msg);
+                }
+                if let Some(ref store) = restore_store {
+                    let _ = store.clear_default_recording_device();
+                }
+            }
+            {
+                let mut inner = self.0.lock().unwrap();
+                inner.virtual_mic_switched = false;
+                inner.original_default_console_id = None;
+                inner.original_default_comm_id = None;
+                inner.last_error = None;
             }
             read_raw_snapshot().ok()
         };
@@ -852,7 +1110,7 @@ impl MicBoostState {
     }
 
     pub fn restore_on_exit(&self) {
-        let (orig, mute, comm, apo_path, apo_active, def_c, def_m) = {
+        let (orig, mute, comm, dev_vols, apo_path, apo_active, def_c, def_m, restore_store) = {
             let mut inner = self.0.lock().unwrap();
             let boost = if inner.boosted {
                 inner.boosted = false;
@@ -868,6 +1126,7 @@ impl MicBoostState {
             } else {
                 (None, false, None)
             };
+            let dev_vols = std::mem::take(&mut inner.original_device_volumes);
             let apo_active = inner.apo_active;
             inner.apo_active = false;
             let def_c = if inner.virtual_mic_switched {
@@ -881,25 +1140,46 @@ impl MicBoostState {
                 boost.0,
                 boost.1,
                 boost.2,
+                dev_vols,
                 inner.apo_config_path.clone(),
                 apo_active,
                 def_c,
                 def_m,
+                inner.restore_store.clone(),
             )
         };
         if apo_active {
             if let Some(path) = apo_path {
-                if let Ok(existing) = std::fs::read_to_string(&path) {
-                    if existing.contains(APO_BEGIN) {
-                        let _ = atomic_write_text(&path, &strip_apo_bolin_block(&existing));
+                let path_str = path.to_string_lossy().to_string();
+                if restore_apo_config_file(&path_str).is_ok() {
+                    if let Some(ref store) = restore_store {
+                        let _ = store.clear_apo_config(&path_str);
                     }
                 }
             }
         }
         if let Some(cid) = def_c {
-            let _ = set_default_endpoints(&cid, def_m.as_deref());
+            if set_default_endpoints(&cid, def_m.as_deref()).is_ok() {
+                if let Some(ref store) = restore_store {
+                    let _ = store.clear_default_recording_device();
+                }
+            }
         }
-        if let Some(level) = orig {
+        if !dev_vols.is_empty() {
+            let mut succeeded = Vec::new();
+            for rec in dev_vols {
+                if restore_mic_volume_by_id(&rec.device_id, rec.original_volume, rec.original_mute)
+                    .is_ok()
+                {
+                    succeeded.push(rec.device_id);
+                }
+            }
+            if !succeeded.is_empty() {
+                if let Some(ref store) = restore_store {
+                    let _ = store.clear_mic_volumes(&succeeded);
+                }
+            }
+        } else if let Some(level) = orig {
             let _ = restore_raw_mic((level, mute), comm);
         }
     }
@@ -907,6 +1187,18 @@ impl MicBoostState {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
+    #[test]
+    fn core_audio_cs_compiles_with_device_id_restore() {
+        let output = super::audio_ps_command(super::CORE_AUDIO_CS, "[BolinMic].FullName")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
     use super::*;
 
     #[test]

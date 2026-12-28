@@ -764,6 +764,24 @@ export type DisplayColorProfile = Omit<import('../data/displayColorPresets').Dis
   useNvidiaDvc?: boolean;
 };
 
+export interface RecoveryFailure {
+  kind: string;
+  target: string;
+  reason: string;
+  manualSteps: string;
+}
+
+export interface RecoveryReport {
+  attempted: boolean;
+  hasIssues: boolean;
+  restoredCount: number;
+  remainingCount: number;
+  stateFilePath?: string | null;
+  corruptedStateError?: string | null;
+  failures: RecoveryFailure[];
+  manualInstructions: string[];
+}
+
 export interface DisplayFilterStatus {
   activePresetId: string;
   supported: boolean;
@@ -822,6 +840,10 @@ export interface DuckEvent {
 }
 
 export const bridge = {
+  async getSystemRestoreReport(): Promise<RecoveryReport | null> {
+    if (!isTauri()) return null;
+    return invoke<RecoveryReport>('get_system_restore_report');
+  },
   async startAutoDuck(onEvent: (event: DuckEvent) => void): Promise<void> {
     if (!isTauri()) return onEvent({ ready: true });
     const events = new Channel<DuckEvent>();

@@ -302,6 +302,50 @@ mod imp {
         }
         (remaining, first_err)
     }
+
+    /// Reads current DVC levels for all connected NVIDIA displays WITHOUT modifying them.
+    /// Used to persist original values to disk before applying any change.
+    pub fn read_current_displays() -> Result<Vec<crate::system_restore::SavedDvcRecord>, String> {
+        let Some(nv) = api() else {
+            return Err("未检测到 System32/nvapi64.dll（需 NVIDIA 显卡驱动）".into());
+        };
+        let mut records = Vec::new();
+        let mut last_err: Option<String> = None;
+        for idx in 0..64u32 {
+            let mut handle: usize = 0;
+            let enum_status = unsafe { (nv.enum_display)(idx, &mut handle) };
+            if enum_status == NVAPI_END_ENUMERATION || enum_status != NVAPI_OK || handle == 0 {
+                break;
+            }
+            let mut info = NvDisplayDvcInfoEx::new();
+            let get_status = unsafe { (nv.get_dvc_ex)(handle, 0, &mut info) };
+            if get_status != NVAPI_OK || info.min_level >= info.max_level {
+                last_err = Some(format!("读取显示器 {} N 卡数字振动失败（状态码 {}）", idx, get_status));
+                continue;
+            }
+            records.push(crate::system_restore::SavedDvcRecord {
+                display_index: idx,
+                display_name: None,
+                original_level: info.current_level,
+            });
+        }
+        if records.is_empty() {
+            return Err(last_err.unwrap_or_else(|| "未枚举到支持 DVC 的 N 卡显示器".into()));
+        }
+        Ok(records)
+    }
+
+    pub fn restore_single(display_index: u32, original_level: i32) -> Result<(), String> {
+        let (remaining, err) = restore(&[SavedDvc {
+            display_index,
+            original_level,
+        }]);
+        if remaining.is_empty() && err.is_none() {
+            Ok(())
+        } else {
+            Err(err.unwrap_or_else(|| format!("显示器 {} 还原数字振动失败", display_index)))
+        }
+    }
 }
 
 #[cfg(not(windows))]
@@ -323,9 +367,17 @@ mod imp {
     pub fn restore(_saved: &[SavedDvc]) -> (Vec<SavedDvc>, Option<String>) {
         (Vec::new(), None)
     }
+
+    pub fn read_current_displays() -> Result<Vec<crate::system_restore::SavedDvcRecord>, String> {
+        Err("N 卡数字振动控制仅支持 Windows 桌面端".into())
+    }
+
+    pub fn restore_single(_display_index: u32, _original_level: i32) -> Result<(), String> {
+        Err("N 卡数字振动控制仅支持 Windows 桌面端".into())
+    }
 }
 
-pub use imp::{apply, is_supported, restore};
+pub use imp::{apply, is_supported, read_current_displays, restore, restore_single};
 
 #[cfg(test)]
 mod tests {
