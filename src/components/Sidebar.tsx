@@ -1,3 +1,4 @@
+import { ApexRail } from './ApexRail';
 import {
   Suspense,
   cloneElement,
@@ -76,6 +77,7 @@ export type NavTab = 'home' | 'video' | 'launch' | 'keybinds' | 'prodb' | 'match
 
 const LS_CLEAR_GLASS = 'apex-studio-sidebar-clear-glass';
 const LS_FOCUS_MODE = 'apex-studio-sidebar-focus-mode';
+const LS_QUAY = 'apex-studio-quay';
 const LS_FLOATING = 'apex-studio-sidebar-floating';
 
 function readBoolPref(key: string, fallback = false): boolean {
@@ -98,8 +100,6 @@ function writeBoolPref(key: string, value: boolean) {
 
 interface SidebarProps {
   active: NavTab;
-  focusMode?: boolean;
-  onToggleFocusMode?: () => void;
   onSelect: (tab: NavTab) => void;
   onPreload?: (tab: NavTab) => void;
   onOpenSettings: () => void;
@@ -152,6 +152,8 @@ export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; de
   },
 ];
 
+const RAIL_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
+
 function PresetMiniAvatar({ player, size = 'sm' }: { player?: PlayerPresetProfile; size?: 'sm' | 'md' }) {
   const builtin = player ? getBuiltinAvatarUrl(player.id) : undefined;
   const avatarUrl = player?.photoUrl || (builtin ? import.meta.env.BASE_URL + builtin : undefined);
@@ -171,8 +173,6 @@ const canHover = typeof window !== 'undefined' ? window.matchMedia('(hover: hove
 
 export function Sidebar({
   active,
-  focusMode: controlledFocusMode,
-  onToggleFocusMode,
   onSelect,
   onPreload,
   onOpenSettings,
@@ -206,8 +206,18 @@ export function Sidebar({
   const [hoveredTab, setHoveredTab] = useState<NavTab | null>(null);
   const [clearGlass, setClearGlass] = useState(() => readBoolPref(LS_CLEAR_GLASS, true));
   const [floating, setFloating] = useState(() => readBoolPref(LS_FLOATING, true));
-  const [internalFocusMode, setInternalFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, false));
-  const focusMode = controlledFocusMode ?? internalFocusMode;
+  const [quayMode, setQuayMode] = useState(() => readBoolPref(LS_QUAY, clearGlass && floating));
+  const [focusMode, setFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, quayMode));
+
+  const switchQuay = (enabled: boolean) => {
+    setAppearanceOpen(false);
+    setFlyoutOpen(false);
+    setQuayMode(enabled);
+    writeBoolPref(LS_QUAY, enabled);
+    // Make the full preset controls available immediately when switching back.
+    setFocusMode(enabled);
+    writeBoolPref(LS_FOCUS_MODE, enabled);
+  };
 
   const useWebGLGlass = !glassDisabled && clearGlass && floating;
 
@@ -240,15 +250,8 @@ export function Sidebar({
 
   const toggleFocusMode = () => {
     if (!focusMode) setQuery('');
-    if (onToggleFocusMode) {
-      onToggleFocusMode();
-      return;
-    }
-    setInternalFocusMode((prev) => {
-      const next = !prev;
-      writeBoolPref(LS_FOCUS_MODE, next);
-      return next;
-    });
+    setFocusMode(!focusMode);
+    writeBoolPref(LS_FOCUS_MODE, !focusMode);
   };
 
   const term = query.toLowerCase().replace(/\s/g, '');
@@ -300,6 +303,25 @@ export function Sidebar({
     ) : (
       el
     );
+
+  if (quayMode) {
+    return (
+      <ApexRail
+        items={RAIL_ITEMS}
+        active={active}
+        compact={focusMode}
+        onToggle={toggleFocusMode}
+        onSelect={navigate}
+        onPreload={onPreload}
+        onSettings={onOpenSettings}
+        onSearch={onOpenCommandPalette}
+        theme={resolvedTheme}
+        onToggleTheme={onToggleTheme}
+        hasUpdate={hasPresetUpdate}
+        onClassic={() => switchQuay(false)}
+      />
+    );
+  }
 
   return (
     <aside
@@ -889,6 +911,14 @@ export function Sidebar({
                     侧边栏材质与布局
                   </div>
                   <div className="flex flex-col gap-1">
+                    <button
+                      type="button"
+                      onClick={() => switchQuay(true)}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left hover:bg-[var(--bg-hover)]"
+                    >
+                      <PanelLeftClose className="h-3.5 w-3.5" />
+                      切换至轻量玻璃侧栏
+                    </button>
                     <button
                       type="button"
                       aria-pressed={clearGlass}

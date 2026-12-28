@@ -148,6 +148,8 @@ export function App() {
       /* ignore restricted storage */
     }
   }, []);
+  // The stable feed may not include the installed beta release yet.
+  const bundledRelease = rawChangelog.find((entry) => entry.version === APP_VERSION);
   const updateEpoch = useRef(0);
   const installing = useRef(false);
   const installWorker = useRef('');
@@ -186,24 +188,6 @@ export function App() {
   const [bolinActive, setBolinActive] = useState(() => getBolinSessionState().active);
   const [audioElimActive, setAudioElimActive] = useState(() => getAudioElimSessionState().listening);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
-  const [sidebarFocusMode, setSidebarFocusMode] = useState(() => {
-    try {
-      return localStorage.getItem('apex-studio-sidebar-focus-mode') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggleSidebarFocusMode = () => {
-    setSidebarFocusMode((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('apex-studio-sidebar-focus-mode', next ? '1' : '0');
-      } catch {
-        /* ignore restricted storage */
-      }
-      return next;
-    });
-  };
   const isGameMode = gameRunning || manualGameMode;
   const glassMode = useGlassPreference(isGameMode);
 
@@ -568,8 +552,6 @@ export function App() {
       <div className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden">
       <Sidebar
         active={activeTab}
-        focusMode={sidebarFocusMode}
-        onToggleFocusMode={toggleSidebarFocusMode}
         onSelect={navigate}
         onPreload={preloadTab}
         onOpenSettings={() => setSettingsOpen(true)}
@@ -874,7 +856,8 @@ export function App() {
           <ChangelogModal
             open={changelogOpen}
             onClose={() => setChangelogOpen(false)}
-            entries={changelogEntries}
+            entries={bundledRelease && !changelogEntries.some((entry) => entry.version === APP_VERSION)
+              ? [bundledRelease, ...changelogEntries] : changelogEntries}
             currentVersion={APP_VERSION}
           />
         )}

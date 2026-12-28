@@ -134,7 +134,7 @@ export function LiquidGlassDock({
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-[calc(var(--sidebar-width,256px)+40px)]">
+    <div className="app-dock pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4 lg:pl-[calc(var(--sidebar-width,256px)+40px)]">
       <nav
         data-glass-host=""
         data-state={active}
