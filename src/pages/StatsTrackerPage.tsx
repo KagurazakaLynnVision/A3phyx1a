@@ -1153,7 +1153,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
                       {player.rankName} {rankDivRoman}
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <SlidingNumber value={player.rp} className="font-mono text-lg font-semibold" />
+                      <SlidingNumber value={player.rp} className="metric-value font-mono text-lg font-semibold" />
                       <span className="text-xs" style={{ color: 'var(--text-muted)' }}>RP</span>
                       {player.rpDelta !== 0 && (
                         <span

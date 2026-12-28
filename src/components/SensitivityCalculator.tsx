@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { motion } from 'framer-motion';
@@ -572,14 +573,13 @@ export function SensitivityCalculator({
                       {mdhPercent}%
                     </span>
                   </div>
-                  <input
-                    type="range"
+                  <GlassRange aria-label="匹配距离百分比"
                     min={0}
                     max={100}
                     step={1}
                     value={mdhPercent}
                     onChange={(e) => setMdhPercent(Number(e.target.value))}
-                    className="w-full accent-[var(--accent)]"
+                    className="w-full"
                   />
                 </label>
               )}
@@ -985,7 +985,7 @@ export function SensitivityCalculator({
                       return (
                         <div key={label} className="rounded-xl bg-[var(--bg-card)] p-2.5">
                           <div className="text-[11px] text-[var(--text-secondary)]">{label}</div>
-                          <div className="mt-0.5 font-mono text-base font-semibold">{valid ? value.toFixed(6) : '超出范围'}</div>
+                          <div className="metric-value mt-0.5 font-mono text-base font-semibold">{valid ? value.toFixed(6) : '超出范围'}</div>
                           <div className="font-mono text-[11px] text-[var(--text-muted)]">{cm.toFixed(4)} cm/360°</div>
                           {valid ? (
                             <div className="mt-1.5 flex flex-wrap gap-3 text-[11px] font-medium text-[var(--accent-text)]">

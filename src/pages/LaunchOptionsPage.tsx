@@ -1,3 +1,4 @@
+import { GlassRange } from '../components/liquid-glass/glass-slider';
 import { useEffect, useMemo, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle, Gamepad2 } from 'lucide-react';
@@ -349,23 +350,17 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               <span aria-hidden="true" className="pointer-events-none absolute top-5 h-3 w-px -translate-x-1/2 bg-current" />
             </div>
           )}
-          <input
-            type="range"
+          <GlassRange
             aria-label="帧率上限 (+fps_max)"
             aria-describedby="fps-danger-range"
-            style={{
-              // The 18px thumb center travels from 9px to width − 9px.
-              ['--warning-zone' as string]: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
-              backgroundImage: 'var(--warning-zone), linear-gradient(var(--accent), var(--accent))',
-              backgroundSize: `100% 100%, ${state.fpsMax / 3}% 100%`,
-            }}
+            warningFrom={279}
             min={0}
             max={300}
             step={1}
             value={state.fpsMax}
             disabled={!state.enableFpsMax}
             onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
-            className="gemini-slider block my-2 w-full focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40"
+            className="w-full"
           />
         </div>
 
@@ -652,16 +647,14 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 +cl_fovScale &quot;{fovToScale(state.fov)}&quot;
               </span>
             </div>
-            <input
-              type="range"
+            <GlassRange aria-label="视野 FOV"
               min={110}
               max={120}
               step={1}
-              style={{ backgroundSize: `${(state.fov - 110) * 10}% 100%` }}
               value={state.fov}
               disabled={!state.enableFov}
               onChange={(e) => setState((prev) => ({ ...prev, fov: Number(e.target.value) }))}
-              className="gemini-slider w-full disabled:opacity-40"
+              className="w-full"
             />
             <div className="mt-1.5 flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span>110</span>

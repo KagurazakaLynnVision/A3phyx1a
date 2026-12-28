@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Download, ExternalLink, Gamepad2, ImagePlus, Radio } from 'lucide-react';
 import { avatarPrompt, frameNames, gamepadHtml, pngtuberHtml } from '../lib/pngtuber';
@@ -99,9 +100,9 @@ export function StreamWorkshopCard({ onToast }: Props) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-xs">麦克风灵敏度 · {sensitivity}
-              <input type="range" value={sensitivity} onChange={e => setSensitivity(+e.target.value)}/></label>
+              <GlassRange value={sensitivity} onChange={e => setSensitivity(+e.target.value)}/></label>
             <label className="flex flex-col gap-1 text-xs">弹跳幅度 · {bounce}%
-              <input type="range" value={bounce} onChange={e => setBounce(+e.target.value)}/></label>
+              <GlassRange value={bounce} onChange={e => setBounce(+e.target.value)}/></label>
           </div>
           <div className="flex flex-wrap gap-2">
             <button className={primary} disabled={!frames[0] || reading || exporting} onClick={() => save('avatar')}><Download size={15}/>导出皮套 HTML</button>

@@ -39,7 +39,7 @@ export function FeedbackModal({ open, onClose, activeTab, resolvedTheme, onToast
   };
 
   const envSnippet = [
-    `小水怪实验室 版本：v${APP_VERSION}-beta`,
+    `小水怪实验室 版本：v${APP_VERSION}`,
     `运行环境：${isTauri() ? 'Windows 桌面端' : '网页预览'}`,
     `当前页面：${activeTab}`,
     `主题模式：${resolvedTheme === 'dark' ? '深色' : '浅色'}`,

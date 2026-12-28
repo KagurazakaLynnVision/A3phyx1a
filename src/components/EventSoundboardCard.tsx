@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Music, Play, Search, Square, Upload, Volume2, X, Zap } from 'lucide-react';
 import {
@@ -176,14 +177,13 @@ export const EventSoundboardCard: React.FC<EventSoundboardCardProps> = ({ onToas
         <div className="flex flex-wrap items-center gap-3 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
           <label className="flex min-w-[130px] flex-1 items-center gap-2">
             <Volume2 className="h-3.5 w-3.5 shrink-0 opacity-70" />
-            <input
-              type="range"
+            <GlassRange aria-label="技能音量"
               min={0}
               max={1}
               step={0.05}
               value={rule.volume}
               onChange={(e) => updateSkillRule(slug, slot, { volume: Number(e.target.value) })}
-              className="w-full accent-[var(--accent)]"
+              className="w-full"
             />
             <span className="w-8 text-right font-mono tabular-nums">{Math.round(rule.volume * 100)}%</span>
           </label>
@@ -517,14 +517,13 @@ export const EventSoundboardCard: React.FC<EventSoundboardCardProps> = ({ onToas
               <div className="flex flex-wrap items-center gap-4 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                 <label className="flex flex-1 items-center gap-2">
                   <Volume2 className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                  <input
-                    type="range"
+                  <GlassRange aria-label="事件音量"
                     min={0}
                     max={1}
                     step={0.05}
                     value={rule.volume}
                     onChange={(e) => updateSoundRule(rule.eventId, { volume: Number(e.target.value) })}
-                    className="w-full accent-[var(--accent)]"
+                    className="w-full"
                   />
                   <span className="w-9 text-right font-mono tabular-nums">{Math.round(rule.volume * 100)}%</span>
                 </label>

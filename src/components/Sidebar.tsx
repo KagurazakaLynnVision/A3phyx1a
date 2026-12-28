@@ -385,7 +385,7 @@ export function Sidebar({
                   className="px-1.5 py-0.5 font-mono text-[9.5px] font-semibold"
                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                 >
-                  Beta
+                  v{APP_VERSION}
                 </AnimatedShinyText>
               </div>
               <p className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -868,7 +868,7 @@ export function Sidebar({
                 className="cursor-pointer font-mono underline decoration-dotted hover:text-[var(--accent-text)]"
                 title="点击查看版本更新日志"
               >
-                v{APP_VERSION}-beta
+                v{APP_VERSION}
               </button>
               <span
                 className="mx-1 opacity-50"

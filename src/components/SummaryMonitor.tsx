@@ -277,7 +277,7 @@ export function SummaryMonitor({account, player = null, history, attach}: {
           ['场均击杀',avg(totals.kills,totals.combatSamples),totals.combatSamples+' 局 · 共 '+totals.kills+' 击杀'],
           ['场均伤害',avg(totals.damage,totals.damageSamples),totals.damageSamples+' 局 · 共 '+totals.damage+' 伤害'],
         ].map(([label,value,note])=><div key={label} className="rounded-2xl bg-[var(--bg-card-subtle)] p-3">
-          <dt>{label}</dt><dd className="my-1 text-2xl font-semibold tabular-nums">{value}</dd>
+          <dt>{label}</dt><dd className="metric-value my-1 text-2xl font-semibold tabular-nums">{value}</dd>
           <dd className="text-xs text-[var(--text-secondary)]">{note}</dd>
         </div>)}
       </dl>

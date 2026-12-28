@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Group, Panel, Separator } from 'react-resizable-panels';
@@ -176,8 +177,8 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
       <span className="flex justify-between gap-2">{title}
         <output className="font-mono text-[var(--accent-text)]">{key === 'gamma' ? params[key].toFixed(2) : params[key]}</output>
       </span>
-      <input type="range" className="gemini-slider my-1.5 w-full"
-        style={{ backgroundSize: `${100 * (params[key] - min) / (max - min)}% 100%` }} min={min} max={max}
+      <GlassRange className="w-full"
+        min={min} max={max}
         step={key === 'gamma' ? 0.05 : 1} value={params[key]} disabled={busy}
         onChange={event => change({ id, params: { ...params, [key]: event.target.valueAsNumber } })} />
     </label>;

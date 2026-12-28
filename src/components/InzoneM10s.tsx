@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useId, useRef, useState } from 'react';
 import { isTauri } from '../lib/tauriBridge';
 import {
@@ -110,7 +111,7 @@ function Hardware() {
         {state.identified && !backupError && !pending && <>
             <label>
               <span>目标{names[code]}</span>
-              <input type="range" min={0} max={max} step={1} value={value}
+              <GlassRange min={0} max={max} step={1} value={value}
                 onChange={e => setDraft({ ...draft, [code]: e.currentTarget.valueAsNumber })} />
               <output>{value}</output>
             </label>

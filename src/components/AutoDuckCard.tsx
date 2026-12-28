@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useSyncExternalStore } from 'react';
 import { ShieldCheck, Volume2 } from 'lucide-react';
 import { initialDuck, nextDuck, observeDuck } from '../lib/autoDuck';
@@ -90,7 +91,7 @@ export function AutoDuckCard() {
       <span className="text-xs">{!isTauri() ? '网页模拟 · 不改系统音量' : !s.enabled ? '自动检测已关闭' : s.ready ? '仅识别前台 Apex 窗口' : '正在启动 Windows OCR…'}</span>
     </div>
     <label className="flex items-center gap-4">保留原音量
-      <input type="range" className="min-w-0 flex-1 accent-[var(--accent)]" min="5" max="50" value={s.ratio}
+      <GlassRange aria-label="压低音量比例" className="min-w-0 flex-1" min="5" max="50" value={s.ratio}
         disabled={s.ducked || s.busy} onChange={e => update({ ratio: +e.target.value })}/>
       <b className="tabular-nums">{s.ratio}%</b>
     </label>

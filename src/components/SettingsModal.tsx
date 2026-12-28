@@ -63,14 +63,14 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string; swatch?: string }[] = [
-  { id: 'mono', label: 'Apple 石墨黑白 · 默认', color: '#1d1d1f' },
+  { id: 'mono', label: 'Apple 石墨黑白', color: '#1d1d1f' },
   {
     id: 'cobalt',
     label: '深空钴蓝 · Cobalt Eclipse',
     color: '#4338ca',
     swatch: 'radial-gradient(circle at 30% 28%, #eef2ff 0%, #818cf8 36%, #4338ca 70%, #070918 100%)',
   },
-  { id: 'blue', label: 'Apple 系统蓝', color: '#0071e3' },
+  { id: 'blue', label: 'Apple 系统蓝 · 默认', color: '#0071e3' },
   { id: 'vkg', label: 'VKG 翡翠绿', color: '#04ec90' },
   { id: 'crimson', label: 'Apex 绯红', color: '#fa2d48' },
   { id: 'amber', label: '暖琥珀金', color: '#d97706' },
@@ -88,7 +88,7 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof 
   { id: 'auto', label: '自动日夜', desc: '07:00–19:00 白天，其余黑夜', icon: Clock },
   { id: 'system', label: '跟随系统', desc: '随 Windows 外观切换', icon: Monitor },
   { id: 'light', label: '白天', desc: '云雾白柔和界面', icon: Sun },
-  { id: 'dark', label: '黑夜', desc: 'Gemini 深炭灰护眼', icon: Moon },
+  { id: 'dark', label: '黑夜', desc: '深色背景', icon: Moon },
 ];
 
 const GLASS_MODE_OPTIONS: { id: GlassMode; label: string; desc: string }[] = [
@@ -363,6 +363,35 @@ export function SettingsModal({
                   </div>
                 </section>
 
+                <section>
+                  <h3 className="mb-2.5 type-label font-semibold text-[var(--text-muted)]">大号数字字体</h3>
+                  <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="大号数字字体">
+                    {(['default', 'serif'] as const).map((style) => {
+                      const selected = (draft.numberStyle ?? 'serif') === style;
+                      return (
+                        <button
+                          key={style}
+                          type="button"
+                          aria-pressed={selected}
+                          data-number-style={style}
+                          onClick={() => setDraft({ ...draft, numberStyle: style })}
+                          className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-xs"
+                          style={{
+                            borderColor: selected ? 'var(--accent-text)' : 'transparent',
+                            backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
+                          }}
+                        >
+                          {style === 'default' ? '原有字体' : '衬线 · Claude 风格'}
+                          <span aria-hidden="true" className="metric-value font-mono text-xl tabular-nums">34.64</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 type-caption text-[var(--text-muted)]">
+                    用于战绩、续航和换算结果。衬线样式优先使用本机的 Anthropic Serif，未安装时使用 Source Serif 4。
+                  </p>
+                </section>
+
                 <section className="space-y-3">
                   <h3 className="flex justify-between type-caption font-semibold text-[var(--text-muted)]">
                     主题强调色
@@ -586,7 +615,7 @@ export function SettingsModal({
                         className="rounded-full px-2 py-0.5 font-mono text-[11px] font-medium"
                         style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                       >
-                        v{APP_VERSION}-beta
+                        v{APP_VERSION}
                       </span>
                     </div>
                     <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>

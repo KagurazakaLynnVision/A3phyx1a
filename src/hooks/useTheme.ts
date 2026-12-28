@@ -30,9 +30,9 @@ export function useTheme() {
   const [accent, setAccent] = useState<AccentTheme>(() => {
     try {
       const saved = localStorage.getItem(ACCENT_KEY) as AccentTheme | null;
-      return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue', 'cobalt'].includes(saved) ? saved : 'mono';
+      return saved && ['vkg', 'crimson', 'mono', 'amber', 'emerald', 'blue', 'cobalt'].includes(saved) ? saved : 'blue';
     } catch {
-      return 'mono';
+      return 'blue';
     }
   });
 

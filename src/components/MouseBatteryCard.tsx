@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BatteryFull,
@@ -277,7 +278,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             </div>
 
             <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
-              <span className="font-mono text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+              <span className="metric-value font-mono text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
                 {state.percent > 0 && result.remainingHours === 0
                   ? '<0.1'
                   : <SlidingNumber value={result.remainingHours} fractionDigits={1} />}
@@ -567,13 +568,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   <span className="font-medium text-[var(--text-secondary)]">模拟电量</span>
                   <span className="font-mono font-semibold tabular-nums">{state.percent}%</span>
                 </div>
-                <input
-                  type="range"
+                <GlassRange aria-label="模拟电量"
                   min={0}
                   max={100}
                   value={state.percent}
                   onChange={(e) => setManual((prev) => ({ ...prev, percent: Number(e.target.value) }))}
-                  className="gemini-slider mt-2 w-full"
+                  className="mt-2 w-full"
                 />
               </label>
             </div>
@@ -673,13 +673,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   <span className="text-[var(--text-secondary)]">电池健康度</span>
                   <span className="font-mono tabular-nums">{state.healthPercent}%</span>
                 </div>
-                <input
-                  type="range"
+                <GlassRange aria-label="电池健康度"
                   min={60}
                   max={100}
                   value={state.healthPercent}
                   onChange={(e) => setManual((prev) => ({ ...prev, healthPercent: Number(e.target.value) }))}
-                  className="gemini-slider w-full"
+                  className="w-full"
                 />
               </label>
               <label className="space-y-1 text-xs">
@@ -687,14 +686,13 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   <span className="text-[var(--text-secondary)]">每天游戏时长</span>
                   <span className="font-mono tabular-nums">{state.dailyHours}h / 天</span>
                 </div>
-                <input
-                  type="range"
+                <GlassRange aria-label="每天游戏时长"
                   min={1}
                   max={12}
                   step={0.5}
                   value={state.dailyHours}
                   onChange={(e) => setManual((prev) => ({ ...prev, dailyHours: Number(e.target.value) }))}
-                  className="gemini-slider w-full"
+                  className="w-full"
                 />
               </label>
             </div>

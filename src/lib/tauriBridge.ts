@@ -255,6 +255,7 @@ export interface AppSettings {
   autoTrackEnabled: boolean;
   autoTrackIntervalSec: number;
   transparentRoundedCorners?: boolean;
+  numberStyle?: 'default' | 'serif';
 }
 
 export interface StreamersSyncResult {

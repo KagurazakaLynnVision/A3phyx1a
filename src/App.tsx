@@ -118,12 +118,12 @@ export function App() {
     try { localStorage.setItem('apex-studio-onboarding-v1', 'hidden'); }
     catch { /* ignore storage errors */ }
   };
-  const [betaBannerDismissed, setBetaBannerDismissed] = useState(() => {
+  const [noticeDismissed, setNoticeDismissed] = useState(() => {
     try { return localStorage.getItem('apex-studio-beta-banner-v1') === 'hidden'; }
     catch { return false; }
   });
-  const dismissBetaBanner = () => {
-    setBetaBannerDismissed(true);
+  const dismissNotice = () => {
+    setNoticeDismissed(true);
     try { localStorage.setItem('apex-studio-beta-banner-v1', 'hidden'); }
     catch { /* ignore storage errors */ }
   };
@@ -148,7 +148,7 @@ export function App() {
       /* ignore restricted storage */
     }
   }, []);
-  // The stable feed may not include the installed beta release yet.
+  // A cached changelog can predate the installed release.
   const bundledRelease = rawChangelog.find((entry) => entry.version === APP_VERSION);
   const updateEpoch = useRef(0);
   const installing = useRef(false);
@@ -549,7 +549,10 @@ export function App() {
       }`}
     >
       <TitleBar onMaximizedChange={setWindowMaximized} />
-      <div className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden">
+      <div
+        className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden"
+        data-number-style={settings.numberStyle === 'default' ? 'default' : 'serif'}
+      >
       <Sidebar
         active={activeTab}
         onSelect={navigate}
@@ -581,25 +584,25 @@ export function App() {
         <div className="mx-auto max-w-5xl space-y-6">
           <div
             className={
-              betaBannerDismissed
+              noticeDismissed
                 ? 'flex flex-wrap items-center justify-end gap-2 text-[11.5px]'
                 : 'gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]'
             }
             style={{
-              borderColor: betaBannerDismissed ? undefined : 'var(--border-subtle)',
+              borderColor: noticeDismissed ? undefined : 'var(--border-subtle)',
               color: 'var(--text-secondary)',
             }}
           >
-            {!betaBannerDismissed && (
+            {!noticeDismissed && (
               <div className="flex items-center gap-2">
                 <span
                   className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
                 >
-                  BETA
+                  v{APP_VERSION}
                 </span>
                 <span className="reading-width type-caption">
-                  测试版 · 本软件免费开源，请勿付费购买
+                  本软件免费开源，请勿付费购买
                 </span>
               </div>
             )}
@@ -668,13 +671,13 @@ export function App() {
                 />
                 {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
               </GlassButton>
-              {!betaBannerDismissed && (
+              {!noticeDismissed && (
                 <button
                   type="button"
-                  onClick={dismissBetaBanner}
+                  onClick={dismissNotice}
                   className="min-h-[28px] rounded-full px-2 py-1 text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
                   style={{ color: 'var(--text-muted)' }}
-                  title="收起测试版声明横幅"
+                  title="收起开源声明"
                 >
                   收起
                 </button>

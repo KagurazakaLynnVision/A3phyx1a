@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -637,13 +638,12 @@ export function BolinVoiceCard({
                   {s.unit === 'dB' ? `+${s.val}` : s.val}{s.unit}
                 </span>
               </div>
-              <input
-                type="range"
+              <GlassRange
                 min={s.min}
                 max={s.max}
                 value={s.val}
                 onChange={(e) => s.set(Number(e.target.value))}
-                className="w-full accent-[var(--accent)]"
+                className="w-full"
               />
             </label>
           ))}

@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -703,13 +704,12 @@ export function DecibelMeterCard({
                 +{splOffset} dB
               </span>
             </div>
-            <input
-              type="range"
+            <GlassRange aria-label="校准偏移"
               min={60}
               max={130}
               value={splOffset}
               onChange={(e) => setSplOffset(Number(e.target.value))}
-              className="w-full accent-[var(--accent)]"
+              className="w-full"
             />
           </div>
           <p className="flex items-start gap-1.5 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
