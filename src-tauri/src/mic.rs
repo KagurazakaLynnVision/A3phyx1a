@@ -1027,7 +1027,7 @@ impl MicBoostState {
                     comm_device_name: snap
                         .comm
                         .as_ref()
-                        .filter(|c| !c.id.is_empty() && c.id != &vc_id && !c.name.is_empty())
+                        .filter(|c| !c.id.is_empty() && c.id != vc_id && !c.name.is_empty())
                         .map(|c| c.name.clone()),
                 };
                 // Persist original default recording device BEFORE switching.
