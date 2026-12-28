@@ -3,13 +3,47 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createServer } from 'vite';
 
-// Load the real bridge with the project's TS/JSON transforms, without listening on a port.
-const server = await createServer({
-  configFile: false,
-  server: { middlewareMode: true, ws: false, watch: null },
-  optimizeDeps: { noDiscovery: true },
+// Only the in-memory preview and a mocked Tauri invoke may exercise enabled writes.
+// Production flags and the on-disk feature-flags.json must stay unchanged.
+async function loadBridge(simulateEnabled = false) {
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    plugins: simulateEnabled ? [{
+      name: 'test-debloat-preview',
+      enforce: 'pre',
+      load(id) {
+        if (id.endsWith('/feature-flags.json')) {
+          const flags = JSON.parse(readFileSync(id, 'utf8'));
+          return JSON.stringify({ ...flags, systemTweaksAndRegistry: true });
+        }
+      },
+    }] : [],
+  });
+  try {
+    return (await server.ssrLoadModule('/src/lib/tauriBridge.ts')).bridge;
+  } finally {
+    await server.close();
+  }
+}
+
+const bridge = await loadBridge(true);
+
+test('shipping defaults block writes before invoking the desktop bridge but allow restore', async () => {
+  const production = await loadBridge();
+  const calls = [];
+  globalThis.window = { __TAURI_INTERNALS__: { invoke: (cmd) => calls.push(cmd) } };
+  try {
+    await assert.rejects(production.applySafeSystemTweaks(), /默认关闭/);
+    await assert.rejects(production.applySafeDebloatTweaks(['advertising_id']), /默认关闭/);
+    assert.deepEqual(calls, []);
+    await production.restoreSafeDebloatTweaks();
+    assert.deepEqual(calls, ['restore_safe_debloat_tweaks']);
+  } finally {
+    delete globalThis.window;
+  }
 });
-const { bridge } = await server.ssrLoadModule('/src/lib/tauriBridge.ts').finally(() => server.close());
 
 test('separate selections share one restore point without affecting game settings', async () => {
   const initial = structuredClone(await bridge.getDebloatStatus());
