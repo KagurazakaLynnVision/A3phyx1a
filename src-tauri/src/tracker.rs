@@ -280,3 +280,108 @@ impl TrackerState {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mem_db() -> rusqlite::Connection {
+        let mut conn = rusqlite::Connection::open_in_memory().expect("in-memory sqlite");
+        db::init_schema(&mut conn).expect("init_schema");
+        conn
+    }
+
+    #[test]
+    fn poll_compares_against_db_last_row_after_manual_write_and_never_double_records() {
+        let mut conn = mem_db();
+        let mut session_primed = false;
+        let mut prev_rp = None;
+        let mut prev_state = String::new();
+
+        // 1. Tracker primes at 10000 RP
+        process_poll_sample(
+            &mut conn, "PC", "1001", 10000, "lobby", "Ash", "2026-12-28 20:00",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert_eq!(prev_rp, Some(10000));
+
+        // 2. Manual/search writes 10185 RP directly to DB WITHOUT updating tracker's in-memory prev_rp
+        let manual = db::NewMatchRecord {
+            timestamp: "2026-12-28 20:15".into(),
+            map_name: "手动快照".into(),
+            legend: "Ash".into(),
+            rp_before: 10000,
+            rp_after: 10185,
+            rp_delta: 185,
+            kills_delta: None,
+            screenshot_path: None,
+            damage_delta: None,
+            teammates: None,
+        };
+        db::insert_match_if_changed(&mut conn, "PC", "1001", &manual).unwrap();
+        // Simulate stale in-memory prev_rp still at 10000
+        assert_eq!(prev_rp, Some(10000));
+
+        // 3. Tracker polls 10185 -> must read DB's 10185 and NOT insert a duplicate row
+        let dup = process_poll_sample(
+            &mut conn, "PC", "1001", 10185, "lobby", "Ash", "2026-12-28 20:16",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert_eq!(dup, None);
+        assert_eq!(prev_rp, Some(10185));
+
+        // 4. Next match ends at 10250 -> delta must be +65 (from 10185), not +250
+        let next_id = process_poll_sample(
+            &mut conn, "PC", "1001", 10250, "lobby", "Ash", "2026-12-28 20:32",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert!(next_id.is_some());
+
+        let rows = db::get_matches(&conn, "PC", "1001", 20).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[2].rp_before, 10185);
+        assert_eq!(rows[2].rp_after, 10250);
+        assert_eq!(rows[2].rp_delta, 65);
+    }
+
+    #[test]
+    fn poll_handles_external_clear_without_stale_delta_and_stamps_active_squad() {
+        let mut conn = mem_db();
+        db::set_active_squad(&conn, "PC", "1001", &["Alice".into(), "Bob".into()]).unwrap();
+
+        let mut session_primed = true;
+        let mut prev_rp = Some(10250);
+        let mut prev_state = "lobby".to_string();
+
+        // DB is empty (cleared externally), tracker still has stale prev_rp = 10250
+        let id1 = process_poll_sample(
+            &mut conn, "PC", "1001", 10300, "lobby", "Ash", "2026-12-28 21:00",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert!(id1.is_some());
+
+        // Two subsequent background matches must BOTH be tagged at insert time with no UI mounted
+        let id2 = process_poll_sample(
+            &mut conn, "PC", "1001", 10420, "lobby", "Ash", "2026-12-28 21:20",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert!(id2.is_some());
+
+        let id3 = process_poll_sample(
+            &mut conn, "PC", "1001", 10370, "lobby", "Ash", "2026-12-28 21:40",
+            &mut session_primed, &mut prev_rp, &mut prev_state,
+        ).unwrap();
+        assert!(id3.is_some());
+
+        let rows = db::get_matches(&conn, "PC", "1001", 20).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0].map_name, "初始基准点");
+        assert_eq!(rows[0].rp_delta, 0);
+        assert_eq!(rows[0].teammates, Some(Vec::<String>::new()));
+        assert_eq!(rows[1].map_name, "排位对局");
+        assert_eq!(rows[1].rp_delta, 120);
+        assert_eq!(rows[1].teammates, Some(vec!["Alice".to_string(), "Bob".to_string()]));
+        assert_eq!(rows[2].map_name, "排位对局");
+        assert_eq!(rows[2].rp_delta, -50);
+        assert_eq!(rows[2].teammates, Some(vec!["Alice".to_string(), "Bob".to_string()]));
+    }
+}

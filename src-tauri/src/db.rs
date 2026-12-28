@@ -409,3 +409,107 @@ pub fn clear_matches(conn: &Connection, platform: &str, uid: &str) -> Result<usi
     .map_err(|e| e.to_string())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mem_db() -> Connection {
+        let mut conn = Connection::open_in_memory().expect("in-memory sqlite");
+        init_schema(&mut conn).expect("init_schema");
+        conn
+    }
+
+    fn mk_record(map_name: &str, rp_before: i64, rp_after: i64) -> NewMatchRecord {
+        NewMatchRecord {
+            timestamp: "2026-12-28 20:00".to_string(),
+            map_name: map_name.to_string(),
+            legend: "Ash".to_string(),
+            rp_before,
+            rp_after,
+            rp_delta: rp_after - rp_before,
+            kills_delta: None,
+            screenshot_path: None,
+            damage_delta: None,
+            teammates: None,
+        }
+    }
+
+    #[test]
+    fn insert_time_auto_tagging_handles_multiple_matches_and_excludes_markers() {
+        let mut conn = mem_db();
+        set_active_squad(&conn, "PC", "1001", &["Alice".into(), "Bob".into()]).unwrap();
+
+        // Baseline row must NOT be tagged
+        let b_id = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("初始基准点", 10000, 10000))
+            .unwrap()
+            .unwrap();
+        // Two consecutive matches recorded while UI is unmounted / hidden must BOTH be tagged
+        let m1 = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("排位对局", 10000, 10120))
+            .unwrap()
+            .unwrap();
+        let m2 = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("排位对局", 10120, 10075))
+            .unwrap()
+            .unwrap();
+
+        let rows = get_matches(&conn, "PC", "1001", 20).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0].id, b_id);
+        assert_eq!(rows[0].teammates, Some(Vec::<String>::new()));
+        assert_eq!(rows[1].id, m1);
+        assert_eq!(rows[1].teammates, Some(vec!["Alice".to_string(), "Bob".to_string()]));
+        assert_eq!(rows[2].id, m2);
+        assert_eq!(rows[2].teammates, Some(vec!["Alice".to_string(), "Bob".to_string()]));
+    }
+
+    #[test]
+    fn enabling_active_squad_does_not_retroactively_tag_and_manual_untag_persists() {
+        let mut conn = mem_db();
+        insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("初始基准点", 10000, 10000)).unwrap();
+        let pre_id = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("排位对局", 10000, 10150))
+            .unwrap()
+            .unwrap();
+
+        // Enable fixed squad AFTER pre_id was recorded
+        set_active_squad(&conn, "PC", "1001", &["Alice".into()]).unwrap();
+        let post_id = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("排位对局", 10150, 10200))
+            .unwrap()
+            .unwrap();
+
+        let rows = get_matches(&conn, "PC", "1001", 20).unwrap();
+        let pre = rows.iter().find(|r| r.id == pre_id).unwrap();
+        let post = rows.iter().find(|r| r.id == post_id).unwrap();
+        assert_eq!(pre.teammates, Some(Vec::<String>::new()));
+        assert_eq!(post.teammates, Some(vec!["Alice".to_string()]));
+
+        // Manual untag persists and is never overwritten
+        set_match_teammates(&conn, "PC", "1001", post_id, &[]).unwrap();
+        let reloaded = get_matches(&conn, "PC", "1001", 20).unwrap();
+        assert_eq!(
+            reloaded.iter().find(|r| r.id == post_id).unwrap().teammates,
+            Some(Vec::<String>::new())
+        );
+    }
+
+    #[test]
+    fn active_squad_is_isolated_per_account() {
+        let mut conn = mem_db();
+        set_active_squad(&conn, "PC", "A", &["Alice".into()]).unwrap();
+        insert_match_if_changed(&mut conn, "PC", "A", &mk_record("排位对局", 10000, 10100)).unwrap();
+        insert_match_if_changed(&mut conn, "PC", "B", &mk_record("排位对局", 8000, 8090)).unwrap();
+
+        let rows_a = get_matches(&conn, "PC", "A", 20).unwrap();
+        let rows_b = get_matches(&conn, "PC", "B", 20).unwrap();
+        assert_eq!(rows_a[0].teammates, Some(vec!["Alice".to_string()]));
+        assert_eq!(rows_b[0].teammates, Some(Vec::<String>::new()));
+    }
+
+    #[test]
+    fn manual_snapshot_with_unchanged_rp_is_deduplicated() {
+        let mut conn = mem_db();
+        let first = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("手动快照", 10000, 10185)).unwrap();
+        let dup = insert_match_if_changed(&mut conn, "PC", "1001", &mk_record("手动快照", 10185, 10185)).unwrap();
+        assert!(first.is_some());
+        assert_eq!(dup, None);
+        assert_eq!(get_matches(&conn, "PC", "1001", 20).unwrap().len(), 1);
+    }
+}
