@@ -89,7 +89,7 @@ fn prune(dir: &Path) -> std::io::Result<()> {
         }
     }
     files.sort_unstable();
-    for (_, path) in files.into_iter().rev().skip(100) { fs::remove_file(path)?; }
+    for (_, path) in files.into_iter().rev().skip(500) { fs::remove_file(path)?; }
     Ok(())
 }
 

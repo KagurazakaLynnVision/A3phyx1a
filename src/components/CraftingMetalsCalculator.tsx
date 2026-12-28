@@ -323,6 +323,11 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
                       {p.badge}
                     </span>
                   </div>
+                  {p.eventExamples && (
+                    <div className="mt-1 line-clamp-1 text-[10.5px] text-[var(--text-muted)]">
+                      {p.eventExamples}
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -545,6 +550,70 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
             </div>
           )}
 
+          {/* Metal threshold lines (白嫖线 vs 最划算线) */}
+          {breakdown.fullFreeMetalsNeeded > 0 && (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-[var(--text-primary)]">
+                  金属阈值线（白嫖线 vs 最划算线）
+                </div>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  当前金属 {state.currentMetals.toLocaleString()} / {breakdown.fullFreeMetalsNeeded.toLocaleString()}
+                </span>
+              </div>
+              <div className="relative mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <div
+                  className="h-full w-full origin-left rounded-full transition-transform duration-200 ease-out"
+                  style={{
+                    transform: `scaleX(${Math.min(1, state.currentMetals / breakdown.fullFreeMetalsNeeded)})`,
+                    backgroundColor: 'var(--accent)',
+                  }}
+                />
+                {breakdown.isTiered && breakdown.optimalNoDiscountMetals < breakdown.fullFreeMetalsNeeded && (
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-amber-500"
+                    style={{
+                      left: `${Math.min(100, (breakdown.optimalNoDiscountMetals / breakdown.fullFreeMetalsNeeded) * 100)}%`,
+                    }}
+                    title={`最划算线：${breakdown.optimalNoDiscountMetals.toLocaleString()} 金属`}
+                  />
+                )}
+              </div>
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                <div className="rounded-xl border border-amber-500/25 bg-[var(--bg-card)] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      {breakdown.isTiered ? '最划算线（抵完原价无折扣箱）' : '最划算线（等同白嫖线）'}
+                    </span>
+                    <strong className="font-mono text-xs text-[var(--text-primary)]">
+                      {breakdown.optimalNoDiscountMetals.toLocaleString()} 金属
+                    </strong>
+                  </div>
+                  <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {breakdown.isTiered
+                      ? `抵完 ${breakdown.recommendedCraftedPacks} 个原价箱，剩余折扣箱用金币花 ${breakdown.optimalNoDiscountCoins.toLocaleString()} AC 最值`
+                      : '收集活动无阶梯折扣，全部用金属合（先紫后金）最省金币'}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[var(--accent-text)]">
+                      白嫖线（0 AC 全抵）
+                    </span>
+                    <strong className="font-mono text-xs text-[var(--text-primary)]">
+                      {breakdown.fullFreeMetalsNeeded.toLocaleString()} 金属
+                    </strong>
+                  </div>
+                  <div className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {state.currentMetals >= breakdown.fullFreeMetalsNeeded
+                      ? '已达白嫖线，可直接 0 AC 拉满（留金属抵原价更划算）'
+                      : `还差 ${(breakdown.fullFreeMetalsNeeded - state.currentMetals).toLocaleString()} 金属可 0 AC 全白嫖`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Result summary cards */}
           <div className="grid gap-3 lg:grid-cols-3">
             <div
@@ -660,8 +729,9 @@ export function CraftingMetalsCalculator({ account }: { account?: string }) {
           )}
 
           {breakdown.nextStepHint && (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/70 px-3.5 py-2 text-[11.5px] text-[var(--text-secondary)]">
-              💡 {breakdown.nextStepHint}
+            <div className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]/70 px-3.5 py-2 text-[11.5px] text-[var(--text-secondary)]">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <span>{breakdown.nextStepHint}</span>
             </div>
           )}
 

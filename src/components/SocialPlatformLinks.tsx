@@ -91,7 +91,7 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
       label: isLive ? 'B站直播中' : 'B站直播',
       title: 'B站直播间',
       color: isLive ? '#10b981' : '#00aeec',
-      icon: <Radio className={`h-3.5 w-3.5 shrink-0 ${isLive ? 'animate-pulse' : ''}`} />,
+      icon: <Radio className="h-3.5 w-3.5 shrink-0" />,
       highlightLive: isLive,
     });
   }

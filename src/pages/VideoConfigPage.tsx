@@ -27,6 +27,7 @@ import {
 import { VideoConfigState, bridge } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
 import { ConfigHealthCheck } from '../components/ConfigHealthCheck';
+import { useMotionDisabled } from '../hooks/useMotionDisabled';
 
 interface VideoConfigPageProps {
   syncVersion?: number;
@@ -36,6 +37,7 @@ interface VideoConfigPageProps {
 const GROUPS = ['纹理与模型', '光影与雾效', '粒子与物理', '显示与同步', '高级与基础'] as const;
 
 export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPageProps) {
+  const noMotion = useMotionDisabled();
   const [hw, setHw] = useState<HardwareInfo | null>(null);
   const [cfgState, setCfgState] = useState<VideoConfigState | null>(null);
   const [selectedPreset, setSelectedPreset] = useState<VideoPresetId>('noname');
@@ -74,7 +76,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
       if (cfgState.config['setting.gamma']) next['setting.gamma'] = cfgState.config['setting.gamma'];
     }
     setDraft(next);
-    onToast(`已载入「${preset.name}」参数，点击右上角应用生效`, 'info');
+    onToast(`已载入「${preset.name}」，尚未应用`, 'info');
   };
 
   const handleApply = async () => {
@@ -84,9 +86,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
       setCfgState(next);
       setDraft({ ...next.config });
       onToast(
-        setReadOnly
-          ? '已写入 videoconfig.txt（UTF-8 无 BOM + CRLF）并自动锁定只读！'
-          : '已写入 videoconfig.txt（未开启只读锁定）',
+        setReadOnly ? '画质已应用，文件已设为只读' : '画质已应用，文件可编辑',
         'success'
       );
     } catch (e) {
@@ -133,20 +133,11 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              画质 CFG 管理
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-            >
-              ✓ 改的了 · 支持一键写入并自动备份
-            </span>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            画质与调色
+          </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            精准定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>videoconfig.txt</code>
-            ，保存时默认重新锁定<strong>只读属性</strong>，防止进入游戏后被重置。
+            管理 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>videoconfig.txt</code>，应用前自动备份，默认写入后设为只读。
           </p>
         </div>
 
@@ -175,8 +166,8 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
             type="button"
             onClick={handleApply}
             disabled={saving}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <Save className="h-3.5 w-3.5" />
             {saving ? '写入中…' : setReadOnly ? '应用并锁定只读' : '应用配置'}
@@ -306,7 +297,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
                         className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
                         style={{
                           backgroundColor: active ? 'var(--accent)' : 'var(--accent-soft)',
-                          color: active ? '#fff' : 'var(--accent-text)',
+                          color: active ? 'var(--accent-fg)' : 'var(--accent-text)',
                         }}
                       >
                         {preset.tag}
@@ -452,11 +443,11 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
         <AnimatePresence initial={false}>
           {editorOpen && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t"
+              initial={noMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={noMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: noMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="border-t"
               style={{ borderColor: 'var(--border-subtle)' }}
             >
               <div className="space-y-6 p-5">

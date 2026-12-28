@@ -1,0 +1,67 @@
+.apex-launcher {
+  display: inline-flex;
+  flex: none;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: 9px;
+}
+
+.apex-launcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.apex-launcher > button {
+  min-height: 28px;
+  padding-inline: 11px;
+  border-radius: 9px 0 0 9px;
+}
+
+.apex-launcher > button + button {
+  width: 30px;
+  padding: 0;
+  border-left: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 0 9px 9px 0;
+}
+
+.apex-launcher > button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.apex-launcher-route {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: .84;
+}
+
+.apex-launcher dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  box-shadow: 0 18px 72px #0003;
+  user-select: text;
+}
+
+.apex-launcher dialog::backdrop { background: #0006; }
+.apex-launcher h2 { padding-right: 30px; font-size: 17px; font-weight: 600; }
+.apex-launcher p { margin-top: 10px; color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
+.apex-launcher progress { display: block; margin-top: 16px; width: 100%; height: 6px; accent-color: var(--accent); }
+.apex-launcher footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.apex-launcher dialog button { min-height: 34px; padding-inline: 10px; background: var(--bg-input); }
+.apex-launcher dialog .apex-launcher-close { position: absolute; top: 16px; right: 16px; background: transparent; }
+.apex-launcher dialog .apex-launcher-primary { background: var(--accent); color: var(--accent-fg); }
+.apex-launcher dialog button:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+@media (max-width: 520px) {
+  .apex-launcher-route { display: none; }
+}

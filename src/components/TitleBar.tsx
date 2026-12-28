@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import { isTauri } from '../lib/tauriBridge';
+import { ApexLauncher } from './ApexLauncher';
 
 let cachedWinPromise: Promise<ReturnType<typeof import('@tauri-apps/api/window')['getCurrentWindow']>> | null = null;
 function getTauriWindow() {
@@ -61,8 +62,11 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
       className="flex h-9 shrink-0 select-none items-center justify-between px-4"
       style={{ color: 'var(--text-muted)' }}
     >
-      <div data-tauri-drag-region className="flex items-center gap-2 text-[11px] font-medium tracking-wide opacity-70">
-        <span data-tauri-drag-region>小水怪实验室</span>
+      <div data-tauri-drag-region className="flex min-w-0 items-center gap-3">
+        <ApexLauncher />
+        <span data-tauri-drag-region className="truncate text-[11px] font-medium tracking-wide opacity-70">
+          小水怪实验室
+        </span>
       </div>
 
       <div

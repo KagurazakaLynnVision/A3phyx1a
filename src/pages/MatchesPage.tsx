@@ -149,6 +149,21 @@ const OFFICIAL_LINKS = [
     desc: 'EMEA 赛区积分与选手转会',
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/EMEA',
   },
+  {
+    label: 'Eternal Esports Club (EEC)',
+    desc: 'ALGS 国际训练赛分组、跳点与实时积分',
+    url: 'https://eternalesports.club/',
+  },
+  {
+    label: 'Overstat 赛事与训练赛',
+    desc: '亚太南及各赛区训练赛、杯赛与圈型统计',
+    url: 'https://overstat.gg/',
+  },
+  {
+    label: 'B 站 · 毕生温柔_',
+    desc: 'CN 赛事资讯、战队冠名/更名与签约动态校准参考',
+    url: 'https://space.bilibili.com/34220881',
+  },
 ];
 
 const TeamRosterModal = loadView(async () => (await import('../components/TeamRosterModal')).TeamRosterModal);

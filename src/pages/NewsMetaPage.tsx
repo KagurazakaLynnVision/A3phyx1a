@@ -804,6 +804,13 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </li>
+                <li id="weapon-ref-4">
+                  <span className="mr-1.5 font-mono text-[11px]">[4]</span>
+                  <a href="https://space.bilibili.com/34220881" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    B 站 @毕生温柔_ — CN Apex 赛事资讯、冠名与转会动态参考
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </li>
               </ol>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
                 <span>扩展检索（暂未计入榜单）：</span>

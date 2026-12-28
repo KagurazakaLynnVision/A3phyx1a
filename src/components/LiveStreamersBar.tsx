@@ -237,7 +237,7 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
                         className="flex items-center gap-1 rounded-full px-1.5 py-0.5 font-bold"
                         style={{ color, backgroundColor: status === 'live' ? 'color-mix(in srgb, var(--danger) 12%, transparent)' : undefined }}
                       >
-                        <span className={`h-2 w-2 rounded-full bg-current ${status === 'live' ? 'motion-safe:animate-pulse' : ''}`} />
+                        <span className="h-2 w-2 rounded-full bg-current" />
                         {labels[status]}
                       </span>
                       {channel.platform}

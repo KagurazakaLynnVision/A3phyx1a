@@ -1,7 +1,15 @@
 // Global singleton manager for the Windows OCR summary/pack/currency watcher.
 // Survives React tab switches so users never silently lose capture when navigating away.
 import { Channel, invoke } from '@tauri-apps/api/core';
-import { parseSummary, recognizeCards, type SummaryRecord, type TextBox } from './summary';
+import {
+  parseDeathRecap,
+  parseSummary,
+  recognizeCards,
+  type CaptureKind,
+  type CaptureSource,
+  type SummaryRecord,
+  type TextBox,
+} from './summary';
 import { appendPackToHeirloomStorage, isPackScreenLines } from './packParser';
 import { applyCurrencySnapshot } from './currencySync';
 
@@ -11,6 +19,11 @@ type OcrEvent = {
   summary?: boolean;
   pack?: boolean;
   dead?: boolean;
+  captureKind?: CaptureKind | 'pack';
+  captureSource?: CaptureSource;
+  qualityScore?: number;
+  stabilized?: boolean;
+  upgrade?: boolean;
   currency?: boolean;
   metals?: number;
   tokens?: number;
@@ -82,12 +95,83 @@ export function saveSummaryRecords(account: string, records: SummaryRecord[]): b
   }
 }
 
-function appendSummaryRecord(account: string, rec: SummaryRecord): boolean {
+function completenessScore(rec: SummaryRecord): number {
+  let s = rec.qualityScore ?? 0;
+  if (rec.matchCode) s += 8;
+  if (rec.rank) s += 3;
+  if (rec.mode) s += 1;
+  s += (rec.ids?.filter(Boolean).length ?? 0) * 3;
+  for (const c of rec.cards ?? []) {
+    if (c.combat) s += 2;
+    if (c.damage) s += 3;
+    if (c.survival) s += 2;
+    if (c.name) s += 1;
+  }
+  return s;
+}
+
+function upsertSummaryRecord(
+  account: string,
+  rec: SummaryRecord,
+  allowUpgrade: boolean,
+): { ok: boolean; upgraded: boolean; skipped: boolean } {
   const prev = loadSummaryRecords(account);
+  const now = rec.time;
+
+  if (rec.captureKind === 'death') {
+    const recentIdx = prev.findIndex(
+      (old) => old.captureKind === 'death' && Math.abs(now - old.time) <= 25_000,
+    );
+    if (recentIdx >= 0) {
+      if (!allowUpgrade) return { ok: true, upgraded: false, skipped: true };
+      const next = [...prev];
+      next[recentIdx] = {
+        ...prev[recentIdx],
+        ...rec,
+        rank: rec.rank || prev[recentIdx].rank,
+        mode: rec.mode || prev[recentIdx].mode,
+        deathSummary: rec.deathSummary || prev[recentIdx].deathSummary,
+      };
+      const ok = saveSummaryRecords(account, next);
+      window.dispatchEvent(new CustomEvent('apex-summary-records-updated', { detail: { account, records: next } }));
+      return { ok, upgraded: true, skipped: false };
+    }
+  } else if (rec.summary && !rec.manual) {
+    const matchIdx = prev.findIndex((old) => {
+      if (old.captureKind === 'death' || !old.summary) return false;
+      if (rec.matchCode && old.matchCode && old.matchCode.toLowerCase() === rec.matchCode.toLowerCase()) {
+        return Math.abs(now - old.time) <= 180_000;
+      }
+      return allowUpgrade && Math.abs(now - old.time) <= 30_000;
+    });
+    if (matchIdx >= 0) {
+      const old = prev[matchIdx];
+      if (old.confirmed) return { ok: true, upgraded: false, skipped: true };
+      const better = completenessScore(rec) >= completenessScore(old);
+      if (!better && !allowUpgrade) return { ok: true, upgraded: false, skipped: true };
+      const merged: SummaryRecord = {
+        ...old,
+        ...rec,
+        matchCode: rec.matchCode || old.matchCode,
+        rank: rec.rank || old.rank,
+        mode: rec.mode || old.mode,
+        ids: rec.ids.length >= old.ids.length ? rec.ids : old.ids,
+        cards: (rec.cards?.length ?? 0) >= (old.cards?.length ?? 0) ? rec.cards : old.cards,
+        stabilized: Boolean(rec.stabilized || old.stabilized),
+        qualityScore: Math.max(rec.qualityScore ?? 0, old.qualityScore ?? 0),
+      };
+      const next = [...prev];
+      next[matchIdx] = merged;
+      const ok = saveSummaryRecords(account, next);
+      window.dispatchEvent(new CustomEvent('apex-summary-records-updated', { detail: { account, records: next } }));
+      return { ok, upgraded: true, skipped: false };
+    }
+  }
+
   const next = [rec, ...prev].slice(0, 500);
   const ok = saveSummaryRecords(account, next);
   window.dispatchEvent(new CustomEvent('apex-summary-records-updated', { detail: { account, records: next } }));
-  return ok;
+  return { ok, upgraded: false, skipped: false };
 }
 
 export function getSummarySessionState(): SummarySessionState {
@@ -115,6 +199,8 @@ export async function stopSummarySession(): Promise<void> {
     generation++;
     state = { ...state, active: false, stopping: false, status: '已停止' };
     emit();
+    // Notify shared consumers (e.g. deathDouyin) so they can seamlessly re-arm deathOnly OCR if still enabled.
+    window.dispatchEvent(new CustomEvent('apex-summary-stopped'));
   } catch (err) {
     state = { ...state, stopping: false, status: '停止失败，请重试或退出软件。' + String(err) };
     emit();
@@ -164,8 +250,8 @@ export async function startSummarySession(opts: {
           ...state,
           langs,
           status: e.hotkey
-            ? '全语言通用几何 OCR 哨兵运行中（免装额外语言包 · 淘汰/音效锚点高频稳帧抓结算 · F9 可抓拍）'
-            : '全语言通用几何 OCR 哨兵运行中（免装额外语言包 · 淘汰/音效锚点高频稳帧抓结算）· F9 已被占用',
+            ? '全语言通用几何 OCR 哨兵运行中（阵亡/击杀回放 + 结算页双抓拍 · 稳帧择优 · F9 手动抓拍）'
+            : '全语言通用几何 OCR 哨兵运行中（阵亡/击杀回放 + 结算页双抓拍 · 稳帧择优）· F9 已被占用',
         };
         emit();
       } else if (e.currency && typeof e.metals === 'number' && typeof e.tokens === 'number' && typeof e.coins === 'number') {
@@ -182,7 +268,7 @@ export async function startSummarySession(opts: {
       } else if (e.anchorMissed) {
         state = {
           ...state,
-          status: '已回到大厅，但本次全队阵亡音效锚点后未检测到结算页停留（可能已跳过结算页；可在大厅按 F9 手动补抓或核对战绩）',
+          status: '已回到大厅，未检测到结算页停留（阵亡图若已抓拍会保留；可在大厅按 F9 手动补抓）',
         };
         emit();
         window.dispatchEvent(new CustomEvent('apex-summary-anchor-missed', { detail: { account: state.account, time: Date.now() } }));
@@ -193,71 +279,138 @@ export async function startSummarySession(opts: {
           }),
         );
       } else if (e.path) {
-        if (e.dead || e.summary) {
-          window.dispatchEvent(
-            new CustomEvent('apex-player-dead', {
-              detail: { summary: !!e.summary, keyword: e.keyword || (e.summary ? '对局总结页' : '淘汰画面'), time: Date.now() },
-            }),
-          );
-        }
         const lines = e.lines ?? [];
-        if (e.pack || (!e.summary && isPackScreenLines(lines))) {
-          const time = Date.now();
+        const now = Date.now();
+
+        if (e.pack || (!e.summary && e.captureKind !== 'death' && isPackScreenLines(lines))) {
           const { parsed } = appendPackToHeirloomStorage(state.account || undefined, {
             lines,
             path: e.path,
             manual: !!e.manual,
-            time,
+            time: now,
           });
           window.dispatchEvent(
             new CustomEvent('apex-pack-opened', {
-              detail: { account: state.account || undefined, lines, path: e.path, manual: !!e.manual, time, rarity: parsed.rarity },
+              detail: { account: state.account || undefined, lines, path: e.path, manual: !!e.manual, time: now, rarity: parsed.rarity },
             }),
           );
           state = {
             ...state,
-            lastCaptureAt: time,
+            lastCaptureAt: now,
             status: `已识别大厅开箱（${e.manual ? 'F9 抓拍' : '自动'}），已记入「神秘小工具 → 传家宝保底」`,
           };
           emit();
           return;
         }
+
+        // Death / Kill Recap screenshot: save separately while continuing to watch for Match Summary.
+        if (e.captureKind === 'death' || (e.dead && !e.summary && !e.manual)) {
+          const deathInfo = parseDeathRecap(lines, e.keyword || '');
+          const deathRec: SummaryRecord = {
+            matchCode: '',
+            ids: [],
+            rank: deathInfo.rank,
+            stats: [],
+            ...(deathInfo.mode ? { mode: deathInfo.mode } : {}),
+            summary: false,
+            captureKind: 'death',
+            captureSource: e.captureSource ?? (e.audioAnchored ? 'audio-anchor' : 'death-ocr'),
+            qualityScore: e.qualityScore,
+            stabilized: Boolean(e.stabilized),
+            deathKeyword: deathInfo.deathKeyword,
+            deathSummary: deathInfo.deathSummary,
+            path: e.path,
+            time: now,
+            manual: false,
+            confirmed: false,
+          };
+          const res = upsertSummaryRecord(state.account, deathRec, Boolean(e.upgrade));
+          window.dispatchEvent(
+            new CustomEvent('apex-player-dead', {
+              detail: {
+                summary: false,
+                keyword: deathInfo.deathKeyword,
+                hasDeathScreenshot: true,
+                time: now,
+              },
+            }),
+          );
+          state = {
+            ...state,
+            lastCaptureAt: now,
+            status: res.ok
+              ? res.upgraded
+                ? `已更新更清晰的击杀回放图（${deathInfo.deathSummary || deathInfo.deathKeyword}），继续监听结算页…`
+                : `已保存阵亡 / 击杀回放图（${deathInfo.deathSummary || deathInfo.deathKeyword}），继续监听对局总结页…`
+              : '本机存储已满，无法保存阵亡截图记录',
+          };
+          emit();
+          return;
+        }
+
+        if (e.dead || e.summary) {
+          window.dispatchEvent(
+            new CustomEvent('apex-player-dead', {
+              detail: { summary: !!e.summary, keyword: e.keyword || (e.summary ? '对局总结页' : '淘汰画面'), time: now },
+            }),
+          );
+        }
+
         const parsed = parseSummary(lines);
-        const cards = recognizeCards(e.boxes ?? [], e.retry ?? []);
-        if (cards.length === 3) parsed.stats = cards.map((c) => c.combat);
-        const now = Date.now();
+        const cards = recognizeCards(e.boxes ?? [], e.retry ?? [], { allowPartial: true });
+        if (cards.length > 0) parsed.stats = cards.map((c) => c.combat);
+        // Resolve slot strictly by preserved column index (`col`) when cards are partial; never clamp into a compressed array.
+        let effectiveSlot: number | undefined;
+        if (cards.length === 3) {
+          effectiveSlot = state.slot;
+        } else if (cards.length > 0) {
+          const colIdx = cards.findIndex((c) => c.col === state.slot);
+          effectiveSlot = colIdx >= 0 ? colIdx : undefined;
+        } else {
+          effectiveSlot = state.slot;
+        }
+        const captureKind: CaptureKind = e.summary ? 'summary' : e.manual ? 'manual' : 'summary';
+        const captureSource: CaptureSource =
+          e.captureSource ?? (e.manual ? 'manual-f9' : e.audioAnchored ? 'audio-anchor' : 'auto-summary');
         const rec: SummaryRecord = {
           ...parsed,
           cards,
-          slot: state.slot,
+          ...(effectiveSlot !== undefined ? { slot: effectiveSlot } : {}),
           summary: !!e.summary,
+          captureKind,
+          captureSource,
+          qualityScore: e.qualityScore,
+          stabilized: Boolean(e.stabilized),
           path: e.path,
           time: now,
           manual: !!e.manual,
           confirmed: false,
         };
-        const savedOk = appendSummaryRecord(state.account, rec);
+        const res = upsertSummaryRecord(state.account, rec, Boolean(e.upgrade));
         if (rec.summary && e.path) {
           window.dispatchEvent(
             new CustomEvent('apex-summary-captured', {
-              detail: { account: state.account, path: e.path, time: now },
+              detail: { account: state.account, path: e.path, time: now, upgraded: res.upgraded },
             }),
           );
         }
-        const mine = cards[state.slot];
+        const mine = effectiveSlot !== undefined ? cards[effectiveSlot] : undefined;
         const note = [
+          rec.mode || '',
           rec.rank ? `第 ${rec.rank} 名` : '',
           mine?.combat ? `${mine.combat.split('/')[0]} 击杀` : '',
           mine?.damage ? `${mine.damage} 伤害` : '',
         ]
           .filter(Boolean)
-          .join('，');
+          .join(' · ');
         state = {
           ...state,
           lastCaptureAt: now,
-          status: savedOk
-            ? `已保存截图。${note || '数据待核对'}。可稍后核对。`
-            : '本机存储已满，无法保存识别记录',
+          status: !res.ok
+            ? '本机存储已满，无法保存识别记录'
+            : res.upgraded
+              ? `已自动择优更新同局高清结算图（${note || '数据更完整'}）`
+              : `已保存结算截图（${note || '数据待核对'}）${rec.stabilized ? ' · 稳帧优选' : ''}`,
         };
         emit();
       }
@@ -279,7 +432,7 @@ export async function startSummarySession(opts: {
         window.dispatchEvent(new CustomEvent('apex-summary-upgraded'));
         state = {
           ...state,
-          status: '已从「死后刷抖音」轻量监听平滑升级为全功能哨兵（同时保留阵亡跳转与开箱/结算抓图）',
+          status: '已从「死后刷抖音」轻量监听平滑升级为全功能哨兵（同时保留阵亡跳转与阵亡/结算双抓拍）',
         };
         emit();
         return;
@@ -299,7 +452,7 @@ export async function startSummarySession(opts: {
 export function noteAudioAnchorHit(score: number, source: string): void {
   state = {
     ...state,
-    status: `命中全队阵亡音效锚点（${source} · ${score}%）→ 已锁定 90s 高频（250ms）结算抓拍窗口`,
+    status: `命中全队阵亡音效锚点（${source} · ${score}%）→ 已锁定 90s 高频（250ms）阵亡与结算双抓拍窗口`,
   };
   emit();
 }

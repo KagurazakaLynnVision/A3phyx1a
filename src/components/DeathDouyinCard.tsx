@@ -216,7 +216,7 @@ export function DeathDouyinCard({
                   }}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${config.enabled ? 'animate-pulse' : ''}`}
+                    className="h-1.5 w-1.5 rounded-full"
                     style={{ backgroundColor: config.enabled ? 'var(--success)' : 'var(--text-muted)' }}
                   />
                   {config.enabled ? (runtime.sharedWithSummary ? '共享监听中' : '自动侦测中') : '已暂停'}
@@ -240,6 +240,41 @@ export function DeathDouyinCard({
             {config.enabled ? '关闭自动跳转' : '开启死后刷抖音'}
           </button>
         </div>
+
+        {/* Waiting for match summary screenshot banner */}
+        {runtime.waitingForSummary && runtime.countdownRemaining === null && (
+          <div
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3"
+            style={{
+              borderColor: 'var(--border-strong)',
+              backgroundColor: 'var(--bg-card-subtle)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <div className="text-xs font-medium">
+              检测到「{runtime.pendingReason || '阵亡画面'}」· 正在等待结算页自动截图完成（最多等 12s，防抢前台漏图）
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void executeJumpNow()}
+                className="cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                不等了，立即刷
+              </button>
+              <button
+                type="button"
+                onClick={cancelPendingJump}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
+              >
+                <X className="h-3.5 w-3.5" />
+                取消
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Countdown live banner */}
         {runtime.countdownRemaining !== null && (
@@ -397,6 +432,18 @@ export function DeathDouyinCard({
               <div>
                 <div className="font-medium" style={{ color: 'var(--text-primary)' }}>对局总结页（MATCH SUMMARY）</div>
                 <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>整队出局回到伤害结算页时触发，可配合倒计时看清数据</div>
+              </div>
+            </label>
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl p-2.5 transition-colors hover:bg-[var(--bg-hover)]" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+              <input
+                type="checkbox"
+                checked={config.waitForSummaryScreenshot}
+                onChange={(e) => updateDeathDouyinConfig({ waitForSummaryScreenshot: e.target.checked })}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              <div>
+                <div className="font-medium" style={{ color: 'var(--text-primary)' }}>等待结算截图完成后再跳转（推荐）</div>
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>同时开启自动截图时，阵亡后先等结算页落盘再弹浏览器，最多等 12s 超时兜底</div>
               </div>
             </label>
           </div>

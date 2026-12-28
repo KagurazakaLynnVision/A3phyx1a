@@ -235,7 +235,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
           type="button"
           disabled={!!pending || !chosen.length}
           onClick={() => change('apply')}
-          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Zap className="h-4 w-4" />
           {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
@@ -582,7 +582,7 @@ export function SystemTweaksPage({ onToast }: Props) {
             系统与电源优化
           </h1>
           <p className="type-body type-hint text-[var(--text-muted)]">
-            能一键改的直接一键改（先自动备份）；需要手动改的点一下直达对应 Windows 设置页，说人话不绕弯。
+            备份并调整常用 Windows 游戏设置，或直接跳转到对应系统设置页。
           </p>
         </div>
         {status?.backupDate && (
@@ -597,7 +597,7 @@ export function SystemTweaksPage({ onToast }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="type-title">一键安全优化（推荐先点这个）</h2>
+              <h2 className="type-title">Windows 游戏设置</h2>
               {allAutoOptimized && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-text)]">
                   <CheckCircle2 className="h-3.5 w-3.5" /> 全部已优化
@@ -605,7 +605,7 @@ export function SystemTweaksPage({ onToast }: Props) {
               )}
             </div>
             <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
-              只修改 3 项零风险用户级 Windows 游戏开关，写入前自动备份原注册表值，不满意随时一键还原。
+              修改前会备份这 3 项设置。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -613,10 +613,10 @@ export function SystemTweaksPage({ onToast }: Props) {
               type="button"
               disabled={busy || !status?.supported}
               onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Zap className="h-4 w-4" />
-              {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '一键备份并优化'}
+              {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '备份并应用'}
             </button>
             <button
               type="button"
@@ -625,7 +625,7 @@ export function SystemTweaksPage({ onToast }: Props) {
               className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45"
             >
               <RotateCcw className="h-4 w-4" />
-              一键还原
+              还原备份
             </button>
           </div>
         </div>
@@ -714,20 +714,20 @@ export function SystemTweaksPage({ onToast }: Props) {
             <div>
               <h2 className="flex items-center gap-1.5 type-title">
                 <ScanSearch className="h-4 w-4 text-[var(--accent)]" />
-                后台拖帧软件扫描
+                后台程序
               </h2>
               <p className="type-hint type-caption text-[var(--text-muted)]">
-                只读扫描录屏、动态壁纸、外设工具、云同步和 Windows 常驻组件，仅提供手动操作建议。
+                只检查，不关闭程序。
               </p>
             </div>
             <button
               type="button"
               disabled={scanning}
               onClick={scanBloatware}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
             >
               <ScanSearch className="h-3.5 w-3.5" />
-              {scanning ? '扫描中…' : '立即扫描后台'}
+              {scanning ? '扫描中…' : '开始扫描'}
             </button>
           </div>
 
@@ -735,12 +735,12 @@ export function SystemTweaksPage({ onToast }: Props) {
             {hits === undefined ? (
               <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-2xl px-5 py-8 text-center text-xs text-[var(--text-muted)]">
                 <ShieldCheck className="mb-2 h-7 w-7 text-[var(--accent)] opacity-75" />
-                <p className="font-medium text-[var(--text-secondary)]">点右上角「立即扫描后台」查一下有没有软件在偷吃帧数</p>
-                <p className="mt-1">常见元凶：Mem Reduct / ISLC 定时清内存、Wallpaper Engine 未全屏暂停、OBS 与 Xbox 双录屏、多余浏览器后台。</p>
+                <p className="font-medium text-[var(--text-secondary)]">点击右上角「开始扫描」检查常见后台冲突项</p>
               </div>
             ) : hits.length === 0 ? (
-              <div className="rounded-2xl bg-emerald-500/10 p-5 text-center text-sm font-medium text-[var(--accent-text)]">
-                ✅ 很干净！当前没有检测到常见拖帧或争议优化后台软件。
+              <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500/10 p-5 text-sm font-medium text-[var(--accent-text)]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--success)]" />
+                <span>未发现已知冲突项。</span>
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -958,7 +958,7 @@ export function SystemTweaksPage({ onToast }: Props) {
           <button
             type="button"
             disabled={busy}
-            className="liquid-glass-btn-primary cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-white"
+            className="liquid-glass-btn-primary cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
             onClick={() => changeSettings('apply')}
           >
             {preview ? '模拟应用' : '确认备份并优化'}

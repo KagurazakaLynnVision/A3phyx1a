@@ -636,7 +636,7 @@ export function Sidebar({
             }`}
           >
             {!focusMode && title !== NAV_GROUPS[0].title && (
-              <h2 className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--text-muted)] opacity-80">
+              <h2 className="px-2.5 pb-0.5 text-[11px] font-medium text-[var(--text-muted)] opacity-85">
                 {title}
               </h2>
             )}
@@ -698,13 +698,6 @@ export function Sidebar({
                       {!focusMode && (
                         <div className="relative z-10 min-w-0 flex-1">
                           <div className="truncate text-[13px] font-medium leading-tight">{item.label}</div>
-                          <div
-                            className={`hidden truncate text-[10.5px] [@media(min-height:1060px)]:block ${
-                              isActive ? 'opacity-80' : 'text-[var(--text-muted)]'
-                            }`}
-                          >
-                            {item.desc}
-                          </div>
                         </div>
                       )}
                     </button>,

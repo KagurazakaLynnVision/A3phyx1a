@@ -674,22 +674,16 @@ export function ProDatabasePage({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              主播与职业选手数据库
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            >
-              <Database className="h-3 w-3" />
-              ALGS {officialCount.toLocaleString()} 个 ID · 百科 {liquipediaDb.total} 位
-            </span>
-          </div>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            ALGS 名单按官方 ID 汇总，百科含转任教练等人员。各来源有重叠，人数不相加。百科档案快照 2026-12-23（设置库更新于
-            <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>）。
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            职业选手库
+          </h1>
+          <details className="mt-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+            <summary className="cursor-pointer select-none hover:text-[var(--text-secondary)]">数据来源</summary>
+            <p className="mt-1 leading-relaxed">
+              ALGS 名单按官方 ID 汇总（{officialCount.toLocaleString()} 个 ID），液体百科含转任教练等人员（{liquipediaDb.total} 位）；各来源有重叠，人数不相加。百科档案快照 2026-12-23，设置库更新于{' '}
+              <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>。
+            </p>
+          </details>
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <button
@@ -700,24 +694,13 @@ export function ProDatabasePage({
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingAllDb ? 'animate-spin' : ''}`} />
-            {refreshingAllDb ? '正在刷新选手库…' : '刷新选手设置'}
+            {refreshingAllDb ? '正在刷新…' : '刷新设置库'}
           </button>
           <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            上次刷新：{formatRelativeRefresh(lastDbRefreshAt)} ·{' '}
-            {settings.autoRefreshIntervalHours > 0
-              ? `每 ${settings.autoRefreshIntervalHours}h 自动检查`
-              : '仅手动刷新'}
+            上次刷新：{formatRelativeRefresh(lastDbRefreshAt)}
           </span>
         </div>
       </div>
-
-      <LiveStreamersBar
-        liveMap={liveMap}
-        refreshingBili={checkingLive}
-        onRefreshBili={() => void handleCheckLive(false)}
-        onOpenProfile={openStreamerProfile}
-      />
-      <StreamerTrafficPanel />
 
       {/* Player sources */}
       <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
@@ -973,6 +956,14 @@ export function ProDatabasePage({
           </div>
         )}
       </Suspense>
+
+      <LiveStreamersBar
+        liveMap={liveMap}
+        refreshingBili={checkingLive}
+        onRefreshBili={() => void handleCheckLive(false)}
+        onOpenProfile={openStreamerProfile}
+      />
+      <StreamerTrafficPanel />
     </>
   );
 
@@ -1365,7 +1356,7 @@ export function ProDatabasePage({
                           title={liveInfo.title || undefined}
                         >
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${liveInfo.liveStatus === 1 ? 'animate-pulse' : ''}`}
+                            className="h-1.5 w-1.5 rounded-full"
                             style={{
                               backgroundColor:
                                 liveInfo.liveStatus === 1
@@ -1452,7 +1443,7 @@ export function ProDatabasePage({
                             key={title}
                             className="inline-flex items-center gap-1 rounded-full border border-amber-300/35 bg-amber-400/12 px-2.5 py-0.5 text-[11px] font-medium text-amber-100 backdrop-blur-sm"
                           >
-                            🏆 {title}
+                            <Trophy className="h-3 w-3 shrink-0" /> {title}
                           </span>
                         ))}
                       </div>
@@ -1487,8 +1478,8 @@ export function ProDatabasePage({
                         e.stopPropagation();
                         handleUseDynamicEntry(p);
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
-                      style={{ backgroundColor: 'var(--accent)' }}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
+                      style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
                       {isSelected && <Check className="h-3.5 w-3.5" />}
                       {isSelected ? '当前参考' : '设为当前参考'}
@@ -1761,8 +1752,8 @@ export function ProDatabasePage({
                             </span>
                           )}
                           {(wikiHonors?.championCount ?? 0) > 0 && (
-                            <span className="rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[10.5px] font-bold text-[#1a1200]">
-                              🏆 {wikiHonors!.championCount}冠
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[10.5px] font-bold text-[#1a1200]">
+                              <Trophy className="h-2.5 w-2.5 shrink-0" /> {wikiHonors!.championCount}冠
                             </span>
                           )}
                           {(wikiHonors?.mvpCount ?? 0) > 0 && (
@@ -2013,7 +2004,7 @@ export function ProDatabasePage({
                       className="disabled:hidden inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
                       style={{
                         backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-soft)',
-                        color: isSelected ? '#fff' : 'var(--accent-text)',
+                        color: isSelected ? 'var(--accent-fg)' : 'var(--accent-text)',
                       }}
                     >
                       {isSelected && <Check className="h-3 w-3" />}
@@ -2077,7 +2068,7 @@ export function ProDatabasePage({
         <button
           type="button"
           onClick={() => setCompareOpen(true)}
-          className="fixed right-5 bottom-24 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg transition-transform hover:scale-105"
+          className="fixed right-5 bottom-24 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg transition-opacity hover:opacity-92"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
         >
           打开横评对比 ({compareItems.length}/3)

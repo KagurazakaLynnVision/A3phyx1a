@@ -138,6 +138,7 @@ export interface MatchRecord {
   rpDelta: number;
   killsDelta?: number;
   damageDelta?: number;
+  teammates?: string[];
 }
 
 export interface MicStatus {
@@ -500,8 +501,23 @@ export function saveLastDbRefreshAt(ts: number = Date.now()): void {
 }
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
+const LS_ACTIVE_SQUAD = 'apex-studio-mock-active-squad';
 const historyKey = (platform?: string, uid?: string) =>
   platform && uid ? `${LS_HISTORY}:${platform}:${uid}` : LS_HISTORY;
+const activeSquadKey = (platform?: string, uid?: string) =>
+  platform && uid ? `${LS_ACTIVE_SQUAD}:${platform.trim()}:${uid.trim()}` : LS_ACTIVE_SQUAD;
+const MARKER_MAP_NAMES = new Set(['初始基准点', '段位基线同步', '赛季重置']);
+function normalizeTeammatesList(list: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of list) {
+    const name = raw.trim();
+    if (name && !out.includes(name)) {
+      out.push(name);
+      if (out.length >= 2) break;
+    }
+  }
+  return out;
+}
 const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
 
 const MAP_CN: Record<string, string> = {
@@ -842,9 +858,13 @@ export const bridge = {
     return isTauri() ? invoke('list_crosshair_monitors') : [];
   },
   getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
-  applyDisplayColorFilter: (profile: DisplayColorProfile) => displayFilter('apply_display_color_filter', { profile }),
+  async applyDisplayColorFilter(profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    return displayFilter('apply_display_color_filter', { profile });
+  },
   restoreDisplayFilter: () => displayFilter('restore_display_filter'),
-  setDisplayFilterAuto: (enabled: boolean, profile: DisplayColorProfile) => displayFilter('set_display_filter_auto', { enabled, profile }),
+  async setDisplayFilterAuto(enabled: boolean, profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    return displayFilter('set_display_filter_auto', { enabled, profile });
+  },
 
   async probeServerLatency(): Promise<ServerLatencyResult[]> {
     if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');
@@ -1535,12 +1555,71 @@ export const bridge = {
     return { running: false, exeName: null };
   },
 
+  async getActiveSquad(platform: string, uid: string): Promise<string[]> {
+    if (isTauri()) {
+      return invoke<string[]>('get_active_squad', { platform, uid });
+    }
+    try {
+      const raw = localStorage.getItem(activeSquadKey(platform, uid));
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? normalizeTeammatesList(parsed.filter((v): v is string => typeof v === 'string')) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async setActiveSquad(platform: string, uid: string, teammates: string[]): Promise<string[]> {
+    const normalized = normalizeTeammatesList(teammates);
+    if (isTauri()) {
+      return invoke<string[]>('set_active_squad', { platform, uid, teammates: normalized });
+    }
+    localStorage.setItem(activeSquadKey(platform, uid), JSON.stringify(normalized));
+    return normalized;
+  },
+
+  async setMatchTeammates(platform: string, uid: string, matchId: number, teammates: string[]): Promise<string[]> {
+    const normalized = normalizeTeammatesList(teammates);
+    if (isTauri()) {
+      return invoke<string[]>('set_match_teammates', { platform, uid, matchId, teammates: normalized });
+    }
+    const rows = await this.getMatchHistory(platform, uid);
+    const next = rows.map((r) => (r.id === matchId ? { ...r, teammates: normalized } : r));
+    localStorage.setItem(historyKey(platform, uid), JSON.stringify(next));
+    return normalized;
+  },
+
   async recordMatchSnapshot(record: NewMatchRecord, platform?: string, uid?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
       return invoke('record_match_snapshot', { record, platform, uid });
     }
     const list = await this.getMatchHistory(platform, uid);
-    const next = [...list, { ...record, id: Date.now() }];
+    const last = list[list.length - 1];
+    if (last && (last.rpAfter === record.rpAfter || record.mapName === '初始基准点')) {
+      return list;
+    }
+    const actualBefore = last ? last.rpAfter : record.rpBefore;
+    const actualDelta = record.rpAfter - actualBefore;
+    const mapName = record.mapName !== '手动快照' && !MARKER_MAP_NAMES.has(record.mapName) && Math.abs(actualDelta) > 600
+      ? '赛季重置'
+      : record.mapName;
+    const stampedTeammates = MARKER_MAP_NAMES.has(mapName)
+      ? []
+      : Array.isArray(record.teammates)
+        ? normalizeTeammatesList(record.teammates)
+        : platform && uid
+          ? await this.getActiveSquad(platform, uid)
+          : [];
+    const next = [
+      ...list,
+      {
+        ...record,
+        mapName,
+        rpBefore: actualBefore,
+        rpDelta: actualDelta,
+        teammates: stampedTeammates,
+        id: Date.now(),
+      },
+    ];
     localStorage.setItem(historyKey(platform, uid), JSON.stringify(next));
     return next;
   },

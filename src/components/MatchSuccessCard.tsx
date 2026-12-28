@@ -24,7 +24,7 @@ export function MatchSuccessCard({
   onDismiss,
 }: MatchSuccessCardProps) {
   const slotIdx = record.slot ?? 1;
-  const mine = record.cards?.[slotIdx];
+  const mine = record.cards?.[slotIdx] ?? record.cards?.[0];
   const combatParts = mine?.combat?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{1,2})$/);
   const kills = combatParts ? Number(combatParts[1]) : null;
   const assists = combatParts ? Number(combatParts[2]) : null;
@@ -105,6 +105,22 @@ export function MatchSuccessCard({
                 {isWin ? <Trophy className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                 {isWin ? '冠军吃鸡 · 识别成功' : `第 ${record.rank || '?'} 名 · 识别成功`}
               </span>
+              {record.mode && (
+                <span
+                  className="rounded-full border px-2 py-0.5 text-[10.5px] font-medium"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+                >
+                  {record.mode}
+                </span>
+              )}
+              {record.stabilized && (
+                <span
+                  className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                >
+                  稳帧优选
+                </span>
+              )}
               <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                 {new Date(record.time).toLocaleTimeString('zh-CN', { hour12: false })}
               </span>

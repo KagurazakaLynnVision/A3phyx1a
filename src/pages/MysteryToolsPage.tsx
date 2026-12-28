@@ -50,7 +50,7 @@ const TOOL_TABS: { id: MysteryToolTab; label: string; icon: typeof Gift }[] = [
   { id: 'mouse', label: '鼠标断触', icon: MousePointerClick },
   { id: 'battery', label: '鼠标续航', icon: BatteryFull },
   { id: 'crosshair', label: '外置准星', icon: Crosshair },
-  { id: 'sensitivity', label: '灵敏度换算', icon: Crosshair },
+  { id: 'sensitivity', label: '灵敏度换算', icon: Gauge },
   { id: 'schulte', label: '舒尔特方格', icon: Grid3X3 },
 ];
 
@@ -91,11 +91,8 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
         <div>
           <h1 className="flex items-center gap-2 type-display">
             <Sparkles className="h-6 w-6 text-[var(--accent)]" />
-            神秘小工具
+            实用小工具
           </h1>
-          <p className="type-body type-hint text-[var(--text-muted)]">
-            开箱保底、活动金属计算、死后自动刷抖音、灵敏度换算和舒尔特热身都收在这儿，主页面保持清爽。
-          </p>
         </div>
 
         {(active === 'heirloom' || active === 'metals') && savedPlayers.length > 0 && (
@@ -117,7 +114,7 @@ export function MysteryToolsPage({ section, onChangeSection, calcSource, onToast
         )}
       </header>
 
-      <SectionTabs glass items={TOOL_TABS} value={active} onChange={setActive} ariaLabel="神秘小工具" />
+      <SectionTabs glass items={TOOL_TABS} value={active} onChange={setActive} ariaLabel="实用小工具" />
 
       {active === 'heirloom' && <HeirloomCounterCard account={selectedAccount || undefined} />}
       {active === 'metals' && <CraftingMetalsCalculator account={selectedAccount || undefined} />}

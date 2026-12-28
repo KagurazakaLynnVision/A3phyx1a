@@ -1035,7 +1035,7 @@ export function SensitivityCalculator({
           event.preventDefault();
           if (!busy) setApplyModalOpen(false);
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 backdrop:bg-transparent [&_.liquid-glass]:max-h-[90dvh] [&_.liquid-glass]:overflow-y-auto"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 backdrop:bg-transparent [&_.liquid-glass]:max-h-[90dvh] [&_.liquid-glass]:overflow-y-auto"
       >
         <ConfirmActionModal
           open={applyModalOpen}

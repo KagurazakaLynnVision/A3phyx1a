@@ -16,6 +16,17 @@ export interface TeamHonorEntry {
   roster?: string[];
 }
 
+export type TeamLineageKind = 'same_roster_rename' | 'collab_tag' | 'tag_swap';
+
+export interface TeamLineageRule {
+  /** Normalized canonical key of the related org tag */
+  key: string;
+  kind: TeamLineageKind;
+  /** Exact period window where this relationship applies, e.g. '2025-05-01 – 2025-09-05' */
+  period: string;
+  note?: string;
+}
+
 export interface TeamArchiveProfile {
   key: string;
   displayName: string;
@@ -26,8 +37,10 @@ export interface TeamArchiveProfile {
   isChampion?: boolean;
   honors?: TeamHonorEntry[];
   renames?: TeamRenameStep[];
-  /** Additional normalized keys treated as the same lineage for timeline aggregation */
+  /** Additional normalized keys treated as the same lineage unconditionally (pure same-roster renames only) */
   lineageKeys?: string[];
+  /** Date-scoped cross-org collab / rename / tag-swap rules (never leak Pro/CC across unrelated rosters) */
+  lineageRules?: TeamLineageRule[];
 }
 
 export type CareerRoleTone = 'active' | 'former' | 'staff' | 'sub';
@@ -90,9 +103,12 @@ export interface TeamDirectoryEntry {
 
 export const TEAM_ALIASES: Record<string, string> = {
   wol: 'wolvesesports',
+  gzwol: 'wolvesesports',
+  guangzhouwolves: 'wolvesesports',
   vkg: 'vkgaming',
   mdyw: 'mdywhite',
   mdyb: 'mdyblack',
+  tec: 'titanesportsclub',
   rrq: 'rexregumqeon',
   dcg: 'deepcrossgaming',
   flcn: 'teamfalcons',
@@ -104,6 +120,7 @@ export const TEAM_ALIASES: Record<string, string> = {
   gg: 'gaimingladiators',
   sen: 'sentinels',
   gen: 'gengesports',
+  gengcitadel: 'gengesports',
   aur: 'auroragaming',
   unl: 'unlimit',
   rc: 'reject',
@@ -116,6 +133,7 @@ export const TEAM_ALIASES: Record<string, string> = {
   dz: 'darkzeroesports',
   ssg: 'spacestationgaming',
   cr: 'crazyraccoon',
+  ct: 'crazythieves',
   fnc: 'fnatic',
   lg: 'luminositygaming',
   c9: 'cloud9',
@@ -125,6 +143,12 @@ export const TEAM_ALIASES: Record<string, string> = {
   '100t': '100thieves',
   stal: 'stallions',
   nrg: 'nrg',
+  pv: 'parivision',
+  pvs: 'parivision',
+  vp: 'virtuspro',
+  gk: 'geekayesports',
+  gonext: 'gonextesports',
+  navi: 'natusvincere',
   t1: 't1',
   t1korea: 't1',
 };
@@ -172,9 +196,14 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     displayName: 'MDY White',
     region: 'APAC-S / CN',
     renames: [
-      { name: 'MDY White', period: '2021 – Present', note: '独立战队（与 VK Gaming 非同一战队）' },
+      { name: 'MDY White', period: '2021 – 2024-07', note: '独立战队（与 VK Gaming 非同一战队）' },
+      { name: 'LGD Gaming', period: '2024-07 – 2024-09', note: '2024 EWC 期间 LGD 冠名 MDY White（2024-09-04 Battlefy 恢复 MDYW）' },
+      { name: 'MDY White', period: '2024-09 – Present', note: '恢复 MDY White' },
     ],
     lineageKeys: ['mdywhite'],
+    lineageRules: [
+      { key: 'lgdgaming', kind: 'collab_tag', period: '2024-07-01 – 2024-09-04', note: '2024 EWC 期间 LGD 冠名 MDY White 班底' },
+    ],
   },
   dreamfire: {
     key: 'dreamfire',
@@ -185,30 +214,105 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     photoPosition: '50% 26%',
     isChampion: false,
     honors: [
-      { event: 'ALGS 2023 Championship (伯明翰)', result: '季军 (#3) · CN 历史突破', roster: ['Roieee', '3Mz', 'Pite'] },
+      { event: 'ALGS 2023 Championship (伯明翰)', result: '第 7 名 (#7) · CN 历史突破', prize: '$80,000', roster: ['Roieee', '3Mz', 'Pite'] },
     ],
     renames: [
-      { name: 'DreamFire', period: '2020-06 – 2023-01', note: '建队' },
+      { name: 'DreamFire', period: '2019-05 – 2023-01', note: '建队' },
       { name: 'Mountain Sea Gaming', period: '2023-01', note: '短暂更名' },
       { name: 'DreamFire', period: '2023-01 – 2025-05', note: '恢复队名' },
-      { name: 'EDward Gaming', period: '2025-05 – 2025-08', note: 'EWC 合作联名' },
-      { name: 'DreamFire', period: '2025-08 – Present', note: '恢复 DreamFire' },
+      { name: 'EDward Gaming', period: '2025-05 – 2025-08', note: '2025-05-16 EDG 官宣冠名打 EWC，2025-08-20 恢复 DreamFire（同一支班底）' },
+      { name: 'DreamFire', period: '2025-08 – 2026-04', note: '恢复 DreamFire' },
+      { name: 'Weibo Gaming', period: '2026-04 – 2026-07', note: '2026-04-06 WBG 冠名期（7 月底 Split 2 PLQ 保级失败；独立于 2024 wonton dumpling 与 2025 KillDevil）' },
+      { name: 'DreamFire', period: '2026-08 – Present', note: '2026-08 与 GoaT 仅发生队标切换（8/31 改回 GoaT），不转移 Pro/CC 资格；2026-11 重组出战亚太南 LCQ（3Mz / Caigou / Sid0o，教练 XinHai）' },
     ],
-    lineageKeys: ['dreamfire', 'mountainseagaming', 'edwardgaming'],
+    lineageKeys: ['dreamfire', 'mountainseagaming'],
+    lineageRules: [
+      { key: 'mountainseagaming', kind: 'same_roster_rename', period: '2023-01-01 – 2023-01-31', note: '原班底短暂更名' },
+      { key: 'edwardgaming', kind: 'collab_tag', period: '2025-05-10 – 2025-08-25', note: '2025 EDG 冠名期（同一支 DreamFire 班底，独立于 2026 MeiDuiYaoBYD）' },
+      { key: 'weibogaming', kind: 'collab_tag', period: '2026-04-01 – 2026-08-05', note: '2026 WBG 冠名期（同一支 DreamFire 班底，独立于 2024 wonton dumpling 与 2025 KillDevil）' },
+      { key: 'goat', kind: 'tag_swap', period: '2026-08-07 – 2026-11-30', note: '仅队标互换，Pro/CC 资格跟着选手班底走，不合并血脉' },
+    ],
   },
   edwardgaming: {
     key: 'edwardgaming',
     displayName: 'EDward Gaming',
     region: 'APAC-S / CN',
     photoUrl: 'team_photos/dreamfire.webp',
-    photoCaption: '2025 EWC 赛季与 DreamFire 核心班底联名出征',
+    photoCaption: '2025 EWC 冠名 DreamFire 班底；2026 年改冠名 MDY Black / MeiDuiYaoBYD 班底（后更名 SaWeiQi）',
     photoPosition: '50% 26%',
     renames: [
-      { name: 'DreamFire', period: '2020 – 2025-05', note: '原班底' },
-      { name: 'EDward Gaming', period: '2025-05 – 2025-08', note: 'EWC 联名期' },
-      { name: 'DreamFire', period: '2025-08 – Present', note: '合作结束恢复' },
+      { name: 'EDward Gaming (冠名 DreamFire)', period: '2025-05 – 2025-08', note: '2025-05-16 官宣冠名，2025-08-20 恢复 DreamFire（班底归属 DreamFire）' },
+      { name: 'EDward Gaming (冠名 MDY Black / MeiDuiYaoBYD)', period: '2026-03 – 2026-07', note: '2026-03-26 签约 / 04-02 官宣，冠名另一支独立阵容（2026-08-14 更名 SaWeiQi）' },
     ],
-    lineageKeys: ['edwardgaming', 'dreamfire'],
+    lineageKeys: ['edwardgaming'],
+    lineageRules: [
+      { key: 'meiduiyaobyd', kind: 'collab_tag', period: '2026-03-20 – 2026-08-05', note: '2026 冠名 MeiDuiYaoBYD 班底（2026-08-14 更名 SaWeiQi）' },
+      { key: 'mdyblack', kind: 'collab_tag', period: '2026-03-20 – 2026-08-05', note: '2026-04-02 官宣冠名 MDY Black / MeiDuiYaoBYD 班底（2026-08-14 更名 SaWeiQi）' },
+    ],
+  },
+  wolvesesports: {
+    key: 'wolvesesports',
+    displayName: 'Wolves Esports',
+    region: 'APAC-S / CN',
+    honors: [
+      { event: 'ALGS 2025 Midseason Playoffs (EWC 利雅得)', result: '第 5 名 (#5)', prize: '$125,000' },
+      { event: 'ALGS 2026 Split 1 & Split 2 Playoffs (巴黎 / 拉斯维加斯)', result: '连续两届世界赛第 7 名 (#7)', prize: '$80,000 × 2' },
+    ],
+    renames: [
+      { name: 'SaWeiQi E-sport', period: '2023-02 – 2024-09', note: '老 SWQ 原班底' },
+      { name: 'DaBing SaWeiQi', period: '2025-02 – 2025-05', note: '2025-02-08 复出征战 Year 5 Pro League（狼队签约前）' },
+      { name: 'Wolves / Wolves Esports', period: '2025-05 – 2026-11', note: '2025-05-20 狼队正式签下原 SWQ 班底（同一支队伍）' },
+      { name: 'GuangZhou Wolves', period: '2026-11 – Present', note: '2026-11-27 落地广州市白云区，以广州狼队身份出征 ALGS' },
+    ],
+    lineageKeys: ['wolvesesports', 'wolves', 'guangzhouwolves', 'dabingsaweiqi'],
+    lineageRules: [
+      { key: 'saweiqiesport', kind: 'collab_tag', period: '2023-02-01 – 2024-09-30', note: '老 SWQ 原班底（狼队冠名前）' },
+      { key: 'saweiqi', kind: 'collab_tag', period: '2023-02-01 – 2025-05-25', note: '老 SWQ 原班底（独立于 2026-08-14 MeiDuiYaoBYD 更名的 SaWeiQi）' },
+      { key: 'swq', kind: 'collab_tag', period: '2023-02-01 – 2025-05-25', note: '老 SWQ 简称（仅限 2025-05 狼队签约前，绝不合并 2026-08 新 SWQ）' },
+      { key: 'dabingsaweiqi', kind: 'collab_tag', period: '2025-02-01 – 2025-05-25', note: '狼队冠名前身' },
+      { key: 'swqesports', kind: 'collab_tag', period: '2023-02-01 – 2025-05-25', note: '老 SWQ 原班底' },
+    ],
+  },
+  titanesportsclub: {
+    key: 'titanesportsclub',
+    displayName: 'Titan Esports Club (TEC)',
+    region: 'APAC-S / CN',
+    renames: [
+      { name: 'Remarkable Team (RT)', period: '2025 – 2026-04', note: '体坛签约前班底' },
+      { name: 'Titan Esports Club (TEC)', period: '2026-04 – Present', note: '2026-04-04 签约 RT；2026-08-18 成立青训队 TEC Academy' },
+    ],
+    lineageKeys: ['titanesportsclub', 'tec'],
+    lineageRules: [
+      { key: 'remarkableteam', kind: 'collab_tag', period: '2025-01-01 – 2026-04-10', note: 'TEC 签约前原班底' },
+      { key: 'rt', kind: 'collab_tag', period: '2025-01-01 – 2026-04-10', note: 'TEC 签约前简称' },
+    ],
+  },
+  pxx: {
+    key: 'pxx',
+    displayName: 'PXX',
+    region: 'APAC-S / CN',
+    renames: [
+      { name: 'XNY', period: '2024 – 2026-03', note: '更名前队名' },
+      { name: 'PXX', period: '2026-03 – Present', note: '2026-03-21 更名 PXX（第二批名额申请新队，晋级 ALGS 2027 札幌冠军赛）' },
+    ],
+    lineageKeys: ['pxx'],
+    lineageRules: [
+      { key: 'xny', kind: 'same_roster_rename', period: '2026-01-01 – 2026-03-25', note: '2026-03-21 更名 PXX' },
+    ],
+  },
+  gengesports: {
+    key: 'gengesports',
+    displayName: 'Gen.G Esports',
+    region: 'APAC-S',
+    renames: [
+      { name: 'Green Stego', period: '2024 – 2025-05', note: 'Gen.G 签约前班底' },
+      { name: 'Gen.G Esports', period: '2025-05 – 2026-10', note: '2025-05-31 签下 Green Stego，并续约至 2028 年' },
+      { name: 'Gen.G Citadel', period: '2026-10 – Present', note: '2026-10-22 联合冠名 Gen.G Citadel' },
+    ],
+    lineageKeys: ['gengesports', 'gengcitadel'],
+    lineageRules: [
+      { key: 'greenstego', kind: 'collab_tag', period: '2024-01-01 – 2025-06-05', note: 'Gen.G 签约前班底' },
+    ],
   },
   alliance: {
     key: 'alliance',
@@ -261,7 +365,7 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     ],
     renames: [
       { name: 'Reignite', period: '2021-03 – 2022-06', note: 'APAC-S 夺冠班底' },
-      { name: 'DarkZero Esports', period: '2022-06 – Present', note: '收购并转战 NA' },
+      { name: 'DarkZero Esports', period: '2022-06 – 2025-12', note: '收购并转战 NA（2025-12-20 收购 NRG 后俱乐部品牌更名为 NRG）' },
     ],
     lineageKeys: ['darkzeroesports', 'reignite'],
   },
@@ -304,11 +408,11 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     photoPosition: '50% 16%',
     isChampion: true,
     honors: [
-      { event: 'ALGS 2026 Split 2 Playoffs (拉斯维加斯)', result: '世界冠军', prize: '$600,000' },
+      { event: 'ALGS 2026 Split 2 Playoffs (拉斯维加斯)', result: '世界冠军', prize: '$600,000', roster: ['Zer0', 'Sikezz', 'Panic'] },
     ],
     renames: [
       { name: 'Team Liquid', period: '2019 – 2022', note: '初代分部' },
-      { name: 'Team Liquid Alienware', period: '2024 – Present', note: '回归并联合冠名' },
+      { name: 'Team Liquid Alienware', period: '2024 – Present', note: '回归并联合冠名（2025-11-06 签下 ZZ 班底；2026-02-20 Panic 加入夺拉斯维加斯冠军）' },
     ],
     lineageKeys: ['teamliquid', 'teamliquidalienware'],
   },
@@ -321,13 +425,68 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
     photoPosition: '50% 34%',
     isChampion: true,
     honors: [
-      { event: 'ALGS 2026 Split 1 Playoffs (EWC 巴黎)', result: '世界冠军', prize: '$600,000' },
+      { event: 'ALGS 2026 Split 1 Playoffs (EWC 巴黎)', result: '世界冠军', prize: '$600,000', roster: ['Peace', 'Yulariman', 'Xtsuvi'] },
     ],
     renames: [
-      { name: 'GHS Professional', period: '2024 – 2025', note: '前身阵容' },
-      { name: 'UNLIMIT', period: '2025 – Present', note: '现用队名' },
+      { name: 'GHS Professional', period: '2024 – 2025-01', note: '前身阵容' },
+      { name: 'GHS BOOM', period: '2025-01 – 2025-06', note: '改名前班底' },
+      { name: 'UNLIMIT', period: '2025-06 – Present', note: '2025-06-13 正式更名 UNLIMIT' },
     ],
-    lineageKeys: ['unlimit', 'ghsprofessional'],
+    lineageKeys: ['unlimit', 'ghsprofessional', 'ghsboom'],
+  },
+  sentinels: {
+    key: 'sentinels',
+    displayName: 'Sentinels',
+    region: 'Americas',
+    isChampion: true,
+    honors: [
+      { event: 'ALGS Year 5 Championship (2026 札幌)', result: '世界冠军（Oblivion 时期）', prize: '$600,000', roster: ['Monsoon', 'FunFPS', 'Blinkzr'] },
+    ],
+    renames: [
+      { name: 'Oblivion', period: '2025-08 – 2026-04', note: '无赞助 LCQ 黑马夺得 ALGS Year 5 札幌世界冠军' },
+      { name: 'Sentinels', period: '2026-04 – Present', note: '2026-04-22 签下 Oblivion 冠军班底' },
+    ],
+    lineageKeys: ['sentinels'],
+    lineageRules: [
+      { key: 'oblivion', kind: 'collab_tag', period: '2025-08-01 – 2026-04-25', note: 'Year 5 札幌冠军班底于 2026-04-22 签约 Sentinels' },
+    ],
+  },
+  gonextesports: {
+    key: 'gonextesports',
+    displayName: 'GoNext Esports',
+    region: 'EMEA',
+    isChampion: true,
+    honors: [
+      { event: 'ALGS Year 4 Championship (2025 札幌)', result: '世界冠军（EMEA 首个 ALGS 线下冠军）', prize: '$600,000', roster: ['Uxako', 'Hiarka', 'zhidan'] },
+    ],
+    renames: [
+      { name: '2R1C', period: '2024 – 2024-10', note: '签约前无赞助班底' },
+      { name: 'GoNext Esports', period: '2024-10 – 2025-04', note: '2024-10-05 签下 2R1C 夺札幌冠军；2025-04-06 合约到期后原班底转签 NAVI' },
+    ],
+    lineageKeys: ['gonextesports'],
+  },
+  crazythieves: {
+    key: 'crazythieves',
+    displayName: 'Crazy Thieves',
+    region: 'Americas / JP',
+    renames: [
+      { name: '100 Thieves', period: '2024-12 – 2026-01', note: '100T 原班底' },
+      { name: 'Crazy Thieves', period: '2026-01 – Present', note: '2026-01-07 由 100 Thieves 与 Crazy Raccoon 联合冠名' },
+    ],
+    lineageKeys: ['crazythieves'],
+  },
+  parivision: {
+    key: 'parivision',
+    displayName: 'PARIVISION',
+    region: 'EMEA',
+    renames: [
+      { name: 'BANDITS', period: '2026 – 2026-10', note: 'ALGS 2026 Split 2 EMEA 常规赛第 4 名' },
+      { name: 'PARIVISION', period: '2026-10 – Present', note: '2026-10-17 签下 BANDITS 班底' },
+    ],
+    lineageKeys: ['parivision'],
+    lineageRules: [
+      { key: 'bandits', kind: 'collab_tag', period: '2026-01-01 – 2026-10-20', note: '2026-10-17 签约 PARIVISION' },
+    ],
   },
   reject: {
     key: 'reject',
@@ -349,6 +508,59 @@ export const TEAM_ARCHIVE_PROFILES: Record<string, TeamArchiveProfile> = {
 export function getTeamArchiveProfile(teamName: string): TeamArchiveProfile | undefined {
   const key = canonicalTeamKey(teamName);
   return TEAM_ARCHIVE_PROFILES[key];
+}
+
+function doesPeriodOverlapRule(
+  parsed: { startMs: number; endMs: number },
+  rulePeriod: string,
+): boolean {
+  const rule = parseCareerPeriod(rulePeriod);
+  if (!rule) return false;
+  const overlapStart = Math.max(parsed.startMs, rule.startMs);
+  const overlapEnd = Math.min(parsed.endMs, rule.endMs);
+  return overlapEnd >= overlapStart;
+}
+
+/**
+ * Resolves a team tag to its roster-continuous primary key within an optional date window.
+ * Cross-org collabs only merge inside their exact verified date window; pure tag swaps NEVER merge.
+ */
+export function resolveScopedTeamKey(rawName: string, period?: string): string {
+  const clean = cleanTeamDisplayName(rawName);
+  const key = canonicalTeamKey(clean);
+  if (!key) return '';
+
+  if (period) {
+    const parsed = parseCareerPeriod(period);
+    if (parsed) {
+      for (const [primaryKey, prof] of Object.entries(TEAM_ARCHIVE_PROFILES)) {
+        if (!prof.lineageRules?.length) continue;
+        for (const rule of prof.lineageRules) {
+          if (rule.kind === 'tag_swap') continue;
+          if (rule.key === key && doesPeriodOverlapRule(parsed, rule.period)) {
+            return primaryKey;
+          }
+        }
+      }
+    }
+  }
+
+  if (TEAM_ARCHIVE_PROFILES[key]) return key;
+  for (const [primaryKey, prof] of Object.entries(TEAM_ARCHIVE_PROFILES)) {
+    if (prof.lineageKeys?.includes(key)) return primaryKey;
+  }
+  return key;
+}
+
+export function matchesTeamLineage(stintTeam: string, stintPeriod: string, targetTeamKey: string): boolean {
+  const rawKey = canonicalTeamKey(stintTeam);
+  if (!rawKey) return false;
+  const resolved = resolveScopedTeamKey(stintTeam, stintPeriod);
+  if (resolved === targetTeamKey) return true;
+  if (rawKey === targetTeamKey) return true;
+  const prof = TEAM_ARCHIVE_PROFILES[targetTeamKey];
+  if (prof?.lineageKeys?.includes(rawKey)) return true;
+  return false;
 }
 
 function parseDatePart(raw: string, isEnd: boolean): { ms: number; fuzzy: boolean } | null {
@@ -604,7 +816,7 @@ export function buildPlayerTimeline(history: TeamHistoryItem[] | undefined): Car
     if (!cleanName || isNonTeamStatus(cleanName)) continue;
     const parsed = parseCareerPeriod(h.period);
     if (!parsed) continue;
-    const key = canonicalTeamKey(cleanName);
+    const key = resolveScopedTeamKey(cleanName, h.period);
     const archive = TEAM_ARCHIVE_PROFILES[key];
     const group = byTeam.get(key) ?? { displayName: archive?.displayName ?? cleanName, stints: [] };
 
@@ -659,8 +871,6 @@ export function buildTeamTimeline(
   wikiPlayers: readonly LiquipediaPlayerEntry[] = loadLiquipediaDb().players,
 ): CareerTimelineModel {
   const key = canonicalTeamKey(teamName);
-  const profile = TEAM_ARCHIVE_PROFILES[key];
-  const allowedKeys = new Set<string>([key, ...(profile?.lineageKeys ?? [])]);
   const byPlayer = new Map<string, { name: string; avatarUrl?: string; region?: string; stints: CareerStintBar[] }>();
 
   function collect(
@@ -669,7 +879,7 @@ export function buildTeamTimeline(
     meta: { avatarUrl?: string; region?: string }
   ) {
     if (!history || history.length === 0) return;
-    const matched = history.filter((h) => !isNonTeamStatus(h.team) && allowedKeys.has(canonicalTeamKey(h.team)));
+    const matched = history.filter((h) => !isNonTeamStatus(h.team) && matchesTeamLineage(h.team, h.period, key));
     if (matched.length === 0) return;
     const norm = canonicalPlayerKey(name);
     const group = byPlayer.get(norm) ?? {
@@ -758,22 +968,14 @@ export function buildTeamDirectory(
 
   const teams = new Map<string, MutableTeam>();
 
-  function resolveKey(rawName: string): string {
-    const clean = cleanTeamDisplayName(rawName);
-    const key = canonicalTeamKey(clean);
-    if (!key) return '';
-    // Fold known lineage renames into the primary archive team if defined
-    if (TEAM_ARCHIVE_PROFILES[key]) return key;
-    for (const [primaryKey, prof] of Object.entries(TEAM_ARCHIVE_PROFILES)) {
-      if (prof.lineageKeys?.includes(key)) return primaryKey;
-    }
-    return key;
+  function resolveKey(rawName: string, period?: string): string {
+    return resolveScopedTeamKey(rawName, period);
   }
 
-  function ensureTeam(rawName: string, region?: string): MutableTeam | null {
+  function ensureTeam(rawName: string, region?: string, period?: string): MutableTeam | null {
     const clean = cleanTeamDisplayName(rawName);
     if (isNonTeamStatus(clean)) return null;
-    const key = resolveKey(clean);
+    const key = resolveKey(clean, period);
     if (!key) return null;
     let t = teams.get(key);
     if (!t) {
@@ -887,7 +1089,7 @@ export function buildTeamDirectory(
       if (oldTeam) addMember(oldTeam.former, p.name);
     }
     for (const h of p.bio?.teamHistory ?? []) {
-      const t = ensureTeam(h.team, p.region);
+      const t = ensureTeam(h.team, p.region, h.period);
       if (!t) continue;
       const parsed = parseCareerPeriod(h.period);
       if (parsed) {

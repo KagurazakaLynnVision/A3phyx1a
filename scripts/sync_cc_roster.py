@@ -19,25 +19,20 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import gzip
 import json
 import re
-import sys
-import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
+
+if __package__:
+    from .sync_liquipedia_players import api_get as lp_query, list_titles, revision_contents, write_snapshot
+else:
+    from sync_liquipedia_players import api_get as lp_query, list_titles, revision_contents, write_snapshot
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "presets" / "cc_roster_index.json"
 PLAYERS_PATH = ROOT / "presets" / "players.json"
 
-API_BASE = "https://liquipedia.net/apexlegends/api.php"
-USER_AGENT = (
-    "XiaoShuiGuaiLab/0.1 (open-source Apex config helper; "
-    "https://github.com/KagurazakaLynnVision/A3phyx1a; A3phyx1a@gmail.com)"
-)
-REQUEST_INTERVAL_SEC = 2.2
 BATCH_SIZE = 40
 YEARS = ("2026", "2025", "2024", "2023")
 
@@ -50,54 +45,26 @@ PLQ_PAGE_RE = re.compile(
     r"(APAC South|APAC North|Americas|North America|South America|EMEA)$"
 )
 
-TEAMCARD_RE = re.compile(r"\{\{TeamCard\b(.*?)\n\}\}", re.S | re.I)
+TEAMCARD_HEAD_RE = re.compile(r"\{\{TeamCard\b", re.I)
 OPPONENT_HEAD_RE = re.compile(r"\{\{Opponent\|([^|\n}]+)", re.I)
 PERSONS_HEAD_RE = re.compile(r"\|\s*players\s*=\s*\{\{Persons\b", re.I)
 PERSON_RE = re.compile(r"\{\{Person\|([^|\n}]+)(?:\|[^}]*)?\}\}", re.I)
-
-_last_req_ts = 0.0
-
-
-def lp_query(params: dict[str, str]) -> dict:
-    global _last_req_ts
-    wait = REQUEST_INTERVAL_SEC - (time.monotonic() - _last_req_ts)
-    if wait > 0:
-        time.sleep(wait)
-    url = API_BASE + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
-    )
-    _last_req_ts = time.monotonic()
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-        if resp.headers.get("Content-Encoding") == "gzip":
-            raw = gzip.decompress(raw)
-        return json.loads(raw.decode("utf-8"))
 
 
 def list_cc_titles(years: tuple[str, ...]) -> list[str]:
     titles: list[str] = []
     for yr in years:
-        cont: str | None = None
-        while True:
-            params = {
-                "action": "query",
-                "list": "allpages",
-                "apprefix": f"Apex Legends Global Series/{yr}/",
-                "aplimit": "500",
-                "format": "json",
-            }
-            if cont:
-                params["apcontinue"] = cont
-            data = lp_query(params)
-            for pg in data.get("query", {}).get("allpages", []):
-                t = pg.get("title", "")
-                if CC_PAGE_RE.match(t) or PLQ_PAGE_RE.match(t):
-                    titles.append(t)
-            nxt = data.get("continue", {}).get("apcontinue")
-            if not nxt:
-                break
-            cont = nxt
+        params = {
+            "action": "query",
+            "list": "allpages",
+            "apprefix": f"Apex Legends Global Series/{yr}/",
+            "aplimit": "500",
+            "format": "json",
+        }
+        print(f"Discovering CC / PLQ pages for {yr}...", flush=True)
+        for t in list_titles(lp_query, params, "apcontinue"):
+            if CC_PAGE_RE.match(t) or PLQ_PAGE_RE.match(t):
+                titles.append(t)
     return sorted(set(titles))
 
 
@@ -121,7 +88,7 @@ def clean_handle(raw: str) -> str:
     return s.strip()
 
 
-def extract_balanced_block(text: str, start_idx: int) -> tuple[str, int]:
+def extract_balanced_block(text: str, start_idx: int) -> tuple[str, int | None]:
     """Return content inside {{ ... }} starting at `start_idx` (pointing at '{{')."""
     depth = 0
     i = start_idx
@@ -139,7 +106,7 @@ def extract_balanced_block(text: str, start_idx: int) -> tuple[str, int]:
                 return text[start_idx + 2 : i - 2], i
             continue
         i += 1
-    return text[start_idx + 2 :], n
+    return text[start_idx + 2 :], None
 
 
 def extract_rosters(title: str, wikitext: str) -> list[dict[str, str]]:
@@ -182,8 +149,11 @@ def extract_rosters(title: str, wikitext: str) -> list[dict[str, str]]:
             rec["placement"] = placement
         records.append(rec)
 
-    for m in TEAMCARD_RE.finditer(wikitext):
-        kv = parse_kv(m.group(1))
+    for m in TEAMCARD_HEAD_RE.finditer(wikitext):
+        block, end = extract_balanced_block(wikitext, m.start())
+        if end is None:
+            raise ValueError(f"Unclosed TeamCard in {title}")
+        kv = parse_kv(block[len("TeamCard"):])
         team = kv.get("team", "")
         placement = kv.get("placement", "")
         for pkey in ("p1", "p2", "p3", "p4", "p5", "p6"):
@@ -217,35 +187,26 @@ def main() -> int:
     titles = list_cc_titles(years)
     print(f"Discovered {len(titles)} CC / PLQ Liquipedia pages for {','.join(years)}.", flush=True)
 
+    if not titles:
+        raise ValueError("No CC / PLQ pages discovered")
     index: dict[str, list[dict[str, str]]] = {}
     batches = (len(titles) + BATCH_SIZE - 1) // BATCH_SIZE
     for bi in range(batches):
         chunk = titles[bi * BATCH_SIZE : (bi + 1) * BATCH_SIZE]
-        data = lp_query(
-            {
-                "action": "query",
-                "titles": "|".join(chunk),
-                "prop": "revisions",
-                "rvprop": "content",
-                "rvslots": "main",
-                "format": "json",
-            }
-        )
+        print(f"Fetching roster batch {bi + 1}/{batches}...", flush=True)
         added = 0
-        for pg in data.get("query", {}).get("pages", {}).values():
-            revs = pg.get("revisions")
-            if not revs:
-                continue
-            t = pg.get("title", "")
-            wikitext = revs[0]["slots"]["main"]["*"]
+        for t, (_, wikitext) in revision_contents(lp_query, chunk).items():
             for rec in extract_rosters(t, wikitext):
                 handle = rec.pop("player")
                 key = handle.lower()
                 bucket = index.setdefault(key, [])
-                if not any(b["event"] == rec["event"] and b["team"] == rec["team"] for b in bucket):
+                if not any(b["sourceUrl"] == rec["sourceUrl"] and b["team"] == rec["team"] for b in bucket):
                     bucket.append(rec)
                     added += 1
         print(f"[{bi + 1}/{batches}] parsed {len(chunk)} pages -> +{added} roster entries", flush=True)
+
+    if not index:
+        raise ValueError("No CC / PLQ roster entries parsed")
 
     # Sort each player's history newest first
     for k in index:
@@ -277,6 +238,14 @@ def main() -> int:
             compact_entries.append(ce)
         compact_rosters[k] = compact_entries
 
+    # Some events have no rosters yet. Detect loss of previously contributing pages.
+    if OUT_PATH.exists():
+        previous = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+        if previous.get("years") == list(years):
+            lost = set(previous["pages"]).difference(pages_list)
+            if lost:
+                raise ValueError(f"Lost {len(lost)} roster sources, including {min(lost)}")
+
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
     payload = {
         "source": "Liquipedia Apex Legends (ALGS Challenger Circuit & PLQ)",
@@ -288,10 +257,6 @@ def main() -> int:
         "pages": pages_list,
         "rosters": compact_rosters,
     }
-
-    if not args.dry_run:
-        OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print(f"Wrote {OUT_PATH} ({len(index)} unique CC/PLQ players).")
 
     if args.check_players:
         curated = json.loads(PLAYERS_PATH.read_text(encoding="utf-8"))
@@ -312,7 +277,7 @@ def main() -> int:
                     hits.extend(index[a])
             if hits:
                 # dedup
-                uniq = {(h["event"], h["team"]): h for h in hits}.values()
+                uniq = {(h["sourceUrl"], h["team"]): h for h in hits}.values()
                 summary = "; ".join(f"{h['event']} ({h['region']}, {h['team']})" for h in list(uniq)[:4])
                 print(f"  {p['id']:20} | isCC={str(p.get('isCC')):5} | hits={len(uniq):2} | {summary}")
             elif p.get("isCC"):
@@ -322,6 +287,9 @@ def main() -> int:
         for probe in ("lizhi", "shizunara", "shizuyukinon"):
             print(f"  {probe:15}: {len(index.get(probe, []))} entries -> {index.get(probe, [])[:3]}")
 
+    if not args.dry_run:
+        write_snapshot(OUT_PATH, payload, compact=True)
+        print(f"Wrote {OUT_PATH} ({len(index)} unique CC/PLQ players).")
     return 0
 
 

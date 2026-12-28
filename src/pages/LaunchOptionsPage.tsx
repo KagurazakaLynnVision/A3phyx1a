@@ -179,20 +179,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Steam 启动项与视野联动
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-            >
-              ✓ 改的了 · 支持一键写入 Steam
-            </span>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            启动项设置
+          </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            自动定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>
-            （AppID <span className="font-mono">1172470</span>），已收录全部常见启动项并逐项标注可信度与使用程度。
+            写入 Steam <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>，写入前自动备份。
           </p>
         </div>
 
@@ -435,32 +426,24 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </div>
         )}
 
-        {/* 279–300 FPS jitter warning */}
-        <div
-          className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
-          style={{
-            backgroundColor: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
-            borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
-            color: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning)' : 'var(--text-muted)',
-          }}
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {state.fpsMax === 0 ? (
-              <>
-                <strong>帧率提示：</strong>高于 279 FPS 时可能出现兔子跳抖屏（画面地震）。当前为不限帧，高配电脑若长期跑满 279+，建议按需锁在 279 或 240。
-              </>
-            ) : inBhopWarningZone ? (
-              <>
-                <strong>帧率提示：</strong>超过 279 FPS 可能出现兔子跳抖屏（画面地震），请按实际手感自行取舍。
-              </>
-            ) : (
-              <>
-                <strong>帧率提示：</strong>超过 279 FPS 时可能出现兔子跳抖屏（画面地震），当前档位通常较为稳定。
-              </>
-            )}
-          </span>
-        </div>
+        {/* 279–300 FPS jitter warning (contextual) */}
+        {state.enableFpsMax && (inBhopWarningZone || state.fpsMax === 0) && (
+          <div
+            className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
+            style={{
+              backgroundColor: 'var(--warning-soft)',
+              borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
+              color: 'var(--warning)',
+            }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {state.fpsMax === 0
+                ? '不限帧时若长期高于 279 FPS，可能出现兔子跳抖屏，可按需锁在 240 或 279。'
+                : '超过 279 FPS 可能出现兔子跳抖屏，请按实际手感取舍。'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Resolution presets by aspect ratio */}
@@ -592,68 +575,51 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     );
                   })}
                 </div>
-                {aspect === '16:10' && (
-                  <p
-                    className="mt-2.5 rounded-xl border px-2.5 py-2 text-[10.5px] leading-relaxed"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
-                  >
-                    按屏幕竖向（Y 轴）选择更清晰：<code>1728×1080</code> 给 1K 屏用，<code>2304×1440</code> 给 2K 屏用；<code>1920×1200</code>（1K 需超分）与 <code>2560×1600</code>（1K/2K 需超分）超出对应原生高度。
-                  </p>
-                )}
-                {aspect === '16:11' && (
-                  <aside
-                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                  >
-                    <p>
-                      16:11 介于 16:10 与 4:3（16:12）之间，常搭配 120 FOV，兼顾模型大小、模型移动速度、信息收集与压枪难度。
-                    </p>
-                    <p>
-                      <strong style={{ color: 'var(--text-primary)' }}>2026-11-04 简介更新预警</strong>
-                      <br />
-                      Apex 更新后，原去黑边启动项 <code>+building_cubemaps 1</code> 已失效，请勿再使用。
-                      请改用 <code>+mat_letterbox_aspect_min 1.0</code>，并将显卡驱动的缩放模式设为「全屏」。
-                    </p>
-                    <p>
-                      游戏内「视频」下拉框可能仍显示「4:3 和 5:4」/「1152×864」，实际生效仍为 16:11。传奇界面最底排按钮的点击热区可能略有偏移。
-                    </p>
-                    <p>
-                      B 站 UP 主 <strong>浮子沫</strong> · BV1A5dBBXE28{' '}
-                      <a
-                        href="https://www.bilibili.com/video/BV1A5dBBXE28"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                        style={{ color: 'var(--accent-text)' }}
-                        aria-label="查看浮子沫的 16:11 分辨率视频"
-                      >
-                        [1]
-                      </a>
-                    </p>
-                  </aside>
-                )}
-                {aspect === '4:3' && (
-                  <aside
-                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                  >
-                    <p>
-                      <strong style={{ color: 'var(--text-primary)' }}>超分与显示器匹配提示</strong>
-                      <br />
-                      <code>1440×1080</code> 为 1K（1080p）显示器原生高度 4:3，无需超分。
-                    </p>
-                    <p>
-                      <code>1920×1440</code> 为 2K（1440p）显示器原生高度 4:3；若使用 1K 显示器，需先在显卡驱动开启 <strong>DSR / DLDSR 超分</strong>（AMD 为 VSR）或创建自定义分辨率后再选择。
-                    </p>
-                    <p>
-                      <code>2560×1920</code> 高度超过 2K（1440p），1K / 2K 显示器均需开启超分或自定义分辨率后才会出现在列表中（4K 显示器原生可用）。
-                    </p>
-                  </aside>
-                )}
               </div>
             );
           })}
         </div>
+
+        {selectedRes && monitorW && monitorH && (selectedRes.height > monitorH || selectedRes.width > monitorW) && (
+          <div
+            className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--warning-soft)', borderColor: 'var(--border-subtle)', color: 'var(--warning)' }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              当前所选 <code className="font-mono">{selectedRes.width}×{selectedRes.height}</code> 超出主显示器原生尺寸（<code className="font-mono">{monitorW}×{monitorH}</code>），需先在显卡驱动开启 DSR/DLDSR（AMD 为 VSR）或创建自定义分辨率。
+            </span>
+          </div>
+        )}
+
+        <details
+          className="mt-3 rounded-2xl border px-3.5 py-2.5 text-xs"
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+        >
+          <summary className="cursor-pointer font-medium" style={{ color: 'var(--text-primary)' }}>
+            了解更多（拉伸比例与去黑边说明）
+          </summary>
+          <div className="mt-2.5 space-y-2 text-[11px] leading-relaxed [overflow-wrap:anywhere]">
+            <p>
+              <strong style={{ color: 'var(--text-primary)' }}>竖向（Y 轴）匹配：</strong>
+              1K 屏优先 <code>1728×1080</code>（16:10）或 <code>1440×1080</code>（4:3）；2K 屏优先 <code>2304×1440</code>（16:10）或 <code>1920×1440</code>（4:3），无需超分。
+            </p>
+            <p>
+              <strong style={{ color: 'var(--text-primary)' }}>16:11 与去黑边：</strong>
+              原去黑边参数 <code>+building_cubemaps 1</code> 已失效，请使用 <code>+mat_letterbox_aspect_min 1.0</code> 并在显卡驱动将缩放模式设为「全屏」。游戏内下拉框可能仍显示 4:3，传奇界面最底排按钮热区可能略有偏移。参考：B 站 UP 主 <strong>浮子沫</strong> · BV1A5dBBXE28{' '}
+              <a
+                href="https://www.bilibili.com/video/BV1A5dBBXE28"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2"
+                style={{ color: 'var(--accent-text)' }}
+                aria-label="查看浮子沫的 16:11 分辨率视频"
+              >
+                [1]
+              </a>
+            </p>
+          </div>
+        </details>
       </div>
 
       {/* Auto desktop resolution switcher (syncs with selected preset) */}
@@ -844,9 +810,6 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               )}
             </div>
           </div>
-          <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            默认关闭（避免覆盖游戏内准心）；支持无名青蓝、溢出纯黑准星与自定义 RGB（0–255）。
-          </p>
         </div>
       </div>
 

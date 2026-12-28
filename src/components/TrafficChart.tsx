@@ -16,39 +16,57 @@ export default function TrafficChart({ days, hidden }: { days: number; hidden: s
     const instance = echarts.init(element);
     chart.current = instance;
 
-    function applyTheme() {
-      const styles = getComputedStyle(document.documentElement);
-      const color = (key: string) => styles.getPropertyValue(key).trim();
-      const muted = color('--text-muted');
-      const border = color('--border-subtle');
+    let lastThemeSig = '';
+    let lastMotion = echarts.chartMotion();
+
+    function applyTheme(force = false) {
+      const t = echarts.readChartTokens();
+      const motion = echarts.chartMotion();
+      const sig = `${t.bgCard}|${t.borderSubtle}|${t.textPrimary}|${t.textMuted}|${t.fontMono}`;
+      if (!force && sig === lastThemeSig) {
+        if (motion !== lastMotion) {
+          lastMotion = motion;
+          instance.setOption({ animation: motion });
+        }
+        return;
+      }
+      lastThemeSig = sig;
+      lastMotion = motion;
       instance.setOption<echarts.EChartsOption>({
-        animation: echarts.chartMotion(), animationDuration: 220, animationDurationUpdate: 150,
-        grid: { left: 40, right: 20, top: 16, bottom: 28 },
+        animation: motion, animationDuration: 220, animationDurationUpdate: 150,
+        grid: { left: 44, right: 20, top: 16, bottom: 28 },
         tooltip: {
           trigger: 'axis', order: 'valueDesc', confine: true,
-          backgroundColor: color('--bg-card'), borderColor: border,
-          textStyle: { color: color('--text-primary'), fontSize: 12 },
+          backgroundColor: t.bgCard, borderColor: t.borderSubtle, borderWidth: 1,
+          axisPointer: { lineStyle: { color: t.borderSubtle, type: 'dashed' } },
+          textStyle: { color: t.textPrimary, fontSize: 12 },
         },
         xAxis: {
           type: 'category', boundaryGap: false,
-          axisLabel: { color: muted, fontSize: 11, hideOverlap: true },
-          axisLine: { lineStyle: { color: border } },
+          axisLabel: { color: t.textMuted, fontSize: 11, hideOverlap: true },
+          axisLine: { lineStyle: { color: t.borderSubtle } },
           axisTick: { show: false },
         },
         yAxis: {
           type: 'value', min: 0,
-          axisLabel: { color: muted, fontSize: 11, formatter: formatPeak },
-          splitLine: { lineStyle: { color: border, type: 'dashed' } },
+          axisLabel: { color: t.textMuted, fontSize: 11, fontFamily: t.fontMono, formatter: formatPeak },
+          splitLine: { lineStyle: { color: t.borderSubtle, type: 'dashed' } },
         },
       });
     }
 
-    applyTheme();
-    const theme = new MutationObserver(applyTheme);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    const unwatch = echarts.watchChartSize(element, () => instance.resize());
+    applyTheme(true);
+    const theme = new MutationObserver(() => applyTheme(false));
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-accent'] });
+    const unwatchSize = echarts.watchChartSize(element, () => instance.resize());
+    const unwatchMotion = echarts.watchChartMotion((enabled) => {
+      if (enabled === lastMotion) return;
+      lastMotion = enabled;
+      instance.setOption({ animation: enabled });
+    });
     return () => {
-      unwatch();
+      unwatchSize();
+      unwatchMotion();
       theme.disconnect();
       instance.dispose();
       chart.current = null;

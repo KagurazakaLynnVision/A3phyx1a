@@ -373,7 +373,7 @@ export function HeirloomCounterCard({ account }: { account?: string }) {
             <button
               type="button"
               onClick={addManualLog}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1 text-xs font-semibold text-white"
+              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1 text-xs font-semibold"
             >
               <Plus className="h-3.5 w-3.5" /> +1 并记时间
             </button>

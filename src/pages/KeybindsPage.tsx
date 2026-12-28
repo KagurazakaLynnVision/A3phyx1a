@@ -292,32 +292,17 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              键位预设与备份
-            </h1>
-            {mode === 'mnk' ? (
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-              >
-                ✓ 改的了 · 键鼠键位支持一键应用
-              </span>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-                style={{
-                  borderColor: 'rgba(217, 119, 6, 0.35)',
-                  backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                  color: 'var(--warning)',
-                }}
-              >
-                ! 改不了 · 手柄布局与灵敏度需手动修改
-              </span>
-            )}
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            键位预设与备份
+          </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            支持切换多位主播/选手公开视频核对的键位，也支持导入社区分享的 <code className="font-mono text-xs">.json</code> 键位包；应用前均会弹窗确认并按日期自动备份。
+            {mode === 'mnk' ? (
+              <>
+                支持切换主播与选手键位，或导入 <code className="font-mono text-xs">.json</code> 键位包；应用前自动备份。
+              </>
+            ) : (
+              '仅供参考，请在游戏内设置。'
+            )}
           </p>
         </div>
 
@@ -374,8 +359,8 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
                 type="button"
                 onClick={() => setConfirmOpen(true)}
                 disabled={busy || !canApply || !!terms.length}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
-                style={{ backgroundColor: 'var(--accent)' }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 套用{activePreset.name.split('·')[0].trim()}键位

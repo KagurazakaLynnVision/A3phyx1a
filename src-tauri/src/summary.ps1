@@ -59,6 +59,10 @@ public static class SummaryWindow {
   $jpegCodec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
   $jpegParams = [Drawing.Imaging.EncoderParameters]::new(1)
   $jpegParams.Param[0] = [Drawing.Imaging.EncoderParameter]::new([Drawing.Imaging.Encoder]::Quality, [long]92)
+  $jpegParamsMid = [Drawing.Imaging.EncoderParameters]::new(1)
+  $jpegParamsMid.Param[0] = [Drawing.Imaging.EncoderParameter]::new([Drawing.Imaging.Encoder]::Quality, [long]82)
+  $jpegParamsLow = [Drawing.Imaging.EncoderParameters]::new(1)
+  $jpegParamsLow.Param[0] = [Drawing.Imaging.EncoderParameter]::new([Drawing.Imaging.Encoder]::Quality, [long]72)
   $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and
     $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
@@ -85,6 +89,7 @@ public static class SummaryWindow {
   )
   $packPattern = '打开下一个组合包|开启下一个组合包|打開下一個組合包|再开一个|OPENNEXTPACK|OPENNEXT|EQUIPALL|全部装备|全部裝備|传家宝碎片|傳家寶碎片|HEIRLOOMSHARDS|获得新物品|獲得新物品|NEWITEM|次のパックを開く|すべて装備|スーパーレジェンドシャード|新アイテム|다음팩열기|모두장착|가보파편|새아이템|ОТКРЫТЬСЛЕДУЮЩИЙНАБОР|ЭКИПИРОВАТЬВСЁ|ЭКИПИРОВАТЬВСЕ|ОСКОЛКИРЕЛИКВИИ|НОВЫЙПРЕДМЕТ|OUVRIRUNAUTREPACK|TOUTÉQUIPER|TOUTEQUIPER|NÄCHSTESPAKETÖFFNEN|ALLESAUSRÜSTEN|ABRIRSIGUIENTEPACK|EQUIPARTODO|ABRIRPRÓXIMOPACOTE|EQUIPARTUDO|APRIPROSSIMOPACCHETTO|EQUIPAGGIATUTTO'
   $deadPattern = '你已被淘汰|小队已被淘汰|队伍已被淘汰|你已被擊殺|小隊已被淘汰|擊殺回放|击杀回放|观战中|觀戰中|SQUADELIMINAT|ELIMINAT|KILLRECAP|SPECTAT|PLACED#?\d{1,2}|部隊排除|部隊全滅|観戦中|観戦|キルレポート|排除されました|분대전멸|분대가전멸|관전중|처치요약|제거되었습니다|ОТРЯДУНИЧТОЖЕН|УНИЧТОЖЕН|НАБЛЮДЕНИЕ|СВОДКАУБИЙСТВ|ВАСУБИЛИ|ESCOUADEÉLIMINÉE|ESCOUADEELIMINEE|ÉLIMINÉ|ELIMINÉ|SQUADELIMINIERT|ELIMINIERT|ESCUADRÓNELIMINADO|ESCUADRONELIMINADO|ELIMINADO|ESQUADRÃOELIMINADO|ESQUADRAOELIMINADO|SQUADRAELIMINATA|ELIMINATI'
+  $deathRecapPattern = 'KILLRECAP|DAMAGETAKEN|DAMAGEDONE|击杀回放|擊殺回放|受到伤害|受到傷害|伤害明细|傷害明細|阵亡回放|淘汰详情|キルレポート|처치요약|СВОДКАУБИЙСТВ|SQUADELIMINAT|小队已被淘汰|队伍已被淘汰|你已被淘汰|部隊全滅|분대전멸|ОТРЯДУНИЧТОЖЕН'
   $lobbyPattern = '准备|準備|游玩|遊玩|大厅|大廳|组合包|組合包|商店|传奇|傳奇|配装|配裝|READY|PLAY|LOBBY|STORE|LEGENDS|LOADOUT|PACKS|準備完了|プレイ|ロビー|ストア|レジェンド|ロードアウト|パック|준비|플레이|로비|상점|레전드|로드아웃|팩|ГОТОВ|ИГРАТЬ|ЛОББИ|МАГАЗИН|ЛЕГЕНДЫ|СНАРЯЖЕНИЕ|НАБОРЫ|PRÊT|JOUER|BEREIT|SPIELEN|LISTO|JUGAR'
   $matchCodeRegex = '[a-fA-F0-9]{8}:\d+:\d+:\d+|\d+:\d+:\d+:[a-fA-F0-9]{8}'
 
@@ -153,8 +158,13 @@ public static class SummaryWindow {
     $deadMatch = if (!$pack) { [regex]::Match($text, $deadPattern) } else { $null }
     $dead = [bool]($deadMatch -and $deadMatch.Success)
     $deadKeyword = if ($dead) { [string]$deadMatch.Value } else { '' }
+    $deathRecap = $dead -and ($text -match $deathRecapPattern)
     $armBurst = (!$summary -and !$pack -and !$hasHardNon) -and ($dead -or $hasSummaryTab -or ($text -match 'REQUEUE'))
     $score = ($alignedTriples * 5) + ($tripleCount * 3) + ([Math]::Min(3, $survivalCount) * 2) + ($statHits * 2) + $(if ($hasSummaryHeading) { 3 } else { 0 }) + $(if ($hasRank) { 2 } else { 0 }) + $(if ($hasId) { 2 } else { 0 }) + $(if ($matchCode) { 3 } else { 0 })
+    $rankMatch = [regex]::Match($text, '(?:SQUADPLACED|PLACED|小[队隊]排名|#)(\d{1,2})')
+    $rankVal = if ($hasChampion) { '1' } elseif ($rankMatch.Success) { $rankMatch.Groups[1].Value } else { '' }
+    $tripleSig = ((foreach ($m in [regex]::Matches($normText, '\b\d{1,2}\s*/\s*\d{1,2}\s*/\s*\d{1,2}\b')) { ($m.Value -replace '\s','') }) | Select-Object -First 3) -join ','
+    $summarySig = if ($matchCode) { 'code:' + $matchCode } elseif ($tripleSig -or $rankVal) { 'sig:' + $rankVal + '|' + $tripleSig } else { '' }
 
     $boxes = @()
     if ($summary -or $includeBoxes) {
@@ -167,8 +177,9 @@ public static class SummaryWindow {
       })
     }
     return @{
-      summary=$summary; pack=$pack; dead=$dead; deadKeyword=$deadKeyword; armBurst=$armBurst;
-      statHits=$statHits; tripleCount=$tripleCount; score=$score; matchCode=$matchCode;
+      summary=$summary; pack=$pack; dead=$dead; deadKeyword=$deadKeyword; deathRecap=$deathRecap; armBurst=$armBurst;
+      statHits=$statHits; tripleCount=$tripleCount; survivalCount=$survivalCount; alignedTriples=$alignedTriples;
+      score=$score; matchCode=$matchCode; summarySig=$summarySig;
       boxes=$boxes; lines=$rawLines
     }
   }
@@ -203,7 +214,7 @@ public static class SummaryWindow {
         }
         $parsed = Parse-OcrHit $result $bmp.Width $bmp.Height ([bool]$manual) $audioAnchored
         if ($null -eq $best -or $parsed.score -gt $best.score) { $best = $parsed }
-        if ($parsed.summary -and $parsed.score -ge 14) {
+        if ($parsed.summary -and $parsed.score -ge 18) {
           if (!$parsed.boxes.Count -and $manual) { $parsed.boxes = $best.boxes }
           return $parsed
         }
@@ -225,8 +236,20 @@ public static class SummaryWindow {
   function Encode-JpegBase64($bmp) {
     $ms = [IO.MemoryStream]::new()
     try {
-      if ($jpegCodec) { $bmp.Save($ms, $jpegCodec, $jpegParams) }
-      else { $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Jpeg) }
+      if ($jpegCodec) {
+        $bmp.Save($ms, $jpegCodec, $jpegParams)
+        # Adaptive compression: keep 1080p/2K at Q92, step down on 4K/ultrawide if >4 MB to avoid 8 MB cap drops.
+        if ($ms.Length -gt 4194304) {
+          $ms.SetLength(0)
+          $bmp.Save($ms, $jpegCodec, $jpegParamsMid)
+        }
+        if ($ms.Length -gt 7549747) {
+          $ms.SetLength(0)
+          $bmp.Save($ms, $jpegCodec, $jpegParamsLow)
+        }
+      } else {
+        $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Jpeg)
+      }
       return [Convert]::ToBase64String($ms.ToArray())
     } finally {
       $ms.Dispose()
@@ -343,12 +366,12 @@ public static class SummaryWindow {
           throw 'Invalid normalized OCR coordinates'
         }
       }
-      # Negative synthetic SQUAD ELIMINATED / LIVE tab test (must arm burst, NOT trigger summary!)
+      # Negative synthetic SQUAD ELIMINATED / LIVE tab test (must arm burst & mark deathRecap, NOT trigger summary!)
       $graphics.Clear([Drawing.Color]::White)
       $graphics.DrawString("RANKED  LIVE  SUMMARY`nSQUAD ELIMINATED`nPLACED #19`nNEXT TEAMMATE",$font,[Drawing.Brushes]::Black,35,35)
       $neg = Read-Summary $bmp $stream $true
       if ($neg.summary) { throw 'False positive on SQUAD ELIMINATED LIVE screen' }
-      if (!$neg.armBurst) { throw 'SQUAD ELIMINATED did not arm burst window' }
+      if (!$neg.armBurst -or !$neg.deathRecap) { throw 'SQUAD ELIMINATED did not arm burst / deathRecap window' }
       Write-Output 'SUMMARY_TEST_OK'
       return
     } finally {
@@ -371,10 +394,16 @@ public static class SummaryWindow {
   $next = [datetime]::MinValue
   $last = [datetime]::MinValue
   $lastMatchCode = ''
+  $lastSummarySig = ''
+  $lastSummaryScore = 0
+  $lastSummaryHasCode = $false
   $lastPack = [datetime]::MinValue
   $lastPackSig = ''
   $lastDead = [datetime]::MinValue
   $lastDeadSig = ''
+  $deathCapturedForMatch = $false
+  $deathRecapUpgraded = $false
+  $lastDeathCaptureAt = [datetime]::MinValue
   $lastCurrencyCheck = [datetime]::MinValue
   $lastCurrencySig = ''
   $burstUntil = [datetime]::MinValue
@@ -409,7 +438,7 @@ public static class SummaryWindow {
         $audioAnchorPending = $true
         $burstUntil = $audioAnchorUntil
       } else {
-        $burstUntil = $now.AddSeconds(30)
+        $burstUntil = $now.AddSeconds(45)
       }
       $next = [datetime]::MinValue
     }
@@ -444,6 +473,7 @@ public static class SummaryWindow {
     # Stage 1: reused 1280px HALFTONE lossless BMP buffer for crisp English/Chinese small text.
     $needFull = $manual
     $gPack = $false
+    $isSummaryUpgrade = $false
     $guardOcr = $null
     if (!$manual) {
       $tw = [Math]::Min(1280, $r.right)
@@ -467,6 +497,24 @@ public static class SummaryWindow {
         if ($dstDc -ne [IntPtr]::Zero) { $guardGraphics.ReleaseHdc($dstDc) }
         if ($srcDc -ne [IntPtr]::Zero) { [void][SummaryWindow]::ReleaseDC([IntPtr]::Zero, $srcDc) }
       }
+      # Stage 1 PrintWindow fallback for DWM/borderless multi-monitor black-frame edge cases.
+      if (!$duck -and (!$copied -or !(Test-IsLitFrame $guardBmp))) {
+        $pwBmp = $pwG = $null
+        try {
+          $pwBmp = [Drawing.Bitmap]::new($r.right, $r.bottom)
+          $pwG = [Drawing.Graphics]::FromImage($pwBmp)
+          $pwHdc = $pwG.GetHdc()
+          try { [void][SummaryWindow]::PrintWindow($window, $pwHdc, 2) } finally { $pwG.ReleaseHdc($pwHdc) }
+          if (Test-IsLitFrame $pwBmp) {
+            $guardGraphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBilinear
+            $guardGraphics.DrawImage($pwBmp, 0, 0, $guardW, $guardH)
+            $copied = $true
+          }
+        } catch {} finally {
+          if ($pwG) { $pwG.Dispose() }
+          if ($pwBmp) { $pwBmp.Dispose() }
+        }
+      }
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
       if ($duck) {
         if (!$copied -or !(Test-IsLitFrame $guardBmp)) { Send-Result @{lines=@()}; continue }
@@ -474,6 +522,7 @@ public static class SummaryWindow {
         Send-Result @{lines=$hit.lines}
         continue
       }
+      if (!$copied -or !(Test-IsLitFrame $guardBmp)) { continue }
       $scanAllLangs = $inBurst -or ($ocrEngines.Count -le 2)
       $guardOcr = Read-Summary $guardBmp $guardStream $scanAllLangs ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
       $gSummary = $guardOcr.summary
@@ -481,6 +530,13 @@ public static class SummaryWindow {
       $gDead = $guardOcr.dead
       $gLobbyText = ($guardOcr.lines -join '') -replace '\s',''
       $gIsLobby = (!$gSummary -and !$gDead -and !$guardOcr.armBurst) -and ($gLobbyText -match $lobbyPattern)
+      if ($gIsLobby) {
+        $deathCapturedForMatch = $false
+        $deathRecapUpgraded = $false
+        $lastSummarySig = ''
+        $lastSummaryScore = 0
+        $lastSummaryHasCode = $false
+      }
       if ($gIsLobby -and $audioAnchorPending -and ($last -lt $audioAnchorArmedAt) -and (($now - $audioAnchorArmedAt).TotalSeconds -ge 4)) {
         $audioAnchorPending = $false
         $audioAnchorUntil = [datetime]::MinValue
@@ -501,38 +557,89 @@ public static class SummaryWindow {
       if (!$gPack) { $lastPackSig = '' }
       if (!$gDead) { $lastDeadSig = '' }
       if ($guardOcr.armBurst -and !$gSummary -and !$gPack) {
-        $burstUntil = $now.AddSeconds(30)
-        $next = $now.AddMilliseconds(400)
+        $burstUntil = $now.AddSeconds(45)
+        $next = if ($inAudioAnchor) { $now.AddMilliseconds(250) } else { $now.AddMilliseconds(400) }
         if ($gDead) {
-          $deadSig = $guardOcr.deadKeyword + '|' + (($guardOcr.lines | Select-Object -First 4) -join '|')
-          if ((($now - $lastDead).TotalSeconds -ge 12) -and ($deadSig -ne $lastDeadSig)) {
-            $lastDead = $now
-            $lastDeadSig = $deadSig
-            Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$guardOcr.deadKeyword}
+          $wantDeathInitial = (!$deathOnly) -and (!$deathCapturedForMatch) -and (($now - $lastDeathCaptureAt).TotalSeconds -ge 30)
+          $wantDeathRecapUpgrade = (!$deathOnly) -and $deathCapturedForMatch -and (!$deathRecapUpgraded) -and $guardOcr.deathRecap -and (($now - $lastDeathCaptureAt).TotalSeconds -le 12)
+          if ($wantDeathInitial -or $wantDeathRecapUpgrade) {
+            # Wait briefly for death banner / Kill Recap animation to finish fading in.
+            Start-Sleep -Milliseconds 350
+            if ([SummaryWindow]::GetForegroundWindow() -eq $window) {
+              $dBmp = $null
+              try {
+                $dBmp = Capture-FullFrame $window $r.left $r.top $r.right $r.bottom
+                if (Test-IsLitFrame $dBmp) {
+                  $dOcr = Read-Summary $dBmp $null $true ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
+                  if ($dOcr.summary) {
+                    # Fast player already entered Match Summary during stabilization — promote to Stage 2 summary capture!
+                    $needFull = $true
+                  } else {
+                    $deathCapturedForMatch = $true
+                    $lastDeathCaptureAt = $now
+                    if ($dOcr.deathRecap -or $guardOcr.deathRecap) { $deathRecapUpgraded = $true }
+                    $lastDead = $now
+                    $dKey = if ($dOcr.deadKeyword) { $dOcr.deadKeyword } else { $guardOcr.deadKeyword }
+                    $dSrc = if ($inAudioAnchor) { 'audio-anchor' } else { 'death-ocr' }
+                    Send-Result @{
+                      lines=$dOcr.lines; boxes=@(); retry=@();
+                      image=(Encode-JpegBase64 $dBmp);
+                      manual=$false; summary=$false; pack=$false; dead=$true;
+                      captureKind='death'; captureSource=$dSrc; keyword=$dKey;
+                      qualityScore=$dOcr.score; stabilized=$true; upgrade=$wantDeathRecapUpgrade;
+                      audioAnchored=$inAudioAnchor
+                    }
+                  }
+                }
+              } catch {} finally {
+                if ($dBmp) { $dBmp.Dispose() }
+              }
+            }
+            if (!$needFull) { continue }
+          } else {
+            $deadSig = $guardOcr.deadKeyword + '|' + (($guardOcr.lines | Select-Object -First 4) -join '|')
+            if ((($now - $lastDead).TotalSeconds -ge 12) -and ($deadSig -ne $lastDeadSig)) {
+              $lastDead = $now
+              $lastDeadSig = $deadSig
+              Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$false;pack=$false;dead=$true;keyword=$guardOcr.deadKeyword}
+            }
+            continue
           }
+        } else {
+          continue
         }
-        continue
       }
-      if ($deathOnly -and $gSummary) {
-        if (($now - $last).TotalSeconds -ge 30) {
-          $last = $now
-          Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$true;pack=$false;dead=$true;keyword='对局总结页'}
+      if (!$needFull) {
+        if ($deathOnly -and $gSummary) {
+          if (($now - $last).TotalSeconds -ge 30) {
+            $last = $now
+            Send-Result @{lines=$guardOcr.lines;boxes=@();retry=@();manual=$false;summary=$true;pack=$false;dead=$true;keyword='对局总结页'}
+          }
+          continue
         }
-        continue
+        if (!$gSummary -and !$gPack) { continue }
+        if ($deathOnly) { continue }
+        if ($gSummary) {
+          $isNewCode = ($guardOcr.matchCode -and $guardOcr.matchCode -ne $lastMatchCode)
+          $sameMatch = ($guardOcr.matchCode -and $guardOcr.matchCode -eq $lastMatchCode) -or
+            ($guardOcr.summarySig -and $guardOcr.summarySig -eq $lastSummarySig) -or
+            (!$isNewCode -and (($now - $last).TotalSeconds -lt 30))
+          $canUpgrade = $sameMatch -and (($now - $last).TotalSeconds -le 8) -and (
+            ($guardOcr.score -gt ($lastSummaryScore + 2)) -or (!$lastSummaryHasCode -and [bool]$guardOcr.matchCode)
+          )
+          if ($sameMatch -and !$canUpgrade) { continue }
+          $isSummaryUpgrade = $canUpgrade
+        }
+        if ($gPack) {
+          $gPackSig = ($guardOcr.lines -join '|')
+          if ((($now - $lastPack).TotalSeconds -lt 4) -or ($gPackSig -eq $lastPackSig)) { continue }
+        }
+        $needFull = $true
       }
-      if (!$gSummary -and !$gPack) { continue }
-      if ($deathOnly) { continue }
-      $isNewCode = ($guardOcr.matchCode -and $guardOcr.matchCode -ne $lastMatchCode)
-      if ($gSummary -and !$isNewCode -and (($now - $last).TotalSeconds -lt 30)) { continue }
-      if ($gPack) {
-        $gPackSig = ($guardOcr.lines -join '|')
-        if ((($now - $lastPack).TotalSeconds -lt 4) -or ($gPackSig -eq $lastPackSig)) { continue }
-      }
-      $needFull = $true
     }
     if (!$needFull) { continue }
 
-    # Stage 2: full-res capture with PrintWindow black-screen fallback & best-frame stabilization.
+    # Stage 2: full-res capture with PrintWindow black-screen fallback & multi-signal best-frame stabilization.
     $bmp = $stream = $null
     try {
       if ([SummaryWindow]::GetForegroundWindow() -ne $window) { continue }
@@ -543,9 +650,13 @@ public static class SummaryWindow {
       }
       $stream = [IO.MemoryStream]::new()
       $ocr = Read-Summary $bmp $stream $true ([Drawing.Imaging.ImageFormat]::Bmp) $inAudioAnchor
-      # Best-frame stabilization: if score looks incomplete (e.g. fade-in animation), grab 1 follow-up frame 420ms later.
-      if (!$manual -and $ocr.summary -and $ocr.score -lt 14) {
-        Start-Sleep -Milliseconds 420
+      $stabilized = $false
+      # Best-frame stabilization: wait 480ms for fade-in numbers (damage, survival, UID, matchCode) if frame looks incomplete.
+      $needsStabilize = (!$manual -and $ocr.summary -and (
+        ($ocr.score -lt 20) -or (!$ocr.matchCode) -or ($ocr.survivalCount -lt 2) -or ($ocr.statHits -lt 3)
+      ))
+      if ($needsStabilize) {
+        Start-Sleep -Milliseconds 480
         if ([SummaryWindow]::GetForegroundWindow() -eq $window) {
           $bmp2 = $null
           try {
@@ -557,6 +668,7 @@ public static class SummaryWindow {
                 $bmp = $bmp2
                 $bmp2 = $null
                 $ocr = $ocr2
+                $stabilized = $true
               }
             }
           } catch {} finally {
@@ -574,19 +686,36 @@ public static class SummaryWindow {
         if (!$manual -and $packRepeat) { continue }
         $lastPack = $now
         $lastPackSig = $packSig
-        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=(Encode-JpegBase64 $bmp);manual=$manual;summary=$false;pack=$true}
+        Send-Result @{lines=$ocr.lines;boxes=@();retry=@();image=(Encode-JpegBase64 $bmp);manual=$manual;summary=$false;pack=$true;captureKind='pack'}
         continue
       }
       $isNewMatch = ($ocr.matchCode -and $ocr.matchCode -ne $lastMatchCode)
-      $repeat = !$isNewMatch -and (($now - $last).TotalSeconds -lt 30)
+      $sameMatch2 = ($ocr.matchCode -and $ocr.matchCode -eq $lastMatchCode) -or
+        ($ocr.summarySig -and $ocr.summarySig -eq $lastSummarySig) -or
+        (!$isNewMatch -and (($now - $last).TotalSeconds -lt 30))
+      $allowUpgrade2 = $isSummaryUpgrade -or (
+        $sameMatch2 -and (($now - $last).TotalSeconds -le 8) -and (
+          ($ocr.score -gt ($lastSummaryScore + 2)) -or (!$lastSummaryHasCode -and [bool]$ocr.matchCode)
+        )
+      )
+      $repeat = $sameMatch2 -and !$allowUpgrade2
       $wasAudioAnchored = $false
+      $captureSource = if ($manual) { 'manual-f9' } else { 'auto-summary' }
       if ($summary) {
         $wasAudioAnchored = $inAudioAnchor -or $audioAnchorPending
+        if (!$manual) {
+          $captureSource = if ($wasAudioAnchored) { 'audio-anchor' } elseif ($inBurst -or $deathCapturedForMatch) { 'death-burst' } else { 'auto-summary' }
+        }
         $last = $now
         if ($ocr.matchCode) { $lastMatchCode = $ocr.matchCode }
+        if ($ocr.summarySig) { $lastSummarySig = $ocr.summarySig }
+        $lastSummaryScore = [Math]::Max($lastSummaryScore, [int]$ocr.score)
+        if ($ocr.matchCode) { $lastSummaryHasCode = $true }
         $burstUntil = [datetime]::MinValue
         $audioAnchorUntil = [datetime]::MinValue
         $audioAnchorPending = $false
+        $deathCapturedForMatch = $false
+        $deathRecapUpgraded = $false
       }
       if (!$manual -and $repeat) { continue }
       $retry = @()
@@ -605,10 +734,13 @@ public static class SummaryWindow {
           if ($small) { $small.Dispose() }
         }
       }
+      $captureKind = if ($summary) { 'summary' } elseif ($manual) { 'manual' } else { 'summary' }
       Send-Result @{
         lines=$ocr.lines; boxes=$ocr.boxes; retry=$retry;
         image=(Encode-JpegBase64 $bmp);
         manual=$manual; summary=$summary; dead=$dead; keyword=$ocr.deadKeyword;
+        captureKind=$captureKind; captureSource=$captureSource;
+        qualityScore=$ocr.score; stabilized=$stabilized; upgrade=$allowUpgrade2;
         audioAnchored=$wasAudioAnchored
       }
     } finally {

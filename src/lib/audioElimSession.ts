@@ -184,9 +184,10 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
     await stopAudioElimSession();
   }
   const myEpoch = ++sessionEpoch;
+  let media: MediaStream | null = null;
+  let ctx: AudioContext | null = null;
 
   try {
-    let media: MediaStream;
     if (mode === 'system') {
       media = await navigator.mediaDevices.getDisplayMedia({
         video: true,
@@ -213,7 +214,7 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
     }
 
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
+    ctx = new AudioCtx();
     if (ctx.state === 'suspended') {
       try { await ctx.resume(); } catch { /* ignore */ }
     }
@@ -292,6 +293,12 @@ export async function startAudioElimSession(mode: AudioListenMode): Promise<{ ok
       message: `已开启全队阵亡音效锚点监听（${mode === 'system' ? '系统音频' : '麦克风'} · 阈值 ${state.threshold}% · 切页不中断）`,
     };
   } catch (err) {
+    if (media && media !== stream) {
+      media.getTracks().forEach((t) => { try { t.stop(); } catch { /* ignore */ } });
+    }
+    if (ctx && ctx !== audioCtx) {
+      try { await ctx.close(); } catch { /* ignore */ }
+    }
     return { ok: false, message: `无法开启音频监听：${String(err)}` };
   }
 }

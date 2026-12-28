@@ -17,10 +17,16 @@ jobs:
         with:
           python-version: '3.12'
       - name: Fetch Liquipedia player settings & hardware
+        run: python3 -u scripts/sync_liquipedia_players.py
+      # Each process starts with a fresh API rate limiter.
+      - name: Fetch Liquipedia player winnings
         run: |
-          python3 scripts/sync_liquipedia_players.py
-          python3 scripts/sync_player_winnings.py
-          python3 scripts/sync_cc_roster.py
+          sleep 3
+          python3 -u scripts/sync_player_winnings.py
+      - name: Fetch Liquipedia CC and PLQ rosters
+        run: |
+          sleep 3
+          python3 -u scripts/sync_cc_roster.py
       - name: Commit updated database if changed
         run: |
           if [ -n "$(git status --porcelain presets/liquipedia_players.json presets/wiki_catalog.json presets/players.json presets/cc_roster_index.json)" ]; then

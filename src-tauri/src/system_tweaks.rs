@@ -87,6 +87,7 @@ pub struct LatencyTweaksStatus {
     warnings: Vec<String>,
 }
 
+#[cfg(test)]
 /// Parses semicolon-separated `Key=Val;` tokens in `DirectXUserGlobalSettings`,
 /// preserves all unrelated tokens (e.g. `VRROptimizeEnable=1`), and sets or appends `key=value;`.
 pub fn merge_dx_global_settings(existing: Option<&str>, key: &str, value: &str) -> String {
@@ -155,6 +156,273 @@ fn run_latency(_: tauri::AppHandle, action: Action, _: Vec<String>) -> Result<La
 
 #[cfg(windows)]
 use windows_settings::run_latency;
+
+#[cfg(any(windows, test))]
+mod latency {
+    use super::{read_dx_global_setting, Action, LatencyTweaksStatus};
+    use serde::{Deserialize, Serialize};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub(super) enum LatencyOriginal {
+        MissingKey,
+        MissingValue,
+        Dword(u32),
+        Sz(String),
+    }
+
+    #[derive(Clone, Copy)]
+    pub(super) enum LatencyKind {
+        Sz(&'static str),
+        DxGlobalToken(&'static str, &'static str),
+        Dword(u32),
+    }
+
+    pub(super) type LatencyEntry = (&'static str, &'static str, LatencyKind);
+    pub(super) type LatencyChange = (LatencyEntry, LatencyOriginal, LatencyOriginal);
+    pub(super) const LATENCY_GROUPS: &[(&str, &[LatencyEntry])] = &[
+        ("mouse_raw_precision", &[
+            (r"Control Panel\Mouse", "MouseSpeed", LatencyKind::Sz("0")),
+            (r"Control Panel\Mouse", "MouseThreshold1", LatencyKind::Sz("0")),
+            (r"Control Panel\Mouse", "MouseThreshold2", LatencyKind::Sz("0")),
+        ]),
+        ("windowed_game_optimizations", &[
+            (
+                r"Software\Microsoft\DirectX\UserGpuPreferences",
+                "DirectXUserGlobalSettings",
+                LatencyKind::DxGlobalToken("SwapEffectUpgradeEnable", "1"),
+            ),
+        ]),
+        ("game_dvr_fse_disable", &[
+            (r"System\GameConfigStore", "GameDVR_FSEBehaviorMode", LatencyKind::Dword(2)),
+            (r"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", LatencyKind::Dword(1)),
+            (r"System\GameConfigStore", "GameDVR_DXGIHonorFSEWindowsCompatible", LatencyKind::Dword(1)),
+        ]),
+    ];
+
+    #[derive(Clone, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub(super) struct LatencyBackup {
+        pub(super) timestamp: String,
+        pub(super) originals: BTreeMap<String, LatencyOriginal>,
+        // Older snapshots contain only committed originals.
+        #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+        pub(super) pending: BTreeSet<String>,
+    }
+
+    pub(super) fn latency_entry_optimized(orig: &LatencyOriginal, kind: LatencyKind) -> bool {
+        match (orig, kind) {
+            (LatencyOriginal::Sz(s), LatencyKind::Sz(want)) => s.trim() == want,
+            (LatencyOriginal::Sz(s), LatencyKind::DxGlobalToken(k, want)) => {
+                read_dx_global_setting(Some(s.as_str()), k) == Some(want)
+            }
+            (LatencyOriginal::Dword(v), LatencyKind::Dword(want)) => *v == want,
+            _ => false,
+        }
+    }
+
+    pub(super) fn latency_target(kind: LatencyKind) -> LatencyOriginal {
+        match kind {
+            LatencyKind::Sz(want) => LatencyOriginal::Sz(want.to_owned()),
+            LatencyKind::DxGlobalToken(key, want) => LatencyOriginal::Sz(format!("{key}={want};")),
+            LatencyKind::Dword(want) => LatencyOriginal::Dword(want),
+        }
+    }
+
+    impl LatencyOriginal {
+        pub(super) fn valid_for(&self, kind: LatencyKind) -> bool {
+            match self {
+                Self::MissingKey | Self::MissingValue => true,
+                Self::Dword(_) => matches!(kind, LatencyKind::Dword(_)),
+                Self::Sz(s) => !s.contains('\0') && matches!(kind, LatencyKind::Sz(_) | LatencyKind::DxGlobalToken(..)),
+            }
+        }
+
+        fn missing(&self) -> bool {
+            matches!(self, Self::MissingKey | Self::MissingValue)
+        }
+
+        pub(super) fn equivalent(&self, other: &Self) -> bool {
+            self == other || (self.missing() && other.missing())
+        }
+    }
+
+    pub(super) fn decode_sz(bytes: &[u8]) -> Option<String> {
+        let mut chunks = bytes.chunks_exact(2);
+        let mut units: Vec<_> = chunks.by_ref().map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
+        if !chunks.remainder().is_empty() || units.pop() != Some(0) || units.contains(&0) {
+            return None;
+        }
+        String::from_utf16(&units).ok()
+    }
+
+    pub(super) fn entry_for(name: &str) -> Option<LatencyEntry> {
+        LATENCY_GROUPS.iter().flat_map(|(_, entries)| entries.iter())
+            .copied().find(|&(_, n, _)| n == name)
+    }
+
+    impl LatencyBackup {
+        pub(super) fn valid(&self) -> bool {
+            !self.timestamp.trim().is_empty() && !self.originals.is_empty()
+                && self.originals.iter().all(|(name, original)| {
+                    entry_for(name).is_some_and(|(_, _, kind)| original.valid_for(kind))
+                })
+                && self.pending.iter().all(|name| self.originals.contains_key(name))
+        }
+
+        pub(super) fn stage(&mut self, name: &str, before: &LatencyOriginal) {
+            if !self.originals.contains_key(name) {
+                self.originals.insert(name.to_owned(), before.clone());
+                self.pending.insert(name.to_owned());
+            }
+        }
+
+        // Only resolve writes attempted in this transaction. A prior pending
+        // entry remains ambiguous even if the user later sets the same value.
+        pub(super) fn finish_apply(
+            &mut self,
+            changes: &[LatencyChange],
+            applied: &[(LatencyEntry, LatencyOriginal)],
+        ) {
+            for &((_, name, _), _, _) in changes {
+                if self.pending.remove(name) && !applied.iter().any(|(entry, _)| entry.1 == name) {
+                    self.originals.remove(name);
+                }
+            }
+        }
+
+        pub(super) fn finish_restore(&mut self, skipped: &[&str]) -> bool {
+            let count = self.originals.len();
+            self.originals.retain(|name, _| {
+                self.pending.contains(name) || skipped.contains(&name.as_str())
+            });
+            self.originals.len() != count
+        }
+    }
+
+    pub(super) fn planned_target(
+        action: &Action,
+        selected: &[String],
+        id: &str,
+        (_, name, kind): LatencyEntry,
+        backup: Option<&LatencyBackup>,
+    ) -> Option<LatencyOriginal> {
+        if backup.is_some_and(|saved| saved.pending.contains(name)) {
+            return None;
+        }
+        match action {
+            Action::Apply if selected.iter().any(|s| s == id) => Some(latency_target(kind)),
+            Action::Restore => backup?.originals.get(name).cloned(),
+            _ => None,
+        }
+    }
+
+    pub(super) fn plan_latency(
+        action: &Action,
+        selected: &[String],
+        backup: Option<&LatencyBackup>,
+        mut read: impl FnMut(LatencyEntry) -> Result<LatencyOriginal, String>,
+    ) -> Result<Vec<LatencyChange>, String> {
+        let mut changes = Vec::new();
+        for &(id, entries) in LATENCY_GROUPS {
+            for &entry in entries {
+                let Some(target) = planned_target(action, selected, id, entry, backup) else {
+                    continue;
+                };
+                let before = read(entry)?;
+                if matches!(action, Action::Apply) && latency_entry_optimized(&before, entry.2) {
+                    continue;
+                }
+                if !before.equivalent(&owned_target(&before, &target, entry.2)) {
+                    changes.push((entry, before, target));
+                }
+            }
+        }
+        Ok(changes)
+    }
+
+    pub(super) fn latency_status(
+        backup: Option<LatencyBackup>,
+        mut warnings: Vec<String>,
+        mut read: impl FnMut(LatencyEntry) -> Result<LatencyOriginal, String>,
+    ) -> LatencyTweaksStatus {
+        if let Some(saved) = &backup {
+            for name in &saved.pending {
+                warnings.push(format!(
+                    "{name} 上次写入结果未确认，已跳过自动修改和还原。原值保留在 latency_tweaks_backup.json 中，请手动核对。"
+                ));
+            }
+        }
+        let mut states = BTreeMap::new();
+        for &(id, entries) in LATENCY_GROUPS {
+            let flags: Result<Vec<_>, _> = entries.iter().map(|&entry| {
+                read(entry).map(|value| latency_entry_optimized(&value, entry.2))
+            }).collect();
+            let state = match flags {
+                Ok(flags) if flags.iter().all(|&b| b) => "optimized",
+                Ok(flags) if flags.iter().all(|&b| !b) => "default",
+                Ok(_) => "mixed",
+                Err(e) => {
+                    warnings.push(e);
+                    "unavailable"
+                }
+            };
+            states.insert(id, state);
+        }
+        LatencyTweaksStatus {
+            supported: true,
+            backup_date: backup.map(|b| b.timestamp),
+            states,
+            warnings,
+        }
+    }
+
+    // Legacy Sz snapshots contain the entire DirectX string. Project just the
+    // owned token onto the live value, including during a transaction rollback.
+    pub(super) fn owned_target(
+        current: &LatencyOriginal,
+        target: &LatencyOriginal,
+        kind: LatencyKind,
+    ) -> LatencyOriginal {
+        use LatencyOriginal::Sz;
+        let LatencyKind::DxGlobalToken(key, _) = kind else {
+            return target.clone();
+        };
+        let live = match current {
+            Sz(s) => s.as_str(),
+            _ => "",
+        };
+        let saved = match target {
+            Sz(s) => s.as_str(),
+            _ => "",
+        };
+        let owned = |part: &str| part.split_once('=').is_some_and(|(k, _)| k.trim().eq_ignore_ascii_case(key));
+        let mut tokens = saved.split(';').filter(|part| owned(part));
+        let mut merged = String::new();
+        for part in live.split_inclusive(';') {
+            if !owned(part) {
+                merged.push_str(part);
+            } else if let Some(token) = tokens.next() {
+                merged.push_str(token);
+                merged.push(';');
+            }
+        }
+        for token in tokens {
+            if !merged.is_empty() && !merged.ends_with(';') {
+                merged.push(';');
+            }
+            merged.push_str(token);
+            merged.push(';');
+        }
+        if merged.is_empty() && current.missing() {
+            current.clone()
+        } else if merged.is_empty() && target.missing() {
+            target.clone()
+        } else {
+            Sz(merged)
+        }
+    }
+}
 
 #[cfg(windows)]
 mod windows_settings {
@@ -586,49 +854,7 @@ mod windows_settings {
         Ok(status)
     }
 
-    // ---- Low-Latency HKCU-safe registry tweaks ----
-    #[derive(Clone, PartialEq, Serialize, Deserialize)]
-    enum LatencyOriginal {
-        MissingKey,
-        MissingValue,
-        Dword(u32),
-        Sz(String),
-    }
-
-    #[derive(Clone, Copy)]
-    enum LatencyKind {
-        Sz(&'static str),
-        DxGlobalToken(&'static str, &'static str),
-        Dword(u32),
-    }
-
-    type LatencyEntry = (&'static str, &'static str, LatencyKind);
-    const LATENCY_GROUPS: &[(&str, &[LatencyEntry])] = &[
-        ("mouse_raw_precision", &[
-            (r"Control Panel\Mouse", "MouseSpeed", LatencyKind::Sz("0")),
-            (r"Control Panel\Mouse", "MouseThreshold1", LatencyKind::Sz("0")),
-            (r"Control Panel\Mouse", "MouseThreshold2", LatencyKind::Sz("0")),
-        ]),
-        ("windowed_game_optimizations", &[
-            (
-                r"Software\Microsoft\DirectX\UserGpuPreferences",
-                "DirectXUserGlobalSettings",
-                LatencyKind::DxGlobalToken("SwapEffectUpgradeEnable", "1"),
-            ),
-        ]),
-        ("game_dvr_fse_disable", &[
-            (r"System\GameConfigStore", "GameDVR_FSEBehaviorMode", LatencyKind::Dword(2)),
-            (r"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", LatencyKind::Dword(1)),
-            (r"System\GameConfigStore", "GameDVR_DXGIHonorFSEWindowsCompatible", LatencyKind::Dword(1)),
-        ]),
-    ];
-
-    #[derive(Clone, Serialize, Deserialize)]
-    #[serde(deny_unknown_fields)]
-    struct LatencyBackup {
-        timestamp: String,
-        originals: BTreeMap<String, LatencyOriginal>,
-    }
+    use super::latency::*;
 
     fn read_latency_value(root: &RegKey, path: &str, name: &str, kind: LatencyKind) -> Result<LatencyOriginal, String> {
         let key = match root.open_subkey_with_flags(path, KEY_QUERY_VALUE) {
@@ -636,75 +862,33 @@ mod windows_settings {
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(LatencyOriginal::MissingKey),
             Err(e) => return Err(format!("读取 {name} 失败：{e}")),
         };
-        match kind {
-            LatencyKind::Dword(_) => match key.get_raw_value(name) {
-                Ok(raw) if raw.vtype == REG_DWORD && raw.bytes.len() == 4 => {
-                    let mut bytes = [0; 4];
-                    bytes.copy_from_slice(&raw.bytes);
-                    Ok(LatencyOriginal::Dword(u32::from_le_bytes(bytes)))
-                }
-                Ok(_) => Err(format!("{name} 不是标准 DWORD，已停止操作")),
-                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(LatencyOriginal::MissingValue),
-                Err(e) => Err(format!("读取 {name} 失败：{e}")),
-            },
-            LatencyKind::Sz(_) | LatencyKind::DxGlobalToken(_, _) => match key.get_value::<String, _>(name) {
-                Ok(s) => Ok(LatencyOriginal::Sz(s)),
-                Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(LatencyOriginal::MissingValue),
-                Err(e) => Err(format!("读取 {name} 失败：{e}")),
-            },
-        }
-    }
-
-    fn latency_entry_optimized(orig: &LatencyOriginal, kind: LatencyKind) -> bool {
-        match (orig, kind) {
-            (LatencyOriginal::Sz(s), LatencyKind::Sz(want)) => s.trim() == want,
-            (LatencyOriginal::Sz(s), LatencyKind::DxGlobalToken(k, want)) => {
-                read_dx_global_setting(Some(s.as_str()), k) == Some(want)
-            }
-            (LatencyOriginal::Dword(v), LatencyKind::Dword(want)) => *v == want,
-            _ => false,
-        }
-    }
-
-    fn latency_target(before: &LatencyOriginal, kind: LatencyKind) -> LatencyOriginal {
-        match kind {
-            LatencyKind::Sz(want) => LatencyOriginal::Sz(want.to_owned()),
-            LatencyKind::DxGlobalToken(k, want) => {
-                let existing = match before {
-                    LatencyOriginal::Sz(s) => Some(s.as_str()),
-                    _ => None,
-                };
-                LatencyOriginal::Sz(merge_dx_global_settings(existing, k, want))
-            }
-            LatencyKind::Dword(want) => LatencyOriginal::Dword(want),
-        }
-    }
-
-    fn latency_group_state(root: &RegKey, entries: &[LatencyEntry]) -> Result<&'static str, String> {
-        let mut flags = Vec::with_capacity(entries.len());
-        for &(path, name, kind) in entries {
-            let val = read_latency_value(root, path, name, kind)?;
-            flags.push(latency_entry_optimized(&val, kind));
-        }
-        Ok(if flags.iter().all(|&b| b) {
-            "optimized"
-        } else if flags.iter().all(|&b| !b) {
-            "default"
-        } else {
-            "mixed"
-        })
+        let raw = match key.get_raw_value(name) {
+            Ok(raw) => raw,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(LatencyOriginal::MissingValue),
+            Err(e) => return Err(format!("读取 {name} 失败：{e}")),
+        };
+        let value = match raw.vtype {
+            REG_DWORD => <[u8; 4]>::try_from(raw.bytes.as_slice()).ok()
+                .map(|bytes| LatencyOriginal::Dword(u32::from_le_bytes(bytes))),
+            REG_SZ => decode_sz(&raw.bytes).map(LatencyOriginal::Sz),
+            _ => None,
+        };
+        value.filter(|v| v.valid_for(kind))
+            .ok_or_else(|| format!("{name} 注册表类型或内容不受支持，已停止操作"))
     }
 
     fn set_latency_verified(
         root: &RegKey,
         (path, name, kind): LatencyEntry,
         target: &LatencyOriginal,
-    ) -> Result<(), WriteError> {
+    ) -> Result<bool, WriteError> {
         let current = read_latency_value(root, path, name, kind).map_err(WriteError::Other)?;
-        if &current == target {
-            return Ok(());
+        let target = owned_target(&current, target, kind);
+        if current.equivalent(&target) {
+            // Another writer may have reached the target since planning.
+            return Ok(false);
         }
-        let res = match target {
+        let res = match &target {
             LatencyOriginal::Dword(n) => open_for_write(root, path).and_then(|key| key.set_value(name, n)),
             LatencyOriginal::Sz(s) => open_for_write(root, path).and_then(|key| key.set_value(name, s)),
             LatencyOriginal::MissingKey | LatencyOriginal::MissingValue => {
@@ -728,14 +912,10 @@ mod windows_settings {
             };
         }
         let after = read_latency_value(root, path, name, kind).map_err(WriteError::Other)?;
-        let matches = match (target, &after) {
-            (LatencyOriginal::MissingKey | LatencyOriginal::MissingValue, LatencyOriginal::MissingKey | LatencyOriginal::MissingValue) => true,
-            _ => &after == target,
-        };
-        if !matches {
+        if !after.equivalent(&target) {
             return Err(WriteError::Other(format!("{name} 回读校验失败")));
         }
-        Ok(())
+        Ok(true)
     }
 
     fn load_latency_backup(path: &Path) -> Result<Option<LatencyBackup>, String> {
@@ -746,14 +926,7 @@ mod windows_settings {
         };
         let saved: LatencyBackup = serde_json::from_slice(&bytes)
             .map_err(|e| format!("低延迟备份无效，已停止操作：{e}"))?;
-        if saved.originals.is_empty()
-            || saved.timestamp.is_empty()
-            || saved.originals.keys().any(|name| {
-                !LATENCY_GROUPS
-                    .iter()
-                    .any(|&(_, entries)| entries.iter().any(|&(_, n, _)| n == name.as_str()))
-            })
-        {
+        if !saved.valid() {
             return Err("低延迟备份内容不受支持，已保留文件并停止操作".into());
         }
         Ok(Some(saved))
@@ -808,32 +981,9 @@ mod windows_settings {
             return Err("没有可还原的低延迟备份".into());
         }
 
-        let mut changes: Vec<(LatencyEntry, LatencyOriginal, LatencyOriginal)> = Vec::new();
+        let read = |(path, name, kind)| read_latency_value(&root, path, name, kind);
+        let changes = plan_latency(&action, &selected, backup.as_ref(), read)?;
         let previous = backup.clone();
-        for &(id, entries) in LATENCY_GROUPS {
-            for &entry in entries {
-                let (path, name, kind) = entry;
-                let before = read_latency_value(&root, path, name, kind)?;
-                let target = match action {
-                    Action::Apply if selected.iter().any(|s| s == id) => {
-                        if latency_entry_optimized(&before, kind) {
-                            continue;
-                        }
-                        latency_target(&before, kind)
-                    }
-                    Action::Restore => match backup.as_ref().and_then(|b| b.originals.get(name)) {
-                        Some(original) => original.clone(),
-                        None => continue,
-                    },
-                    _ => continue,
-                };
-                if before == target {
-                    continue;
-                }
-                changes.push((entry, before, target));
-            }
-        }
-
         let applying = matches!(action, Action::Apply);
         let restoring = matches!(action, Action::Restore);
         let mut action_warnings: Vec<String> = Vec::new();
@@ -844,12 +994,10 @@ mod windows_settings {
             let mut planned_backup = backup.clone().unwrap_or_else(|| LatencyBackup {
                 timestamp: chrono::Local::now().to_rfc3339(),
                 originals: BTreeMap::new(),
+                pending: Default::default(),
             });
             for ((_, name, _), before, _) in &changes {
-                planned_backup
-                    .originals
-                    .entry((*name).to_owned())
-                    .or_insert_with(|| before.clone());
+                planned_backup.stage(name, before);
             }
             save_latency_backup(&file, Some(&planned_backup))
                 .map_err(|e| format!("低延迟备份失败，未修改设置：{e}"))?;
@@ -858,17 +1006,13 @@ mod windows_settings {
 
         for (entry, before, target) in &changes {
             match set_latency_verified(&root, *entry, target) {
-                Ok(()) => applied_entries.push((*entry, before.clone())),
+                Ok(true) => applied_entries.push((*entry, before.clone())),
+                Ok(false) => {}
                 Err(WriteError::PermissionDenied(_)) if applying || restoring => {
                     skipped_names.push(entry.1);
-                    let tail = if restoring {
-                        "其余可还原项已恢复。"
-                    } else {
-                        "其余已选项正常生效。"
-                    };
                     action_warnings.push(format!(
-                        "{} 被 Windows 系统权限或安全软件拦截（拒绝访问），已跳过该项；{}",
-                        entry.1, tail
+                        "{} 被 Windows 系统权限或安全软件拦截（拒绝访问），已跳过该项。",
+                        entry.1
                     ));
                 }
                 Err(err) => {
@@ -894,56 +1038,34 @@ mod windows_settings {
             }
         }
 
-        if applying && !skipped_names.is_empty() {
-            if applied_entries.is_empty() {
-                let _ = save_latency_backup(&file, previous.as_ref());
+        if applying && !changes.is_empty() {
+            if let Some(saved) = backup.as_mut() {
+                saved.finish_apply(&changes, &applied_entries);
+                if saved.originals.is_empty() {
+                    backup = None;
+                }
+            }
+            save_latency_backup(&file, backup.as_ref())
+                .map_err(|e| format!("无法确认低延迟备份，未确认项将保留，需手动核对：{e}"))?;
+            if skipped_names.len() == changes.len() {
                 return Err(format!(
                     "所选项（{}）均被 Windows 系统权限或安全软件拦截（拒绝访问 / os error 5），未修改任何设置。",
                     skipped_names.join("、")
                 ));
             }
-            if let Some(mut saved) = backup.take() {
-                for name in &skipped_names {
-                    let existed_before = previous
-                        .as_ref()
-                        .map(|p| p.originals.contains_key(*name))
-                        .unwrap_or(false);
-                    if !existed_before {
-                        saved.originals.remove(*name);
-                    }
+        }
+
+        if let Some(saved) = backup.as_mut().filter(|_| restoring) {
+            if saved.finish_restore(&skipped_names) {
+                if saved.originals.is_empty() {
+                    backup = None;
                 }
-                backup = if saved.originals.is_empty() { None } else { Some(saved) };
-                if let Err(e) = save_latency_backup(&file, backup.as_ref()) {
-                    action_warnings.push(format!("已跳过受保护项，但更新低延迟备份失败：{e}"));
-                }
+                save_latency_backup(&file, backup.as_ref())
+                    .map_err(|e| format!("已还原可恢复的设置，{e}"))?;
             }
         }
 
-        if restoring {
-            if skipped_names.is_empty() {
-                save_latency_backup(&file, None).map_err(|e| format!("已还原设置，{e}"))?;
-                backup = None;
-            } else if let Some(mut saved) = backup.take() {
-                saved.originals.retain(|k, _| skipped_names.iter().any(|s| *s == k.as_str()));
-                backup = if saved.originals.is_empty() { None } else { Some(saved) };
-                save_latency_backup(&file, backup.as_ref()).map_err(|e| format!("已还原其余设置，{e}"))?;
-            }
-        }
-
-        let mut status = LatencyTweaksStatus {
-            supported: true,
-            backup_date: backup.map(|b| b.timestamp),
-            warnings: action_warnings,
-            ..LatencyTweaksStatus::default()
-        };
-        for &(id, entries) in LATENCY_GROUPS {
-            let state = latency_group_state(&root, entries).unwrap_or_else(|e| {
-                status.warnings.push(e);
-                "unavailable"
-            });
-            status.states.insert(id, state);
-        }
-        Ok(status)
+        Ok(latency_status(backup, action_warnings, read))
     }
 }
 
@@ -1076,6 +1198,214 @@ pub fn open_windows_setting(uri: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::latency::*;
+    use LatencyOriginal::*;
+
+    const DX: &str = "DirectXUserGlobalSettings";
+
+    #[test]
+    fn latency_legacy_snapshot_restores_only_its_token() {
+        let saved: LatencyBackup = serde_json::from_str(r#"{
+            "timestamp":"old",
+            "originals":{"DirectXUserGlobalSettings":{"Sz":"Old=0;SwapEffectUpgradeEnable=0;VRR=0;"}}
+        }"#).unwrap();
+        assert!(saved.valid());
+        assert!(saved.pending.is_empty());
+        let entry = entry_for(DX).unwrap();
+        let target = planned_target(&Action::Restore, &[], "windowed_game_optimizations", entry, Some(&saved)).unwrap();
+        let current = Sz("VRR=1;swapeffectupgradeenable=1;  Other=abc=def;SwapEffectUpgradeEnable=1;".into());
+        assert_eq!(
+            owned_target(&current, &target, entry.2),
+            Sz("VRR=1;SwapEffectUpgradeEnable=0;  Other=abc=def;".into())
+        );
+    }
+
+    #[test]
+    fn latency_dx_absence_preserves_live_settings_and_shared_keys() {
+        let kind = entry_for(DX).unwrap().2;
+        let enabled = latency_target(kind);
+        let current = Sz("VRR=1;SwapEffectUpgradeEnable=1;".into());
+        for absent in [MissingKey, MissingValue] {
+            assert_eq!(owned_target(&current, &absent, kind), Sz("VRR=1;".into()));
+            assert_eq!(owned_target(&enabled, &absent, kind), absent);
+            assert!(absent.equivalent(&MissingValue));
+        }
+        let old = Sz("Old=1;".into());
+        assert_eq!(owned_target(&current, &old, kind), Sz("VRR=1;".into()));
+        assert_eq!(owned_target(&enabled, &Sz(String::new()), kind), Sz(String::new()));
+        assert_eq!(owned_target(&MissingValue, &old, kind), MissingValue);
+        assert_eq!(owned_target(&old, &enabled, kind), Sz("Old=1;SwapEffectUpgradeEnable=1;".into()));
+        assert!(latency_entry_optimized(&enabled, kind));
+    }
+
+    #[test]
+    fn latency_refused_writes_leave_only_confirmed_originals() {
+        let mut saved: LatencyBackup = serde_json::from_str(r#"{
+            "timestamp":"old","originals":{"MouseSpeed":{"Sz":"2"}}
+        }"#).unwrap();
+        let selected = ["mouse_raw_precision".into(), "game_dvr_fse_disable".into()];
+        let changes = plan_latency(&Action::Apply, &selected, Some(&saved), |(_, name, kind)| {
+            Ok(match name {
+                "MouseSpeed" => Sz("1".into()),
+                "MouseThreshold1" => MissingValue,
+                "GameDVR_FSEBehaviorMode" => Dword(0),
+                _ => latency_target(kind),
+            })
+        }).unwrap();
+        assert_eq!(changes.len(), 3);
+        for ((_, name, _), before, _) in &changes {
+            saved.stage(name, before);
+        }
+        let mut denied = saved.clone();
+        denied.finish_apply(&changes, &[]);
+        assert!(denied.pending.is_empty());
+        assert_eq!(denied.originals.len(), 1);
+        assert_eq!(denied.originals["MouseSpeed"], Sz("2".into()));
+
+        let game = entry_for("GameDVR_FSEBehaviorMode").unwrap();
+        saved.finish_apply(&changes, &[(game, Dword(0))]);
+        assert!(saved.pending.is_empty());
+        assert!(!saved.originals.contains_key("MouseThreshold1"));
+        assert_eq!(saved.originals[game.1], Dword(0));
+        assert_eq!(saved.originals["MouseSpeed"], Sz("2".into()));
+        assert!(saved.finish_restore(&[game.1]));
+        assert_eq!(saved.originals.len(), 1);
+        assert_eq!(saved.originals[game.1], Dword(0));
+    }
+
+    #[test]
+    fn latency_denied_write_and_failed_save_never_claim_a_later_user_change() {
+        let selected = ["mouse_raw_precision".into()];
+        let changes = plan_latency(&Action::Apply, &selected, None, |(_, name, _)| {
+            let value = if name == "MouseSpeed" { "2" } else { "0" };
+            Ok(Sz(value.into()))
+        }).unwrap();
+        assert_eq!(changes.len(), 1);
+        let ((_, name, _), before, target) = &changes[0];
+        assert_eq!(*name, "MouseSpeed");
+        assert_eq!(*target, Sz("0".into()));
+        let mut saved = LatencyBackup {
+            timestamp: "first".into(),
+            originals: Default::default(),
+            pending: Default::default(),
+        };
+        saved.stage(name, before);
+        let disk = serde_json::to_vec(&saved).unwrap();
+        saved.finish_apply(&changes, &[]); // Access denied.
+        assert!(saved.originals.is_empty());
+
+        // Final save failed. Only the staged snapshot survived, and the user set 0.
+        let mut loaded: LatencyBackup = serde_json::from_slice(&disk).unwrap();
+        assert!(loaded.valid());
+        let live = |(_, _, kind)| Ok(latency_target(kind));
+        let status = latency_status(Some(loaded.clone()), vec![], live);
+        assert_eq!(status.states["mouse_raw_precision"], "optimized");
+        assert_eq!(status.warnings.len(), 1);
+        assert!(status.warnings[0].contains("MouseSpeed"));
+        assert!(plan_latency(&Action::Restore, &[], Some(&loaded), live).unwrap().is_empty());
+        assert!(!loaded.finish_restore(&[]));
+        assert!(loaded.pending.contains("MouseSpeed"));
+        assert_eq!(loaded.originals["MouseSpeed"], Sz("2".into()));
+        // A different live value also cannot authorize reuse of the stale original.
+        let retry = plan_latency(&Action::Apply, &selected, Some(&loaded), |(_, name, kind)| {
+            Ok(if name == "MouseSpeed" { Sz("1".into()) } else { latency_target(kind) })
+        }).unwrap();
+        assert!(retry.is_empty());
+    }
+
+    #[test]
+    fn latency_unreadable_pending_mouse_does_not_block_status_dx_apply_or_restore() {
+        let mut saved: LatencyBackup = serde_json::from_str(r#"{
+            "timestamp":"old","originals":{"MouseSpeed":{"Sz":"2"},"GameDVR_FSEBehaviorMode":{"Dword":0}},
+            "pending":["MouseSpeed"]
+        }"#).unwrap();
+        assert!(saved.valid());
+        let read = |(_, name, kind): LatencyEntry| match name {
+            "MouseSpeed" => Err("MouseSpeed unreadable".to_owned()),
+            DX => Ok(Sz("VRR=1;".into())),
+            _ => Ok(latency_target(kind)),
+        };
+        assert!(plan_latency(&Action::Status, &[], Some(&saved), read).unwrap().is_empty());
+        let status = latency_status(Some(saved.clone()), vec![], read);
+        assert_eq!(status.states["mouse_raw_precision"], "unavailable");
+        assert_eq!(status.states["windowed_game_optimizations"], "default");
+        assert_eq!(status.states["game_dvr_fse_disable"], "optimized");
+        assert_eq!(status.backup_date.as_deref(), Some("old"));
+        assert_eq!(status.warnings.len(), 2);
+        assert!(status.warnings.iter().any(|w| w == "MouseSpeed unreadable"));
+        assert!(status.warnings.iter().any(|w| w.contains("未确认") && w.contains("MouseSpeed")));
+
+        let selected = ["windowed_game_optimizations".into()];
+        let changes = plan_latency(&Action::Apply, &selected, Some(&saved), read).unwrap();
+        assert_eq!(changes.len(), 1);
+        let (entry, before, target) = &changes[0];
+        assert_eq!(entry.1, DX);
+        let dx_live = owned_target(before, target, entry.2);
+        saved.stage(entry.1, before);
+        saved.finish_apply(&changes, &[(*entry, before.clone())]);
+        assert!(saved.valid());
+        assert!(saved.pending.contains("MouseSpeed"));
+        assert!(!saved.pending.contains(DX));
+
+        let mut loaded: LatencyBackup = serde_json::from_slice(&serde_json::to_vec(&saved).unwrap()).unwrap();
+        let restore = plan_latency(&Action::Restore, &[], Some(&loaded), |entry| {
+            if entry.1 == DX { Ok(dx_live.clone()) } else { read(entry) }
+        }).unwrap();
+        assert_eq!(restore.len(), 2);
+        assert!(restore.iter().any(|(e, _, t)| e.1 == DX && t == before));
+        assert!(restore.iter().any(|(e, _, t)| e.1 == "GameDVR_FSEBehaviorMode" && *t == Dword(0)));
+        assert!(loaded.finish_restore(&[]));
+        assert!(loaded.valid());
+        assert_eq!(loaded.originals.len(), 1);
+        assert_eq!(loaded.originals["MouseSpeed"], Sz("2".into()));
+        assert!(loaded.pending.contains("MouseSpeed"));
+    }
+
+    #[test]
+    fn latency_rejects_mismatched_kinds_and_malformed_strings() {
+        for (name, bad) in [
+            ("MouseSpeed", Dword(0)),
+            (DX, Dword(1)),
+            ("GameDVR_FSEBehaviorMode", Sz("2".into())),
+            ("MouseThreshold2", Sz("0\0x".into())),
+        ] {
+            let saved = LatencyBackup {
+                timestamp: "old".into(),
+                originals: [(name.to_owned(), bad)].into(),
+                pending: Default::default(),
+            };
+            assert!(!saved.valid());
+        }
+        assert_eq!(decode_sz(&[48, 0, 0, 0]), Some("0".into()));
+        assert_eq!(decode_sz(&[48, 0, 0]), None);
+        assert_eq!(decode_sz(&[0, 216, 0, 0]), None);
+        assert_eq!(decode_sz(&[0, 0, 0, 0]), None);
+    }
+
+    #[test]
+    fn latency_planning_limits_reads_to_selected_or_saved_entries() {
+        let saved: LatencyBackup = serde_json::from_str(r#"{
+            "timestamp":"old","originals":{"MouseThreshold1":"MissingValue"}
+        }"#).unwrap();
+        let selected = vec!["game_dvr_fse_disable".to_owned()];
+        let mut reads = Vec::new();
+        for action in [Action::Status, Action::Apply, Action::Restore] {
+            reads.clear();
+            plan_latency(&action, &selected, Some(&saved), |(_, name, kind)| {
+                reads.push(name);
+                Ok(latency_target(kind))
+            }).unwrap();
+            match action {
+                Action::Status => assert!(reads.is_empty()),
+                Action::Apply => assert_eq!(reads, [
+                    "GameDVR_FSEBehaviorMode",
+                    "GameDVR_HonorUserFSEBehaviorMode",
+                    "GameDVR_DXGIHonorFSEWindowsCompatible",
+                ]),
+                Action::Restore => assert_eq!(reads, ["MouseThreshold1"]),
+            }
+        }
+    }
 
     #[test]
     fn merge_dx_global_settings_handles_empty_and_preserves_other_tokens() {

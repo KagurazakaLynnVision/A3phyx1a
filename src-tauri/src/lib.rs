@@ -1,4 +1,5 @@
 mod als;
+mod apex_launcher;
 mod auto_duck;
 mod crosshair;
 mod db;
@@ -7,6 +8,7 @@ mod display_res;
 mod hardware;
 mod keybinds;
 mod mic;
+mod monitor_ddc;
 mod nvapi_dvc;
 mod nvidia;
 mod peripherals;
@@ -147,30 +149,71 @@ fn get_match_history(
 
 #[tauri::command]
 fn record_match(
+    state: State<'_, tracker::TrackerState>,
     app: tauri::AppHandle,
     platform: Option<String>,
     uid: Option<String>,
     record: db::NewMatchRecord,
 ) -> Result<Vec<db::MatchRecord>, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    let conn = db::open_db(&dir)?;
+    let mut conn = db::open_db(&dir)?;
     let platform = platform.as_deref().unwrap_or_default();
     let uid = uid.as_deref().unwrap_or_default();
     if let Some(name) = &record.screenshot_path {
         screenshot::resolve(&dir, name)?;
     }
-    db::insert_match(&conn, platform, uid, &record)?;
+    db::insert_match_if_changed(&mut conn, platform, uid, &record)?;
+    if let Some(latest_rp) = db::get_last_rp(&conn, platform, uid)? {
+        state.sync_last_rp(platform, uid, latest_rp);
+    }
     db::get_matches(&conn, platform, uid, 2000)
 }
 
 #[tauri::command]
 fn record_match_snapshot(
+    state: State<'_, tracker::TrackerState>,
     app: tauri::AppHandle,
     platform: Option<String>,
     uid: Option<String>,
     record: db::NewMatchRecord,
 ) -> Result<Vec<db::MatchRecord>, String> {
-    record_match(app, platform, uid, record)
+    record_match(state, app, platform, uid, record)
+}
+
+#[tauri::command]
+fn get_active_squad(
+    app: tauri::AppHandle,
+    platform: String,
+    uid: String,
+) -> Result<Vec<String>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let conn = db::open_db(&dir)?;
+    db::get_active_squad(&conn, &platform, &uid)
+}
+
+#[tauri::command]
+fn set_active_squad(
+    app: tauri::AppHandle,
+    platform: String,
+    uid: String,
+    teammates: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let conn = db::open_db(&dir)?;
+    db::set_active_squad(&conn, &platform, &uid, &teammates)
+}
+
+#[tauri::command]
+fn set_match_teammates(
+    app: tauri::AppHandle,
+    platform: String,
+    uid: String,
+    match_id: i64,
+    teammates: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let conn = db::open_db(&dir)?;
+    db::set_match_teammates(&conn, &platform, &uid, match_id, &teammates)
 }
 
 #[tauri::command]
@@ -369,6 +412,7 @@ async fn install_app_update(
     )
     .await
 }
+
 
 #[tauri::command]
 async fn fetch_remote_json(url: String) -> Result<serde_json::Value, String> {
@@ -590,6 +634,9 @@ pub fn run() {
             restore_keybinds_by_id,
             read_mouse_fov_settings,
             apply_ads_scalars,
+            apex_launcher::apex_launcher,
+            monitor_ddc::monitor_ddc,
+            monitor_ddc::open_inzone_hub,
             list_steam_accounts,
             apply_steam_launch_options,
             get_map_and_servers,
@@ -597,6 +644,9 @@ pub fn run() {
             get_match_history,
             record_match_snapshot,
             record_match,
+            get_active_squad,
+            set_active_squad,
+            set_match_teammates,
             clear_match_history,
             get_game_process_status,
             capture_match_screenshot,

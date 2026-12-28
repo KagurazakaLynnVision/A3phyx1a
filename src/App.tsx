@@ -8,7 +8,6 @@ import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
 import { UpdateBanner } from './components/UpdateBanner';
-import { buildInstallerCandidates, canAutoInstall } from './lib/appUpdate';
 import { TitleBar } from './components/TitleBar';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import type { ChangelogEntry } from './components/ChangelogModal';
@@ -49,7 +48,6 @@ import {
   AppSettings,
   AppUpdateInfo,
   RemotePresetInfo,
-  UpdateProgressEvent,
   bridge,
   isTauri,
   loadCachedHotJson,
@@ -58,7 +56,9 @@ import {
   loadSettings,
   saveLastDbRefreshAt,
   saveSettings,
+  UpdateProgressEvent,
 } from './lib/tauriBridge';
+import { buildInstallerCandidates, canAutoInstall } from './lib/appUpdate';
 import { generateNipXml } from './data/nvidiaPresets';
 import {
   getPlayerSwitchPlan,
@@ -117,6 +117,15 @@ export function App() {
     try { localStorage.setItem('apex-studio-onboarding-v1', 'hidden'); }
     catch { /* ignore storage errors */ }
   };
+  const [betaBannerDismissed, setBetaBannerDismissed] = useState(() => {
+    try { return localStorage.getItem('apex-studio-beta-banner-v1') === 'hidden'; }
+    catch { return false; }
+  });
+  const dismissBetaBanner = () => {
+    setBetaBannerDismissed(true);
+    try { localStorage.setItem('apex-studio-beta-banner-v1', 'hidden'); }
+    catch { /* ignore storage errors */ }
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -128,15 +137,7 @@ export function App() {
 
   useEffect(() => {
     const key = 'apex-studio-last-seen-version';
-    const pendingKey = 'apex-studio-pending-update-version';
     try {
-      const pending = localStorage.getItem(pendingKey);
-      if (pending) {
-        localStorage.removeItem(pendingKey);
-        if (isTauri() && APP_VERSION === pending) {
-          showToast(`已自动更新至 v${APP_VERSION}，现已就绪！`, 'success');
-        }
-      }
       const seen = localStorage.getItem(key);
       if (seen !== APP_VERSION) {
         setChangelogOpen(true);
@@ -350,12 +351,9 @@ export function App() {
   }, []);
 
   const acceptCheck = (info: AppUpdateInfo | null) => {
-    if (installing.current) return;
     updateEpoch.current++;
     setAppUpdate(info);
     setCheckingAppUpdate(false);
-    setUpdateError(null);
-    setUpdateProgress(null);
     setUpdateBannerDismissed(false);
   };
 
@@ -554,7 +552,7 @@ export function App() {
     <GlassSurfaceProvider surface="hybrid" disabled={glassMode !== 'auto'}>
     <div
       data-glass-mode={glassMode}
-      className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
+      className={`gemini-ambient flex h-screen w-full flex-col overflow-hidden ${
         useRoundedFrame && !windowMaximized
           ? 'rounded-[28px] border border-black/10 dark:border-white/15'
           : ''
@@ -574,7 +572,7 @@ export function App() {
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenCommandPalette={() => setPaletteOpen(true)}
         onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
-        checkingAppUpdate={checkingAppUpdate || updateBusy}
+        checkingAppUpdate={checkingAppUpdate}
         latestAvailableVersion={appUpdate?.hasUpdate ? appUpdate.latestVersion : null}
         playerPresets={playerPresets}
         plan={plan}
@@ -594,23 +592,29 @@ export function App() {
       >
         <div className="mx-auto max-w-5xl space-y-6">
           <div
-            className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]"
+            className={
+              betaBannerDismissed
+                ? 'flex flex-wrap items-center justify-end gap-2 text-[11.5px]'
+                : 'gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]'
+            }
             style={{
-              borderColor: 'var(--border-subtle)',
+              borderColor: betaBannerDismissed ? undefined : 'var(--border-subtle)',
               color: 'var(--text-secondary)',
             }}
           >
-            <div className="flex items-center gap-2">
-              <span
-                className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
-              >
-                BETA
-              </span>
-              <span className="reading-width type-caption">
-                当前为 <strong>v{APP_VERSION}-beta 测试版</strong> · <strong>官方原版永久免费开源（MIT），若有人冒充收费出售请立即退款！</strong> 每次修改游戏文件前均会自动备份。
-              </span>
-            </div>
+            {!betaBannerDismissed && (
+              <div className="flex items-center gap-2">
+                <span
+                  className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
+                >
+                  BETA
+                </span>
+                <span className="reading-width type-caption">
+                  测试版 · 本软件免费开源，请勿付费购买
+                </span>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {bolinActive && (
                 <GlassButton
@@ -676,6 +680,17 @@ export function App() {
                 />
                 {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
               </GlassButton>
+              {!betaBannerDismissed && (
+                <button
+                  type="button"
+                  onClick={dismissBetaBanner}
+                  className="min-h-[28px] rounded-full px-2 py-1 text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--text-muted)' }}
+                  title="收起测试版声明横幅"
+                >
+                  收起
+                </button>
+              )}
             </div>
           </div>
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
@@ -792,10 +807,10 @@ export function App() {
             onToast={pushToast}
             appUpdate={appUpdate}
             onAppUpdateChange={acceptCheck}
-            onStartAppUpdate={handleStartAppUpdate}
-            checkingUpdate={checkingAppUpdate}
+            onStartAppUpdate={(info, workerUrl) => void handleStartAppUpdate(info, workerUrl)}
             updateBusy={updateBusy}
             updateProgress={updateProgress}
+            checkingUpdate={checkingAppUpdate}
             remotePreset={remotePreset}
             onRemotePresetChange={setRemotePreset}
             activePlayer={activePlayer}

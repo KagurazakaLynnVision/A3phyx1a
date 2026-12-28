@@ -15,6 +15,7 @@ export interface EventPreset {
   id: EventModeId;
   name: string;
   badge: string;
+  eventExamples?: string;
   desc: string;
   kind: 'milestone' | 'collection' | 'custom';
   defaultTotalPacks: number;
@@ -33,8 +34,9 @@ export const EVENT_PRESETS: EventPreset[] = [
   {
     id: 'milestone_36_new',
     name: '新版里程碑 36 箱',
-    badge: '第12箱截止',
-    desc: '2025–2026 新版里程碑阶梯：第 1 箱 100 AC、2–3 箱 300 AC、4–5 箱 500 AC、6–12 箱 700 AC（共 12 箱折扣），第 13–36 箱原价 1,000 AC（满 36 箱 30,600 AC）。每期折扣截止箱数可能微调，可在下方自由修改阶梯。',
+    badge: 'S31 电冲 · 第12箱截止',
+    eventExamples: 'S31 破译天机：加密核心电冲 (Cryptic Core Volt) 等 36 箱季节里程碑',
+    desc: '当前 S31「破译天机 / Cipher」神话电冲「加密核心（Cryptic Core）」属于 36 箱季节里程碑模板（非 24 件收集活动）。默认阶梯：第 1 箱 100 AC、2–3 箱 300 AC、4–5 箱 500 AC、6–12 箱 700 AC（共 12 箱折扣），第 13–36 箱原价 1,000 AC（满 36 箱 30,600 AC）。若游戏内截止箱数微调，可在下方直接修改。',
     kind: 'milestone',
     defaultTotalPacks: 36,
     defaultPackPriceAc: 1000,
@@ -51,6 +53,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     id: 'milestone_36_classic',
     name: '经典里程碑 36 箱',
     badge: '第15箱截止',
+    eventExamples: '暗影社会、FF7 联动等早期 36 箱里程碑',
     desc: '经典 36 箱里程碑（如暗影社会 / FF7）：第 1 箱 100 AC、2–6 箱 500 AC、7–15 箱 700 AC（共 15 箱折扣），第 16–36 箱原价 1,000 AC（满 36 箱 29,900 AC；留 1 免费包到最后 28,900 AC）。',
     kind: 'milestone',
     defaultTotalPacks: 36,
@@ -68,6 +71,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     id: 'milestone_28',
     name: '里程碑 28 箱',
     badge: '第16箱截止',
+    eventExamples: '威望皮 28 箱里程碑活动',
     desc: '28 箱里程碑（如威望皮活动）：1–2 箱 100 AC、3–6 箱 300 AC、7–11 箱 500 AC、12–16 箱 700 AC（共 16 箱折扣），第 17–28 箱原价 1,000 AC（满 28 箱 19,400 AC）。',
     kind: 'milestone',
     defaultTotalPacks: 28,
@@ -85,6 +89,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     id: 'collection_24',
     name: '收集活动 24 件',
     badge: '标准价',
+    eventExamples: '常规 24 件传家宝收集活动（无阶梯折扣）',
     desc: '12 紫（800 金属）+ 12 金（2,400 金属），直购 700 AC/箱。自动优先用金属合紫装再合金装，最省钱。',
     kind: 'collection',
     defaultTotalPacks: 24,
@@ -100,6 +105,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     id: 'collection_24_half',
     name: '半价收集 24 件',
     badge: '半价',
+    eventExamples: '周年庆等半价收集活动',
     desc: '周年庆等半价收集规则：12 紫（400 金属）+ 12 金（1,200 金属），直购 700 AC/箱。',
     kind: 'collection',
     defaultTotalPacks: 24,
@@ -115,6 +121,7 @@ export const EVENT_PRESETS: EventPreset[] = [
     id: 'custom_volt',
     name: '自定义 / 新活动',
     badge: '可调阶梯',
+    eventExamples: 'S31 电冲或后续新活动若阶梯有调整可在此覆盖',
     desc: '针对 S31 电冲及后续任意新活动：可自由开关折扣阶梯、修改总箱数、各折扣档箱数、原价与金属兑换规则。',
     kind: 'custom',
     defaultTotalPacks: 36,
@@ -281,6 +288,12 @@ export interface EventCostBreakdown {
   freePacksDisplacingDiscount: number;
   /** Extra AC wasted if unopened free packs were opened FIRST instead of LAST */
   freePackOrderPenaltyAc: number;
+  /** Exact metals needed to cover all remaining items/packs with 0 AC spent (白嫖线) */
+  fullFreeMetalsNeeded: number;
+  /** Exact metals needed to replace ONLY full-price (non-discounted) tail packs (最划算线) */
+  optimalNoDiscountMetals: number;
+  /** AC needed for the remaining discounted packs when stopping at optimalNoDiscountMetals */
+  optimalNoDiscountCoins: number;
   optimalOrderSteps: string[];
 }
 
@@ -376,6 +389,9 @@ export function calculateEventCost(params: CalculateEventCostParams): EventCostB
       metalsDisplacingDiscount: 0,
       freePacksDisplacingDiscount: 0,
       freePackOrderPenaltyAc: 0,
+      fullFreeMetalsNeeded: maxEpicByRemaining * epicCost + maxLegByRemaining * legCost,
+      optimalNoDiscountMetals: maxEpicByRemaining * epicCost + maxLegByRemaining * legCost,
+      optimalNoDiscountCoins: 0,
       optimalOrderSteps,
     };
   }
@@ -499,6 +515,11 @@ export function calculateEventCost(params: CalculateEventCostParams): EventCostB
     metalsDisplacingDiscount,
     freePacksDisplacingDiscount,
     freePackOrderPenaltyAc,
+    fullFreeMetalsNeeded: allowMetals ? basePaidPacksNoMetals * metalsPerPack : 0,
+    optimalNoDiscountMetals: allowMetals ? recommendedCraftedPacks * metalsPerPack : 0,
+    optimalNoDiscountCoins: allowMetals
+      ? remainingPrices.slice(0, Math.min(basePaidPacksNoMetals, remainingDiscountPacks)).reduce((sum, p) => sum + p, 0)
+      : baseCoinsNoMetals,
     optimalOrderSteps,
   };
 }
