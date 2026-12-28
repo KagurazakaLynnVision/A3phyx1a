@@ -752,33 +752,45 @@ export function canonicalPlayerKey(name: string): string {
   return head || full;
 }
 
+// Index immutable bundled presets once. Custom presets keep their original precedence.
+const normalizeAlias = (value: string) =>
+  value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+function presetKeys(p: PlayerPresetProfile) {
+  return [
+    p.id, canonicalPlayerKey(p.name), normalizeAlias(p.id), normalizeAlias(extractLpSlug(p.links?.liquipedia)),
+    ...(p.algsAliases ?? []).map(normalizeAlias),
+    ...(p.bio?.alternateIds ?? []).filter((name) => name.length >= 2).map(normalizeAlias),
+  ];
+}
+
+let presetIndex: Map<string, number> | undefined;
+
 export function findCuratedPresetForWiki(
   entry: { id?: string; name: string; wikiTitle?: string; sourceUrl?: string },
   extraPresets?: typeof BUILTIN_PLAYER_PRESETS,
 ) {
-  const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const keys = new Set(
-    [
-      canonicalPlayerKey(entry.name),
-      canonicalPlayerKey(entry.wikiTitle || ''),
-      norm(entry.name),
-      norm(entry.id || ''),
-      norm(entry.wikiTitle || ''),
-      norm(extractLpSlug(entry.sourceUrl)),
-    ].filter(Boolean),
-  );
-  const pool = extraPresets?.length
-    ? [...extraPresets, ...BUILTIN_PLAYER_PRESETS]
-    : BUILTIN_PLAYER_PRESETS;
-  return pool.find((p) => {
-    const pKey = canonicalPlayerKey(p.name);
-    const lpSlug = norm(extractLpSlug(p.links?.liquipedia));
-    if (keys.has(p.id) || keys.has(pKey) || keys.has(norm(p.id))) return true;
-    if (lpSlug && keys.has(lpSlug)) return true;
-    if ((p.algsAliases ?? []).some((a) => keys.has(norm(a)))) return true;
-    if ((p.bio?.alternateIds ?? []).some((a) => a.length >= 2 && keys.has(norm(a)))) return true;
-    return false;
-  });
+  const keys = new Set([
+    canonicalPlayerKey(entry.name), canonicalPlayerKey(entry.wikiTitle || ''),
+    normalizeAlias(entry.name), normalizeAlias(entry.id || ''), normalizeAlias(entry.wikiTitle || ''),
+    normalizeAlias(extractLpSlug(entry.sourceUrl)),
+  ].filter(Boolean));
+  const custom = extraPresets?.find((p) => presetKeys(p).some((key) => keys.has(key)));
+  if (custom) return custom;
+
+  if (!presetIndex) {
+    const index = new Map<string, number>();
+    BUILTIN_PLAYER_PRESETS.forEach((p, i) => {
+      for (const key of presetKeys(p)) {
+        if (key && !index.has(key)) index.set(key, i);
+      }
+    });
+    presetIndex = index;
+  }
+  // Match Array.find even if the name and slug identify different records.
+  let first = BUILTIN_PLAYER_PRESETS.length;
+  for (const key of keys) first = Math.min(first, presetIndex.get(key) ?? first);
+  return first < BUILTIN_PLAYER_PRESETS.length ? BUILTIN_PLAYER_PRESETS[first] : undefined;
 }
 
 function sumMergedDuration(stints: CareerStintBar[]): number {

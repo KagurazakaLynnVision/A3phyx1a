@@ -1,5 +1,5 @@
 import { motion, useSpring } from 'framer-motion';
-import { Fragment, Suspense, lazy, useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { Fragment, Suspense, lazy, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { Sun, Moon, Search, Settings } from 'lucide-react';
 import { NAV_GROUPS, type NavTab } from './Sidebar';
 import type { GlassOptics } from './liquid-glass/glass-layer';
@@ -36,6 +36,7 @@ export function LiquidGlassDock({
   const motionDisabled = useMotionDisabled();
   const instant = motionDisabled || isGameMode;
   const themeLabel = resolvedTheme === 'light' ? '切换黑夜模式' : '切换白天模式';
+  const [visible, setVisible] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const selected = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ id: number; start: number; left: number; moved: boolean } | null>(null);
@@ -49,6 +50,8 @@ export function LiquidGlassDock({
     const button = selected.current;
     if (!row || !button) return;
     const align = () => {
+      setVisible(row.clientWidth > 0);
+      if (!row.clientWidth) return;
       row.toggleAttribute('data-overflow', row.scrollWidth > row.clientWidth);
       if (drag.current) return;
       const left = button.offsetLeft;
@@ -141,7 +144,7 @@ export function LiquidGlassDock({
         aria-label="液态玻璃快捷导航"
         className="liquid-glass-pill pointer-events-auto flex min-w-0 max-w-full select-none items-center gap-1 rounded-full px-2 py-1.5"
       >
-        {!disabled && (
+        {visible && !disabled && (
           <Suspense fallback={null}>
             <LazyGlassLayer
               material="clear" surface="liquid" backdrop=".gemini-ambient"

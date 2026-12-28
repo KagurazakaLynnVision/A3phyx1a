@@ -74,7 +74,7 @@ import {
   matchPeripheralCatalog,
 } from '../data/peripheralCatalog';
 import type { TeamSelection } from '../components/TeamRosterModal';
-import { buildTeamDirectory, canonicalPlayerKey, findCuratedPresetForWiki, formatPlayerStatusZh, isNonTeamStatus } from '../data/teamHistoryData';
+import { canonicalPlayerKey, findCuratedPresetForWiki, formatPlayerStatusZh, isNonTeamStatus } from '../data/teamHistoryData';
 import { collectPlayerAliases, resolveUnifiedHonors } from '../data/unifiedPlayer';
 
 declare const __ALGS_COUNT__: number;
@@ -237,10 +237,6 @@ export function ProDatabasePage({
     return Array.from(byId.values());
   }, [customStreamers]);
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
-  const teamsCount = useMemo(
-    () => buildTeamDirectory(allCuratedPlayers, liquipediaDb.players).length,
-    [allCuratedPlayers, liquipediaDb.players],
-  );
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
   const [selectedPeripheral, setSelectedPeripheral] = useState<PeripheralCatalogItem | null>(null);
@@ -406,12 +402,7 @@ export function ProDatabasePage({
 
   // Source 1: Dynamic / Live-stream streamers (all 25 verified CN + Global streamers/pros + custom imports)
   const dynamicStreamers = useMemo(() => {
-    const byId = new Map<string, PlayerPresetProfile>();
-    for (const p of BUILTIN_PLAYER_PRESETS) byId.set(p.id, p);
-    for (const p of customStreamers) {
-      if (!p.id.startsWith('lp_')) byId.set(p.id, p);
-    }
-    const list = Array.from(byId.values());
+    const list = allCuratedPlayers;
     const q = dynamicQuery.trim().toLowerCase();
     const filtered = list.filter((p) => {
       if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
@@ -512,7 +503,7 @@ export function ProDatabasePage({
       return [...resolved].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...resolved].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, liveMap]);
+  }, [allCuratedPlayers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, liveMap]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -611,6 +602,19 @@ export function ProDatabasePage({
       if (fuzzyMatches.length > 0) return fuzzyMatches;
     }
 
+    // Each row participates in many comparisons. Resolve its role at most once per sort.
+    const tiers = new Map<LiquipediaPlayerEntry, number>();
+    const wikiTier = (w: LiquipediaPlayerEntry) => {
+      const cached = tiers.get(w);
+      if (cached !== undefined) return cached;
+      const curated = findCuratedPresetForWiki(w);
+      const role = curated && getPlayerRoleFlags(curated);
+      const tier = role
+        ? (role.isPro ? 0 : role.isCC ? 1 : 2)
+        : (w.team && w.bio?.status?.toLowerCase() !== 'retired' ? 0 : 2);
+      tiers.set(w, tier);
+      return tier;
+    };
     const sorted = [...list].sort((a, b) => {
       if (sortMode === 'traffic_30d') {
         const cmp = compareByDailyTraffic(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name));
@@ -621,15 +625,6 @@ export function ProDatabasePage({
       }
       if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
         const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
-        const wikiTier = (w: LiquipediaPlayerEntry) => {
-          const curated = findCuratedPresetForWiki(w);
-          if (curated) {
-            const f = getPlayerRoleFlags(curated);
-            return f.isPro ? 0 : f.isCC ? 1 : 2;
-          }
-          const st = (w.bio?.status || '').toLowerCase();
-          return w.team && st !== 'retired' ? 0 : 2;
-        };
         const tDiff = wikiTier(a) - wikiTier(b);
         if (tDiff !== 0) return tDiff;
         const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
@@ -709,7 +704,7 @@ export function ProDatabasePage({
             [
               { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
               { id: 'predator', label: '猎杀榜 / 世一猎', count: PREDATOR_DATA.liveTop.length, icon: Flame },
-              { id: 'teams', label: '战队档案', count: teamsCount, icon: Users },
+              { id: 'teams', label: '战队档案', count: null, icon: Users },
               { id: 'gear', label: '外设图鉴', count: PERIPHERAL_CATALOG.length, icon: Mouse },
               { id: 'algs', label: 'ALGS 官方名单', count: officialCount, icon: Database },
               { id: 'wiki', label: '液体百科 (Liquipedia)', count: liquipediaDb.total, icon: BookOpen },
@@ -738,7 +733,7 @@ export function ProDatabasePage({
                 )}
                 <Icon className="relative z-10 h-3.5 w-3.5" />
                 <span className="relative z-10">{tab.label}</span>
-                <span className="relative z-10 font-mono text-[10.5px] opacity-75">({tab.count})</span>
+                {tab.count !== null && <span className="relative z-10 font-mono text-[10.5px] opacity-75">({tab.count})</span>}
               </button>
             );
           })}
