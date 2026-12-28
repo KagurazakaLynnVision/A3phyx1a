@@ -153,7 +153,7 @@ test('team lineage is strictly scoped by roster period and tag swaps never merge
   assert.ok(!dfLineage.includes("'goat'"), 'GoaT must not be in unbounded dreamfire lineageKeys');
 
   // Verify date-scoped rules exist and GoaT is explicitly marked as tag_swap
-  assert.match(dfBlock, /key:\s*'edwardgaming',[\s\S]*?kind:\s*'collab_tag',[\s\S]*?2025-05-01/);
+  assert.match(dfBlock, /key:\s*'edwardgaming',[\s\S]*?kind:\s*'collab_tag',[\s\S]*?2025-05-10 – 2025-08-25/);
   assert.match(dfBlock, /key:\s*'weibogaming',[\s\S]*?kind:\s*'collab_tag',[\s\S]*?2026-04-01/);
   assert.match(dfBlock, /key:\s*'goat',[\s\S]*?kind:\s*'tag_swap'/);
 

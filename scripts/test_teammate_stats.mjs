@@ -13,6 +13,15 @@ const UID_A2 = '100000000000002'; // alt UID merged into A1
 const UID_B = '200000000000001';
 const UID_C = '300000000000001';
 
+// Only a recognised self slot can establish the other players. Never
+// infer the missing column of a partial result from the order of its cards.
+function trio(mate, second = '', stats = []) {
+  return {
+    slot: 1,
+    cards: [{ col: 0, name: mate, combat: stats[0] }, { col: 1, name: 'Me', combat: stats[1] }, { col: 2, name: second }],
+  };
+}
+
 test('auto-matches OCR screenshot UIDs to MatchRecord RP deltas within 20 min and computes gain/loss/net per season & all', () => {
   const t1 = Date.parse('2026-11-10T20:00:00Z');
   const t2 = Date.parse('2026-11-15T20:00:00Z');
@@ -29,11 +38,11 @@ test('auto-matches OCR screenshot UIDs to MatchRecord RP deltas within 20 min an
   ];
 
   const summaryRecords = [
-    { path: 's1.jpg', time: t1 + 5 * 60_000, ids: [UID_A1, UID_B], matchCode: '', rank: '2', stats: [], confirmed: true, manual: false },
-    { path: 's2.jpg', time: t2 - 3 * 60_000, ids: [UID_A2], matchCode: '', rank: '12', stats: [], confirmed: false, manual: false },
-    { path: 's3.jpg', time: t3 + 2 * 60_000, ids: [UID_A1], matchCode: '', rank: '1', stats: [], confirmed: true, manual: false },
+    { ...trio('老王', '阿强'), path: 's1.jpg', time: t1 - 5 * 60_000, ids: [UID_A1, UID_B], matchCode: '', rank: '2', stats: [], confirmed: true, manual: false },
+    { ...trio('老王'), path: 's2.jpg', time: t2 - 3 * 60_000, ids: [UID_A2], matchCode: '', rank: '12', stats: [], confirmed: false, manual: false },
+    { ...trio('老王'), path: 's3.jpg', time: t3 + 2 * 60_000, ids: [UID_A1], matchCode: '', rank: '1', stats: [], confirmed: true, manual: false },
     // Stale screenshot (>20m from match 4, no RP/kills confirmation) -> ignored
-    { path: 's4.jpg', time: Date.parse('2026-12-21T21:00:00Z'), ids: [UID_B], matchCode: '', rank: '18', stats: [], confirmed: true, manual: false },
+    { ...trio('阿强'), path: 's4.jpg', time: Date.parse('2026-12-21T21:00:00Z'), ids: [UID_B], matchCode: '', rank: '18', stats: [], confirmed: true, manual: false },
   ];
 
   const directory = {
@@ -55,6 +64,10 @@ test('auto-matches OCR screenshot UIDs to MatchRecord RP deltas within 20 min an
     selectedSeasonKey: 'all',
   });
 
+  const unknownSelf = summaryRecords.map(({ cards, slot, ...raw }) => raw);
+  assert.equal(computeTeammateStats({
+    history, summaryRecords: unknownSelf, directory, friends: [], matchTags: {}, manualEntries: [], seasonMap,
+  }).ocrLinkedCount, 0);
   assert.equal(all.ocrLinkedCount, 3);
   assert.equal(all.totalRealMatches, 4);
   assert.equal(all.seasons.length, 2);
@@ -96,8 +109,8 @@ test('prefers exact screenshotPath match over closer timestamp', () => {
       { id: 1, timestamp: '2026-12-20T10:00:00Z', mapName: 'E-District', legend: 'Horizon', rpBefore: 500, rpAfter: 440, rpDelta: -60, screenshotPath: 'shots/exact.jpg' },
     ],
     summaryRecords: [
-      { path: 'shots/closer.jpg', time: base + 1000, ids: [UID_B], matchCode: '', rank: '10', stats: [], confirmed: true, manual: false },
-      { path: 'shots/exact.jpg', time: base + 18 * 60_000, ids: [UID_A1], matchCode: '', rank: '15', stats: [], confirmed: true, manual: false },
+      { ...trio('无关队友'), path: 'shots/closer.jpg', time: base + 1000, ids: [UID_B], matchCode: '', rank: '10', stats: [], confirmed: true, manual: false },
+      { ...trio('精确队友'), path: 'shots/exact.jpg', time: base + 18 * 60_000, ids: [UID_A1], matchCode: '', rank: '15', stats: [], confirmed: true, manual: false },
     ],
     directory: { [UID_A1]: { label: '精确队友' }, [UID_B]: { label: '无关队友' } },
     friends: [],
@@ -161,8 +174,8 @@ test('regression 1: consecutive identical -65 losses preserve monotonic chronolo
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'FirstMate' },
-          { combat: '0/0/0', damage: '120', survival: '01:05', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'FirstMate' },
+          { col: 1, combat: '0/0/0', damage: '120', survival: '01:05', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -177,8 +190,8 @@ test('regression 1: consecutive identical -65 losses preserve monotonic chronolo
         rank: '19',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '40', survival: '00:55', name: 'SecondMate' },
-          { combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '40', survival: '00:55', name: 'SecondMate' },
+          { col: 1, combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -218,8 +231,8 @@ test('regression 2: detects 2 consecutive games merged into 1 ALS RP update (+11
         rank: '3',
         mode: '排位赛',
         cards: [
-          { combat: '1/1/1', damage: '650', survival: '15:00', name: 'Alice' },
-          { combat: '4/2/5', damage: '1850', survival: '15:00', name: 'Me' },
+          { col: 0, combat: '1/1/1', damage: '650', survival: '15:00', name: 'Alice' },
+          { col: 1, combat: '4/2/5', damage: '1850', survival: '15:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['1/1/1', '4/2/5'],
@@ -234,8 +247,8 @@ test('regression 2: detects 2 consecutive games merged into 1 ALS RP update (+11
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'Bob' },
-          { combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'Bob' },
+          { col: 1, combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -273,8 +286,8 @@ test('regression 3: Goliath lobby (+50% entry cost, -98 RP in Diamond) matches w
         rank: '19',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '40', survival: '00:50', name: 'GoliathMate' },
-          { combat: '0/0/0', damage: '100', survival: '00:55', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '40', survival: '00:50', name: 'GoliathMate' },
+          { col: 1, combat: '0/0/0', damage: '100', survival: '00:55', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -428,8 +441,8 @@ test('Claude sandbox counterexample 3: #1 with 4 kills vs actual -65 RP is REJEC
         rank: '1',
         mode: '排位赛',
         cards: [
-          { combat: '2/1/2', damage: '1200', survival: '18:00', name: 'InnocentMate' },
-          { combat: '4/2/4', damage: '2100', survival: '18:00', name: 'Me' },
+          { col: 0, combat: '2/1/2', damage: '1200', survival: '18:00', name: 'InnocentMate' },
+          { col: 1, combat: '4/2/4', damage: '2100', survival: '18:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['2/1/2', '4/2/4'],
@@ -463,8 +476,8 @@ test('Claude sandbox counterexample 4: RP update 15 min BEFORE screenshot (lag =
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'LateShotMate' },
-          { combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'LateShotMate' },
+          { col: 1, combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -500,8 +513,8 @@ test('Claude sandbox counterexample 5: untracked legend with killsDelta=0, myKil
         rank: '10',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '100', survival: '05:00', name: 'WrongMate' },
-          { combat: '0/0/0', damage: '120', survival: '05:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '100', survival: '05:00', name: 'WrongMate' },
+          { col: 1, combat: '0/0/0', damage: '120', survival: '05:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -545,8 +558,8 @@ test('Claude sandbox counterexample 6: dedup preserves aliasPaths so exact scree
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'AnchorMate' },
-          { combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'AnchorMate' },
+          { col: 1, combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -561,8 +574,8 @@ test('Claude sandbox counterexample 6: dedup preserves aliasPaths so exact scree
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'AnchorMate' },
-          { combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'AnchorMate' },
+          { col: 1, combat: '0/0/0', damage: '100', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
@@ -570,7 +583,7 @@ test('Claude sandbox counterexample 6: dedup preserves aliasPaths so exact scree
         manual: false,
       },
     ],
-    directory: {},
+    directory: { [UID_A1]: { label: 'AnchorMate' } },
     friends: [],
     matchTags: {},
     manualEntries: [],
@@ -608,8 +621,8 @@ test('Claude P0 #2 & P1 #8: missing slot never turns self into teammate; teammat
       rank: '10',
       mode: '排位赛',
       cards: [
-        { combat: '2/1/2', damage: '700', survival: '08:00', name: 'HelpfulMate' },
-        { combat: '2/0/2', damage: '600', survival: '08:00', name: 'Me' },
+        { col: 0, combat: '2/1/2', damage: '700', survival: '08:00', name: 'HelpfulMate' },
+        { col: 1, combat: '2/0/2', damage: '600', survival: '08:00', name: 'Me' },
       ],
       slot: 1,
       stats: ['2/1/2', '2/0/2'],
@@ -684,7 +697,7 @@ test('Claude P0 #2 & P1 #8: missing slot never turns self into teammate; teammat
   assert.equal(res.autoGriefers.length, 0);
 });
 
-test('Bayesian shrinkage ranks a 4-game -160 confirmed griefer ahead of a 1-game -65 random teammate, and deduplicates double-captured screenshots', () => {
+test('requires three verified games for classification and deduplicates double-captured screenshots', () => {
   const base = Date.parse('2026-12-27T10:00:00Z');
   const history = [
     { id: 1, timestamp: new Date(base).toISOString(), mapName: 'M', legend: 'Ash', rpBefore: 12500, rpAfter: 12460, rpDelta: -40 },
@@ -706,7 +719,7 @@ test('Bayesian shrinkage ranks a 4-game -160 confirmed griefer ahead of a 1-game
     { path: 'g3.jpg', time: base + 60 * 60_000 + 20_000, ids: [UID_A1], matchCode: '', rank: '14', mode: '排位赛', stats: ['0/0/0', '1/0/1'], slot: 1, confirmed: true, manual: false },
     { path: 'g4.jpg', time: base + 90 * 60_000 + 20_000, ids: [UID_A1], matchCode: '', rank: '14', mode: '排位赛', stats: ['0/0/0', '1/0/1'], slot: 1, confirmed: true, manual: false },
     { path: 'g5.jpg', time: base + 120 * 60_000 + 20_000, ids: [UID_B], matchCode: '', rank: '18', mode: '排位赛', stats: ['0/0/0', '0/0/0'], slot: 1, confirmed: true, manual: false },
-  ];
+  ].map((rec) => ({ ...rec, ...trio(rec.ids[0] === UID_B ? '路人一局' : '惯犯老王', '', rec.stats) }));
 
   assert.equal(deduplicateSummaryRecords(summaryRecords).length, 5);
 
@@ -720,16 +733,18 @@ test('Bayesian shrinkage ranks a 4-game -160 confirmed griefer ahead of a 1-game
     seasonMap: {},
   });
 
-  assert.equal(res.autoGriefers.length, 2);
+  assert.equal(res.autoGriefers.length, 1);
   assert.equal(res.autoGriefers[0].name, '惯犯老王');
   assert.equal(res.autoGriefers[0].rankableGriefer, true);
   assert.equal(res.autoGriefers[0].verifiedGames, 4);
-  assert.equal(res.autoGriefers[1].name, '路人一局');
-  assert.equal(res.autoGriefers[1].rankableGriefer, false);
-  assert.equal(res.autoGriefers[1].verifiedGames, 1);
+  const single = res.stats.find((row) => row.name === '路人一局');
+  assert.ok(single);
+  assert.equal(single.isAutoGriefer, false);
+  assert.equal(single.rankableGriefer, false);
+  assert.equal(single.verifiedGames, 1);
 });
 
-test('Claude Round 3 #1: cross-match set-intersection binds UID in trios when 3rd teammate changes, and keeps fixed trio unbound', () => {
+test('cross-match UID overlap alone must not bind a player, even when the third teammate changes', () => {
   const base = Date.parse('2026-12-28T10:00:00Z');
   const res = computeTeammateStats({
     history: [
@@ -783,7 +798,8 @@ test('Claude Round 3 #1: cross-match set-intersection binds UID in trios when 3r
   const bob = res.stats.find((s) => s.name === 'Bob');
   const charlie = res.stats.find((s) => s.name === 'Charlie');
   assert.ok(alice && bob && charlie);
-  assert.deepEqual(alice.uids, [UID_A1]);
+  assert.deepEqual(alice.uids, []);
+  assert.equal(alice.isTentativeIdentity, true);
   assert.equal(alice.games, 2);
   assert.equal(bob.uids.length, 0);
   assert.equal(charlie.uids.length, 0);
@@ -820,8 +836,8 @@ test('Claude Round 3 #2 & #3 & #4: contradicting sparse OCR rejected when real c
         rank: '18',
         mode: '排位赛',
         cards: [
-          { combat: '0/0/0', damage: '50', survival: '01:00', name: 'RealMate' },
-          { combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
+          { col: 0, combat: '0/0/0', damage: '50', survival: '01:00', name: 'RealMate' },
+          { col: 1, combat: '0/0/0', damage: '90', survival: '01:00', name: 'Me' },
         ],
         slot: 1,
         stats: ['0/0/0', '0/0/0'],
