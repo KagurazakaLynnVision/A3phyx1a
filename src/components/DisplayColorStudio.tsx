@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { ChevronsLeftRight, Copy, ImagePlus } from 'lucide-react';
+import { InzoneM10s } from './InzoneM10s';
 import { bridge, type DisplayFilterStatus } from '../lib/tauriBridge';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
 import { copyTextSafe } from '../lib/clipboard';
 import { generateSharpenNipXml } from '../data/nvidiaPresets';
 
@@ -155,11 +157,13 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
     catch { setError('无法保存调色参数，请检查本地存储权限。'); }
   }
 
+  const colorFilterEnabled = isFeatureEnabled('displayColorFilter');
+
   function change(next: Selection) {
     setSelection(next);
     persist(next);
     const curveChanged = id !== next.id || controls.slice(0, 8).some(([key]) => params[key] !== next.params[key]);
-    if (status?.autoEnabled && curveChanged) {
+    if (colorFilterEnabled && status?.autoEnabled && curveChanged) {
       if (autoSyncTimer.current) window.clearTimeout(autoSyncTimer.current);
       autoSyncTimer.current = window.setTimeout(() => {
         void bridge.setDisplayFilterAuto(true, profileOf(next)).catch(e => setError(String(e)));
@@ -219,6 +223,8 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
   }
 
   return (
+    <>
+    {!compact && <InzoneM10s />}
     <div className="gemini-surface mt-4 rounded-3xl p-4 text-xs">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -226,7 +232,7 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
             style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
           >
-            ✓ 全走 N 卡管线
+            GPU 调色模拟 · N 卡管线
           </span>
           <span className="text-[11px] text-[var(--text-muted)]">
             一键应用系统 Gamma 曲线与 NVIDIA 数字振动（退出自动还原）；NIS 锐化需单独写入，退出不会自动还原。
@@ -458,10 +464,22 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
           </div>
         );
       })()}
+      {!colorFilterEnabled && (
+        <p className="my-3 rounded-xl bg-amber-500/12 px-3 py-2 text-[11px] text-[var(--warning)]">
+          {featureDisabledMessage('displayColorFilter')}
+        </p>
+      )}
       <div className="my-3 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" role="switch" aria-checked={!!status?.autoEnabled} disabled={disabled}
+        <button type="button" role="switch" aria-checked={!!status?.autoEnabled} disabled={disabled || (!status?.autoEnabled && !colorFilterEnabled)}
           className="flex items-center gap-2 text-left disabled:opacity-50"
-          onClick={() => run(() => { if (!status?.autoEnabled) persist(selection); return bridge.setDisplayFilterAuto(!status?.autoEnabled, profile); })}>
+          onClick={() => {
+            const nextEnabled = !status?.autoEnabled;
+            if (nextEnabled && !colorFilterEnabled) {
+              setError(featureDisabledMessage('displayColorFilter'));
+              return;
+            }
+            void run(() => { if (nextEnabled) persist(selection); return bridge.setDisplayFilterAuto(nextEnabled, profile); });
+          }}>
           <span className={`w-8 shrink-0 rounded-full p-0.5 ${status?.autoEnabled ? 'bg-[var(--accent)]' : 'bg-slate-500'}`}>
             <span className={`block h-3.5 w-3.5 rounded-full transition-transform ${status?.autoEnabled ? 'translate-x-3.5 bg-[var(--accent-fg)]' : 'bg-white'}`} />
           </span>
@@ -474,7 +492,12 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         </span>
       </div>
       <div className="flex gap-2">
-        <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); })}>应用 N 卡滤镜</button>
+        {colorFilterEnabled && (
+          <button type="button" className={`liquid-glass-btn-primary ${button}`} disabled={disabled} onClick={() => {
+            if (!colorFilterEnabled) { setError(featureDisabledMessage('displayColorFilter')); return; }
+            void run(() => { persist(selection); return bridge.applyDisplayColorFilter(profile); });
+          }}>应用 N 卡滤镜</button>
+        )}
         <button type="button" className={`liquid-glass-btn ${button}`} disabled={disabled} onClick={() => run(bridge.restoreDisplayFilter)}>还原原始色彩与振动</button>
       </div>
 
@@ -491,27 +514,33 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={sharpBusy}
-              onClick={async () => {
-                setSharpBusy(true);
-                setSharpMsg('');
-                try {
+            {colorFilterEnabled && (
+              <button
+                type="button"
+                disabled={sharpBusy}
+                onClick={async () => {
                   const lvl = Math.max(0, Math.min(100, Math.round(params.sharpness)));
-                  const xml = generateSharpenNipXml(lvl);
-                  const msg = await bridge.applyNvidiaPreset(lvl > 0 ? 'sharpen' : 'sharpen_off', xml);
-                  setSharpMsg(msg);
-                } catch (e) {
-                  setSharpMsg(`写入失败：${String(e)}`);
-                } finally {
-                  setSharpBusy(false);
-                }
-              }}
-              className={`liquid-glass-btn-primary ${button}`}
-            >
-              {sharpBusy ? '写入中…' : params.sharpness > 0 ? `写入 N 卡锐化 (${Math.round(params.sharpness)}%)` : '关闭 N 卡锐化'}
-            </button>
+                  if (lvl > 0 && !colorFilterEnabled) {
+                    setSharpMsg(featureDisabledMessage('displayColorFilter'));
+                    return;
+                  }
+                  setSharpBusy(true);
+                  setSharpMsg('');
+                  try {
+                    const xml = generateSharpenNipXml(lvl);
+                    const msg = await bridge.applyNvidiaPreset(lvl > 0 ? 'sharpen' : 'sharpen_off', xml);
+                    setSharpMsg(msg);
+                  } catch (e) {
+                    setSharpMsg(`写入失败：${String(e)}`);
+                  } finally {
+                    setSharpBusy(false);
+                  }
+                }}
+                className={`liquid-glass-btn-primary ${button}`}
+              >
+                {sharpBusy ? '写入中…' : params.sharpness > 0 ? `写入 N 卡锐化 (${Math.round(params.sharpness)}%)` : '关闭 N 卡锐化'}
+              </button>
+            )}
             <button
               type="button"
               disabled={sharpBusy}
@@ -578,5 +607,6 @@ export function DisplayColorStudio({ compact, initialPresetId }: { compact?: boo
         <p>若希望完全不改动桌面色彩或担心反作弊对背景工具敏感，请关闭上方自动切换并改用「N 卡 Alt+F3 游戏滤镜」；DyAc+ 动态清晰度仍需通过显示器 OSD 调整。</p>
       </div>
     </div>
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { DEFAULT_CROSSHAIR_CONFIG, normalizeCrosshairConfig, type CrosshairConfi
 import { isValidWeaponTtk } from './weaponStats';
 export { isValidWeaponTtk };
 import { Channel, invoke } from '@tauri-apps/api/core';
+import { assertFeatureEnabled } from '../config/featureFlags';
 import nonamePresetJson from '../../presets/noname.json';
 import {
   APP_VERSION,
@@ -859,10 +860,12 @@ export const bridge = {
   },
   getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
   async applyDisplayColorFilter(profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    assertFeatureEnabled('displayColorFilter');
     return displayFilter('apply_display_color_filter', { profile });
   },
   restoreDisplayFilter: () => displayFilter('restore_display_filter'),
   async setDisplayFilterAuto(enabled: boolean, profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    if (enabled) assertFeatureEnabled('displayColorFilter');
     return displayFilter('set_display_filter_auto', { enabled, profile });
   },
 
@@ -885,6 +888,7 @@ export const bridge = {
   },
 
   async applySafeSystemTweaks(): Promise<SystemTweaksStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<SystemTweaksStatus>('apply_safe_system_tweaks');
     previewTweaks = {
       supported: true, hasBackup: true, backupDate: previewTweaks.backupDate ?? new Date().toISOString(),
@@ -905,6 +909,7 @@ export const bridge = {
   },
 
   async applySafeDebloatTweaks(selected: DebloatId[]): Promise<DebloatStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<DebloatStatus>('apply_safe_debloat_tweaks', { selected });
     if (!selected.length || selected.some(id => !Object.hasOwn(previewDebloat.states, id))) {
       throw new Error('请选择有效的降噪项');
@@ -928,6 +933,7 @@ export const bridge = {
   },
 
   async applySafeLatencyTweaks(selected: LatencyTweakId[]): Promise<LatencyTweaksStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<LatencyTweaksStatus>('apply_safe_latency_tweaks', { selected });
     if (!selected.length || selected.some(id => !Object.hasOwn(previewLatency.states, id))) {
       throw new Error('请选择有效的低延迟优化项');
@@ -1641,6 +1647,7 @@ export const bridge = {
   },
 
   async applyNvidiaPreset(mode: 'default' | 'noname' | 'sharpen' | 'sharpen_off', nipXml: string): Promise<string> {
+    if (mode === 'sharpen') assertFeatureEnabled('displayColorFilter');
     if (isTauri()) {
       return invoke<string>('apply_nvidia_preset', { mode, nipXml });
     }
@@ -1693,6 +1700,7 @@ export const bridge = {
   },
 
   async applyDisplayResNow(config: AutoResConfig): Promise<DisplayResStatus> {
+    assertFeatureEnabled('displayResolutionSwitch');
     if (isTauri()) {
       return invoke<DisplayResStatus>('apply_display_res_now', { config });
     }
@@ -1733,6 +1741,7 @@ export const bridge = {
   },
 
   async setDisplayResAuto(enabled: boolean, config: AutoResConfig): Promise<DisplayResStatus> {
+    if (enabled) assertFeatureEnabled('displayResolutionSwitch');
     if (isTauri()) {
       return invoke<DisplayResStatus>('set_display_res_auto', { enabled, config });
     }
@@ -1877,6 +1886,7 @@ export const bridge = {
   },
 
   async setMicBoost(enabled: boolean): Promise<MicStatus> {
+    if (enabled) assertFeatureEnabled('micGainAndApo');
     if (isTauri()) {
       return invoke<MicStatus>('set_mic_boost', { enabled });
     }
@@ -1899,6 +1909,7 @@ export const bridge = {
   },
 
   async applyApoBolin(params: ApoBolinParams): Promise<MicStatus> {
+    assertFeatureEnabled('micGainAndApo');
     if (!isTauri()) {
       throw new Error('Equalizer APO 热更新仅支持 Windows 桌面端');
     }
@@ -1913,6 +1924,7 @@ export const bridge = {
   },
 
   async switchDefaultMicToVirtual(enabled: boolean): Promise<MicStatus> {
+    if (enabled) assertFeatureEnabled('micGainAndApo');
     if (!isTauri()) {
       throw new Error('切换系统默认麦克风仅支持 Windows 桌面端');
     }

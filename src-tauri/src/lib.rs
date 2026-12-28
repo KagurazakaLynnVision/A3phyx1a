@@ -5,6 +5,7 @@ mod crosshair;
 mod db;
 mod display_filter;
 mod display_res;
+mod feature_flags;
 mod hardware;
 mod keybinds;
 mod mic;
@@ -313,6 +314,9 @@ fn apply_nvidia_preset(
     mode: String,
     nip_xml: String,
 ) -> Result<String, String> {
+    if mode == "sharpen" {
+        feature_flags::require_enabled(feature_flags::GatedFeature::DisplayColorFilter)?;
+    }
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let res = app.path().resource_dir().ok();
     nvidia::apply_preset(&dir, res.as_deref(), &mode, &nip_xml)
@@ -448,6 +452,7 @@ fn apply_display_color_filter(
     profile: display_filter::DisplayColorProfile,
     state: State<'_, display_filter::DisplayFilterState>,
 ) -> Result<display_filter::DisplayFilterStatus, String> {
+    feature_flags::require_enabled(feature_flags::GatedFeature::DisplayColorFilter)?;
     state.apply(profile)
 }
 
@@ -464,6 +469,9 @@ fn set_display_filter_auto(
     state: State<'_, display_filter::DisplayFilterState>,
     enabled: bool,
 ) -> Result<display_filter::DisplayFilterStatus, String> {
+    if enabled {
+        feature_flags::require_enabled(feature_flags::GatedFeature::DisplayColorFilter)?;
+    }
     state.set_auto(enabled, profile)
 }
 
@@ -479,6 +487,7 @@ fn apply_display_res_now(
     config: display_res::AutoResConfig,
     state: State<'_, display_res::DisplayResState>,
 ) -> Result<display_res::DisplayResStatus, String> {
+    feature_flags::require_enabled(feature_flags::GatedFeature::DisplayResolutionSwitch)?;
     state.apply_now(config)
 }
 
@@ -495,6 +504,9 @@ fn set_display_res_auto(
     config: display_res::AutoResConfig,
     state: State<'_, display_res::DisplayResState>,
 ) -> Result<display_res::DisplayResStatus, String> {
+    if enabled {
+        feature_flags::require_enabled(feature_flags::GatedFeature::DisplayResolutionSwitch)?;
+    }
     state.set_auto(enabled, config)
 }
 
@@ -511,6 +523,9 @@ async fn set_mic_boost(
     enabled: bool,
     state: State<'_, mic::MicBoostState>,
 ) -> Result<mic::MicStatus, String> {
+    if enabled {
+        feature_flags::require_enabled(feature_flags::GatedFeature::MicGainAndApo)?;
+    }
     let mic = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || mic.set_boost(enabled))
         .await
@@ -527,6 +542,7 @@ async fn apply_apo_bolin(
     params: mic::ApoBolinParams,
     state: State<'_, mic::MicBoostState>,
 ) -> Result<mic::MicStatus, String> {
+    feature_flags::require_enabled(feature_flags::GatedFeature::MicGainAndApo)?;
     let mic = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || mic.apply_apo(params))
         .await
@@ -546,6 +562,9 @@ async fn switch_default_mic_to_virtual(
     enabled: bool,
     state: State<'_, mic::MicBoostState>,
 ) -> Result<mic::MicStatus, String> {
+    if enabled {
+        feature_flags::require_enabled(feature_flags::GatedFeature::MicGainAndApo)?;
+    }
     let mic = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || mic.switch_default_to_virtual(enabled))
         .await

@@ -7,6 +7,7 @@ import {
   isTauri,
 } from '../lib/tauriBridge';
 import { Switch } from './ui/Switch';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
 
 const STORAGE_KEY = 'apex-studio-auto-res-v1';
 
@@ -43,6 +44,7 @@ export function AutoResolutionCard({
   selectedHeight,
   onToast,
 }: AutoResolutionCardProps) {
+  const resSwitchEnabled = isFeatureEnabled('displayResolutionSwitch');
   const [config, setConfig] = useState<AutoResConfig>(loadSavedConfig);
   const [status, setStatus] = useState<DisplayResStatus | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +78,7 @@ export function AutoResolutionCard({
   const syncConfig = async (next: AutoResConfig, keepAuto?: boolean) => {
     persist(next);
     const shouldAuto = keepAuto ?? Boolean(status?.autoEnabled);
-    if (!shouldAuto) return;
+    if (!shouldAuto || !resSwitchEnabled) return;
     try {
       const st = await bridge.setDisplayResAuto(true, next);
       setStatus(st);
@@ -86,6 +88,10 @@ export function AutoResolutionCard({
   };
 
   const handleToggleAuto = async (enabled: boolean) => {
+    if (enabled && !resSwitchEnabled) {
+      onToast(featureDisabledMessage('displayResolutionSwitch'), 'warning');
+      return;
+    }
     setBusy(true);
     try {
       const st = await bridge.setDisplayResAuto(enabled, config);
@@ -106,7 +112,7 @@ export function AutoResolutionCard({
   const handleToggleAltTab = async (restoreOnAltTab: boolean) => {
     const next = { ...config, restoreOnAltTab };
     persist(next);
-    if (status?.autoEnabled) {
+    if (status?.autoEnabled && resSwitchEnabled) {
       try {
         const st = await bridge.setDisplayResAuto(true, next);
         setStatus(st);
@@ -123,6 +129,10 @@ export function AutoResolutionCard({
   };
 
   const handleApplyNow = async () => {
+    if (!resSwitchEnabled) {
+      onToast(featureDisabledMessage('displayResolutionSwitch'), 'warning');
+      return;
+    }
     setBusy(true);
     try {
       const st = await bridge.applyDisplayResNow(config);
@@ -198,10 +208,16 @@ export function AutoResolutionCard({
           <Switch
             checked={Boolean(status?.autoEnabled)}
             onChange={(v) => void handleToggleAuto(v)}
-            disabled={busy}
+            disabled={busy || (!status?.autoEnabled && !resSwitchEnabled)}
           />
         </label>
       </div>
+
+      {!resSwitchEnabled && (
+        <p className="rounded-xl bg-amber-500/12 px-3 py-2 text-[11px] text-[var(--warning)]">
+          {featureDisabledMessage('displayResolutionSwitch')}
+        </p>
+      )}
 
       {/* Alt+Tab switch + current monitor status */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -225,7 +241,7 @@ export function AutoResolutionCard({
           <Switch
             checked={config.restoreOnAltTab}
             onChange={(v) => void handleToggleAltTab(v)}
-            disabled={busy}
+            disabled={busy || !resSwitchEnabled}
           />
         </div>
 
@@ -242,15 +258,17 @@ export function AutoResolutionCard({
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void handleApplyNow()}
-              className="cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-            >
-              立即测试
-            </button>
+            {resSwitchEnabled && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleApplyNow()}
+                className="cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                立即测试
+              </button>
+            )}
             <button
               type="button"
               disabled={busy}

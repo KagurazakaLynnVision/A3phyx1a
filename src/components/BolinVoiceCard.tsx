@@ -15,6 +15,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { bridge, isTauri } from '../lib/tauriBridge';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
 import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 import {
   BOLIN_PRESETS,
@@ -43,6 +44,7 @@ export function BolinVoiceCard({
 }: {
   onToast?: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
 }) {
+  const micGainEnabled = isFeatureEnabled('micGainAndApo');
   const [session, setSession] = useState<BolinSessionState>(() => getBolinSessionState());
   const [peakPct, setPeakPct] = useState(0);
   const [peakDb, setPeakDb] = useState(-60);
@@ -206,6 +208,10 @@ export function BolinVoiceCard({
   }, [active]);
 
   const handleStart = async () => {
+    if (!micGainEnabled) {
+      onToast?.(featureDisabledMessage('micGainAndApo'), 'warning');
+      return;
+    }
     try {
       await startBolinEngine();
       const next = getBolinSessionState();
@@ -227,6 +233,10 @@ export function BolinVoiceCard({
   };
 
   const handleToggleSysBoost = async (enable: boolean) => {
+    if (enable && !micGainEnabled) {
+      onToast?.(featureDisabledMessage('micGainAndApo'), 'warning');
+      return;
+    }
     setSysBusy(true);
     try {
       await bridge.setMicBoost(enable);
@@ -245,6 +255,10 @@ export function BolinVoiceCard({
   };
 
   const handleSwitchVirtualMic = async (enable: boolean) => {
+    if (enable && !micGainEnabled) {
+      onToast?.(featureDisabledMessage('micGainAndApo'), 'warning');
+      return;
+    }
     setSysBusy(true);
     try {
       await bridge.switchDefaultMicToVirtual(enable);
@@ -253,6 +267,19 @@ export function BolinVoiceCard({
         enable ? '已将系统默认麦克风切到 VB-Cable（关闭/退出自动切回）' : '已还原系统默认麦克风',
         'success',
       );
+    } catch (e) {
+      onToast?.(String(e), 'warning');
+    } finally {
+      setSysBusy(false);
+    }
+  };
+
+  const handleClearApo = async () => {
+    setSysBusy(true);
+    try {
+      await bridge.clearApoBolin();
+      await refreshBolinMicStatus();
+      onToast?.('已清除 Equalizer APO 增益配置', 'success');
     } catch (e) {
       onToast?.(String(e), 'warning');
     } finally {
@@ -362,20 +389,40 @@ export function BolinVoiceCard({
                 {bypassed ? '切回炸麦' : '切回原声'}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => (active ? void stopBolinEngine() : void handleStart())}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-[opacity,transform] active:scale-[0.97] hover:opacity-90"
-              style={{
-                backgroundColor: active ? '#dc2626' : 'var(--accent)',
-                color: active ? '#fff' : 'var(--accent-fg)',
-              }}
-            >
-              {active ? <Square className="h-3.5 w-3.5" /> : <Megaphone className="h-3.5 w-3.5" />}
-              {active ? '停止并还原' : '开启 bolin之声'}
-            </button>
+            {(active || micGainEnabled) && (
+              <button
+                type="button"
+                onClick={() => (active ? void stopBolinEngine() : void handleStart())}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-sm transition-[opacity,transform] active:scale-[0.97] hover:opacity-90"
+                style={{
+                  backgroundColor: active ? '#dc2626' : 'var(--accent)',
+                  color: active ? '#fff' : 'var(--accent-fg)',
+                }}
+              >
+                {active ? <Square className="h-3.5 w-3.5" /> : <Megaphone className="h-3.5 w-3.5" />}
+                {active ? '停止并还原' : '开启 bolin之声'}
+              </button>
+            )}
+            {micStatus?.apoInstalled && (
+              <button
+                type="button"
+                disabled={sysBusy || !isWinDesktop}
+                onClick={() => void handleClearApo()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-medium hover:bg-[var(--bg-hover)] disabled:opacity-55"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                清除 APO 增益
+              </button>
+            )}
           </div>
         </div>
+
+        {!micGainEnabled && (
+          <p className="mt-3 rounded-xl bg-amber-500/12 px-3 py-2 text-xs text-[var(--warning)]">
+            {featureDisabledMessage('micGainAndApo')}
+          </p>
+        )}
 
         {/* Honest real-time routing status banner */}
         <div className="mt-4 space-y-2">
@@ -678,15 +725,17 @@ export function BolinVoiceCard({
             同时拉满 <strong>默认设备 + 默认通信设备</strong> 到 <strong>100%</strong> 并解除静音（退出自动各自恢复原音量）。若你本身已 90%+，需配合上方 <strong>Equalizer APO</strong> 或 <strong>VB-Cable</strong> 才能炸起来。
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={sysBusy || !isWinDesktop}
-              onClick={() => void handleToggleSysBoost(true)}
-              className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
-              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-            >
-              一键拉满 100%
-            </button>
+            {micGainEnabled && (
+              <button
+                type="button"
+                disabled={sysBusy || !isWinDesktop}
+                onClick={() => void handleToggleSysBoost(true)}
+                className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-55"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
+                一键拉满 100%
+              </button>
+            )}
             <button
               type="button"
               disabled={!isWinDesktop}
@@ -757,7 +806,7 @@ export function BolinVoiceCard({
             />
           </label>
 
-          {hasRealCable && isWinDesktop && (
+          {hasRealCable && isWinDesktop && (micGainEnabled || micStatus?.virtualMicSwitched) && (
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"

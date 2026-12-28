@@ -24,6 +24,7 @@ pub fn get_system_tweaks_status(app: tauri::AppHandle) -> Result<SystemTweaksSta
 
 #[tauri::command]
 pub fn apply_safe_system_tweaks(app: tauri::AppHandle) -> Result<SystemTweaksStatus, String> {
+    crate::feature_flags::require_enabled(crate::feature_flags::GatedFeature::SystemTweaksAndRegistry)?;
     run(app, Action::Apply)
 }
 
@@ -59,6 +60,7 @@ pub fn get_debloat_status(app: tauri::AppHandle) -> Result<DebloatStatus, String
 
 #[tauri::command]
 pub fn apply_safe_debloat_tweaks(app: tauri::AppHandle, selected: Vec<String>) -> Result<DebloatStatus, String> {
+    crate::feature_flags::require_enabled(crate::feature_flags::GatedFeature::SystemTweaksAndRegistry)?;
     run_debloat(app, Action::Apply, selected)
 }
 
@@ -138,6 +140,7 @@ pub fn apply_safe_latency_tweaks(
     app: tauri::AppHandle,
     selected: Vec<String>,
 ) -> Result<LatencyTweaksStatus, String> {
+    crate::feature_flags::require_enabled(crate::feature_flags::GatedFeature::SystemTweaksAndRegistry)?;
     run_latency(app, Action::Apply, selected)
 }
 

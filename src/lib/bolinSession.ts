@@ -1,6 +1,7 @@
 // Global singleton Web Audio + Equalizer APO + Virtual Cable engine for bolin之声.
 // Survives React tab switches so users can keep DSP / APO running while browsing other pages.
 import { bridge, isTauri, type MicStatus } from './tauriBridge';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
 
 // Reject remote-desktop and streaming pseudo-devices (e.g. ToDesk Virtual Audio) so we never show a fake green route.
 export const NON_LOOPBACK_AUDIO_RE =
@@ -281,6 +282,11 @@ async function pushApoNow() {
     }
     return;
   }
+  if (!isFeatureEnabled('micGainAndApo')) {
+    state = { ...state, lastRouteError: featureDisabledMessage('micGainAndApo') };
+    emit();
+    return;
+  }
   const { config } = state;
   const devName = pickPhysicalMicName();
   try {
@@ -477,7 +483,7 @@ export function updateBolinConfig(patch: Partial<BolinConfig>) {
     }
     if (state.resolvedRoute === 'apo') {
       void pushApoNow();
-    } else if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic) {
+    } else if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic && isFeatureEnabled('micGainAndApo')) {
       void bridge.switchDefaultMicToVirtual(true).then((ms) => {
         state = { ...state, micStatus: ms };
         emit();
@@ -560,6 +566,12 @@ function startGateLoop() {
 }
 
 export async function startBolinEngine(): Promise<void> {
+  if (!isFeatureEnabled('micGainAndApo')) {
+    const msg = featureDisabledMessage('micGainAndApo');
+    state = { ...state, lastRouteError: msg };
+    emit();
+    throw new Error(msg);
+  }
   if (state.active) return;
   state = { ...state, lastRouteError: null };
 
@@ -695,7 +707,7 @@ export async function startBolinEngine(): Promise<void> {
   emit();
 
   // Activate virtual-cable auto-switch if selected (APO was already activated immediately above).
-  if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic && isTauri()) {
+  if (state.resolvedRoute === 'cable' && state.config.autoSwitchDefaultMic && isTauri() && isFeatureEnabled('micGainAndApo')) {
     try {
       const ms = await bridge.switchDefaultMicToVirtual(true);
       state = { ...state, micStatus: ms, lastRouteError: null };

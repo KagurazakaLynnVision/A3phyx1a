@@ -21,6 +21,7 @@ import { PcOptimizeGuideSection } from '../components/PcOptimizeGuideSection';
 import { Badge } from '../components/ui/Badge';
 import { InfoTip } from '../components/ui/InfoTip';
 import { categories, referenceVideo, shortcuts, systemTweaks, verdictLabels, type Verdict } from '../data/systemTweaks';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
 
 const colors: Record<Verdict, string> = {
   effective: 'bg-emerald-500/12 text-[var(--success)]',
@@ -110,6 +111,7 @@ const latencyLabels: Record<LatencyTweakState, string> = {
 };
 
 function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting: (uri: string) => void }) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const preview = !isTauri();
   const [status, setStatus] = useState<LatencyTweaksStatus>();
   const [selected, setSelected] = useState<LatencyTweakId[]>(latencyIds);
@@ -151,6 +153,10 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
 
   async function change(action: 'apply' | 'restore') {
     const applying = action === 'apply';
+    if (applying && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
     setPending(action);
     setError('');
@@ -195,7 +201,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
           const item = latencyItems[id];
           const state = status?.states[id];
           const checked = chosen.includes(id);
-          const disabled = !!pending || !available.includes(id);
+          const disabled = !tweaksEnabled || !!pending || !available.includes(id);
           return (
             <label
               key={id}
@@ -231,15 +237,19 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={!!pending || !chosen.length}
-          onClick={() => change('apply')}
-          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Zap className="h-4 w-4" />
-          {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
-        </button>
+        {tweaksEnabled ? (
+          <button
+            type="button"
+            disabled={!!pending || !chosen.length}
+            onClick={() => change('apply')}
+            className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Zap className="h-4 w-4" />
+            {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
+          </button>
+        ) : (
+          <Badge tone="neutral">应用写入已关闭 · 仅保留还原</Badge>
+        )}
         <button
           type="button"
           disabled={!!pending || !status?.backupDate}
@@ -300,6 +310,7 @@ const debloatLabels: Record<DebloatState, string> = {
 };
 
 function DebloatPanel({ onToast }: Props) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const preview = !isTauri();
   const [status, setStatus] = useState<DebloatStatus>();
   const [selected, setSelected] = useState<DebloatId[]>([]);
@@ -339,6 +350,10 @@ function DebloatPanel({ onToast }: Props) {
 
   async function change(action: 'apply' | 'restore') {
     const applying = action === 'apply';
+    if (applying && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
     setPending(action);
     setError('');
@@ -383,7 +398,7 @@ function DebloatPanel({ onToast }: Props) {
           const [title, description] = debloatItems[id];
           const state = status?.states[id];
           const checked = chosen.includes(id);
-          const disabled = !!pending || !available.includes(id);
+          const disabled = !tweaksEnabled || !!pending || !available.includes(id);
           return (
             <label key={id} className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 ${
               checked ? 'bg-[var(--accent-soft)]' : 'bg-[var(--bg-card-subtle)]'
@@ -405,15 +420,23 @@ function DebloatPanel({ onToast }: Props) {
         })}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={!!pending || !available.length}
-          onClick={() => setSelected(allSelected ? [] : available)}
-          className="mr-auto cursor-pointer px-1 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-50">
-          {allSelected ? '取消全选' : '全选可关闭项'} · 已选 {chosen.length} 项
-        </button>
-        <button type="button" disabled={!!pending || !chosen.length} onClick={() => change('apply')}
-          className="liquid-glass-btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
-          {pending === 'apply' ? '正在备份并关闭…' : '一键关闭所选'}
-        </button>
+        {tweaksEnabled ? (
+          <>
+            <button type="button" disabled={!!pending || !available.length}
+              onClick={() => setSelected(allSelected ? [] : available)}
+              className="mr-auto cursor-pointer px-1 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-50">
+              {allSelected ? '取消全选' : '全选可关闭项'} · 已选 {chosen.length} 项
+            </button>
+            <button type="button" disabled={!!pending || !chosen.length} onClick={() => change('apply')}
+              className="liquid-glass-btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+              {pending === 'apply' ? '正在备份并关闭…' : '一键关闭所选'}
+            </button>
+          </>
+        ) : (
+          <span className="mr-auto">
+            <Badge tone="neutral">应用写入已关闭 · 仅保留还原</Badge>
+          </span>
+        )}
         <button type="button" disabled={!!pending || !status?.backupDate} onClick={() => change('restore')}
           className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:opacity-45">
           <RotateCcw className="h-4 w-4" />
@@ -430,6 +453,7 @@ function DebloatPanel({ onToast }: Props) {
 }
 
 export function SystemTweaksPage({ onToast }: Props) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<SystemTweaksStatus>();
   const [busy, setBusy] = useState(false);
@@ -459,6 +483,11 @@ export function SystemTweaksPage({ onToast }: Props) {
   }, [busy]);
 
   async function changeSettings(action: 'apply' | 'restore') {
+    if (action === 'apply' && !tweaksEnabled) {
+      dialog.current?.close();
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (busy || !status?.supported) return;
     dialog.current?.close();
     setBusy(true);
@@ -609,15 +638,19 @@ export function SystemTweaksPage({ onToast }: Props) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={busy || !status?.supported}
-              onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Zap className="h-4 w-4" />
-              {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '备份并应用'}
-            </button>
+            {tweaksEnabled ? (
+              <button
+                type="button"
+                disabled={busy || !status?.supported}
+                onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
+                className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Zap className="h-4 w-4" />
+                {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '备份并应用'}
+              </button>
+            ) : (
+              <Badge tone="neutral">应用写入已关闭 · 仅保留还原</Badge>
+            )}
             <button
               type="button"
               disabled={busy || !status?.hasBackup}
@@ -957,7 +990,7 @@ export function SystemTweaksPage({ onToast }: Props) {
           </button>
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || !tweaksEnabled}
             className="liquid-glass-btn-primary cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
             onClick={() => changeSettings('apply')}
           >
