@@ -32,7 +32,10 @@ static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct SavedDvcRecord {
-    pub display_index: u32,
+    #[serde(default)]
+    pub display_id: String,
+    #[serde(default)]
+    pub display_index: Option<u32>,
     #[serde(default)]
     pub display_name: Option<String>,
     pub original_level: i32,
@@ -71,7 +74,7 @@ pub struct SavedApoRecord {
 pub struct SystemRestoreState {
     pub version: u32,
     #[serde(default)]
-    pub dvc_displays: BTreeMap<u32, SavedDvcRecord>,
+    pub dvc_displays: BTreeMap<String, SavedDvcRecord>,
     #[serde(default)]
     pub mic_volumes: BTreeMap<String, SavedMicVolumeRecord>,
     #[serde(default)]
@@ -163,14 +166,19 @@ impl RecoveryReportState {
 }
 
 pub fn manual_steps_dvc(record: &SavedDvcRecord) -> String {
+    let id_hint = if !record.display_id.trim().is_empty() {
+        record.display_id.as_str()
+    } else {
+        "旧版序号记录（无稳定硬件标识）"
+    };
     let label = record
         .display_name
         .as_deref()
         .filter(|s| !s.trim().is_empty())
-        .map(|n| format!("显示器 {}（{}）", record.display_index, n))
-        .unwrap_or_else(|| format!("显示器 {}", record.display_index));
+        .map(|n| format!("显示器「{}」（标识 {}）", n, id_hint))
+        .unwrap_or_else(|| format!("显示器（标识 {}）", id_hint));
     format!(
-        "DVC 手动还原：打开「NVIDIA 控制面板」→「显示」→「调整桌面颜色设置」→ 选中{}，将「数字振动」调回原始值 {}（默认通常为 50%），若显示器已拔出请在重新接入后再次打开本软件自动还原。",
+        "DVC 手动还原：打开「NVIDIA 控制面板」→「显示」→「调整桌面颜色设置」→ 选中{}，将「数字振动」调回原始值 {}（默认通常为 50%）；若显示器已拔出或更换接口，重新接回后重启本软件可尝试自动匹配还原。",
         label, record.original_level
     )
 }
@@ -361,18 +369,27 @@ impl SystemRestoreStore {
         }
     }
 
-    /// Persists original DVC levels per display BEFORE modifying DVC.
-    /// Existing display records are NEVER overwritten on repeated enables.
+    /// Persists original DVC levels keyed by stable display ID BEFORE modifying DVC.
+    /// Refuses entries without a verified stable display ID; never overwrites existing originals.
     pub fn record_dvc_originals(&self, entries: &[SavedDvcRecord]) -> Result<(), String> {
         if entries.is_empty() {
             return Ok(());
         }
         let mut state = self.load_for_mutation()?;
         for entry in entries {
+            if !crate::nvapi_dvc::is_stable_display_id(&entry.display_id) {
+                return Err("无法记录 DVC 原始值：缺少稳定的显示器硬件标识".into());
+            }
+            let key = entry.display_id.trim().to_string();
             state
                 .dvc_displays
-                .entry(entry.display_index)
-                .or_insert_with(|| entry.clone());
+                .entry(key.clone())
+                .or_insert_with(|| SavedDvcRecord {
+                    display_id: key,
+                    display_index: entry.display_index,
+                    display_name: entry.display_name.clone(),
+                    original_level: entry.original_level,
+                });
         }
         self.save_atomic(&state)
     }
@@ -434,15 +451,15 @@ impl SystemRestoreStore {
         self.save_atomic(&state)
     }
 
-    pub fn clear_dvc_displays(&self, succeeded_indices: &[u32]) -> Result<(), String> {
-        if succeeded_indices.is_empty() {
+    pub fn clear_dvc_displays(&self, succeeded_ids: &[String]) -> Result<(), String> {
+        if succeeded_ids.is_empty() {
             return Ok(());
         }
         let Some(mut state) = self.load_checked().map_err(|e| e.to_user_message())? else {
             return Ok(());
         };
-        for idx in succeeded_indices {
-            state.dvc_displays.remove(idx);
+        for id in succeeded_ids {
+            state.dvc_displays.remove(id);
         }
         self.save_atomic(&state)
     }
@@ -570,23 +587,31 @@ impl SystemRestoreStore {
             }
         }
 
-        // 4. NVIDIA DVC (per display index)
-        for (idx_key, rec) in state.dvc_displays {
-            match backend.restore_dvc(&rec) {
+        // 4. NVIDIA DVC (keyed by stable display ID; legacy/mismatched records are never guessed)
+        for (id_key, rec) in state.dvc_displays {
+            let restore_res = if !crate::nvapi_dvc::is_stable_display_id(&rec.display_id) {
+                Err("该 DVC 记录缺少稳定的显示器硬件标识（旧版序号记录），为防止误改其他显示器已跳过自动还原".into())
+            } else {
+                backend.restore_dvc(&rec)
+            };
+            match restore_res {
                 Ok(()) => restored_count += 1,
                 Err(reason) => {
                     let steps = manual_steps_dvc(&rec);
                     manual_instructions.push(steps.clone());
                     failures.push(RecoveryFailure {
                         kind: "dvc".into(),
-                        target: rec
-                            .display_name
-                            .clone()
-                            .unwrap_or_else(|| format!("显示器 {}", rec.display_index)),
+                        target: rec.display_name.clone().unwrap_or_else(|| {
+                            if !rec.display_id.trim().is_empty() {
+                                rec.display_id.clone()
+                            } else {
+                                format!("旧版显示器记录 {}", id_key)
+                            }
+                        }),
                         reason,
                         manual_steps: steps,
                     });
-                    remaining.dvc_displays.insert(idx_key, rec);
+                    remaining.dvc_displays.insert(id_key, rec);
                 }
             }
         }
@@ -632,7 +657,7 @@ pub struct LiveRestoreBackend;
 
 impl RestoreBackend for LiveRestoreBackend {
     fn restore_dvc(&mut self, record: &SavedDvcRecord) -> Result<(), String> {
-        crate::nvapi_dvc::restore_single(record.display_index, record.original_level)
+        crate::nvapi_dvc::restore_single(&record.display_id, record.original_level)
     }
 
     fn restore_mic_volume(&mut self, record: &SavedMicVolumeRecord) -> Result<(), String> {
@@ -680,17 +705,29 @@ where
     args.into_iter().skip(1).any(|arg| arg.as_ref() == "--restore")
 }
 
-/// Executes headless restore for `--restore` (uninstall hook).
-/// Refuses to race if a primary instance is currently running.
+/// Executes headless restore for `--restore` (invoked after CheckIfAppIsRunning in NSIS uninstall hook).
+/// Briefly retries acquiring the single-instance mutex (up to ~1s) in case the OS is still tearing down
+/// the terminated primary process handle, and still aborts if a live primary instance remains running.
 pub fn run_headless_restore() -> Result<RecoveryReport, String> {
-    let _guard = match SingleInstanceGuard::try_acquire() {
-        SingleInstanceOutcome::Acquired(g) => g,
-        SingleInstanceOutcome::AlreadyRunning => {
-            return Err("检测到主程序仍在运行，已跳过 --restore 以免覆盖正在使用的设置。".into());
+    let mut acquired = None;
+    for attempt in 0..10 {
+        match SingleInstanceGuard::try_acquire() {
+            SingleInstanceOutcome::Acquired(g) => {
+                acquired = Some(g);
+                break;
+            }
+            SingleInstanceOutcome::AlreadyRunning => {
+                if attempt < 9 {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+            }
+            SingleInstanceOutcome::Failed(err) => {
+                return Err(format!("无法获取单实例锁，已中止 --restore：{}", err));
+            }
         }
-        SingleInstanceOutcome::Failed(err) => {
-            return Err(format!("无法获取单实例锁，已中止 --restore：{}", err));
-        }
+    }
+    let Some(_guard) = acquired else {
+        return Err("检测到主程序仍在运行，已跳过 --restore 以免覆盖正在使用的设置。".into());
     };
     let dir = SystemRestoreStore::default_app_data_dir()
         .ok_or_else(|| "无法定位应用数据目录，无法执行 --restore。".to_string())?;
@@ -804,11 +841,11 @@ mod tests {
 
     #[derive(Default)]
     struct MockBackend {
-        fail_dvc: HashSet<u32>,
+        fail_dvc: HashSet<String>,
         fail_mic: HashSet<String>,
         fail_default_device: bool,
         fail_apo: HashSet<String>,
-        restored_dvc: Vec<(u32, i32)>,
+        restored_dvc: Vec<(String, i32)>,
         restored_mic: Vec<(String, f32, bool)>,
         restored_default: Vec<String>,
         restored_apo: Vec<String>,
@@ -816,11 +853,11 @@ mod tests {
 
     impl RestoreBackend for MockBackend {
         fn restore_dvc(&mut self, record: &SavedDvcRecord) -> Result<(), String> {
-            if self.fail_dvc.contains(&record.display_index) {
-                return Err(format!("显示器 {} 已拔出", record.display_index));
+            if self.fail_dvc.contains(&record.display_id) {
+                return Err(format!("显示器 {} 已拔出或未匹配", record.display_id));
             }
             self.restored_dvc
-                .push((record.display_index, record.original_level));
+                .push((record.display_id.clone(), record.original_level));
             Ok(())
         }
 
@@ -867,7 +904,8 @@ mod tests {
         let mut system_modified = false;
         let result = store
             .record_dvc_originals(&[SavedDvcRecord {
-                display_index: 0,
+                display_id: "pnp:\\\\?\\DISPLAY#BNQ7F91#primary".into(),
+                display_index: Some(0),
                 display_name: Some("Primary".into()),
                 original_level: 50,
             }])
@@ -884,11 +922,13 @@ mod tests {
     fn repeat_enable_never_overwrites_saved_original_values() {
         let dir = temp_dir("repeat_enable");
         let store = SystemRestoreStore::new(&dir);
+        let disp_id = "pnp:\\\\?\\DISPLAY#BNQ7F91#xl2546k".to_string();
 
         // First enable records true originals
         store
             .record_dvc_originals(&[SavedDvcRecord {
-                display_index: 0,
+                display_id: disp_id.clone(),
+                display_index: Some(0),
                 display_name: Some("BenQ XL2546K".into()),
                 original_level: 50,
             }])
@@ -916,7 +956,8 @@ mod tests {
         // Repeated enable attempts to write already-modified values (DVC=85, mic=1.0/unmuted, virtual mic)
         store
             .record_dvc_originals(&[SavedDvcRecord {
-                display_index: 0,
+                display_id: disp_id.clone(),
+                display_index: Some(1),
                 display_name: Some("BenQ XL2546K".into()),
                 original_level: 85,
             }])
@@ -939,7 +980,7 @@ mod tests {
             .unwrap();
 
         let loaded = store.load_checked().unwrap().unwrap();
-        assert_eq!(loaded.dvc_displays[&0].original_level, 50);
+        assert_eq!(loaded.dvc_displays[&disp_id].original_level, 50);
         assert_eq!(
             loaded.mic_volumes["{0.0.1.00000000}.{mic-a}"].original_volume,
             0.62
@@ -961,10 +1002,12 @@ mod tests {
     fn startup_auto_restore_recovers_all_four_subsystems_and_cleans_file() {
         let dir = temp_dir("startup_ok");
         let store = SystemRestoreStore::new(&dir);
+        let disp_id = "pnp:\\\\?\\DISPLAY#BNQ7F91#0".to_string();
 
         store
             .record_dvc_originals(&[SavedDvcRecord {
-                display_index: 0,
+                display_id: disp_id.clone(),
+                display_index: Some(0),
                 display_name: Some("Display0".into()),
                 original_level: 50,
             }])
@@ -994,7 +1037,7 @@ mod tests {
         assert!(!report.has_issues);
         assert_eq!(report.restored_count, 4);
         assert_eq!(report.remaining_count, 0);
-        assert_eq!(backend.restored_dvc, vec![(0, 50)]);
+        assert_eq!(backend.restored_dvc, vec![(disp_id, 50)]);
         assert_eq!(backend.restored_mic, vec![("mic-1".into(), 0.45, false)]);
         assert_eq!(backend.restored_default, vec!["mic-1".to_string()]);
         assert_eq!(backend.restored_apo, vec![r"C:\APO\config.txt".to_string()]);
@@ -1006,17 +1049,21 @@ mod tests {
     fn unplugged_display_and_mic_keep_only_failed_records_with_manual_steps() {
         let dir = temp_dir("partial_fail");
         let store = SystemRestoreStore::new(&dir);
+        let online_disp = "pnp:\\\\?\\DISPLAY#BNQ7F91#main".to_string();
+        let unplugged_disp = "pnp:\\\\?\\DISPLAY#DEL41C0#unplugged".to_string();
 
-        // Two displays & two mics: index 1 and mic-unplugged will fail restore
+        // Two displays & two mics: unplugged_disp and mic-unplugged will fail restore
         store
             .record_dvc_originals(&[
                 SavedDvcRecord {
-                    display_index: 0,
+                    display_id: online_disp.clone(),
+                    display_index: Some(0),
                     display_name: Some("Main Monitor".into()),
                     original_level: 50,
                 },
                 SavedDvcRecord {
-                    display_index: 1,
+                    display_id: unplugged_disp.clone(),
+                    display_index: Some(1),
                     display_name: Some("Unplugged Monitor".into()),
                     original_level: 55,
                 },
@@ -1040,7 +1087,7 @@ mod tests {
             .unwrap();
 
         let mut backend = MockBackend::default();
-        backend.fail_dvc.insert(1);
+        backend.fail_dvc.insert(unplugged_disp.clone());
         backend.fail_mic.insert("mic-unplugged".into());
 
         let report = store.recover_with(&mut backend);
@@ -1059,10 +1106,41 @@ mod tests {
 
         // Verify disk state keeps ONLY the unplugged display & unplugged mic
         let remaining = store.load_checked().unwrap().unwrap();
-        assert!(!remaining.dvc_displays.contains_key(&0));
-        assert_eq!(remaining.dvc_displays[&1].original_level, 55);
+        assert!(!remaining.dvc_displays.contains_key(&online_disp));
+        assert_eq!(remaining.dvc_displays[&unplugged_disp].original_level, 55);
         assert!(!remaining.mic_volumes.contains_key("mic-online"));
         assert_eq!(remaining.mic_volumes["mic-unplugged"].original_volume, 0.35);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn legacy_index_only_dvc_record_is_not_blindly_restored_and_kept_with_manual_steps() {
+        let dir = temp_dir("legacy_dvc");
+        let store = SystemRestoreStore::new(&dir);
+        let legacy_json = r#"{
+            "version": 1,
+            "dvcDisplays": {
+                "0": {
+                    "displayIndex": 0,
+                    "originalLevel": 50
+                }
+            }
+        }"#;
+        fs::write(store.path(), legacy_json).unwrap();
+
+        let mut backend = MockBackend::default();
+        let report = store.recover_with(&mut backend);
+
+        assert!(report.has_issues);
+        assert_eq!(report.restored_count, 0);
+        assert_eq!(report.remaining_count, 1);
+        assert!(backend.restored_dvc.is_empty(), "缺少稳定标识的旧版记录绝不可盲目还原");
+        assert!(report
+            .manual_instructions
+            .iter()
+            .any(|s| s.contains("NVIDIA 控制面板") && s.contains("50")));
+        let remaining = store.load_checked().unwrap().unwrap();
+        assert!(remaining.dvc_displays.contains_key("0"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1083,7 +1161,8 @@ mod tests {
 
         // New modification attempts must fail and NEVER overwrite the corrupted file
         let rec_err = store.record_dvc_originals(&[SavedDvcRecord {
-            display_index: 0,
+            display_id: "pnp:\\\\?\\DISPLAY#BNQ7F91#primary".into(),
+            display_index: Some(0),
             display_name: None,
             original_level: 50,
         }]);
@@ -1098,7 +1177,8 @@ mod tests {
         let store = SystemRestoreStore::new(&dir);
         store
             .record_dvc_originals(&[SavedDvcRecord {
-                display_index: 0,
+                display_id: "pnp:\\\\?\\DISPLAY#BNQ7F91#primary".into(),
+                display_index: Some(0),
                 display_name: Some("Primary".into()),
                 original_level: 50,
             }])

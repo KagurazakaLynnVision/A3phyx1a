@@ -268,6 +268,8 @@ impl Inner {
                             .dvc_displays
                             .values()
                             .map(|r| crate::nvapi_dvc::SavedDvc {
+                                display_id: r.display_id.clone(),
+                                display_name: r.display_name.clone(),
                                 display_index: r.display_index,
                                 original_level: r.original_level,
                             })
@@ -289,14 +291,14 @@ impl Inner {
             return Ok(());
         }
         let (remaining, err) = crate::nvapi_dvc::restore(&saved);
-        let succeeded_indices: Vec<u32> = saved
+        let succeeded_ids: Vec<String> = saved
             .iter()
-            .filter(|s| !remaining.iter().any(|r| r.display_index == s.display_index))
-            .map(|s| s.display_index)
+            .filter(|s| !remaining.iter().any(|r| r.display_id == s.display_id))
+            .map(|s| s.display_id.clone())
             .collect();
-        if !succeeded_indices.is_empty() {
+        if !succeeded_ids.is_empty() {
             if let Some(ref store) = self.restore_store {
-                let _ = store.clear_dvc_displays(&succeeded_indices);
+                let _ = store.clear_dvc_displays(&succeeded_ids);
             }
         }
         if remaining.is_empty() {
@@ -316,8 +318,9 @@ impl Inner {
                     .map(|r| {
                         crate::system_restore::manual_steps_dvc(
                             &crate::system_restore::SavedDvcRecord {
+                                display_id: r.display_id.clone(),
                                 display_index: r.display_index,
-                                display_name: None,
+                                display_name: r.display_name.clone(),
                                 original_level: r.original_level,
                             },
                         )

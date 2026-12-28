@@ -4,17 +4,27 @@
 //! - Public NVAPI initialization / display enumeration:
 //!   - `NvAPI_Initialize` (0x0150E828)
 //!   - `NvAPI_EnumNvidiaDisplayHandle` (0x9ABDD40D)
+//!   - `NvAPI_GetAssociatedNvidiaDisplayName` (0x22A78B05)
+//!   - `NvAPI_DISP_GetDisplayIdByDisplayName` (0xAE457190)
 //! - Undocumented private DVC Ex interfaces:
 //!   - `NvAPI_GetDVCInfoEx` (0x0E45002D)
 //!   - `NvAPI_SetDVCLevelEx` (0x4A82C2B1)
+//! - Win32 `EnumDisplayDevicesW(..., EDD_GET_DEVICE_INTERFACE_NAME)` to bind each
+//!   display to its stable PnP monitor interface ID (`pnp:\\?\DISPLAY#...`), falling
+//!   back to NVAPI `displayId` (`nvapi:0x...`).
 //!
-//! Affects the NVIDIA driver display register (same mechanism as VibranceGUI);
-//! does not read or modify game memory.
+//! Restore NEVER falls back to volatile `display_index`: if a saved stable display ID
+//! cannot be uniquely matched on restore, that display is skipped and kept on disk
+//! for manual restoration.
 
 #[derive(Debug, Clone)]
 pub struct SavedDvc {
     #[cfg_attr(not(windows), allow(dead_code))]
-    pub display_index: u32,
+    pub display_id: String,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub display_name: Option<String>,
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub display_index: Option<u32>,
     #[cfg_attr(not(windows), allow(dead_code))]
     pub original_level: i32,
 }
@@ -25,6 +35,68 @@ pub struct DvcApplyResult {
     pub applied_level: Option<i32>,
     pub saved: Vec<SavedDvc>,
     pub error: Option<String>,
+}
+
+/// Returns true only when `id` is a verified stable display identifier
+/// (`pnp:<device_interface_path>` or `nvapi:0x<hex>`), never a volatile index.
+pub fn is_stable_display_id(id: &str) -> bool {
+    let trimmed = id.trim();
+    if let Some(rest) = trimmed.strip_prefix("pnp:") {
+        return !rest.trim().is_empty();
+    }
+    if let Some(rest) = trimmed.strip_prefix("nvapi:") {
+        return !rest.trim().is_empty();
+    }
+    false
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+pub enum DvcMatchResult {
+    Matched { current_index: u32 },
+    NotFound(String),
+    Ambiguous(String),
+    UnstableIdentifier(String),
+}
+
+/// Strictly matches a saved stable display ID against currently enumerated displays
+/// `(current_nvapi_index, current_stable_id)`.
+/// NEVER falls back to `display_index`: returns an explicit mismatch error instead.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+pub fn match_dvc_display_target(
+    saved_display_id: &str,
+    current_displays: &[(u32, Option<String>)],
+) -> DvcMatchResult {
+    if !is_stable_display_id(saved_display_id) {
+        return DvcMatchResult::UnstableIdentifier(
+            "该 DVC 记录缺少稳定的显示器硬件标识（旧版序号记录），为防止拔插/重排后误改其他显示器已跳过自动还原".into(),
+        );
+    }
+
+    let matches: Vec<u32> = current_displays
+        .iter()
+        .filter_map(|(idx, cid)| {
+            if cid.as_deref() == Some(saved_display_id) {
+                Some(*idx)
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    match matches.as_slice() {
+        [only_idx] => DvcMatchResult::Matched {
+            current_index: *only_idx,
+        },
+        [] => DvcMatchResult::NotFound(format!(
+            "未匹配到原显示器（标识 {}，可能已拔出或更换接口），为防止误改其他显示器已跳过自动还原",
+            saved_display_id
+        )),
+        _ => DvcMatchResult::Ambiguous(format!(
+            "检测到多个显示器共享相同标识（{}），为防止误改已跳过自动还原",
+            saved_display_id
+        )),
+    }
 }
 
 /// Maps UI saturation (0..=100, neutral = 50) onto the driver's reported
@@ -66,19 +138,25 @@ pub fn map_saturation_to_dvc(
 
 #[cfg(windows)]
 mod imp {
-    use super::{map_saturation_to_dvc, DvcApplyResult, SavedDvc};
-    use core::ffi::{c_char, c_void};
+    use super::{
+        is_stable_display_id, map_saturation_to_dvc, match_dvc_display_target, DvcApplyResult,
+        DvcMatchResult, SavedDvc,
+    };
+    use core::ffi::{c_char, c_void, CStr};
     use std::mem::{size_of, transmute};
     use std::ptr::null_mut;
     use std::sync::OnceLock;
 
     const NVAPI_ID_INITIALIZE: u32 = 0x0150_E828;
     const NVAPI_ID_ENUM_DISPLAY_HANDLE: u32 = 0x9ABD_D40D;
+    const NVAPI_ID_GET_ASSOCIATED_DISPLAY_NAME: u32 = 0x22A7_8B05;
+    const NVAPI_ID_DISP_GET_DISPLAY_ID_BY_NAME: u32 = 0xAE45_7190;
     const NVAPI_ID_GET_DVC_INFO_EX: u32 = 0x0E45_002D;
     const NVAPI_ID_SET_DVC_LEVEL_EX: u32 = 0x4A82_C2B1;
     const NVAPI_OK: i32 = 0;
     const NVAPI_END_ENUMERATION: i32 = -7;
     const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x0000_0800;
+    const EDD_GET_DEVICE_INTERFACE_NAME: u32 = 0x0000_0001;
 
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -102,9 +180,34 @@ mod imp {
         }
     }
 
+    #[repr(C)]
+    struct DisplayDeviceW {
+        cb: u32,
+        device_name: [u16; 32],
+        device_string: [u16; 128],
+        state_flags: u32,
+        device_id: [u16; 128],
+        device_key: [u16; 128],
+    }
+
+    impl DisplayDeviceW {
+        fn new() -> Self {
+            Self {
+                cb: size_of::<Self>() as u32,
+                device_name: [0; 32],
+                device_string: [0; 128],
+                state_flags: 0,
+                device_id: [0; 128],
+                device_key: [0; 128],
+            }
+        }
+    }
+
     type QueryInterfaceFn = unsafe extern "C" fn(u32) -> *const c_void;
     type InitializeFn = unsafe extern "C" fn() -> i32;
     type EnumDisplayFn = unsafe extern "C" fn(u32, *mut usize) -> i32;
+    type GetDisplayNameFn = unsafe extern "C" fn(usize, *mut c_char) -> i32;
+    type GetDisplayIdByNameFn = unsafe extern "C" fn(*const c_char, *mut u32) -> i32;
     type GetDvcInfoExFn = unsafe extern "C" fn(usize, u32, *mut NvDisplayDvcInfoEx) -> i32;
     type SetDvcLevelExFn = unsafe extern "C" fn(usize, u32, *mut NvDisplayDvcInfoEx) -> i32;
 
@@ -118,8 +221,20 @@ mod imp {
         fn GetProcAddress(h_module: *mut c_void, lp_proc_name: *const c_char) -> *const c_void;
     }
 
+    #[link(name = "user32")]
+    extern "system" {
+        fn EnumDisplayDevicesW(
+            lp_device: *const u16,
+            i_dev_num: u32,
+            lp_display_device: *mut DisplayDeviceW,
+            dw_flags: u32,
+        ) -> i32;
+    }
+
     struct NvApiDvc {
         enum_display: EnumDisplayFn,
+        get_display_name: Option<GetDisplayNameFn>,
+        get_display_id_by_name: Option<GetDisplayIdByNameFn>,
         get_dvc_ex: GetDvcInfoExFn,
         set_dvc_ex: SetDvcLevelExFn,
     }
@@ -155,13 +270,104 @@ mod imp {
             if init() != NVAPI_OK {
                 return None;
             }
+            let name_raw = query(NVAPI_ID_GET_ASSOCIATED_DISPLAY_NAME);
+            let id_raw = query(NVAPI_ID_DISP_GET_DISPLAY_ID_BY_NAME);
             Some(NvApiDvc {
                 enum_display: transmute(enum_raw),
+                get_display_name: (!name_raw.is_null()).then(|| transmute(name_raw)),
+                get_display_id_by_name: (!id_raw.is_null()).then(|| transmute(id_raw)),
                 get_dvc_ex: transmute(get_raw),
                 set_dvc_ex: transmute(set_raw),
             })
         })
         .as_ref()
+    }
+
+    fn utf16_z_to_string(buf: &[u16]) -> String {
+        let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+        String::from_utf16_lossy(&buf[..len]).trim().to_string()
+    }
+
+    /// Resolves `(stable_display_id, friendly_name)` for an NVAPI display handle.
+    /// Prefers Windows PnP monitor interface ID (`pnp:\\?\DISPLAY#...`) via `EnumDisplayDevicesW`,
+    /// falling back to NVAPI `displayId` (`nvapi:0x...`). Returns `None` if neither is available.
+    fn resolve_display_identity(nv: &NvApiDvc, handle: usize) -> (Option<String>, Option<String>) {
+        let Some(get_name) = nv.get_display_name else {
+            return (None, None);
+        };
+        let mut name_buf = [0 as c_char; 64];
+        let status = unsafe { get_name(handle, name_buf.as_mut_ptr()) };
+        if status != NVAPI_OK {
+            return (None, None);
+        }
+        let gdi_name = unsafe { CStr::from_ptr(name_buf.as_ptr()) }
+            .to_string_lossy()
+            .trim()
+            .to_string();
+        if gdi_name.is_empty() {
+            return (None, None);
+        }
+
+        let wide_gdi: Vec<u16> = gdi_name.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut mon = DisplayDeviceW::new();
+        let ok = unsafe {
+            EnumDisplayDevicesW(
+                wide_gdi.as_ptr(),
+                0,
+                &mut mon,
+                EDD_GET_DEVICE_INTERFACE_NAME,
+            )
+        };
+        let friendly = if ok != 0 {
+            let s = utf16_z_to_string(&mon.device_string);
+            (!s.is_empty()).then_some(s)
+        } else {
+            None
+        };
+        if ok != 0 {
+            let pnp = utf16_z_to_string(&mon.device_id);
+            if !pnp.is_empty() {
+                return (Some(format!("pnp:{}", pnp)), friendly.or(Some(gdi_name)));
+            }
+        }
+
+        if let Some(get_id) = nv.get_display_id_by_name {
+            let mut disp_id: u32 = 0;
+            if unsafe { get_id(name_buf.as_ptr(), &mut disp_id) } == NVAPI_OK && disp_id != 0 {
+                return (
+                    Some(format!("nvapi:{:#010x}", disp_id)),
+                    friendly.or(Some(gdi_name)),
+                );
+            }
+        }
+
+        (None, friendly.or(Some(gdi_name)))
+    }
+
+    struct EnumeratedDisplay {
+        index: u32,
+        handle: usize,
+        stable_id: Option<String>,
+        display_name: Option<String>,
+    }
+
+    fn enumerate_displays(nv: &NvApiDvc) -> Vec<EnumeratedDisplay> {
+        let mut out = Vec::new();
+        for idx in 0..64u32 {
+            let mut handle: usize = 0;
+            let enum_status = unsafe { (nv.enum_display)(idx, &mut handle) };
+            if enum_status == NVAPI_END_ENUMERATION || enum_status != NVAPI_OK || handle == 0 {
+                break;
+            }
+            let (stable_id, display_name) = resolve_display_identity(nv, handle);
+            out.push(EnumeratedDisplay {
+                index: idx,
+                handle,
+                stable_id,
+                display_name,
+            });
+        }
+        out
     }
 
     pub fn is_supported() -> bool {
@@ -197,26 +403,31 @@ mod imp {
         let mut last_applied: Option<i32> = None;
         let mut last_err: Option<String> = None;
 
-        for idx in 0..64u32 {
-            let mut handle: usize = 0;
-            let enum_status = unsafe { (nv.enum_display)(idx, &mut handle) };
-            if enum_status == NVAPI_END_ENUMERATION || enum_status != NVAPI_OK || handle == 0 {
-                break;
-            }
+        for disp in enumerate_displays(nv) {
             let mut info = NvDisplayDvcInfoEx::new();
-            let get_status = unsafe { (nv.get_dvc_ex)(handle, 0, &mut info) };
+            let get_status = unsafe { (nv.get_dvc_ex)(disp.handle, 0, &mut info) };
             if get_status != NVAPI_OK {
-                last_err = Some(format!("读取显示器 {} N 卡数字振动失败（状态码 {}）", idx, get_status));
+                last_err = Some(format!(
+                    "读取显示器 {} N 卡数字振动失败（状态码 {}）",
+                    disp.index, get_status
+                ));
                 continue;
             }
             if info.min_level >= info.max_level {
                 last_err = Some(format!(
                     "显示器 {} 返回异常 DVC 范围（{}..={}），已跳过",
-                    idx, info.min_level, info.max_level
+                    disp.index, info.min_level, info.max_level
                 ));
                 continue;
             }
             any_readable = true;
+            let Some(stable_id) = disp.stable_id.filter(|id| is_stable_display_id(id)) else {
+                last_err = Some(format!(
+                    "显示器 {} 无法获取稳定硬件标识，为防止拔插/重排后误还原已跳过修改",
+                    disp.index
+                ));
+                continue;
+            };
             let original_level = info.current_level;
             let target = map_saturation_to_dvc(
                 saturation,
@@ -225,17 +436,22 @@ mod imp {
                 info.default_level,
             );
             info.current_level = target;
-            let set_status = unsafe { (nv.set_dvc_ex)(handle, 0, &mut info) };
+            let set_status = unsafe { (nv.set_dvc_ex)(disp.handle, 0, &mut info) };
             if set_status == NVAPI_OK {
-                if !saved.iter().any(|s| s.display_index == idx) {
+                if !saved.iter().any(|s| s.display_id == stable_id) {
                     saved.push(SavedDvc {
-                        display_index: idx,
+                        display_id: stable_id,
+                        display_name: disp.display_name,
+                        display_index: Some(disp.index),
                         original_level,
                     });
                 }
                 last_applied = Some(target);
             } else {
-                last_err = Some(format!("设置显示器 {} N 卡数字振动失败（状态码 {}）", idx, set_status));
+                last_err = Some(format!(
+                    "设置显示器 {} N 卡数字振动失败（状态码 {}）",
+                    disp.index, set_status
+                ));
             }
         }
 
@@ -255,47 +471,70 @@ mod imp {
         }
     }
 
-    /// Attempts to restore every saved display. Returns `(remaining_unsaved, first_error)`
-    /// so failed entries are never silently discarded and can be retried.
+    /// Attempts to restore every saved display by strictly matching its stable display ID.
+    /// Returns `(remaining_unsaved, first_error)` so unmatched/failed entries are NEVER
+    /// applied to a wrong display and are kept on disk for manual recovery.
     pub fn restore(saved: &[SavedDvc]) -> (Vec<SavedDvc>, Option<String>) {
         let Some(nv) = api() else {
-            return (saved.to_vec(), Some("未检测到 System32/nvapi64.dll，无法还原数字振动".into()));
+            return (
+                saved.to_vec(),
+                Some("未检测到 System32/nvapi64.dll，无法还原数字振动".into()),
+            );
         };
+        let current = enumerate_displays(nv);
+        let id_table: Vec<(u32, Option<String>)> = current
+            .iter()
+            .map(|d| (d.index, d.stable_id.clone()))
+            .collect();
+
         let mut remaining = Vec::new();
         let mut first_err: Option<String> = None;
+
         for entry in saved {
-            let mut handle: usize = 0;
-            let enum_status = unsafe { (nv.enum_display)(entry.display_index, &mut handle) };
-            if enum_status != NVAPI_OK || handle == 0 {
+            let target_idx = match match_dvc_display_target(&entry.display_id, &id_table) {
+                DvcMatchResult::Matched { current_index } => current_index,
+                DvcMatchResult::NotFound(msg)
+                | DvcMatchResult::Ambiguous(msg)
+                | DvcMatchResult::UnstableIdentifier(msg) => {
+                    remaining.push(entry.clone());
+                    if first_err.is_none() {
+                        first_err = Some(msg);
+                    }
+                    continue;
+                }
+            };
+
+            let Some(disp) = current.iter().find(|d| d.index == target_idx) else {
                 remaining.push(entry.clone());
                 if first_err.is_none() {
                     first_err = Some(format!(
-                        "未找到显示器 {}（状态码 {}），已保留还原记录待重试",
-                        entry.display_index, enum_status
+                        "显示器 {} 句柄已失效，已保留还原记录待手动处理",
+                        entry.display_id
                     ));
                 }
                 continue;
-            }
+            };
+
             let mut info = NvDisplayDvcInfoEx::new();
-            let get_status = unsafe { (nv.get_dvc_ex)(handle, 0, &mut info) };
+            let get_status = unsafe { (nv.get_dvc_ex)(disp.handle, 0, &mut info) };
             if get_status != NVAPI_OK || info.min_level >= info.max_level {
                 remaining.push(entry.clone());
                 if first_err.is_none() {
                     first_err = Some(format!(
                         "还原显示器 {} 读取 DVC 失败或范围异常（状态码 {}）",
-                        entry.display_index, get_status
+                        entry.display_id, get_status
                     ));
                 }
                 continue;
             }
             info.current_level = entry.original_level.clamp(info.min_level, info.max_level);
-            let set_status = unsafe { (nv.set_dvc_ex)(handle, 0, &mut info) };
+            let set_status = unsafe { (nv.set_dvc_ex)(disp.handle, 0, &mut info) };
             if set_status != NVAPI_OK {
                 remaining.push(entry.clone());
                 if first_err.is_none() {
                     first_err = Some(format!(
                         "还原显示器 {} 写入 DVC 失败（状态码 {}）",
-                        entry.display_index, set_status
+                        entry.display_id, set_status
                     ));
                 }
             }
@@ -303,29 +542,34 @@ mod imp {
         (remaining, first_err)
     }
 
-    /// Reads current DVC levels for all connected NVIDIA displays WITHOUT modifying them.
-    /// Used to persist original values to disk before applying any change.
+    /// Reads current DVC levels and stable hardware IDs for all connected NVIDIA displays
+    /// WITHOUT modifying them. Refuses if no connected display has a stable hardware ID.
     pub fn read_current_displays() -> Result<Vec<crate::system_restore::SavedDvcRecord>, String> {
         let Some(nv) = api() else {
             return Err("未检测到 System32/nvapi64.dll（需 NVIDIA 显卡驱动）".into());
         };
         let mut records = Vec::new();
         let mut last_err: Option<String> = None;
-        for idx in 0..64u32 {
-            let mut handle: usize = 0;
-            let enum_status = unsafe { (nv.enum_display)(idx, &mut handle) };
-            if enum_status == NVAPI_END_ENUMERATION || enum_status != NVAPI_OK || handle == 0 {
-                break;
-            }
+        for disp in enumerate_displays(nv) {
             let mut info = NvDisplayDvcInfoEx::new();
-            let get_status = unsafe { (nv.get_dvc_ex)(handle, 0, &mut info) };
+            let get_status = unsafe { (nv.get_dvc_ex)(disp.handle, 0, &mut info) };
             if get_status != NVAPI_OK || info.min_level >= info.max_level {
-                last_err = Some(format!("读取显示器 {} N 卡数字振动失败（状态码 {}）", idx, get_status));
+                last_err = Some(format!(
+                    "读取显示器 {} N 卡数字振动失败（状态码 {}）",
+                    disp.index, get_status
+                ));
                 continue;
             }
+            let Some(stable_id) = disp.stable_id.filter(|id| is_stable_display_id(id)) else {
+                return Err(format!(
+                    "无法获取显示器 {} 的稳定硬件标识，为防止拔插/重排后误改其他显示器已拒绝修改 DVC",
+                    disp.index
+                ));
+            };
             records.push(crate::system_restore::SavedDvcRecord {
-                display_index: idx,
-                display_name: None,
+                display_id: stable_id,
+                display_index: Some(disp.index),
+                display_name: disp.display_name,
                 original_level: info.current_level,
             });
         }
@@ -335,15 +579,17 @@ mod imp {
         Ok(records)
     }
 
-    pub fn restore_single(display_index: u32, original_level: i32) -> Result<(), String> {
+    pub fn restore_single(display_id: &str, original_level: i32) -> Result<(), String> {
         let (remaining, err) = restore(&[SavedDvc {
-            display_index,
+            display_id: display_id.to_string(),
+            display_name: None,
+            display_index: None,
             original_level,
         }]);
         if remaining.is_empty() && err.is_none() {
             Ok(())
         } else {
-            Err(err.unwrap_or_else(|| format!("显示器 {} 还原数字振动失败", display_index)))
+            Err(err.unwrap_or_else(|| format!("显示器 {} 还原数字振动失败", display_id)))
         }
     }
 }
@@ -372,7 +618,7 @@ mod imp {
         Err("N 卡数字振动控制仅支持 Windows 桌面端".into())
     }
 
-    pub fn restore_single(_display_index: u32, _original_level: i32) -> Result<(), String> {
+    pub fn restore_single(_display_id: &str, _original_level: i32) -> Result<(), String> {
         Err("N 卡数字振动控制仅支持 Windows 桌面端".into())
     }
 }
@@ -381,7 +627,7 @@ pub use imp::{apply, is_supported, read_current_displays, restore, restore_singl
 
 #[cfg(test)]
 mod tests {
-    use super::map_saturation_to_dvc;
+    use super::{is_stable_display_id, map_saturation_to_dvc, match_dvc_display_target, DvcMatchResult};
 
     #[test]
     fn maps_modern_zero_to_hundred_range() {
@@ -406,5 +652,51 @@ mod tests {
         assert_eq!(map_saturation_to_dvc(50.0, 10, 5, 7), 7);
         assert_eq!(map_saturation_to_dvc(25.0, i32::MIN, i32::MAX, 0), i32::MIN / 2);
         assert_eq!(map_saturation_to_dvc(f64::NAN, 0, 100, 50), 50);
+    }
+
+    #[test]
+    fn stable_display_id_matches_even_after_display_index_reordering() {
+        let current = vec![
+            (0, Some("pnp:\\\\?\\DISPLAY#GSM5B55#other".to_string())),
+            (1, Some("pnp:\\\\?\\DISPLAY#BNQ7F91#main".to_string())),
+        ];
+        // Even though BNQ7F91 moved from index 0 to index 1, it matches index 1 precisely.
+        assert_eq!(
+            match_dvc_display_target("pnp:\\\\?\\DISPLAY#BNQ7F91#main", &current),
+            DvcMatchResult::Matched { current_index: 1 }
+        );
+    }
+
+    #[test]
+    fn mismatched_or_unplugged_display_is_never_restored_to_another_display() {
+        let current = vec![(0, Some("pnp:\\\\?\\DISPLAY#GSM5B55#other".to_string()))];
+        assert!(matches!(
+            match_dvc_display_target("pnp:\\\\?\\DISPLAY#BNQ7F91#unplugged", &current),
+            DvcMatchResult::NotFound(_)
+        ));
+    }
+
+    #[test]
+    fn ambiguous_or_legacy_index_only_display_id_is_rejected() {
+        let dup = vec![
+            (0, Some("nvapi:0x80061000".to_string())),
+            (1, Some("nvapi:0x80061000".to_string())),
+        ];
+        assert!(matches!(
+            match_dvc_display_target("nvapi:0x80061000", &dup),
+            DvcMatchResult::Ambiguous(_)
+        ));
+
+        let single = vec![(0, Some("pnp:\\\\?\\DISPLAY#BNQ7F91#main".to_string()))];
+        assert!(!is_stable_display_id(""));
+        assert!(!is_stable_display_id("0"));
+        assert!(matches!(
+            match_dvc_display_target("", &single),
+            DvcMatchResult::UnstableIdentifier(_)
+        ));
+        assert!(matches!(
+            match_dvc_display_target("0", &single),
+            DvcMatchResult::UnstableIdentifier(_)
+        ));
     }
 }

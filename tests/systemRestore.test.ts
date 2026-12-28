@@ -32,7 +32,7 @@ test('2. main.rs 支持 --restore 参数，lib.rs 接入单实例互斥与启动
   assert.ok(libRs.includes('get_system_restore_report'), 'lib.rs 未注册 get_system_restore_report 命令');
 });
 
-test('3. tauri.conf.json 仅打 NSIS 且配置 installerHooks 指向 NSIS_HOOK_PREUNINSTALL', () => {
+test('3. tauri.conf.json 仅打 NSIS 且配置 installerHooks：先 CheckIfAppIsRunning 再 --restore', () => {
   const conf = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'src-tauri', 'tauri.conf.json'), 'utf8')
   );
@@ -44,12 +44,19 @@ test('3. tauri.conf.json 仅打 NSIS 且配置 installerHooks 指向 NSIS_HOOK_P
   assert.equal(fs.existsSync(hooksPath), true, `hooks 文件不存在：${hooksPath}`);
   const hooksContent = fs.readFileSync(hooksPath, 'utf8');
   assert.ok(hooksContent.includes('NSIS_HOOK_PREUNINSTALL'), 'hooks.nsh 缺少 NSIS_HOOK_PREUNINSTALL');
-  assert.ok(hooksContent.includes('--restore'), 'hooks.nsh 未调用 --restore');
+  const checkPos = hooksContent.indexOf('CheckIfAppIsRunning');
+  const restorePos = hooksContent.indexOf('--restore');
+  assert.ok(checkPos >= 0, 'hooks.nsh 未在 --restore 之前调用 CheckIfAppIsRunning');
+  assert.ok(restorePos > checkPos, 'hooks.nsh 必须先调用 CheckIfAppIsRunning 关闭主程序，再执行 --restore');
 });
 
-test('4. display_filter.rs 与 mic.rs 在修改系统前落盘原始值', () => {
+test('4. display_filter.rs 与 mic.rs 在修改系统前落盘原始值，且 DVC 使用稳定显示器标识', () => {
   const dfRs = fs.readFileSync(path.join(rootDir, 'src-tauri', 'src', 'display_filter.rs'), 'utf8');
   assert.ok(dfRs.includes('record_dvc_originals'), 'display_filter.rs 未在改 DVC 前落盘原始值');
+
+  const nvapiRs = fs.readFileSync(path.join(rootDir, 'src-tauri', 'src', 'nvapi_dvc.rs'), 'utf8');
+  assert.ok(nvapiRs.includes('EnumDisplayDevicesW'), 'nvapi_dvc.rs 应使用 EnumDisplayDevicesW 获取稳定显示器 PnP 标识');
+  assert.ok(nvapiRs.includes('match_dvc_display_target'), 'nvapi_dvc.rs 缺少严格显示器标识匹配函数 match_dvc_display_target');
 
   const micRs = fs.readFileSync(path.join(rootDir, 'src-tauri', 'src', 'mic.rs'), 'utf8');
   assert.ok(micRs.includes('record_mic_volume_originals'), 'mic.rs 未在改麦克风音量前落盘原始值');
