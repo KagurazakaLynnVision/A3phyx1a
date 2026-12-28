@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setImmediate as flush } from 'node:timers/promises';
-import { createApexLauncher } from '../src/lib/apexLauncher.ts';
+import { canConfirmAcceleration, canLaunchDirectly, createApexLauncher } from '../src/lib/apexLauncher.ts';
 
 function fixture(overrides = {}, prepareMs, confirmationMs) {
   const phases = [];
@@ -105,6 +105,138 @@ test('direct and manual choices require their own reservation, including options
     ]);
     assert.equal(calls[0][1], calls[1][1]);
   }
+});
+
+test('VK cooldown waits for one explicit choice on the original permit, unlike Steam cooldown', async () => {
+  for (const choice of ['confirmed', 'direct']) {
+    const send = Promise.withResolvers();
+    const { launcher, phases, calls, actions } = fixture({ prepare: 'vkRecent', [choice]: send.promise });
+    launcher.open();
+    launcher.open(true);
+    launcher.launch('direct');
+    await flush();
+    assert.deepEqual(phases, ['preparing', 'vkRecent']);
+    assert.deepEqual(actions(), ['prepare']);
+    assert.ok(canConfirmAcceleration(phases.at(-1)));
+    assert.ok(canLaunchDirectly(phases.at(-1)));
+    launcher.open();
+    launcher.launch(choice);
+    launcher.launch('confirmed');
+    launcher.launch('direct');
+    assert.equal(phases.at(-1), 'sending');
+    send.resolve('sent');
+    await flush();
+    launcher.launch(choice);
+    launcher.close();
+    assert.deepEqual(actions(), ['prepare', choice]);
+    assert.equal(calls[0][1], calls[1][1]);
+    assert.deepEqual(phases, ['preparing', 'vkRecent', 'sending', 'sent', 'idle']);
+  }
+  assert.equal(canConfirmAcceleration('recent'), false);
+  assert.equal(canLaunchDirectly('recent'), false);
+});
+
+test('only prepare can grant a manual permit via vkRecent', async () => {
+  for (const action of ['options', 'automatic', 'confirmed', 'direct']) {
+    const { launcher, phases, actions } = fixture({
+      prepare: action === 'automatic' ? 'connected' : 'vkRecent',
+      [action]: 'vkRecent',
+    });
+    launcher.open(action === 'options');
+    await flush();
+    if (action === 'confirmed' || action === 'direct') launcher.launch(action);
+    await flush();
+    launcher.launch('confirmed');
+    launcher.launch('direct');
+    assert.deepEqual(actions(), action === 'options' ? ['options', 'cancel'] : ['prepare', action, 'cancel']);
+    assert.equal(phases.at(-1), 'failed');
+  }
+});
+
+test('a reservation reply cannot report a Steam handoff', async () => {
+  for (const action of ['prepare', 'options']) {
+    const { launcher, phases, actions } = fixture({ [action]: 'sent' });
+    launcher.open(action === 'options');
+    await flush();
+    assert.equal(phases.at(-1), 'failed');
+    assert.deepEqual(actions(), [action, 'cancel']);
+  }
+});
+
+test('closing vkRecent invalidates the permit even with broken cancel IPC and late replies', async () => {
+  const late = Promise.withResolvers();
+  const results = [late.promise, 'vkRecent', 'recent'];
+  const { launcher, phases, actions, calls } = fixture({
+    prepare: () => results.shift(), cancel: () => Promise.reject(Error('offline')),
+  });
+  launcher.open();
+  launcher.close();
+  launcher.open();
+  await flush();
+  assert.equal(phases.at(-1), 'vkRecent');
+  launcher.close();
+  launcher.launch('confirmed');
+  launcher.open();
+  await flush();
+  late.resolve('vkRecent');
+  await flush();
+  launcher.launch('confirmed');
+  launcher.launch('direct');
+  assert.equal(phases.at(-1), 'recent');
+  assert.deepEqual(actions(), ['prepare', 'cancel', 'prepare', 'cancel', 'prepare']);
+  assert.equal(calls[0][1], calls[1][1]);
+  assert.equal(calls[2][1], calls[3][1]);
+  assert.equal(new Set(calls.map(([, id]) => id)).size, 3);
+});
+
+test('vkRecent expires even if an input event beats the overdue confirmation timer', async () => {
+  for (const beforeTimer of [true, false]) {
+    const { launcher, phases, calls, actions } = fixture({ prepare: 'vkRecent' }, undefined, 0);
+    launcher.open();
+    await Promise.resolve();
+    assert.equal(phases.at(-1), 'vkRecent');
+    if (!beforeTimer) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      assert.equal(phases.at(-1), 'expired');
+    }
+    launcher.launch('confirmed');
+    launcher.launch('direct');
+    assert.deepEqual(phases, ['preparing', 'vkRecent', 'expired']);
+    assert.deepEqual(actions(), ['prepare', 'cancel']);
+    assert.equal(calls[0][1], calls[1][1]);
+  }
+});
+
+test('lost or late Steam replies after vkRecent never unlock another send', async () => {
+  for (const choice of ['direct', 'confirmed']) {
+    const late = Promise.withResolvers();
+    const { launcher, phases, actions } = fixture({ prepare: 'vkRecent', [choice]: late.promise });
+    launcher.open();
+    await flush();
+    launcher.launch(choice);
+    if (choice === 'direct') {
+      late.reject(Error('IPC lost'));
+    } else {
+      launcher.close();
+      late.resolve('sent');
+    }
+    await flush();
+    launcher.launch('confirmed');
+    launcher.launch('direct');
+    assert.equal(phases.at(-1), choice === 'direct' ? 'uncertain' : 'idle');
+    assert.deepEqual(actions(), ['prepare', choice, 'cancel']);
+  }
+});
+
+test('web preview has no reservation, confirmation, cancellation or native side effects', () => {
+  const { launcher, phases, actions } = fixture();
+  launcher.preview();
+  launcher.preview();
+  launcher.launch('confirmed');
+  launcher.launch('direct');
+  launcher.close();
+  assert.deepEqual(phases, ['unsupported', 'idle']);
+  assert.deepEqual(actions(), []);
 });
 
 test('confirmation expiry and closing during verification both cancel the active ID', async () => {

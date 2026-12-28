@@ -703,9 +703,7 @@ export function StatsTrackerPage({ settings, onSaveSettings, resolvedTheme, acce
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            通过 UID 追踪排位 RP 变化并记录同排对局。
-          </p>
+
         </div>
 
         <div

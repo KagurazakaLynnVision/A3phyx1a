@@ -93,9 +93,15 @@ function preloadTab(tab: NavTab) {
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
   const [section, setSection] = useState<GraphicsSection>('cfg');
-  const [toolSection, setToolSection] = useState<MysteryToolTab>('heirloom');
+  const [preview] = useState(() => isTauri() ? null : new URLSearchParams(location.search).get('view'));
+  const [toolSection, setToolSection] = useState<MysteryToolTab>(
+    preview === 'battery' || preview === 'stream' ? preview : 'heirloom'
+  );
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
-  const [navHistory, setNavHistory] = useState<{ stack: NavTab[]; idx: number }>({ stack: ['home'], idx: 0 });
+  const [navHistory, setNavHistory] = useState<{ stack: NavTab[]; idx: number }>(() => ({
+    stack: [preview === 'battery' || preview === 'stream' ? 'tools' : preview === 'video' || preview === 'launch' || preview === 'prodb' ? preview : 'home'],
+    idx: 0,
+  }));
   const activeTab = navHistory.stack[navHistory.idx];
 
   function navigate(tab: NavTab | 'nvidia') {
@@ -109,15 +115,7 @@ export function App() {
     });
   }
 
-  const [showGuide, setShowGuide] = useState(() => {
-    try { return localStorage.getItem('apex-studio-onboarding-v1') !== 'hidden'; }
-    catch { return true; }
-  });
-  const dismissGuide = () => {
-    setShowGuide(false);
-    try { localStorage.setItem('apex-studio-onboarding-v1', 'hidden'); }
-    catch { /* ignore storage errors */ }
-  };
+  const [showGuide, setShowGuide] = useState(false);
   const [noticeDismissed, setNoticeDismissed] = useState(() => {
     try { return localStorage.getItem('apex-studio-beta-banner-v1') === 'hidden'; }
     catch { return false; }
@@ -136,18 +134,6 @@ export function App() {
     loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[], isValidChangelog),
   );
 
-  useEffect(() => {
-    const key = 'apex-studio-last-seen-version';
-    try {
-      const seen = localStorage.getItem(key);
-      if (seen !== APP_VERSION) {
-        setChangelogOpen(true);
-        localStorage.setItem(key, APP_VERSION);
-      }
-    } catch {
-      /* ignore restricted storage */
-    }
-  }, []);
   // A cached changelog can predate the installed release.
   const bundledRelease = rawChangelog.find((entry) => entry.version === APP_VERSION);
   const updateEpoch = useRef(0);
@@ -164,6 +150,7 @@ export function App() {
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [windowMaximized, setWindowMaximized] = useState(false);
 
+  const showNotice = activeTab === 'home' && !noticeDismissed;
   const useRoundedFrame = isTauri() && settings.transparentRoundedCorners !== false;
 
   useEffect(() => {
@@ -559,7 +546,7 @@ export function App() {
         onPreload={preloadTab}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
-        onOpenGuide={() => setShowGuide(true)}
+        onOpenGuide={() => { setShowGuide(true); mainRef.current?.scrollTo({ top: 0 }); }}
         onOpenFeedback={() => setFeedbackOpen(true)}
         onOpenCommandPalette={() => setPaletteOpen(true)}
         onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
@@ -584,23 +571,23 @@ export function App() {
         <div className="mx-auto max-w-5xl space-y-6">
           <div
             className={
-              noticeDismissed
+              !showNotice
                 ? 'flex flex-wrap items-center justify-end gap-2 text-[11.5px]'
                 : 'gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]'
             }
             style={{
-              borderColor: noticeDismissed ? undefined : 'var(--border-subtle)',
+              borderColor: !showNotice ? undefined : 'var(--border-subtle)',
               color: 'var(--text-secondary)',
             }}
           >
-            {!noticeDismissed && (
+            {showNotice && (
               <div className="flex items-center gap-2">
-                <span
+                <button type="button" onClick={() => setChangelogOpen(true)} title="查看更新日志"
                   className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
                 >
                   v{APP_VERSION}
-                </span>
+                </button>
                 <span className="reading-width type-caption">
                   本软件免费开源，请勿付费购买
                 </span>
@@ -663,15 +650,16 @@ export function App() {
                   backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
                   color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
                 }}
-                title="开启后关闭毛玻璃模糊与背景光晕，将打游戏时的 GPU/帧数影响降到最低"
+                aria-pressed={isGameMode}
+                title="游戏中自动关闭动效和背景模糊"
               >
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
                 />
-                {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
+                {gameRunning ? '游戏中 · 已省帧' : manualGameMode ? '省帧已开' : '省帧模式'}
               </GlassButton>
-              {!noticeDismissed && (
+              {showNotice && (
                 <button
                   type="button"
                   onClick={dismissNotice}
@@ -740,8 +728,8 @@ export function App() {
               onDismiss={() => setUpdateBannerDismissed(true)}
             />
           )}
-          {showGuide && activeTab !== 'home' && (
-            <OnboardingGuide onNavigate={navigate} onDismiss={dismissGuide} />
+          {showGuide && (
+            <OnboardingGuide onNavigate={tab => { setShowGuide(false); navigate(tab); }} onDismiss={() => setShowGuide(false)} />
           )}
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />

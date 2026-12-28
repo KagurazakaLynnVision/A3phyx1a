@@ -298,7 +298,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             {mode === 'mnk' ? (
               <>
-                支持切换主播与选手键位，或导入 <code className="font-mono text-xs">.json</code> 键位包；应用前自动备份。
+                应用前自动备份。
               </>
             ) : (
               '仅供参考，请在游戏内设置。'
@@ -389,7 +389,7 @@ export function KeybindsPage({ onToast }: KeybindsPageProps) {
         </label>
         {terms.length > 0 && <div className="mb-4 space-y-2">
           <p role="status" className="text-xs text-[var(--text-muted)]">
-            {matches.length ? `找到 ${matches.length} 套预设，选择后查看整套键位。` : '未找到匹配的键位或选手。'}
+            {matches.length ? `找到 ${matches.length} 套预设` : '未找到匹配的键位或选手。'}
           </p>
           <div className="max-h-72 overflow-y-auto">
             {matches.map(({ preset, rows }) => (

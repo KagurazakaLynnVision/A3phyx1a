@@ -109,3 +109,17 @@ test('display carries rounded minutes across hours and days', () => {
   assert.equal(estimate(0, 8000).remainingMinutes, 0);
   assert.equal(estimate(1, 8000).remainingMinutes, 9);
 });
+
+test('searchable profiles are distinct and reminders use unrounded seconds', () => {
+  const profiles = MOUSE_BATTERY_PROFILES.filter(p => p.id !== 'custom');
+  assert.ok(profiles.length >= 57);
+  assert.equal(new Set(profiles.map(p => p.id)).size, profiles.length);
+  const profile = MOUSE_BATTERY_PROFILES.find(p => p.id === 'custom');
+  const result = estimateMouseBattery({
+    profile, customBaseHours: 5, percent: 1, pollingHz: 1000, dailyHours: 2,
+    healthPercent: 50,
+    features: { motionSync: false, rgbOn: false, continuousPlay: false, weakSignal: false },
+  });
+  assert.equal(result.fullSeconds, 9000);
+  assert.equal(result.remainingSeconds, 90);
+});

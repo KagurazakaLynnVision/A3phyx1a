@@ -689,6 +689,9 @@ mod win {
 pub fn read_peripherals() -> PeripheralTelemetryResponse {
     #[cfg(target_os = "windows")]
     {
+        // The page and background reminder share one HID receiver.
+        static RECEIVER: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _guard = RECEIVER.lock().unwrap_or_else(|err| err.into_inner());
         win::read_all()
     }
     #[cfg(not(target_os = "windows"))]

@@ -1,5 +1,5 @@
 import { GlassRange } from '../components/liquid-glass/glass-slider';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle, Gamepad2 } from 'lucide-react';
 import {
@@ -291,17 +291,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               帧率上限 (+fps_max)
             </h2>
-            <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-            >
-              实测有效 · 必选推荐
-            </span>
+
           </div>
 
           <div className="flex items-center gap-3">
             <input
               type="number"
+              aria-label="帧率数值"
               min={0}
               max={300}
               value={state.fpsMax}
@@ -320,7 +316,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               }}
             />
             <span className="rounded-full px-2.5 py-1 font-mono text-xs font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-              {state.fpsMax === 0 ? '0 (无上限)' : `${state.fpsMax} FPS`}
+              {state.fpsMax === 0 ? '不限帧' : 'FPS'}
             </span>
             <Switch
               checked={state.enableFpsMax}
@@ -359,7 +355,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             step={1}
             value={state.fpsMax}
             disabled={!state.enableFpsMax}
-            onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
+            onChange={({ target: { valueAsNumber: fpsMax } }) => setState(prev => ({ ...prev, fpsMax }))}
             className="w-full"
           />
         </div>
@@ -653,7 +649,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               step={1}
               value={state.fov}
               disabled={!state.enableFov}
-              onChange={(e) => setState((prev) => ({ ...prev, fov: Number(e.target.value) }))}
+              onChange={({ target: { valueAsNumber: fov } }) => setState(prev => ({ ...prev, fov }))}
               className="w-full"
             />
             <div className="mt-1.5 flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -663,7 +659,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
             {state.enableFov && state.fov > 116 && (
               <p className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--accent-text)]">
-                视野提示：实测腰射实际视野约在 FOV 116.23 达到上限（参考职业选手 Lible_Ace 测试），继续调高主要影响开镜视野与开镜手感。
+                超过 116.23 后主要影响开镜视野（Lible_Ace 实测）。
               </p>
             )}
           </div>
@@ -836,6 +832,20 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
         })}
       </div>
 
+      <LaunchCatalog filterMode={filterMode} enabledIds={state.enabledIds} values={state.values}
+        setState={setState} onToast={onToast} />
+    </div>
+  );
+}
+
+// FPS and FOV change continuously. Only revisit the catalog when its own inputs change.
+const LaunchCatalog = memo(function LaunchCatalog({ filterMode, enabledIds, values, setState, onToast }:
+  Pick<LaunchBuilderState, 'enabledIds' | 'values'> & Pick<LaunchOptionsPageProps, 'onToast'> & {
+    filterMode: FilterMode;
+    setState: React.Dispatch<React.SetStateAction<LaunchBuilderState>>;
+  }) {
+  return (
+    <>
       {/* Categorized audited launch options */}
       <div className="space-y-4">
         {CATEGORIES.map((category) => {
@@ -850,17 +860,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               </h3>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((item) => {
-                  const enabled = Boolean(state.enabledIds[item.id]);
+                  const enabled = Boolean(enabledIds[item.id]);
                   const relColor =
                     item.reliability === '实测有效'
                       ? { bg: 'var(--success-soft)', fg: 'var(--success)' }
                       : item.reliability === '按需谨慎'
                       ? { bg: 'var(--warning-soft)', fg: 'var(--warning)' }
                       : { bg: 'var(--danger-soft)', fg: 'var(--danger)' };
-                  const usageColor =
-                    item.usageLevel === '必选推荐' || item.usageLevel === '竞技常用'
-                      ? { bg: 'var(--accent-soft)', fg: 'var(--accent-text)' }
-                      : { bg: 'var(--bg-card)', fg: 'var(--text-muted)' };
                   return (
                     <div
                       key={item.id}
@@ -875,34 +881,18 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                           <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {item.label}
                           </span>
-                          {item.inNoname && (
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                              style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                            >
-                              无名
-                            </span>
-                          )}
-                          <span
-                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: relColor.bg, color: relColor.fg }}
-                          >
-                            {item.reliability}
-                          </span>
-                          <span
-                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: usageColor.bg, color: usageColor.fg }}
-                          >
-                            {item.usageLevel}
-                          </span>
+                          {item.reliability !== '实测有效' && <span className="rounded-full px-1.5 py-0.5 text-[11px]"
+                            style={{ backgroundColor: relColor.bg, color: relColor.fg }}>{item.reliability}</span>}
                         </div>
-                        <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                          {item.description}
-                        </p>
+                        <details className="mt-1 text-[11px] text-[var(--text-muted)]">
+                          <summary className="cursor-pointer font-mono">{item.flag}</summary>
+                          <p className="mt-1">{item.description}</p>
+                          <p>{item.usageLevel}{item.inNoname && ' · 无名预设'}</p>
+                        </details>
                         {item.hasValue && enabled && (
                           <input
                             type="text"
-                            value={state.values[item.id] ?? item.defaultValue ?? ''}
+                            value={values[item.id] ?? item.defaultValue ?? ''}
                             placeholder={item.valuePlaceholder}
                             onChange={(e) =>
                               setState((prev) => ({
@@ -947,16 +937,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           <div className="flex items-center gap-2">
             <Gamepad2 className="h-4.5 w-4.5" style={{ color: 'var(--accent)' }} />
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              手柄（手把）玩家专属适配与参数参考
+              手柄设置
             </h2>
-            <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            >
-              零注入 · 纯参数指南
-            </span>
+
           </div>
-          {state.enabledIds.nojoy && (
+          {enabledIds.nojoy && (
             <button
               type="button"
               onClick={() =>
@@ -974,6 +959,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           )}
         </div>
 
+        <details className="space-y-3">
+          <summary className="cursor-pointer text-xs text-[var(--text-secondary)]">Steam Input、回报率与手柄预设</summary>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div
             className="rounded-2xl border p-4 text-xs leading-relaxed"
@@ -1051,7 +1038,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
           ))}
         </div>
+        </details>
       </div>
-    </div>
+    </>
   );
-}
+});

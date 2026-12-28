@@ -1,6 +1,7 @@
 mod als;
 mod apex_launcher;
 mod auto_duck;
+mod battery_alert;
 mod crosshair;
 mod db;
 mod display_filter;
@@ -430,6 +431,22 @@ fn open_external_url(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn set_battery_watch(state: State<'_, battery_alert::Monitor>, name: String, seconds: u32, auto: bool) -> Result<(), String> {
+    state.configure(name, seconds, auto)
+}
+
+#[tauri::command]
+fn battery_watch_status(state: State<'_, battery_alert::Monitor>) -> (String, bool, Option<u64>, bool) {
+    state.status()
+}
+
+#[tauri::command]
+async fn test_battery_voice() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| battery_alert::announce(10))
+        .await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn get_peripheral_telemetry() -> Result<peripherals::PeripheralTelemetryResponse, String> {
     tauri::async_runtime::spawn_blocking(peripherals::read_peripherals)
         .await
@@ -638,6 +655,7 @@ pub fn run() {
         .manage(display_res::DisplayResState::default())
         .manage(mic::MicBoostState::default())
         .manage(auto_duck::AutoDuck::default())
+        .manage(battery_alert::Monitor::default())
         .manage(system_restore::RecoveryReportState::default())
         .setup(move |app| {
             let restore_dir = app
@@ -759,6 +777,9 @@ pub fn run() {
             fetch_remote_json,
             export_overlay,
             open_external_url,
+            set_battery_watch,
+            battery_watch_status,
+            test_battery_voice,
             get_peripheral_telemetry,
             check_bilibili_live_status,
         ])

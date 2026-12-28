@@ -5,10 +5,14 @@ import {
   Trophy,
   TrendingUp,
   Wrench,
+  ChevronRight,
 } from 'lucide-react';
+import { GlassTooltip } from '../components/ui/GlassTooltip';
 import { HoverGlowCard } from '../components/fx/HoverGlowCard';
 import { StaggerIn } from '../components/fx/StaggerIn';
 import { TextEffect } from '../components/fx/TextEffect';
+import { ApexLauncher } from '../components/ApexLauncher';
+import { isTauri } from '../lib/tauriBridge';
 import type { NavTab } from '../components/Sidebar';
 
 interface HomeFeatureCard {
@@ -52,7 +56,7 @@ const HOME_FEATURES: HomeFeatureCard[] = [
   {
     tab: 'tools',
     title: '实用小工具',
-    desc: '换算灵敏度、检测鼠标断触',
+    desc: '直播工坊、鼠标续航、灵敏度换算',
     icon: Wrench,
   },
 ];
@@ -65,32 +69,32 @@ interface HomePageProps {
 export function HomePage({ onNavigate, onPreload }: HomePageProps) {
   return (
     <section className="home-features" aria-labelledby="home-features-heading">
-      <h1 id="home-features-heading" className="home-features-title type-display">
-        <TextEffect page="home">核心功能</TextEffect>
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h1 id="home-features-heading" className="home-features-title type-display">
+          <TextEffect page="home">主页</TextEffect>
+        </h1>
+        {!isTauri() && <ApexLauncher preview />}
+      </div>
       <div className="home-feat-grid">
         {HOME_FEATURES.map((item, index) => {
           const Icon = item.icon;
           return (
             <StaggerIn key={item.tab} index={index}>
-              <HoverGlowCard
-                className="home-feat-card"
-                aria-label={item.title}
-                aria-describedby={`home-detail-${item.tab}`}
-                onClick={() => onNavigate(item.tab)}
-                onPointerEnter={() => onPreload?.(item.tab)}
-                onFocus={() => onPreload?.(item.tab)}
-              >
-                <span className="home-feat-head">
+              <GlassTooltip content={<span className="text-xs">{item.desc}</span>} delay={320}>
+                <HoverGlowCard
+                  className="home-feat-card"
+                  aria-label={item.title}
+                  onClick={() => onNavigate(item.tab)}
+                  onPointerEnter={() => onPreload?.(item.tab)}
+                  onFocus={() => onPreload?.(item.tab)}
+                >
                   <span className="home-feat-icon" aria-hidden="true">
-                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+                    <Icon size={22} strokeWidth={1.8} />
                   </span>
-                  <span className="home-feat-title type-title">{item.title}</span>
-                </span>
-                <span className="home-feat-detail" id={`home-detail-${item.tab}`}>
-                  <span className="home-feat-desc type-caption">{item.desc}</span>
-                </span>
-              </HoverGlowCard>
+                  <span className="home-feat-title">{item.title}</span>
+                  <ChevronRight aria-hidden="true" className="ml-auto shrink-0 text-[var(--text-muted)]" size={16}/>
+                </HoverGlowCard>
+              </GlassTooltip>
             </StaggerIn>
           );
         })}

@@ -48,15 +48,16 @@ export function InGameManualChecklist({
     >
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
+        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-[var(--bg-hover)]"
         style={{ backgroundColor: 'var(--warning-soft)' }}
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Hand className="h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
             <span className="text-xs font-semibold" style={{ color: 'var(--warning)' }}>
-              需手动修改清单（软件无法/不建议自动写入）
+              手动设置
             </span>
             <span
               className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
@@ -65,9 +66,7 @@ export function InGameManualChecklist({
               {profile.name} · {profile.manualInGame.length} 项
             </span>
           </div>
-          <p className="mt-0.5 truncate text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-            包含鼠标灵敏度、DPI、游戏内 Reflex、色盲模式、音频与显示器缩放等（来源：{profile.sourceLabel}）
-          </p>
+
         </div>
         {open ? (
           <ChevronUp className="h-4 w-4 shrink-0" style={{ color: 'var(--warning)' }} />
@@ -87,6 +86,7 @@ export function InGameManualChecklist({
             style={{ borderColor: 'var(--border-subtle)' }}
           >
             <div className="space-y-2 p-4">
+              <p className="text-xs text-[var(--text-muted)]">以下设置需手动调整 · {profile.sourceLabel}</p>
               {profile.manualInGame.map((item, idx) => {
                 const st = categoryStyle(item.category);
                 return (

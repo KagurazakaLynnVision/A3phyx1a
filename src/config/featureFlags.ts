@@ -32,7 +32,7 @@ export function isFeatureEnabled(key: FeatureFlagKey): boolean {
 }
 
 export function featureDisabledMessage(key: FeatureFlagKey): string {
-  return `「${FEATURE_FLAG_LABELS[key]}」当前已在集中开关（feature-flags.json）中默认关闭；如需还原先前修改的系统设置，还原按钮仍可正常使用。`;
+  return `「${FEATURE_FLAG_LABELS[key]}」默认关闭，仍可还原设置。`;
 }
 
 export function assertFeatureEnabled(key: FeatureFlagKey): void {

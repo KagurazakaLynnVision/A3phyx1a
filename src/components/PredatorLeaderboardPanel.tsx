@@ -9,7 +9,6 @@ import {
   Flame,
   Info,
   Search,
-  Sparkles,
   TrendingUp,
   Trophy,
   User,
@@ -36,16 +35,6 @@ interface PredatorLeaderboardPanelProps {
 type LiveSortKey = 'rp' | 'delta24h' | 'avgRp7d' | 'posRate7d' | 'bestGame7d' | 'games7d';
 type HistoryViewMode = 'timeline' | 'ranking';
 type EraFilter = 'all' | 'modern' | 'mid' | 'early';
-
-const ALS_FINAL_LEADERBOARD_URL = 'https://apexlegendsstatus.com/live-ranked-leaderboards/Battle_Royale/PC';
-
-const PENDING_SPLITS = [
-  { season: 'S31', split: 'Split 1', label: 'S31 上半', cutoff: '~29,410' },
-  { season: 'S30', split: 'Split 2', label: 'S30 下半', cutoff: '~44,314' },
-  { season: 'S30', split: 'Split 1', label: 'S30 上半', cutoff: '~42,279' },
-  { season: 'S29', split: 'Split 2', label: 'S29 下半', cutoff: '46,946' },
-  { season: 'S29', split: 'Split 1', label: 'S29 上半', cutoff: '61,011' },
-];
 
 const SORT_OPTIONS: { id: LiveSortKey; label: string }[] = [
   { id: 'rp', label: '总分 RP' },
@@ -365,7 +354,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
     }));
   }, [localPlayers, wikiPlayers]);
 
-  const linkedHistCount = enrichedHistory.filter((x) => Boolean(x.resolved.localMatch)).length;
+
 
   const matchesEra = (season: string) => {
     if (eraFilter === 'all') return true;
@@ -392,7 +381,6 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
     });
   }, [enrichedHistory, historyQuery, eraFilter, onlyLinkedHistory]);
 
-  // Verified seasons only (pending S29–S31 S1 shown in compact strip above!)
   const seasonRows = useMemo(() => {
     type CellData = {
       entry: PredatorHistoricalEntry;
@@ -415,10 +403,16 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
       else bucket.full = item;
     }
 
+    const q = historyQuery.trim().toLowerCase();
+    const current = PREDATOR_DATA.currentSeason;
+    if (leader && matchesEra(current) && (!onlyLinkedHistory || enrichedTop[0]?.resolved.localMatch)
+      && (!q || [current, leader.name, PREDATOR_DATA.currentSplit].some(v => v?.toLowerCase().includes(q)))) {
+      ensure(current);
+    }
     return Array.from(bySeason.entries())
       .sort((a, b) => b[1].seasonNum - a[1].seasonNum)
       .map(([season, data]) => ({ season, ...data }));
-  }, [filteredHistory]);
+  }, [filteredHistory, leader, historyQuery, eraFilter, onlyLinkedHistory, enrichedTop]);
 
   const titleRanking = useMemo(() => {
     const map = new Map<
@@ -475,8 +469,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
       .sort((a, b) => b.count - a.count || b.latestScore - a.latestScore);
   }, [enrichedHistory, historyQuery, eraFilter, onlyLinkedHistory]);
 
-  const showLiveCurrentBanner =
-    eraFilter !== 'mid' && eraFilter !== 'early' && !historyQuery.trim() && !onlyLinkedHistory;
+
 
   const renderSortHeader = (key: LiveSortKey, label: string, align: 'left' | 'right' = 'right') => {
     const active = sortKey === key;
@@ -522,7 +515,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
               {curPeriod} · PC 猎杀榜
             </span>
             <h2 className="text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              实时前十 & 历代定榜世一猎
+              PC 前十与历届榜首
             </h2>
           </div>
 
@@ -1178,13 +1171,13 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
             <div className="flex flex-wrap items-center gap-2">
               <Trophy className="h-4 w-4" style={{ color: 'var(--danger)' }} />
               <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                历代赛季定榜世一猎终榜
+                历届 PC 猎杀榜首
               </h3>
               <span
                 className="rounded-full px-2 py-0.5 font-mono text-[10.5px] font-medium tabular-nums"
                 style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
               >
-                已核验 {enrichedHistory.length} 期 · {linkedHistCount} 期可直开站内档案
+                共 {enrichedHistory.length} 期
               </span>
             </div>
 
@@ -1268,98 +1261,13 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
             </div>
           </div>
 
-          {/* Compact single-line pending strip instead of 5 big dashed empty cards */}
-          {historyMode === 'timeline' && showLiveCurrentBanner && (
-            <div
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed px-3.5 py-2 text-[11px]"
-              style={{
-                borderColor: 'var(--border-subtle)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
-                  近期待补录（#750 线）：
-                </span>
-                {PENDING_SPLITS.map((p) => (
-                  <span key={`${p.season}-${p.split}`} className="font-mono text-[10.5px] tabular-nums">
-                    <span className="font-sans" style={{ color: 'var(--text-secondary)' }}>
-                      {p.label}
-                    </span>{' '}
-                    <span style={{ color: 'var(--text-muted)' }}>{p.cutoff}</span>
-                  </span>
-                ))}
-              </div>
-              <a
-                href={ALS_FINAL_LEADERBOARD_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 font-semibold underline decoration-dotted underline-offset-2 hover:opacity-80"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                去 ALS 终榜补录
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-          )}
+          {historyMode === 'timeline' && <p className="text-[11px] text-[var(--text-muted)]">
+            S29 起 · ApexRanked 赛段末快照 · #750 入榜线
+          </p>}
         </div>
 
         {historyMode === 'timeline' ? (
           <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-            {/* Current live split pinned cleanly at top */}
-            {showLiveCurrentBanner && leader && enrichedTop[0] && (
-              <div
-                className="grid grid-cols-1 items-center gap-2.5 px-5 py-3 md:grid-cols-[72px_1fr]"
-                style={{ backgroundColor: 'var(--danger-soft)' }}
-              >
-                <div className="flex items-center gap-1.5 md:flex-col md:items-start md:gap-0">
-                  <span className="font-mono text-sm font-extrabold" style={{ color: 'var(--danger)' }}>
-                    {PREDATOR_DATA.currentSeason}
-                  </span>
-                  <span className="text-[11px] font-semibold" style={{ color: 'var(--danger)' }}>
-                    下半进行中
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5"
-                  style={{ borderColor: 'var(--danger)', backgroundColor: 'var(--bg-card)' }}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold"
-                      style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
-                    >
-                      <Sparkles className="h-2.5 w-2.5" />
-                      实时 #1
-                    </span>
-                    <PlayerNameAction
-                      label={displayHandle(leader.name)}
-                      rawTitle={leader.name}
-                      resolved={enrichedTop[0].resolved}
-                      fallbackUrl={leader.url}
-                      onOpenResolved={openResolved}
-                      className="text-[13px] font-extrabold"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-extrabold tabular-nums" style={{ color: 'var(--danger)' }}>
-                      {leader.rp.toLocaleString()} RP
-                    </span>
-                    <a
-                      href={leader.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-0.5 text-[10.5px] font-medium hover:underline"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      ApexRanked
-                      <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Column labels for desktop timeline */}
             <div
               className="hidden grid-cols-[72px_1fr] gap-2.5 px-5 py-1.5 text-[11px] font-medium md:grid"
@@ -1383,6 +1291,23 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                 splitTag: string,
                 item?: { entry: PredatorHistoricalEntry; resolved: ResolvedPredatorProfile },
               ) => {
+                const split = splitTag === '上半' ? 'Split 1' : 'Split 2';
+                const cutoff = PREDATOR_DATA.splitCutoffs?.find(row => row.season === season && row.split === split);
+                if (!item && season === PREDATOR_DATA.currentSeason && split === PREDATOR_DATA.currentSplit && leader
+                  && (!onlyLinkedHistory || enrichedTop[0]?.resolved.localMatch)
+                  && [season, leader.name, split].some(v => v.toLowerCase().includes(historyQuery.trim().toLowerCase()))) {
+                  return <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--danger)] bg-[var(--danger-soft)] px-3.5 py-2">
+                    <div>
+                      <strong className="block text-[13px]">{displayHandle(leader.name)}</strong>
+                      <span className="text-[11px] text-[var(--text-secondary)]">{splitTag}进行中 · {PREDATOR_DATA.updatedAt.slice(5,16)}</span>
+                    </div>
+                    <div className="text-right text-xs tabular-nums">
+                      <a className="block font-bold text-[var(--danger)]" href={leader.url} target="_blank" rel="noreferrer">
+                        #1 · {leader.rp.toLocaleString()} RP ↗</a>
+                      {cutoffRp && <span className="text-[11px] text-[var(--text-muted)]">#750 · {cutoffRp.toLocaleString()} RP</span>}
+                    </div>
+                  </div>;
+                }
                 if (!item) {
                   return (
                     <div
@@ -1463,7 +1388,12 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                       </div>
                     </div>
 
-                    {primaryExt && (
+                    {entry.rp ? <div className="shrink-0 text-right tabular-nums">
+                      <a className="block text-xs font-bold text-[var(--accent-text)]" href={entry.sourceUrl} target="_blank" rel="noreferrer">
+                        #1 · {entry.rp.toLocaleString()} RP ↗</a>
+                      {cutoff && <a className="block text-[11px] text-[var(--text-muted)]" href={cutoff.sourceUrl} target="_blank" rel="noreferrer">
+                        #750 · {cutoff.cutoffRp.toLocaleString()} RP</a>}
+                    </div> : primaryExt && (
                       <a
                         href={primaryExt.url}
                         target="_blank"
@@ -1494,7 +1424,7 @@ export const PredatorLeaderboardPanel: React.FC<PredatorLeaderboardPanelProps> =
                       {season}
                     </span>
                     <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {full ? '单赛段' : '双赛段'}
+                      {season === PREDATOR_DATA.currentSeason ? '进行中' : full ? '单赛段' : '双赛段'}
                     </span>
                   </div>
 

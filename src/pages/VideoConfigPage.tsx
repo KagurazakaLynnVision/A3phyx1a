@@ -9,9 +9,7 @@ import {
   ChevronUp,
   Cpu,
   Monitor,
-  Sparkles,
   Check,
-  FolderOpen,
   Info,
   Archive,
   ShieldCheck,
@@ -25,6 +23,8 @@ import {
   recommendVideoPreset,
 } from '../data/videoPresets';
 import { VideoConfigState, bridge } from '../lib/tauriBridge';
+import { GlassTooltip } from '../components/ui/GlassTooltip';
+import { InfoTip } from '../components/ui/InfoTip';
 import { Switch } from '../components/ui/Switch';
 import { ConfigHealthCheck } from '../components/ConfigHealthCheck';
 import { useMotionDisabled } from '../hooks/useMotionDisabled';
@@ -40,7 +40,6 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
   const noMotion = useMotionDisabled();
   const [hw, setHw] = useState<HardwareInfo | null>(null);
   const [cfgState, setCfgState] = useState<VideoConfigState | null>(null);
-  const [selectedPreset, setSelectedPreset] = useState<VideoPresetId>('noname');
   const [draft, setDraft] = useState<VideoConfigMap>({});
   const [setReadOnly, setSetReadOnly] = useState(true);
   const [preserveAudioGamma, setPreserveAudioGamma] = useState(true);
@@ -60,14 +59,12 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
       setDraft({ ...s.config });
       setSteamLaunch(st.accounts[0]?.launchOptions ?? '');
       setSetReadOnly(true);
-      if (syncVersion > 0) setSelectedPreset('noname');
     })();
   }, [syncVersion]);
 
   const rec = useMemo(() => (hw ? recommendVideoPreset(hw) : null), [hw]);
 
   const handleSelectPreset = (id: VideoPresetId) => {
-    setSelectedPreset(id);
     const preset = VIDEO_PRESETS.find((p) => p.id === id);
     if (!preset) return;
     const next = { ...preset.config };
@@ -137,7 +134,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
             画质与调色
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            管理 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>videoconfig.txt</code>，应用前自动备份，默认写入后设为只读。
+            应用前自动备份
           </p>
         </div>
 
@@ -165,7 +162,7 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
           <button
             type="button"
             onClick={handleApply}
-            disabled={saving}
+            disabled={saving || !Object.keys(draft).length}
             className="inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
@@ -175,21 +172,50 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
         </div>
       </div>
 
+      <section aria-label="画质预设" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {VIDEO_PRESETS.map((preset, index) => {
+          const active = Object.entries(preset.config).every(([key, value]) =>
+            key === 'setting.sound_volume' || key === 'setting.gamma' || draft[key] === value
+          );
+          return (
+            <GlassTooltip key={preset.id} delay={300} placement={index < 2 ? 'top' : 'bottom'}
+              content={<div className="space-y-1.5 text-xs leading-relaxed">
+                <strong className="text-sm">{preset.subtitle}</strong>
+                <div>{preset.description}</div>
+              </div>}>
+              <button type="button" aria-pressed={active} onClick={() => handleSelectPreset(preset.id)}
+                className="gemini-surface gemini-surface-interactive flex min-h-24 cursor-pointer items-center justify-between gap-3 rounded-3xl px-6 py-5 text-left"
+                style={{ borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
+                  boxShadow: active ? '0 0 0 1px var(--accent)' : undefined }}>
+                <span className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">{preset.name}</span>
+                <span className="flex shrink-0 items-center gap-3">
+                  {rec?.presetId === preset.id && <span className="text-xs text-[var(--accent-text)]">推荐</span>}
+                  <span className="grid size-5 place-items-center rounded-full border"
+                    style={{borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
+                      background: active ? 'var(--accent)' : 'transparent', color: 'var(--accent-fg)'}}>
+                    {active && <Check size={14}/>}
+                  </span>
+                </span>
+              </button>
+            </GlassTooltip>
+          );
+        })}
+      </section>
+
       {/* Hardware & file status strip */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="gemini-surface col-span-2 rounded-3xl p-5">
           <div className="mb-3 flex items-center justify-between">
             <span className="flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
               <Cpu className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-              本机硬件识别与智能推荐
+              本机硬件
             </span>
             {rec && (
               <span
                 className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
               >
-                <Sparkles className="h-3 w-3" />
-                推荐：{VIDEO_PRESETS.find((p) => p.id === rec.presetId)?.name}
+                推荐依据 <InfoTip label="查看硬件推荐依据" content={rec.reason}/>
               </span>
             )}
           </div>
@@ -223,11 +249,6 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
                   </div>
                 </div>
               </div>
-              {rec && (
-                <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {rec.reason}
-                </p>
-              )}
             </>
           )}
         </div>
@@ -248,10 +269,11 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
               </span>
               <Switch checked={setReadOnly} onChange={handleToggleLockNow} label="保存后锁定只读" />
             </div>
-            <div className="mt-3 flex items-start gap-2 text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-              <FolderOpen className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span className="break-all font-mono">{cfgState?.path ?? '定位中…'}</span>
-            </div>
+            <details className="mt-3 text-xs text-[var(--text-muted)]">
+              <summary className="cursor-pointer">配置文件位置</summary>
+              <p className="break-all font-mono">{cfgState?.path ?? '定位中…'}</p>
+              <p>Reflex、色盲模式和灵敏度需在游戏中设置。</p>
+            </details>
           </div>
           <label className="mt-3 flex cursor-pointer items-center justify-between rounded-2xl px-3 py-2 text-xs" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
             <span>保留原音量与亮度 (gamma)</span>
@@ -262,109 +284,6 @@ export function VideoConfigPage({ syncVersion = 0, onToast }: VideoConfigPagePro
 
       {/* One-click Config Health Check */}
       <ConfigHealthCheck cfgState={cfgState} launchOptions={steamLaunch} />
-
-      {/* 4 Preset cards */}
-      <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-            选择画质预设（串流预算上限：很低 160000 · 橡皮泥 0）
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {VIDEO_PRESETS.map((preset) => {
-            const active = selectedPreset === preset.id;
-            const isRec = rec?.presetId === preset.id;
-            return (
-              <motion.button
-                key={preset.id}
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.99 }}
-                onClick={() => handleSelectPreset(preset.id)}
-                className="gemini-surface gemini-surface-interactive relative cursor-pointer rounded-3xl p-5 text-left"
-                style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                  boxShadow: active ? '0 0 0 1px var(--accent), var(--shadow-card-hover)' : undefined,
-                }}
-              >
-                <div className="mb-2 flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {preset.name}
-                      </span>
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                        style={{
-                          backgroundColor: active ? 'var(--accent)' : 'var(--accent-soft)',
-                          color: active ? 'var(--accent-fg)' : 'var(--accent-text)',
-                        }}
-                      >
-                        {preset.tag}
-                      </span>
-                      {isRec && !active && (
-                        <span
-                          className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                          style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-                        >
-                          硬件推荐
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {preset.subtitle}
-                    </p>
-                  </div>
-                  <div
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors"
-                    style={{
-                      borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
-                      backgroundColor: active ? 'var(--accent)' : 'transparent',
-                      color: 'var(--accent-fg)',
-                    }}
-                  >
-                    {active && <Check className="h-3.5 w-3.5" />}
-                  </div>
-                </div>
-
-                <p className="mb-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {preset.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {preset.highlights.map((h) => (
-                    <span
-                      key={h}
-                      className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-                      style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                    >
-                      {h}
-                    </span>
-                  ))}
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* In-game manual items notice */}
-      <div
-        className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
-        style={{ borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span
-            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-medium"
-            style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-          >
-            需游戏内手动确认
-          </span>
-          <span style={{ color: 'var(--text-secondary)' }}>
-            <strong style={{ color: 'var(--text-primary)' }}>NVIDIA Reflex 低延迟</strong>（设置 → 视频）、<strong style={{ color: 'var(--text-primary)' }}>色盲模式</strong>（设置 → 游戏玩法）与<strong style={{ color: 'var(--text-primary)' }}>灵敏度</strong>无法通过 <code className="font-mono">videoconfig.txt</code> 修改，请进游戏内调整。
-          </span>
-        </div>
-      </div>
 
       {/* Dated backup history */}
       <div className="gemini-surface rounded-3xl p-5">

@@ -121,7 +121,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            数据源：apexlegendsstatus.com（本地每秒平滑倒计时，不重复消耗接口配额）。
+            Apex Legends Status
           </p>
         </div>
 
@@ -434,14 +434,14 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {regionRows.map(row => renderCard(row, row.id === bestId))}
       </div>
-      <footer className="space-y-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-        <h3 className="font-semibold text-[var(--text-primary)]">加速器联动与测速原理说明</h3>
+      <details className="space-y-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">测速原理与加速器设置</summary>
         <p>Tauri 桌面版使用原生 TCP 连接耗时估算 <strong>TCP SYN-ACK RTT</strong>，与商业加速器的 TCP 直测原理相同，不计入 HTTP 请求和 TLS 握手耗时。</p>
         <p>浏览器预览通过 HTTP <code>fetch</code> 测速，包含浏览器处理开销，新建连接时还包含 TLS 握手，读数通常高于游戏内延迟。</p>
         <p>开启<strong>路由模式 / 虚拟网卡 (TUN) / 全局代理</strong>后，若加速器接管测速流量，持续监测会跟踪路由切换后的延迟变化。与上次测速相差至少 5 ms 时显示差值。</p>
         <p>若加速器为<strong>仅加速 <code>r5apex.exe</code> 的进程模式</strong>，不会接管本软件测速流量。如需对比加速效果，请切换路由模式，或以游戏内大厅延迟为准。</p>
         <p>AWS GameLift 未提供香港控制面域名，香港改测同区域（ap-east-1）的 DynamoDB 端点，无法保证与对局服务器位于同一可用区。区服结果仅供估算游戏延迟。丢包率按计时探测失败比例计算。</p>
-      </footer>
+      </details>
     </section>
   );
 });

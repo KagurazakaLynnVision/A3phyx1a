@@ -1,3 +1,4 @@
+import { BatteryReminder } from './BatteryReminder';
 import { GlassRange } from './liquid-glass/glass-slider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -20,7 +21,6 @@ import {
   POLLING_RATES,
   estimateMouseBattery,
   batterySaverHint,
-  formatHoursHuman,
   voltageToPercent,
   type BatteryFeatureFlags,
   type PollingRateHz,
@@ -108,6 +108,7 @@ interface MouseBatteryCardProps {
 let pendingRead: Promise<PeripheralTelemetryResponse> | null = null;
 
 export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
+  const [filter, setFilter] = useState('');
   const [manual, setManual] = useState<SavedBatteryState>(loadState);
   const [live, setLive] = useState<PeripheralTelemetryResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -218,6 +219,11 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
     [profile, state],
   );
 
+  const query = filter.trim().toLowerCase().replace('罗技', 'logitech').replace('雷蛇', 'razer')
+    .replace('卓威', 'zowie').replace(/[^a-z0-9一-龥+]/g, '');
+  const matches = MOUSE_BATTERY_PROFILES.filter(p =>
+    p.name.toLowerCase().replace(/[^a-z0-9一-龥+]/g, '').includes(query)
+  );
   const saverHint = batterySaverHint(result, state.pollingHz);
 
   const BatteryIcon =
@@ -284,22 +290,12 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                   : <SlidingNumber value={result.remainingHours} fractionDigits={1} />}
               </span>
               <span className="text-base font-medium text-[var(--text-secondary)]">
-                小时剩余续航
-              </span>
-              <span
-                className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums"
-                style={{ backgroundColor: 'var(--bg-card-subtle)', color: urgencyColor }}
-              >
-                {state.percent}%
+                小时可用
               </span>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              约 <strong className="font-mono text-[var(--text-secondary)]">{formatHoursHuman(result.remainingMinutes / 60)}</strong>
-              {' · '}按每天 {state.dailyHours}h 算还能打{' '}
-              <strong className="font-mono text-[var(--text-secondary)]">{result.remainingMinutes > 0 && !result.daysLeft ? '<0.1' : result.daysLeft} 天</strong>
-              {' · '}约{' '}
-              <strong className="font-mono text-[var(--text-secondary)]">{result.approxMatches} 把</strong>排位
-              {' · '}功耗 <span className="font-mono tabular-nums">{result.totalDrainMultiplier.toFixed(2)}×</span>
+              每天 {state.dailyHours} 小时，约可用 {result.remainingMinutes > 0 && !result.daysLeft ? '<0.1' : result.daysLeft} 天
+              {' · '}约 {result.approxMatches} 把排位
             </p>
           </div>
 
@@ -337,6 +333,8 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
           </div>
         </div>
 
+        <BatteryReminder model={profile.name} automatic={!!liveMouse}
+          seconds={liveMouse ? result.fullSeconds : result.remainingSeconds}/>
         {/* Auto-read live hardware specs strip */}
         {liveMouse && (
           <div
@@ -425,10 +423,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
           >
             <span className="inline-flex flex-wrap items-center gap-1.5 text-[var(--text-secondary)]">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-              若降到 <strong className="font-mono">{saverHint.lowerHz}Hz</strong>，当前电量能从{' '}
-              <strong className="font-mono">{result.remainingHours}h</strong> 延长到{' '}
-              <strong className="font-mono text-[var(--text-primary)]">{saverHint.targetRemaining}h</strong>
-              （多撑 <strong className="font-mono">+{saverHint.gain.toFixed(1)}h</strong>）
+              降至 {saverHint.lowerHz} Hz，预计多用 {saverHint.gain.toFixed(1)} 小时
             </span>
             <button
               type="button"
@@ -442,93 +437,95 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
         )}
       </div>
 
-      {/* Polling comparison table + breakdown (always visible!) */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="gemini-surface rounded-3xl p-5 lg:col-span-7">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">各回报率还能用多久（点击行模拟切换）</h2>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
-              当前 {state.pollingHz}Hz
-            </span>
+      <details className="gemini-surface rounded-3xl p-5">
+        <summary className="cursor-pointer text-sm font-semibold">回报率与耗电对比</summary>
+        <div className="mt-4 grid gap-4 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">点击回报率模拟续航</h2>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                当前 {state.pollingHz}Hz
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="border-b text-[11px] text-[var(--text-muted)]" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <th className="py-1.5 text-left font-medium">回报率</th>
+                    <th className="py-1.5 text-right font-medium">功耗倍率</th>
+                    <th className="py-1.5 text-right font-medium">满电总续航</th>
+                    <th className="py-1.5 text-right font-medium">当前电量剩余</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.table.filter(row => row.supported).map((row) => {
+                    const active = row.hz === state.pollingHz;
+                    return (
+                      <tr
+                        key={row.hz}
+                        onClick={() => row.supported && simulate(row.hz)}
+                        className={`border-b last:border-b-0 ${row.supported ? 'cursor-pointer hover:bg-[var(--bg-hover)]' : 'opacity-40'}`}
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          backgroundColor: active ? 'var(--accent-soft)' : undefined,
+                          color: active ? 'var(--accent-text)' : 'var(--text-primary)',
+                        }}
+                      >
+                        <td className="py-2 font-mono font-semibold tabular-nums">
+                          <button
+                            type="button"
+                            disabled={!row.supported}
+                            aria-pressed={active}
+                            onClick={(event) => { event.stopPropagation(); simulate(row.hz); }}
+                          >
+                            {row.hz}Hz{active ? ' · 当前' : ''}
+                          </button>
+                        </td>
+                        <td className="py-2 text-right font-mono tabular-nums text-[var(--text-muted)]">
+                          {row.multiplier.toFixed(2)}×
+                        </td>
+                        <td className="py-2 text-right font-mono tabular-nums text-[var(--text-secondary)]">
+                          {row.fullHours}h
+                        </td>
+                        <td className="py-2 text-right font-mono font-semibold tabular-nums">
+                          {row.remainingHours}h
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b text-[11px] text-[var(--text-muted)]" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <th className="py-1.5 text-left font-medium">回报率</th>
-                  <th className="py-1.5 text-right font-medium">功耗倍率</th>
-                  <th className="py-1.5 text-right font-medium">满电总续航</th>
-                  <th className="py-1.5 text-right font-medium">当前电量剩余</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.table.map((row) => {
-                  const active = row.hz === state.pollingHz;
-                  return (
-                    <tr
-                      key={row.hz}
-                      onClick={() => row.supported && simulate(row.hz)}
-                      className={`border-b last:border-b-0 ${row.supported ? 'cursor-pointer hover:bg-[var(--bg-hover)]' : 'opacity-40'}`}
-                      style={{
-                        borderColor: 'var(--border-subtle)',
-                        backgroundColor: active ? 'var(--accent-soft)' : undefined,
-                        color: active ? 'var(--accent-text)' : 'var(--text-primary)',
-                      }}
-                    >
-                      <td className="py-2 font-mono font-semibold tabular-nums">
-                        <button
-                          type="button"
-                          disabled={!row.supported}
-                          aria-pressed={active}
-                          onClick={(event) => { event.stopPropagation(); simulate(row.hz); }}
-                        >
-                          {row.hz}Hz{active ? ' · 当前' : ''}
-                        </button>
-                      </td>
-                      <td className="py-2 text-right font-mono tabular-nums text-[var(--text-muted)]">
-                        {row.multiplier.toFixed(2)}×
-                      </td>
-                      <td className="py-2 text-right font-mono tabular-nums text-[var(--text-secondary)]">
-                        {row.fullHours}h
-                      </td>
-                      <td className="py-2 text-right font-mono font-semibold tabular-nums">
-                        {row.remainingHours}h
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
 
-        <div className="gemini-surface rounded-3xl p-5 lg:col-span-5">
-          <h2 className="mb-3 text-sm font-semibold">耗电构成</h2>
-          <div className="space-y-2.5">
-            {result.breakdown.map((item) => (
-              <div key={item.id} className="space-y-1">
-                <div className="flex justify-between text-[11.5px]">
-                  <span className="text-[var(--text-secondary)]">{item.label}</span>
-                  <span className="font-mono tabular-nums text-[var(--text-primary)]">{item.sharePct}%</span>
+          <div className="min-w-0 lg:col-span-5">
+            <h2 className="mb-3 text-sm font-semibold">耗电构成</h2>
+            <div className="space-y-2.5">
+              {result.breakdown.map((item) => (
+                <div key={item.id} className="space-y-1">
+                  <div className="flex justify-between text-[11.5px]">
+                    <span className="text-[var(--text-secondary)]">{item.label}</span>
+                    <span className="font-mono tabular-nums text-[var(--text-primary)]">{item.sharePct}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
+                    <div
+                      className="h-full origin-left rounded-full transition-transform duration-200 will-change-transform"
+                      style={{
+                        transform: `scaleX(${Math.max(0.03, Math.min(1, item.sharePct / 100))})`,
+                        backgroundColor: item.id === 'polling' ? 'var(--accent)' : 'var(--text-muted)',
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-                  <div
-                    className="h-full origin-left rounded-full transition-transform duration-200 will-change-transform"
-                    style={{
-                      transform: `scaleX(${Math.max(0.03, Math.min(1, item.sharePct / 100))})`,
-                      backgroundColor: item.id === 'polling' ? 'var(--accent)' : 'var(--text-muted)',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
+            <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              仅 ULX 支持电量直读，其他型号按手动输入估算。游戏中暂停页面刷新，已开启的提醒继续运行。
+            </p>
           </div>
-          <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            桌面端每 30 秒只读刷新（游戏中和手动模拟时暂停），不写入任何板载配置。拔掉充电线 1 分钟后读数最准。
-          </p>
         </div>
-      </div>
+      </details>
 
       {/* Collapsible manual overrides (auto-collapsed when ULX is live) */}
       <div className="gemini-surface rounded-3xl p-4 sm:p-5">
@@ -540,7 +537,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
         >
           <span className="inline-flex items-center gap-1.5">
             <Usb className="h-3.5 w-3.5" />
-            手动模拟 / 更换其他鼠标型号（{showManual ? isTauri() ? '收起并恢复自动直读' : '点击收起' : '点击展开'}）
+            {showManual && isTauri() ? '收起并恢复 ULX 直读' : '选择鼠标与模拟电量'} · {MOUSE_BATTERY_PROFILES.length - 1} 个预设
           </span>
           <ChevronDown className={`h-4 w-4 transition-transform ${showManual ? 'rotate-180' : ''}`} />
         </button>
@@ -550,12 +547,23 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1 text-xs">
                 <span className="font-medium text-[var(--text-secondary)]">鼠标型号</span>
+                <input type="search" aria-label="搜索鼠标型号" value={filter} placeholder="输入品牌或型号，如 VXE、GPX、雷蛇"
+                  onChange={e => setFilter(e.target.value)} className="liquid-glass-input h-9 w-full rounded-xl px-3"/>
+              </label>
+              <label className="space-y-1 text-xs">
+                <span className="font-medium text-[var(--text-secondary)]">选择预设</span>
                 <select
-                  value={state.profileId}
-                  onChange={(e) => setManual((prev) => ({ ...prev, profileId: e.target.value }))}
+                  disabled={!matches.length}
+                  value={matches.includes(profile) ? profile.id : ''}
+                  onChange={e => {
+                    const profileId = e.target.value;
+                    setManual(prev => ({ ...prev, profileId }));
+                    setFilter('');
+                  }}
                   className="liquid-glass-input h-10 w-full rounded-xl px-3 text-xs outline-none"
                 >
-                  {MOUSE_BATTERY_PROFILES.map((p) => (
+                  {!matches.includes(profile) && <option disabled value="">{matches.length ? '选择型号' : '未找到型号'}</option>}
+                  {matches.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}（1K 约 {p.id === 'custom' ? state.customBaseHours : p.baseHoursAt1000Hz}h）
                     </option>
@@ -563,7 +571,7 @@ export function MouseBatteryCard({ onToast }: MouseBatteryCardProps) {
                 </select>
               </label>
 
-              <label className="space-y-1 text-xs">
+              <label className="space-y-1 text-xs sm:col-span-2">
                 <div className="flex justify-between">
                   <span className="font-medium text-[var(--text-secondary)]">模拟电量</span>
                   <span className="font-mono font-semibold tabular-nums">{state.percent}%</span>

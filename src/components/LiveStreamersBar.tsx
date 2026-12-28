@@ -12,6 +12,7 @@ interface Props {
   liveMap: Record<string, BiliLiveInfo>;
   refreshingBili?: boolean;
   onRefreshBili?: () => void;
+  onLiveTwitchChange?: (ids: string[]) => void;
   onOpenProfile?: (playerId: string) => void;
 }
 
@@ -72,7 +73,7 @@ async function checkTwitch(login: string, controller: AbortController): Promise<
   return { status: 'unknown' };
 }
 
-export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpenProfile }: Props) {
+export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onLiveTwitchChange, onOpenProfile }: Props) {
   const [showOffline, setShowOffline] = useState(false);
   const [stackHovered, setStackHovered] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -83,21 +84,26 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
     let active = true;
     const controllers: AbortController[] = [];
     setChecking(true);
+    const online: string[] = [];
     const requests = FEATURED_LIVE_CHANNELS.map(async channel => {
       if (channel.platform !== 'Twitch') return;
       const controller = new AbortController();
       controllers.push(controller);
       const info = await checkTwitch(channel.twitchLogin, controller);
-      if (active) setTwitch(prev => ({ ...prev, [channel.id]: info }));
+      if (!active) return;
+      if (info.status === 'live') online.push(channel.playerId);
+      setTwitch(prev => ({ ...prev, [channel.id]: info }));
     });
     void Promise.all(requests).then(() => {
-      if (active) setChecking(false);
+      if (!active) return;
+      onLiveTwitchChange?.(online);
+      setChecking(false);
     });
     return () => {
       active = false;
       controllers.forEach(controller => controller.abort());
     };
-  }, [refresh]);
+  }, [refresh, onLiveTwitchChange]);
 
   const cards = FEATURED_LIVE_CHANNELS.map(channel => {
     if (channel.platform === 'Twitch') {
@@ -122,7 +128,7 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
     <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 text-[var(--text-primary)]">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="flex items-center gap-2 font-semibold">
-          <Radio size={18} className="text-[var(--accent-text)]" />谁开播了 · 直播间直达栏
+          <Radio size={18} className="text-[var(--accent-text)]" />直播间
         </h2>
         {live.length > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[11px] font-bold">
@@ -132,9 +138,8 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
         )}
         <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
           <SlidingNumber value={live.length} className="font-semibold text-[var(--text-primary)]" />
-          <span>人正在直播 ·</span>
-          <SlidingNumber value={replayCount} className="font-semibold text-[var(--text-primary)]" />
-          <span>人轮播中</span>
+          <span>人直播中</span>
+          {replayCount > 0 && <span>· {replayCount} 人轮播中</span>}
         </span>
         <div className="ml-auto flex items-center gap-1.5 text-xs">
           <button
@@ -271,9 +276,7 @@ export function LiveStreamersBar({ liveMap, refreshingBili, onRefreshBili, onOpe
         )}
       </AnimatePresence>
 
-      <p className="mt-1 text-[10.5px] text-[var(--text-muted)]">
-        仅提供各平台外链直达，不内置转播或代理海外直播画面。
-      </p>
+
     </section>
   );
 }

@@ -1,27 +1,30 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, Play, X } from 'lucide-react';
-import { createApexLauncher, type LauncherPhase } from '../lib/apexLauncher';
+import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { AlertTriangle, ChevronDown, Clock, Info, Loader2, Monitor, Play, Send, X, Zap } from 'lucide-react';
+import {
+  canConfirmAcceleration, canLaunchDirectly, createApexLauncher, type LauncherPhase,
+} from '../lib/apexLauncher';
 import './ApexLauncher.css';
 
-const copy: Record<Exclude<LauncherPhase, 'idle'>, [string, string]> = {
-  preparing: ['正在检查 VK 加速', '正在打开 VeryKuai 并检查 Apex 英雄。确认加速成功后将自动通过 Steam 启动游戏。'],
-  reserving: ['正在检查启动任务', '请稍候。'],
-  sending: ['正在检查并启动 Apex', '关闭将尝试取消，已发给 Steam 的请求无法撤回。'],
-  options: ['直接启动 Apex', '跳过 VK 加速检查，通过 Steam 启动 Apex 英雄。'],
-  manual: ['请确认 Apex 加速状态', '未能确认加速。请在 VK 中选择 Apex 英雄并手动加速，看到加速成功后再确认。'],
-  timeout: ['等待 VK 超时', '未自动启动游戏。请在 VK 中检查 Apex 英雄是否已加速。'],
-  expired: ['启动请求已过期', '请关闭此窗口，重新发起启动请求。'],
-  missing: ['未找到可信的 VK 安装', '请检查 Program Files (x86) 下的 VeryKuai 安装，或直接通过 Steam 启动。'],
-  unsupported: ['当前环境不支持启动', '请在 Windows 桌面版中使用此功能。'],
-  running: ['Apex 已在运行', '无需重复启动，请切换到游戏窗口。'],
-  busy: ['已有启动任务', '请等待当前任务结束后再试。'],
-  recent: ['刚刚已请求启动', '请检查 Steam 或游戏窗口，45 秒内不会重复发送。'],
-  sent: ['已发送启动请求', '请在 Steam 中查看 Apex 英雄的启动进度。'],
-  uncertain: ['未收到 Steam 响应', '请求可能已发出。请先检查 Steam 和游戏窗口，避免重复启动。'],
-  failed: ['无法完成启动请求', '请检查 VeryKuai 和 Steam 是否正常安装并可打开。'],
+const copy: Record<Exclude<LauncherPhase, 'idle'>, [typeof Play, string, string]> = {
+  preparing: [Loader2, '正在检查 VK 加速', '确认 Apex 已加速后，将自动向 Steam 发送启动请求。'],
+  reserving: [Loader2, '正在检查启动任务', '请稍候。'],
+  sending: [Loader2, '正在处理启动请求', '关闭会尝试取消。已发给 Steam 的请求无法撤回。'],
+  options: [Play, '仅用 Steam 启动 Apex？', '跳过 VK 加速检查，直接向 Steam 发送请求。'],
+  manual: [Zap, '请确认 Apex 已加速', '请在 VK 中为 Apex 英雄开启加速，成功后再确认。'],
+  timeout: [Clock, '等待 VK 超时', '请在 VK 中确认 Apex 已加速。尚未请求 Steam 启动。'],
+  vkRecent: [Clock, '刚刚已请求 VK 加速', '不会自动启动。请先在 VK 中确认 Apex 已加速。'],
+  expired: [Clock, '启动请求已过期', '请关闭后重新发起。'],
+  missing: [AlertTriangle, '未找到可信的 VK 安装', '请检查 VeryKuai 安装，或跳过加速检查。'],
+  unsupported: [Monitor, '启动 Apex', '仅 Windows 桌面版支持以下启动方式。'],
+  running: [Monitor, 'Apex 已在运行', '请切换到游戏窗口。'],
+  busy: [Clock, '已有启动任务', '请等待当前任务结束。'],
+  recent: [Clock, '刚刚已请求 Steam 启动', '45 秒内不会重复发送。请查看 Steam 或游戏窗口。'],
+  sent: [Send, '已向 Steam 发送启动请求', '请在 Steam 中查看进度，尚未确认游戏已启动。'],
+  uncertain: [AlertTriangle, '无法确认请求是否发出', '请先查看 Steam 和游戏窗口，避免重复启动。'],
+  failed: [AlertTriangle, '无法完成启动请求', '请检查 VK 和 Steam 是否能正常打开。'],
 };
 
-export function ApexLauncher() {
+export function ApexLauncher({ preview = false }: { preview?: boolean }) {
   const [phase, setPhase] = useState<LauncherPhase>('idle');
   const [launcher] = useState(() => createApexLauncher(setPhase));
   const dialog = useRef<HTMLDialogElement>(null);
@@ -33,7 +36,7 @@ export function ApexLauncher() {
     const node = dialog.current!;
     if (phase === 'idle') {
       if (node.open) node.close();
-      opener.current?.focus();
+      opener.current?.focus({ preventScroll: true });
       opener.current = null;
     } else if (!node.open) {
       node.showModal();
@@ -43,27 +46,45 @@ export function ApexLauncher() {
     }
   }, [phase]);
 
+  function open(event: MouseEvent<HTMLButtonElement>, options = false) {
+    opener.current = event.currentTarget;
+    if (preview) launcher.preview();
+    else launcher.open(options);
+  }
+
   const preparing = phase === 'preparing' || phase === 'reserving';
-  const confirmable = phase === 'manual' || phase === 'timeout';
-  const direct = confirmable || phase === 'missing' || phase === 'options';
-  const [title, description] = phase === 'idle' ? ['', ''] : copy[phase];
+  const pending = preparing || phase === 'sending';
+  const confirmable = canConfirmAcceleration(phase);
+  const direct = canLaunchDirectly(phase);
+  const [Icon, title, description] = phase === 'idle' ? [Info, '', ''] as const : copy[phase];
 
   return (
-    <div className="apex-launcher" onMouseDown={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}>
+    <div
+      className="apex-launcher"
+      onMouseDown={e => e.stopPropagation()}
+      onDoubleClick={e => e.stopPropagation()}
+      onClickCapture={e => { if (e.detail > 1) e.stopPropagation(); }}
+      onKeyDownCapture={e => {
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+      }}
+    >
       <button
-        type="button" aria-haspopup="dialog" title="使用 VK 加速并通过 Steam 启动 Apex"
-        onClick={e => { opener.current = e.currentTarget; launcher.open(); }}
+        type="button" aria-haspopup="dialog"
+        title={preview ? '查看 Windows 版启动方式' : '使用 VK 加速并通过 Steam 启动 Apex'}
+        onClick={e => open(e)}
       >
-        <Play size={12} fill="currentColor" aria-hidden="true" />
+        <Play size={13} fill="currentColor" aria-hidden="true" />
         <span>启动 Apex</span>
-        <span className="apex-launcher-route">VK + Steam</span>
+        <span className="apex-launcher-route">{preview ? '预览' : 'VK + Steam'}</span>
       </button>
-      <button
-        type="button" aria-haspopup="dialog" aria-label="更多启动选项" title="跳过 VK，直接使用 Steam"
-        onClick={e => { opener.current = e.currentTarget; launcher.open(true); }}
-      >
-        <ChevronDown size={14} aria-hidden="true" />
-      </button>
+      {!preview && (
+        <button
+          type="button" aria-haspopup="dialog" aria-label="更多启动选项" title="仅用 Steam 启动"
+          onClick={e => open(e, true)}
+        >
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby="apex-launch-title" aria-describedby="apex-launch-description"
@@ -79,16 +100,25 @@ export function ApexLauncher() {
       >
         <button
           ref={close} type="button" className="apex-launcher-close"
-          aria-label={preparing ? '取消启动' : '关闭'} onClick={launcher.close}
+          aria-label={preparing || direct ? '取消启动' : '关闭'} onClick={launcher.close}
         >
-          <X size={17} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
-        <div role="status" aria-atomic="true">
+        <div className="apex-launcher-status" role="status" aria-atomic="true">
+          <span className="apex-launcher-icon" data-alert={Icon === AlertTriangle} aria-hidden="true">
+            <Icon size={19} className={pending ? 'apex-launcher-spinner' : undefined} />
+          </span>
           <h2 id="apex-launch-title">{title}</h2>
           <p id="apex-launch-description">{description}</p>
         </div>
-        {(preparing || phase === 'sending') && <progress aria-label={title} />}
+        {phase === 'unsupported' && (
+          <dl className="apex-launcher-methods">
+            <dt>VK + Steam <span>默认</span></dt><dd>确认加速后请求启动</dd>
+            <dt>仅用 Steam</dt><dd>跳过 VK 加速检查</dd>
+          </dl>
+        )}
         <footer>
+          <button type="button" onClick={launcher.close}>{preparing || direct ? '取消' : '关闭'}</button>
           {direct && (
             <button type="button" className={confirmable ? '' : 'apex-launcher-primary'} onClick={() => launcher.launch('direct')}>
               仅用 Steam 启动
@@ -96,10 +126,9 @@ export function ApexLauncher() {
           )}
           {confirmable && (
             <button type="button" className="apex-launcher-primary" onClick={() => launcher.launch('confirmed')}>
-              已确认 Apex 加速，启动游戏
+              已确认加速，启动 Apex
             </button>
           )}
-          <button type="button" onClick={launcher.close}>{preparing || direct ? '取消' : '关闭'}</button>
         </footer>
       </dialog>
     </div>

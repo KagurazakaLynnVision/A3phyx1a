@@ -184,7 +184,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Zap className="h-4 w-4 text-[var(--accent)]" />
-          <h2 id="latency-tweaks-title" className="type-title">游戏操作 / 渲染延迟一键压低（可逆）</h2>
+          <h2 id="latency-tweaks-title" className="type-title">输入与渲染延迟</h2>
           {allOptimized && <Badge tone="success">3 项全部已优化</Badge>}
           {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
         </div>
@@ -193,7 +193,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
         )}
       </div>
       <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
-        右上角显示的 ~10 ms 通常是 <strong>PC / 渲染延迟</strong>（单帧生成时间 + 显卡渲染队列 + 输入管线；例如 144Hz 单帧约 6.9 ms，显卡 99% 满载会把队列拖到 10–25 ms）。以下 3 项为安全可逆的当前用户级（HKCU）系统优化，写入前自动备份：
+        只修改当前用户的设置，写入前自动备份。
       </p>
 
       <div className="my-5 grid gap-3 md:grid-cols-3">
@@ -245,7 +245,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
             className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Zap className="h-4 w-4" />
-            {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
+            {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `备份并应用 (${chosen.length} 项)`}
           </button>
         ) : (
           <Badge tone="neutral">应用写入已关闭 · 仅保留还原</Badge>
@@ -257,7 +257,7 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
           className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45"
         >
           <RotateCcw className="h-4 w-4" />
-          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+          {pending === 'restore' ? '正在还原…' : '还原备份'}
         </button>
         <button
           type="button"
@@ -382,7 +382,7 @@ function DebloatPanel({ onToast }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
-          <h2 id="debloat-title" className="type-title">Win11 无用项一键降噪（可逆）</h2>
+          <h2 id="debloat-title" className="type-title">Windows 11 隐私与后台设置</h2>
           <InfoTip label="降噪备份与状态说明" content="各项首次修改前单独记录原值。还原会撤销本组历次修改，包括之后手动调整的已备份值。未设置表示沿用系统默认，部分设置表示同一组的值不一致或非常规。" />
           {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
         </div>
@@ -429,7 +429,7 @@ function DebloatPanel({ onToast }: Props) {
             </button>
             <button type="button" disabled={!!pending || !chosen.length} onClick={() => change('apply')}
               className="liquid-glass-btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
-              {pending === 'apply' ? '正在备份并关闭…' : '一键关闭所选'}
+              {pending === 'apply' ? '正在备份并关闭…' : '关闭所选项'}
             </button>
           </>
         ) : (
@@ -440,7 +440,7 @@ function DebloatPanel({ onToast }: Props) {
         <button type="button" disabled={!!pending || !status?.backupDate} onClick={() => change('restore')}
           className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:opacity-45">
           <RotateCcw className="h-4 w-4" />
-          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+          {pending === 'restore' ? '正在还原…' : '还原备份'}
         </button>
       </div>
       <p className="mt-3 type-caption reading-width text-[var(--text-secondary)]">
@@ -610,9 +610,6 @@ export function SystemTweaksPage({ onToast }: Props) {
             <Zap className="h-6 w-6 text-[var(--accent)]" />
             系统与电源优化
           </h1>
-          <p className="type-body type-hint text-[var(--text-muted)]">
-            备份并调整常用 Windows 游戏设置，或直接跳转到对应系统设置页。
-          </p>
         </div>
         {status?.backupDate && (
           <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-text)]">
@@ -688,7 +685,7 @@ export function SystemTweaksPage({ onToast }: Props) {
 
         {preview && (
           <p className="mt-3 text-xs text-[var(--text-muted)]">
-            当前为网页预览模式，点击「一键备份并优化」仅演示流程；在 Windows 桌面端打开即可真正写入并备份。
+            网页模拟，不修改系统设置。
           </p>
         )}
         {error && (

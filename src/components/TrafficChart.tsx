@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from '../lib/lineCharts';
-import { TRAFFIC_CURVE_DATES, TRAFFIC_CURVE_SERIES } from '../data/streamerTraffic';
+import { TRAFFIC_CURVE_DATES, type TrafficCurveSeries } from '../data/streamerTraffic';
 
 function formatPeak(value: number) {
   if (value >= 10000) return `${Number((value / 10000).toFixed(1))}w`;
   return value >= 1000 ? `${value / 1000}k` : String(value);
 }
 
-export default function TrafficChart({ days, hidden }: { days: number; hidden: string[] }) {
+export default function TrafficChart({ days, hidden, rows, end }: { days: number; hidden: string[]; rows: TrafficCurveSeries[]; end: number }) {
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
 
@@ -74,16 +74,17 @@ export default function TrafficChart({ days, hidden }: { days: number; hidden: s
   }, []);
 
   useEffect(() => {
+    const combined = rows.some(row => row.login) && rows.some(row => !row.login);
     chart.current?.setOption<echarts.EChartsOption>({
-      xAxis: { data: TRAFFIC_CURVE_DATES.slice(-days) },
-      series: TRAFFIC_CURVE_SERIES.filter(({ id }) => !hidden.includes(id))
-        .map(({ id, name, color, values }) => ({
-          id, name, color, data: values.slice(-days),
-          type: 'line' as const, smooth: 0.25, symbol: 'circle', symbolSize: 5,
-          showSymbol: false, lineStyle: { width: 2 },
+      xAxis: { data: TRAFFIC_CURVE_DATES.slice(end - days, end) },
+      series: rows.filter(({ id }) => !hidden.includes(id))
+        .map(({ id, name, color, values, login }) => ({
+          id, name, color, data: values.slice(end - days, end),
+          type: 'line' as const, smooth: false, symbol: combined && login ? 'diamond' : 'circle', symbolSize: 5,
+          showSymbol: true, connectNulls: false, lineStyle: { width: 2, type: combined && login ? 'dashed' as const : 'solid' as const },
         })),
     }, { replaceMerge: ['series'] });
-  }, [days, hidden]);
+  }, [days, hidden, rows, end]);
 
-  return <div ref={container} className="h-[260px] w-full" />;
+  return <div ref={container} className="w-full" style={{ height: Math.max(260, 54 + rows.length * 23) }} />;
 }

@@ -48,7 +48,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     subtitle: 'iHateTheWorld 原版 42 项配置',
     tag: '主播同款',
     authorNote: '源自 B 站 iHateTheWorld (UID: 2059735707)',
-    description: '1920×1440 4:3 拉伸竞技配置，纹理串流预算「很低」(160000)，全阴影与体积光雾关闭，模型细节 0.6。',
+    description: '1920×1440，4:3 拉伸。低纹理预算，关闭阴影和体积雾。',
     highlights: ['串流预算 160000 (很低)', '材质精度 0 (皮肤清晰)', '光影/阴影/雾效全关'],
     config: { ...NONAME_BASE_CONFIG },
   },
@@ -57,7 +57,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: '极低 · 橡皮泥',
     subtitle: '看不清皮肤 · 极限帧数',
     tag: '极限帧数',
-    description: '纹理串流预算设为「无」(0 · 橡皮泥) 且纹理质量低 (2)，渲染距离 0.75，适合核显或老显卡压榨最高帧率。',
+    description: '关闭纹理串流，缩短渲染距离。适合核显或老显卡。',
     highlights: ['串流预算 0 (橡皮泥)', '纹理质量 2 (低)', '渲染距离 0.75'],
     config: {
       ...NONAME_BASE_CONFIG,
@@ -93,7 +93,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: '极低 · 清晰皮肤',
     subtitle: '看得清皮肤 · 竞技主力',
     tag: '最推荐',
-    description: '在保持全特效/光影关闭的前提下，将串流预算设为「很低」(160000) 并保持纹理质量高 (0)，兼顾帧数与皮肤辨识度。',
+    description: '保留高质量贴图，降低纹理预算，关闭光影。',
     highlights: ['串流预算 160000 (很低)', '纹理质量 0 (皮肤清晰)', '粒子效果低 (3 / 2)'],
     config: {
       ...NONAME_BASE_CONFIG,
@@ -129,7 +129,7 @@ export const VIDEO_PRESETS: VideoPreset[] = [
     name: '无光影',
     subtitle: '清爽高可读 · 适中模型细节',
     tag: '清晰通透',
-    description: '全部阴影、环境光遮蔽、体积光雾关闭，模型细节提升至中 (0.8) 且开启三线性过滤，远点人物更利落清晰。',
+    description: '关闭阴影和体积雾，保留中等模型细节和三线性过滤。',
     highlights: ['模型细节 0.8 (中)', '三线性过滤 1 (开)', '全阴影与体积光雾关'],
     config: {
       ...NONAME_BASE_CONFIG,

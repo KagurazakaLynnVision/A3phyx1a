@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentPropsWithoutRef } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent, type CSSProperties, type ComponentPropsWithoutRef } from 'react';
 import { useMotionDisabled } from '../../hooks/useMotionDisabled';
 import { useGlassDisabled } from './glass-surface';
 import { sliderPercent } from './sliderMath';
@@ -60,21 +60,57 @@ export function GlassRange({
   const showGlass = held && !disabled && !glassDisabled && !motionDisabled;
   const displacement = showGlass ? getLensMap() : undefined;
   const pct = sliderPercent(value, Number(min), Number(max));
-  const release = () => setHeld(false);
+  const track = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ id: number; left: number; width: number; x: number; time: number } | null>(null);
+  const settle = useRef<number | undefined>(undefined);
+
+  function release() {
+    drag.current = null;
+    window.clearTimeout(settle.current);
+    track.current?.style.removeProperty('--drag-position');
+    track.current?.style.removeProperty('--pull');
+    setHeld(false);
+  }
+
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+  useEffect(() => { if (disabled) release(); }, [disabled]);
+
+  // Paint the pointer between native steps, even when the input value hasn't changed.
+  // Only the shape eases. Neither position nor fill waits for a spring or a React render.
+  function follow(event: PointerEvent<HTMLInputElement>) {
+    const d = drag.current;
+    const rail = track.current;
+    if (!d || !rail || d.id !== event.pointerId) return;
+    const x = Math.max(0, Math.min(event.clientX - d.left, d.width));
+    rail.style.setProperty('--drag-position', x + 'px');
+    if (showGlass && x !== d.x) {
+      const speed = (x - d.x) / Math.max(8, event.timeStamp - d.time);
+      rail.style.setProperty('--pull', String(Math.max(-1, Math.min(1, speed / 1.6))));
+      window.clearTimeout(settle.current);
+      settle.current = window.setTimeout(() => rail.style.removeProperty('--pull'), 65);
+    }
+    d.x = x;
+    d.time = event.timeStamp;
+  }
 
   return (
     <span className={`clear-range ${className}`} data-held={held && !disabled} data-disabled={!!disabled}>
       <input {...props} type="range" min={min} max={max} value={value} disabled={disabled}
         onPointerDown={(event) => {
-          if (event.isPrimary && event.button === 0) {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setHeld(true);
-          }
+          if (!event.isPrimary || event.button !== 0 || !track.current) return;
+          const { left, width } = track.current.getBoundingClientRect();
+          if (!width) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = { id: event.pointerId, left, width, x: event.clientX - left, time: event.timeStamp };
+          follow(event);
+          setHeld(true);
         }}
+        onPointerMove={follow}
         onPointerUp={release} onLostPointerCapture={release} onPointerCancel={release} onBlur={release}
       />
-      <span aria-hidden="true" className="range-track">
-        <span className="range-level" style={{ width: `${pct}%` }} />
+      <span ref={track} aria-hidden="true" className="range-track"
+        style={{ '--range-position': `${pct}%` } as CSSProperties}>
+        <span className="range-level" />
         {warningFrom != null && (
           <span className="range-warning" style={{ left: `${sliderPercent(warningFrom, Number(min), Number(max))}%` }} />
         )}
@@ -89,7 +125,6 @@ export function GlassRange({
           </svg>
         )}
         <span className="range-thumb" style={{
-          left: `${pct}%`,
           backdropFilter: displacement ? `url(#${filterId}) blur(0.45px)` : undefined,
         }} />
       </span>

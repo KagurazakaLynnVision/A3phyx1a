@@ -1,10 +1,18 @@
 import { invoke } from '@tauri-apps/api/core';
 
 type Action = 'prepare' | 'options' | 'cancel' | 'automatic' | 'confirmed' | 'direct';
-type Result = 'unsupported' | 'running' | 'busy' | 'recent' | 'missing' | 'manual' | 'timeout'
+type Result = 'unsupported' | 'running' | 'busy' | 'recent' | 'vkRecent' | 'missing' | 'manual' | 'timeout'
   | 'connected' | 'cancelled' | 'expired' | 'sent' | 'uncertain' | 'failed' | 'options';
 export type LauncherPhase = Exclude<Result, 'connected' | 'cancelled'>
   | 'idle' | 'preparing' | 'reserving' | 'sending';
+
+export function canConfirmAcceleration(phase: LauncherPhase) {
+  return phase === 'manual' || phase === 'timeout' || phase === 'vkRecent';
+}
+
+export function canLaunchDirectly(phase: LauncherPhase) {
+  return canConfirmAcceleration(phase) || phase === 'options' || phase === 'missing';
+}
 
 async function request(action: Action, id: string): Promise<Result> {
   if (typeof window === 'undefined' || !('__TAURI_INTERNALS__' in window)) return 'unsupported';
@@ -21,6 +29,7 @@ export function createApexLauncher(
 ) {
   let phase: LauncherPhase = 'idle';
   let current = '';
+  let confirmUntil = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   function set(next: LauncherPhase) {
@@ -37,6 +46,12 @@ export function createApexLauncher(
 
   async function cancel(id: string) {
     try { await call('cancel', id); } catch { /* Native deadlines still apply. */ }
+  }
+
+  function expireConfirmation(id: string) {
+    if (current !== id || !canLaunchDirectly(phase)) return;
+    release();
+    set('expired');
   }
 
   async function run(action: Exclude<Action, 'cancel'>, id: string) {
@@ -66,17 +81,17 @@ export function createApexLauncher(
     if (performance.now() >= deadline) return expire();
     if (preparing && result === 'connected') return run('automatic', id);
 
+    // Only prepare can return VK's cooldown with a manual permit.
+    // Steam's "recent" is terminal and never retains the lease.
     if ((action === 'options' && result === 'options') ||
-        (preparing && (result === 'missing' || result === 'timeout')) ||
+        (preparing && (result === 'missing' || result === 'timeout' || result === 'vkRecent')) ||
         ((preparing || action === 'automatic') && result === 'manual')) {
-      timer = setTimeout(() => {
-        if (current !== id) return;
-        release();
-        set('expired');
-      }, confirmationMs);
+      confirmUntil = performance.now() + confirmationMs;
+      timer = setTimeout(() => expireConfirmation(id), confirmationMs);
       return set(result);
     }
-    if (!['unsupported', 'running', 'busy', 'recent', 'expired', 'sent', 'uncertain', 'failed'].includes(result)) {
+    if (!(sending && result === 'sent') &&
+        !['unsupported', 'running', 'busy', 'recent', 'expired', 'uncertain', 'failed'].includes(result)) {
       release();
       return set('failed');
     }
@@ -85,6 +100,9 @@ export function createApexLauncher(
   }
 
   return {
+    preview() {
+      if (phase === 'idle') set('unsupported');
+    },
     open(options = false) {
       if (phase !== 'idle') return;
       current = crypto.randomUUID();
@@ -92,8 +110,11 @@ export function createApexLauncher(
     },
     launch(action: 'direct' | 'confirmed') {
       if (!current) return;
-      const confirmable = phase === 'manual' || phase === 'timeout';
-      if (!confirmable && !(action === 'direct' && (phase === 'options' || phase === 'missing'))) return;
+      const allowed = (action === 'confirmed' && canConfirmAcceleration(phase)) ||
+        (action === 'direct' && canLaunchDirectly(phase));
+      if (!allowed) return;
+      // Input can be dispatched before an overdue timer after a WebView stall.
+      if (performance.now() >= confirmUntil) return expireConfirmation(current);
       void run(action, current);
     },
     close() {

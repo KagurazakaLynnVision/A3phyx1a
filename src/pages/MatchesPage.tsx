@@ -307,7 +307,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
           ALGS 赛果与训练赛
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          查看亚太南队伍训练赛分数及 2019–2027 年官方赛事排名（每周自动从 Liquipedia 同步，更新于 {majorsData.updatedAt}）。
+          Liquipedia · {majorsData.updatedAt}
         </p>
       </header>
       <ApacScrims />

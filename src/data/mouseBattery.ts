@@ -8,7 +8,7 @@ export interface MouseBatteryProfile {
   brand: string;
   /** Official or widely measured continuous battery life (hours) at 1000Hz, default mode */
   baseHoursAt1000Hz: number;
-  capacityMah: number;
+  capacityMah?: number;
   maxPollingHz: PollingRateHz;
   hasRgb: boolean;
   /** Typical extra wireless radio draw multipliers relative to 1000Hz (1.0x) */
@@ -16,6 +16,18 @@ export interface MouseBatteryProfile {
   note: string;
   driverName: string;
   driverUrl?: string;
+}
+
+// Wireless reference hours, lighting off. When a vendor only publishes endurance
+// at 1 kHz, other rates use a shared estimate, not a claimed device measurement.
+function series(brand: string, models: string[], hours: number, max: PollingRateHz, rgb = false,
+  rates: Partial<Record<PollingRateHz, number>> = {}): MouseBatteryProfile[] {
+  return models.map(model => ({
+    id: (brand + '_' + model).toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+    name: brand + ' ' + model, brand, baseHoursAt1000Hz: hours, maxPollingHz: max,
+    hasRgb: rgb, driverName: brand, note: '无线续航参考值，高回报率可能需要额外接收器。',
+    pollingMultipliers: { 500: 0.88, 1000: 1, 2000: 1.45, 4000: 2.5, 8000: 4.5, ...rates },
+  }));
 }
 
 export const MOUSE_BATTERY_PROFILES: MouseBatteryProfile[] = [
@@ -162,6 +174,33 @@ export const MOUSE_BATTERY_PROFILES: MouseBatteryProfile[] = [
     driverName: 'G-Wolves Web Driver',
     driverUrl: 'https://mouse.xyz/',
   },
+  // https://zowie.benq.com/en-us/support/faq/0223013.html
+  ...series('ZOWIE', ['EC1-CW','EC2-CW','EC3-CW','U2'], 70, 1000),
+  ...series('ZOWIE', ['EC1-DW','EC2-DW','EC3-DW','FK1-DW','FK2-DW','S2-DW','U2-DW','ZA12-DW','ZA13-DW'],
+    80, 4000, false, { 2000: 80 / 30, 4000: 80 / 24 }),
+  ...series('Logitech G', ['G305 LIGHTSPEED','G304 LIGHTSPEED'], 250, 1000),
+  ...series('Logitech G', ['G502 X PLUS'], 130, 1000, true),
+  ...series('Logitech G', ['G502 X LIGHTSPEED'], 140, 1000),
+  ...series('Logitech G', ['G903 HERO'], 140, 1000, true),
+  ...series('Logitech G', ['G PRO Wireless','G703 HERO','G502 LIGHTSPEED'], 60, 1000, true),
+  ...series('Razer', ['DeathAdder V4 Pro'], 150, 8000),
+  ...series('Razer', ['DeathAdder V3 HyperSpeed'], 100, 8000),
+  ...series('Razer', ['Viper V4 Pro'], 180, 8000),
+  ...series('Razer', ['Viper V3 HyperSpeed'], 280, 8000),
+  ...series('Razer', ['Viper V2 Pro'], 90, 8000),
+  ...series('Razer', ['Viper Ultimate'], 70, 1000, true),
+  ...series('Razer', ['Orochi V2'], 425, 1000),
+  ...series('Razer', ['Cobra Pro'], 100, 8000, true),
+  ...series('Razer', ['Basilisk V3 Pro 35K'], 140, 8000, true),
+  ...series('Razer', ['Naga V2 Pro'], 150, 1000, true),
+  ...series('HyperX', ['Pulsefire Haste Wireless','Pulsefire Haste 2 Wireless'], 100, 1000, true),
+  ...series('Pulsar', ['Xlite V3 Mini','Xlite V3 Medium','Xlite V3 Large'], 100, 4000),
+  ...series('LAMZU', ['Fnatic THORN 4K'], 80, 4000),
+  ...series('ATK', ['X1 Pro Max','X1 Ultra','X1 Ultimate'], 150, 8000),
+  ...series('VXE', ['R1 Pro'], 75, 4000),
+  ...series('VXE', ['R1 Pro Max'], 150, 4000),
+  ...series('VXE', ['MAD R','MAD R Major'], 60, 8000),
+  ...series('VXE', ['MAD R+','MAD R Major+'], 150, 8000),
   {
     id: 'custom',
     name: '自定义鼠标参数',
@@ -212,6 +251,8 @@ export interface BatteryEstimateResult {
   effectiveFullHours: number;
   remainingHours: number;
   remainingMinutes: number;
+  fullSeconds: number;
+  remainingSeconds: number;
   baseFullHoursAt1000Hz: number;
   totalDrainMultiplier: number;
   daysLeft: number;
@@ -364,6 +405,8 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
   return {
     effectiveFullHours: Number(effectiveFullHours.toFixed(1)),
     remainingHours: Number(remainingHours.toFixed(1)),
+    fullSeconds: Math.round(effectiveFullHours * 3600),
+    remainingSeconds: Math.round(remainingHours * 3600),
     remainingMinutes: remainingHours > 0 ? Math.max(1, Math.round(remainingHours * 60)) : 0,
     baseFullHoursAt1000Hz: baseHours,
     totalDrainMultiplier: Number(totalDrainMultiplier.toFixed(2)),
