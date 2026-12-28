@@ -19,7 +19,8 @@ ApexStudio 是一款轻量、开源的 **Apex Legends** 游戏外桌面工具（
 
 ## 下载与国内校验方式
 
-- **官方主源**：[GitHub Releases 下载最新版 Windows 安装包（`.exe` / `.msi`）](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)
+- **官方主源**：[GitHub Releases 下载最新版 Windows 安装包（NSIS `.exe`）](https://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest)
+- **公测 / 旧版升级提醒**：现仅提供 NSIS `.exe` 安装包（卸载时可自动还原系统设置）。**用旧版 `.msi` 安装过的用户，请先在 Windows「已安装的应用」中卸载旧版，再安装新版 `.exe`。**
 - **国内用户免折腾建议**：如果直连 GitHub 较慢，可从作者在 B 站发布视频/动态提供的 **国内网盘分流（如蓝奏云 / 夸克 / 百度网盘）** 下载。
 - **防篡改必做：3 秒核对 SHA-256 校验值**（无论从哪里下载，在文件所在目录打开 PowerShell 运行）：
 
@@ -86,7 +87,7 @@ npm run dev
 node scripts/test_summary.mjs
 ```
 
-安装 Rust 与 Tauri 2 依赖后可用 `npx tauri build` 本地打包；推送 `v*` 标签会自动触发 [Windows 云端构建](.github/workflows/build-windows.yml) 生成 `.exe`、`.msi` 与 `SHA256SUMS.txt`。
+安装 Rust 与 Tauri 2 依赖后可用 `npx tauri build` 本地打包；推送 `v*` 标签会自动触发 [Windows 云端构建](.github/workflows/build-windows.yml) 生成 NSIS `.exe` 与 `SHA256SUMS.txt`。
 
 ## 致谢与 AI 协作声明
 

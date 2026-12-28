@@ -749,15 +749,6 @@
             </a>
             <button type="button" class="btn-secondary" id="copyDownloadBtn">复制下载链接</button>
             <a
-              id="msiLink"
-              class="btn-secondary"
-              href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.23/XiaoShuiGuaiLab_0.1.23_x64_en-US.msi"
-              target="_blank"
-              rel="noreferrer"
-            >
-              备用 .msi 包
-            </a>
-            <a
               id="releaseLink"
               class="btn-secondary"
               href="https://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.23"
@@ -950,7 +941,7 @@
             <ol class="steps">
               <li>本项目为个人开源免费工具，暂未购买高价商业 EV 代码签名证书，因此首次运行会触发 SmartScreen 提示。</li>
               <li>核对上方 SHA-256 一致后，点击提示窗中的 <strong>「更多信息」</strong>。</li>
-              <li>再点击 <strong>「仍要运行」</strong> 即可正常安装，后续可通过侧栏「检测并自动更新」校验升级。</li>
+              <li>再点击 <strong>「仍要运行」</strong> 即可正常安装。<strong>公测提醒：若曾用旧版 <span class="mono">.msi</span> 安装，请先在 Windows「已安装的应用」中卸载旧版，再安装新版 <span class="mono">.exe</span>。</strong></li>
             </ol>
           </div>
           <div class="tile">
@@ -1175,9 +1166,7 @@
             const hint = $('mirrorHint');
             if (hint) hint.textContent = '已启用加速域名直连：页面信息与安装包均通过当前镜像域名下载。';
             const exeEl = $('exeLink');
-            const msiEl = $('msiLink');
             if (exeEl) exeEl.href = applyProxy(exeEl.href);
-            if (msiEl) msiEl.href = applyProxy(msiEl.href);
           }
           staticMirrors = (data && Array.isArray(data.mirrors) ? data.mirrors : []).filter((m) => safeUrl(m.url));
           renderMirrorCards(staticMirrors);
@@ -1193,8 +1182,6 @@
           rawExeUrl = m.download_url;
           const exeUrl = applyProxy(m.download_url);
           $('exeLink').href = exeUrl;
-          const msiUrl = exeUrl.replace(/_x64-setup\.exe$/i, '_x64_en-US.msi');
-          if (msiUrl !== exeUrl) $('msiLink').href = msiUrl;
           const fileName = m.download_url.split('/').pop() || `XiaoShuiGuaiLab_${ver}_x64-setup.exe`;
           $('verifyCmd').textContent = `Get-FileHash .\\${fileName} -Algorithm SHA256`;
           renderMirrorCards(staticMirrors);
