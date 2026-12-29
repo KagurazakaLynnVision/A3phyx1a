@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -62,6 +62,21 @@
       "summary": "《Apex英雄》全新半程赛2的加强与削弱正变得愈发疯狂，带来了重大变化，包括影响突击型传奇角色的《Apex英雄》重大更新。根据《Apex英雄》……",
       "url": "https://www.youtube.com/watch?v=uDt7DQAXk3k",
       "originalText": "Apex Legends New Split 2 Buffs & Nerfs Are Getting Insane\n\nApex Legends New Split 2 Buffs & Nerfs Are Getting Insane bringing significant changes, including major Apex Legends Updates affecting the assault class. According to Apex Legen…"
+    },
+    {
+      "id": "yt-86b0ee1cf49d",
+      "title": "主机版《Apex》凉了……😭",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-29",
+      "summary": "《Apex》主机版被破解……PS4 出现了一个新问题，使得主机上也能进行类似 PC 的作弊。尽管开发人员此前曾努力阻止主机作弊，但黑客似乎找到了……",
+      "url": "https://www.youtube.com/watch?v=4Z4lhqk7nbU",
+      "authorAvatar": "avatars/hypermyst.webp",
+      "originalText": "Console Apex Is Cooked..😭\n\nConsole Apex Is Cooked.. A new PS4 issue is enabling PC like exploits on console, Despite previous efforts by developers to stop console cheating, hackers seems to have found a…"
     },
     {
       "id": "yt-d38691d8f765",
@@ -621,21 +636,6 @@
       "date": "2026-12",
       "summary": "整理第 32 赛季近期解包动态：提及通行证或包含喷火轻机枪进化皮肤、后续神话武器计划，以及 EA Javelin 对 SteamOS 适配的技术动向。具体内容以官方正式公告为准。",
       "url": "https://www.youtube.com/@HYPERMYST"
-    },
-    {
-      "id": "steam-1850460852987287",
-      "title": "竞技诚信更新：改装的PlayStation 4游戏机",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-11-26",
-      "summary": "我们已确认有人使用经过改装的PlayStation 4游戏机在《Apex英雄》中获得不公平的优势。我们的反作弊团队已实施专门的检测措施，以识别使用这些改装的玩家……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1850460852987287",
-      "originalText": "Competitive Integrity Update: Modified PlayStation 4 Consoles\n\nWe have confirmed the use of modified PlayStation 4 consoles to gain an unfair advantage in Apex Legends. Our Anti-Cheat team has implemented dedicated detection measures to identify players using these modifications…"
     }
   ]
 }
