@@ -50,6 +50,20 @@
   ],
   "items": [
     {
+      "id": "yt-b0f2e6b7df13",
+      "title": "《Apex英雄》下半赛季（Split 2）的加强和削弱太疯狂了",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-29",
+      "summary": "《Apex英雄》全新半程赛2的加强与削弱正变得愈发疯狂，带来了重大变化，包括影响突击型传奇角色的《Apex英雄》重大更新。根据《Apex英雄》……",
+      "url": "https://www.youtube.com/watch?v=uDt7DQAXk3k",
+      "originalText": "Apex Legends New Split 2 Buffs & Nerfs Are Getting Insane\n\nApex Legends New Split 2 Buffs & Nerfs Are Getting Insane bringing significant changes, including major Apex Legends Updates affecting the assault class. According to Apex Legen…"
+    },
+    {
       "id": "yt-d38691d8f765",
       "title": "《Apex英雄》新版本终于回归移动端",
       "source": "Thordan Smash (YouTube)",
@@ -622,23 +636,6 @@
       "summary": "我们已确认有人使用经过改装的PlayStation 4游戏机在《Apex英雄》中获得不公平的优势。我们的反作弊团队已实施专门的检测措施，以识别使用这些改装的玩家……",
       "url": "https://store.steampowered.com/news/app/1172470/view/1850460852987287",
       "originalText": "Competitive Integrity Update: Modified PlayStation 4 Consoles\n\nWe have confirmed the use of modified PlayStation 4 consoles to gain an unfair advantage in Apex Legends. Our Anti-Cheat team has implemented dedicated detection measures to identify players using these modifications…"
-    },
-    {
-      "id": "s31-nov-25-crypto",
-      "title": "S31 密客无人机手感优化：部署加速与电量机制调整",
-      "source": "EA / SteamDB 更新日志",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-11-25",
-      "summary": "密客部署并进入无人机视角耗时从 2.2 秒缩短至 1.3 秒；无人机电量改为仅在主动操控时消耗，提升侦察与架点容错。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1850460852982409",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "🗺️\nMAP CHANGE\n\nE-District Night has returned to map rotations with the following improvements to address community feedback:\n\n•\nIncreased base exposure\n•\nIncreased ambient brightness\n•\nRebalanced color correction for a more neutral render\n•\nDecreased fog density by about 20%\n•\nDecreased fog brightness by about 40%\n•\nDoubled fog draw distance\n\nDev note: After hearing the feedback regarding E-District, we realized we over indexed on atmosphere and mood in an effort to please fans of the night version. This was a modified version of E-District from our Cyberpunk event and we realize that what might be acceptable and well received in Wildcard doesn’t mean it will translate directly to the core BR experience. We reevaluated our fog density and distances, tuned our color grades and struck a balance for improved visibility while still emphasizing the neon glows of the city.\n\nThere are still ways we as a team can improve and we will continue to do so over time. This includes revisiting our other maps and reevaluating atmosphere and color grades on those as well. We will be analyzing ideal fog distances to maintain gameplay visibility and start to be more consistent in our application across our maps. As new rendering features have been made available to the team, there is a natural instinct to experiment and take advantage of those features and in this case we lost sight on what matters most. Thanks for the ongoing feedback. The team is listening and eager to deliver the best looking version of Apex Legends possible.\n\n🛠️ ADJUSTED\n\n•\nTime to deploy and enter Crpyto’s drone has been reduced from 2.2 seconds to 1.3 seconds\n•\nCrypto’s drone now only drains battery when being piloted\n\n✅\nFIXED\n\n•\nFixed an issue with overlapping button prompts in lobby\n•\nFixed an issue where Event Pass progress would sometimes not appear in post match summary\n•\nFixed an issue where the Goliath status obituary would appear repeatedly\n•\nFixed crashes related to Breach mode on Fuse’s Ultimate\n•\nFixed an issue where enemy health bars could not be disabled via settings\n•\nFixed an issue where shader compilation would sometimes not complete when reaching 100%\n•\nFixed an issue where the Crimson Sting melee skin evolution/kill tracking visuals (the teeth) would not appear when getting kills\n\n➕ADDED\n\n•\nIn-match messaging now reflects when a player has been kicked as a result of a ban",
-      "detailTranslation": "地图调整｜夜间版 E 区回归轮换\n根据社区反馈，我们对夜间版 E 区做了以下调整。\n• 提高基础曝光和环境亮度。\n• 重新平衡色彩校正，让画面色调更中性。\n• 雾气密度降低约 20%，亮度降低约 40%，渲染距离增至原来的两倍。\n\n开发者说明\n为了满足喜欢夜景的玩家，我们过于强调了氛围。这张地图由赛博朋克活动中的 E 区改版而来。在 Wildcard 中广受好评的效果，放进核心大逃杀模式未必合适。我们重新评估了雾气密度和距离，调整了色调，在保留城市霓虹光彩的同时改善了能见度。\n\n我们还会回头检查其他地图的氛围和色调，分析怎样设置雾气距离才能保证玩家看清战场，并让各张地图的处理方式更一致。有了新的渲染功能，团队自然想多做尝试，这次却忽略了最重要的事。感谢大家持续反馈，我们会继续听取意见，努力让《Apex 英雄》的画面表现更出色。\n\n密客调整\n• 部署无人机并进入操控视角的时间从 2.2 秒缩短至 1.3 秒。\n• 无人机现在只在有人操控时消耗电量。\n\n问题修复\n• 大厅中的按键提示会相互重叠。\n• 赛后总结有时不显示活动通行证进度。\n• 击杀信息栏反复显示 Goliath 状态提示。\n• 暴雷终极技能的 Breach 模式会导致游戏崩溃。\n• 无法通过设置关闭敌方生命条。\n• 着色器编译进度达到 100% 后有时仍无法完成。\n• 取得击杀时，「Crimson Sting」近战皮肤上用于显示进化和击杀记录的牙齿特效未出现。\n\n新增提示\n• 玩家因封禁被踢出对局时，局内消息现在会说明原因。",
-      "image": "news/s31-nov-25-crypto.webp"
     }
   ]
 }
