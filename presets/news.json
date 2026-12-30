@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,20 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-be3477ac64cc",
+      "title": "《Apex英雄》全新半程2活动和免费Crypto尊享皮肤",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-30",
+      "summary": "《Apex英雄》全新第2赛季活动和免费Crypto尊享皮肤。正如可靠的《Apex英雄》爆料人所展示的那样，Respawn似乎在最近的缩略图中有点狡猾……",
+      "url": "https://www.youtube.com/watch?v=rW816JrBo7o",
+      "originalText": "Apex Legends New Split 2 Event & Free Crypto Prestige Skin\n\nApex Legends New Split 2 Event & Free Crypto Prestige Skin .As showcased by reliable Apex Legends leaker Respawn seems to have been a little bit sneaky with a recent thumbnail f…"
+    },
     {
       "id": "yt-b0f2e6b7df13",
       "title": "《Apex英雄》下半赛季（Split 2）的加强和削弱太疯狂了",
@@ -622,20 +636,6 @@
       "summary": "📋测试：我们即将进行的匹配测试将合并巴西（并入美国中部）和澳大利亚（并入东南亚）玩家的“外卡”和“精选”模式匹配区域。这些测试的目标是缩短匹配时间……",
       "url": "https://store.steampowered.com/news/app/1172470/view/1850460853004646",
       "originalText": "Upcoming Matchmaking Test - 12/01/2026\n\n📋TESTING:Our upcoming matchmaking test will merge regions for Wildcard and Mixtape matches for players in Brazil (into US Central) and Australia (into Southeast Asia). The goal for these tests is to reduce matchmaking…"
-    },
-    {
-      "id": "s31-s32-leaks-hypermyst",
-      "title": "HYPERMYST 频道：S32 通行证与 SteamOS 反作弊前瞻",
-      "source": "HYPERMYST (YouTube)",
-      "authorName": "HYPERMYST",
-      "authorHandle": "@HYPERMYSTx",
-      "authorAvatar": "avatars/hypermyst.webp",
-      "platform": "youtube",
-      "verified": true,
-      "tag": "海外爆料",
-      "date": "2026-12",
-      "summary": "整理第 32 赛季近期解包动态：提及通行证或包含喷火轻机枪进化皮肤、后续神话武器计划，以及 EA Javelin 对 SteamOS 适配的技术动向。具体内容以官方正式公告为准。",
-      "url": "https://www.youtube.com/@HYPERMYST"
     }
   ]
 }
