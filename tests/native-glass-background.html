@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>原生玻璃验收背景 · 仅在独立后窗打开</title>
+<style>
+  body { margin: 0; font: 15px system-ui; background: #808080; }
+  #field { height: 56vh; background: linear-gradient(90deg, #fff 50%, #ffd48a 50%); }
+  .dark #field { background: linear-gradient(90deg, #000 50%, #103467 50%); }
+  #fine { height: 10vh; background: repeating-linear-gradient(90deg, black 0 2px, white 2px 4px); }
+  #coarse { height: 10vh; background: repeating-linear-gradient(90deg, black 0 64px, white 64px 128px); }
+  footer { position: fixed; bottom: 8px; left: 8px; padding: 8px; background: white; color: black; }
+  button { font: inherit; padding: 6px 12px; }
+</style>
+<div id="field"></div><div id="fine"></div><div id="coarse"></div>
+<footer>
+  <button id="a">A 亮</button>
+  <button id="b">B 暗</button>
+  <button id="cycle">A → B → A（每段 12 秒）</button>
+  <output id="status">A</output>
+</footer>
+<script>
+  const statusLabel = document.querySelector('#status');
+  let next, restore;
+  function show(dark) {
+    document.body.classList.toggle('dark', dark);
+    statusLabel.textContent = dark ? 'B' : 'A';
+  }
+  function reset(dark) {
+    clearTimeout(next);
+    clearTimeout(restore);
+    show(dark);
+  }
+  document.querySelector('#a').onclick = () => reset(false);
+  document.querySelector('#b').onclick = () => reset(true);
+  document.querySelector('#cycle').onclick = () => {
+    reset(false);
+    next = setTimeout(() => show(true), 12000);
+    restore = setTimeout(() => show(false), 24000);
+  };
+</script>
+</html>

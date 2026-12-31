@@ -1,0 +1,46 @@
+.util {
+  --util-warm-light: 46%;
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--bg-card-subtle);
+}
+.dark .util { --util-warm-light: 62%; }
+.util-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; }
+.util-title { color: var(--text-primary); font-weight: 600; }
+.util-preview {
+  padding: 1px 8px;
+  border: 1px dashed var(--warning);
+  border-radius: 999px;
+  color: var(--text-primary);
+}
+.util-status { margin-left: auto; color: var(--text-secondary); }
+.util[data-status="error"] .util-status,
+.util[data-status="stale"] .util-status { color: var(--danger); font-weight: 600; }
+.util-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.util-gauge { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; }
+.util-gauge svg { width: 100%; max-width: 92px; height: auto; }
+.util-ram { --util-from: #0891b2; --util-to: #16a34a; }
+.util-gpu { --util-from: #2563eb; --util-to: #7c3aed; }
+.dark .util-ram { --util-from: #22d3ee; --util-to: #4ade80; }
+.dark .util-gpu { --util-from: #60a5fa; --util-to: #a78bfa; }
+.util-tick { stroke: var(--text-muted); stroke-width: 3; stroke-opacity: 0.25; }
+.util-tick-on { stroke-opacity: 1; }
+.util-track { fill: none; stroke: var(--text-muted); stroke-width: 7; stroke-opacity: 0.2; }
+.util-track-unknown { stroke-dasharray: 3 5; stroke-opacity: 0.45; }
+.util-arc { fill: none; stroke-width: 7; stroke-linecap: butt; }
+/* Old values stay readable; only the rings are dimmed. */
+.util:is([data-status="paused"], [data-status="stale"], [data-status="error"]) :is(.util-tick-on, .util-arc) {
+  opacity: 0.4;
+}
+.util-value {
+  fill: var(--text-primary);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.util-unit { font-size: 10px; font-weight: 600; }
+.util-inline-value { display: none; font-variant-numeric: tabular-nums; }
+.util-label { color: var(--text-secondary); font-size: 11px; white-space: nowrap; }

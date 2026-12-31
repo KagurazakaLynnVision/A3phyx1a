@@ -1,0 +1,62 @@
+{
+  "als": [
+    "src/components/AlsApiKeyGuide.tsx",
+    "src/lib/alsSharedClient.ts",
+    "src-tauri/src/als.rs",
+    "scripts/test_als_r6_holdout.mjs"
+  ],
+  "battery": [
+    "src-tauri/src/battery_alert.rs",
+    "tests/batteryAlertStateMachineFixture.test.mjs"
+  ],
+  "bolin": [
+    "src/lib/bolinSession.ts",
+    "scripts/test_bolin_r6_holdout.mjs"
+  ],
+  "hardware": [
+    "src/components/MetricVisuals.css",
+    "src/components/MetricVisuals.tsx",
+    "tests/hardwareMetricVisuals.holdout.test.ts"
+  ],
+  "installer": [
+    "src/components/UpdateBanner.tsx",
+    "src/lib/appUpdate.ts",
+    "src-tauri/src/updater.rs",
+    "scripts/test_r6_holdout_installer.mjs"
+  ],
+  "launch": [
+    "scripts/test_apex_launcher_r6_holdout.mjs"
+  ],
+  "live2d": [
+    "src/components/avatar/Live2DWorkbenchPanel.tsx",
+    "src/lib/avatar/live2d/index.ts",
+    "src/lib/avatar/live2d/moc3Validator.ts",
+    "tests/live2dR6Holdout.test.ts"
+  ],
+  "livliv": [
+    "src/lib/avatar/tracking/faceFrame.ts",
+    "scripts/test_livliv_holdout_r6.mjs"
+  ],
+  "pack-ledger": [
+    "src/lib/packCapturePipeline.ts",
+    "src/lib/packLedgerClient.ts",
+    "src-tauri/src/pack_capture.rs",
+    "scripts/test_pack_ledger_r6_holdout.mjs"
+  ],
+  "r5": [
+    "src/pages/R5CommunityPage.tsx",
+    "src/pages/r5ServerFilters.ts",
+    "tests/r5HoldoutAudit.test.ts"
+  ],
+  "stream-poll": [
+    "src/components/LiveStreamersBar.tsx",
+    "tests/streamPollHoldout.test.ts",
+    "scripts/stream_status_poller.py",
+    "scripts/poll_stream_settings.py",
+    "scripts/test_stream_poll_holdout.py"
+  ],
+  "traffic": [
+    "src/components/trafficChartHelpers.ts",
+    "tests/traffic_holdout_counterexample.test.mjs"
+  ]
+}

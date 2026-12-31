@@ -530,7 +530,8 @@
           ]
         }
       ]
-    }
+    },
+    "isPro": true
   },
   {
     "id": "dandanshu",
@@ -1390,7 +1391,9 @@
       "headset": "SteelSeries Arctis Nova Pro (赛睿 nova pro · 版本未注明)",
       "resolution": "2560×1440 (原生 16:9)",
       "updatedAt": "2026-10-12"
-    }
+    },
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "apex_jr",
@@ -1541,7 +1544,9 @@
       "team": "VK Gaming",
       "approxTotalWinnings": "$24,375"
     },
-    "photoUrl": "player_photos/apex_jr.webp"
+    "photoUrl": "player_photos/apex_jr.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "apex_qq",
@@ -1794,7 +1799,9 @@
       "team": "Wolves Esports",
       "approxTotalWinnings": "$297,841"
     },
-    "photoUrl": "player_photos/apex_qq.webp"
+    "photoUrl": "player_photos/apex_qq.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "gugu_gusenpai",
@@ -1943,7 +1950,9 @@
       "team": "WOL",
       "approxTotalWinnings": "$14,107"
     },
-    "photoUrl": "player_photos/gugu_gusenpai.webp"
+    "photoUrl": "player_photos/gugu_gusenpai.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "pite174",
@@ -2276,13 +2285,15 @@
       "team": "Pork Xiaolongbao Xpert",
       "approxTotalWinnings": "$78,408"
     },
-    "photoUrl": "player_photos/pite174.webp"
+    "photoUrl": "player_photos/pite174.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "lqdud_laodiao",
     "avatarUrl": "https://i0.hdslb.com/bfs/face/b6237bd059b5f797afc3c21c301b7a798a8e641b.jpg",
     "name": "LqDuD · 老吊QuQ",
-    "tag": "替补 PRO · VKG · B站+百科",
+    "tag": "退役 · VKG · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "FPS Loadout (2026-10-07) / Liquipedia",
     "sourceUrl": "https://www.fps-loadout.com/apexlegends-lqdud/",
@@ -2370,8 +2381,8 @@
       "romanizedName": "Wang Yipeng",
       "nationality": "China",
       "born": "2000-06-07",
-      "status": "Substitute",
-      "yearsActive": "2020 – Present",
+      "status": "Retired",
+      "yearsActive": "2020 – 2026",
       "alternateIds": [
         "Ld",
         "LDiao",
@@ -2398,16 +2409,17 @@
           "team": "VK Gaming"
         },
         {
-          "period": "2026-07-11 – Present",
+          "period": "2026 Split 2",
           "team": "VK Gaming",
-          "note": "Substitute"
+          "note": "退役后仍列入替补名单"
         }
       ],
       "team": "VK Gaming",
       "approxTotalWinnings": "$257,420"
     },
     "photoUrl": "player_photos/lqdud_laodiao.webp",
-    "isCC": false
+    "isCC": false,
+    "isPro": false
   },
   {
     "id": "kasssa_kasha",
@@ -2549,7 +2561,9 @@
       "team": "VK Gaming",
       "approxTotalWinnings": "$269,363"
     },
-    "photoUrl": "player_photos/kasssa_kasha.webp"
+    "photoUrl": "player_photos/kasssa_kasha.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "roieee",
@@ -2767,7 +2781,8 @@
       "keyboard": "Wooting 60 HE",
       "monitor": "ZOWIE XL2546K",
       "headset": "Logitech Pro X Wireless",
-      "updatedAt": "2022-09-24"
+      "updatedAt": "2022-09-24",
+      "mousepad": "ZOWIE G-SR-SE Rouge"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -2847,12 +2862,28 @@
     "photoUrl": "player_photos/3mz.webp",
     "isCC": true,
     "isPro": false,
-    "isCreator": true
+    "isCreator": true,
+    "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-12-26",
+        "source": "装备盒子",
+        "sourceUrl": "https://gearhub.com.cn/players/3mz-apex",
+        "summary": "鼠标为 SUPERLIGHT 2，显示器为 XL2566K，耳机为 HyperX Cloud II，鼠标垫为 G-SR-SE Rouge。",
+        "note": "键盘型号在清单和问答中不一致，沿用原记录。"
+      },
+      {
+        "date": "2022-09-24",
+        "source": "Liquipedia",
+        "sourceUrl": "https://liquipedia.net/apexlegends/3Mz",
+        "summary": "旧档案使用 Logitech G PRO X SUPERLIGHT、ZOWIE XL2546K 和 Logitech Pro X Wireless。"
+      }
+    ]
   },
   {
     "id": "xiaokai",
     "name": "XiaoKai · 卡师傅",
-    "tag": "CC · 主播 · APAC-S · B站+百科",
+    "tag": "退役 · 主播 · APAC-S · B站+百科",
     "region": "APAC-S",
     "sourceLabel": "Liquipedia (高源 · DF)",
     "sourceUrl": "https://liquipedia.net/apexlegends/XiaoKai",
@@ -2981,7 +3012,7 @@
       "approxTotalWinnings": "$15,045"
     },
     "photoUrl": "player_photos/xiaokai.webp",
-    "isCC": true,
+    "isCC": false,
     "algsAliases": [
       "XiaoKai"
     ],
@@ -3022,6 +3053,13 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-06-08",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/imperialhal/",
+        "summary": "补录 Artisan Zero Soft 和入耳式 CX 300-II。手柄会随赛事调整。"
+      },
       {
         "date": "2026-06-08",
         "source": "ProSettings.net ImperialHal",
@@ -3070,7 +3108,9 @@
       "monitor": "Sony INZONE M10S",
       "headset": "SONY INZONE H9",
       "resolution": "1920×1080 (16:9)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "mousepad": "Artisan Ninja FX Zero Soft Black",
+      "earphones": "Sennheiser CX 300-II"
     },
     "honors": {
       "isChampion": true,
@@ -3142,7 +3182,9 @@
       ],
       "approxTotalWinnings": "$1,205,549"
     },
-    "photoUrl": "player_photos/imperialhal.webp"
+    "photoUrl": "player_photos/imperialhal.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "yukaf",
@@ -3167,6 +3209,20 @@
       "pollingRate": "1000–4000Hz"
     },
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-12-07",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/yukaf/",
+        "summary": "清单列出 OP1 8k V2 和 Pulsar eS Hyperion Pro Soft。旧档案另有 OP1w 4K 和 Artisan Hayate Otsu Soft。"
+      },
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-11-06",
+        "source": "FPS Loadout",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-yukaf/",
+        "summary": "脚贴为 X-Raypad Jade Speed，耳机为 Sony INZONE H9 II。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings / Liquipedia 交叉核对",
@@ -3216,7 +3272,9 @@
       "mousepad": "Artisan Hayate Otsu Soft",
       "monitor": "SONY INZONE M10S (480Hz OLED)",
       "resolution": "1728×1080 (16:10)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "skates": "X-Raypad Jade Speed",
+      "headset": "Sony INZONE H9 II"
     },
     "honors": {
       "isChampion": false,
@@ -3271,7 +3329,9 @@
       ],
       "approxTotalWinnings": "$286,492"
     },
-    "photoUrl": "player_photos/yukaf.webp"
+    "photoUrl": "player_photos/yukaf.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "faide",
@@ -3289,6 +3349,13 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-08-31",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/faide/",
+        "summary": "耳机为 HyperX Cloud II。"
+      },
       {
         "date": "2026-08-31",
         "source": "ProSettings.net Faide",
@@ -3343,7 +3410,8 @@
       "mousepad": "Odin Gaming Andromeda Pro",
       "monitor": "ASUS ROG Swift XG27AQM",
       "resolution": "1728×1080 (16:10)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "headset": "HyperX Cloud II"
     },
     "avatarUrl": "avatars/faide.webp",
     "bio": {
@@ -3362,7 +3430,8 @@
     },
     "photoUrl": "player_photos/faide.webp",
     "isCC": false,
-    "isCreator": true
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "zer0",
@@ -3392,7 +3461,8 @@
       "mousepad": "Artisan Hayate Otsu Mid",
       "monitor": "Sony INZONE M10S",
       "resolution": "1440×1080",
-      "updatedAt": "2026-11-25"
+      "updatedAt": "2026-11-25",
+      "headset": "Sennheiser HD 660S"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -3424,6 +3494,14 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-11-25",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/zer0/",
+        "summary": "鼠标垫为 Hayate Otsu V2 Mid 酒红版，耳机按 ProSettings 记录为 HD 660S。",
+        "note": "FPS Loadout 8 月记录为 HD 660S2，型号有出入。"
+      },
       {
         "date": "2026-11-25",
         "source": "ProSettings.net Zer0",
@@ -3526,7 +3604,9 @@
       ],
       "approxTotalWinnings": "$1,073,485"
     },
-    "photoUrl": "player_photos/zer0.webp"
+    "photoUrl": "player_photos/zer0.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "genburten",
@@ -3670,7 +3750,9 @@
       ],
       "approxTotalWinnings": "$666,286"
     },
-    "photoUrl": "player_photos/genburten.webp"
+    "photoUrl": "player_photos/genburten.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "mande",
@@ -3699,7 +3781,8 @@
       "keyboard": "Wooting 80HE+ Frost",
       "monitor": "ASUS ROG Swift PG27AQN",
       "headset": "Beyerdynamic DT990 PRO",
-      "updatedAt": "2025-12-15"
+      "updatedAt": "2025-12-15",
+      "mousepad": "ZOWIE G-SR-SE Divina Blue"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -3731,6 +3814,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2025-12-15",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/mande/",
+        "summary": "2025 年记录使用 ZOWIE G-SR-SE Divina Blue。"
+      },
       {
         "date": "2025-12-15",
         "source": "ProSettings.net Mande",
@@ -3788,12 +3878,13 @@
     },
     "photoUrl": "player_photos/mande.webp",
     "isCC": false,
-    "isCreator": true
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "iitztimmy",
     "name": "iiTzTimmy",
-    "tag": "前职业 · 主播 · CC · NA · Twitch+百科",
+    "tag": "替补 · 主播 · NA · Twitch+百科",
     "region": "NA",
     "sourceLabel": "ProSettings / Liquipedia",
     "sourceUrl": "https://prosettings.net/players/iitztimmy/",
@@ -3863,8 +3954,8 @@
       "realName": "Timothy An",
       "nationality": "United States",
       "born": "2000-04-19",
-      "status": "Retired",
-      "yearsActive": "2019 – 2025",
+      "status": "Substitute",
+      "yearsActive": "2019 – 2025, 2026",
       "teamHistory": [
         {
           "period": "2019-12-18 – 2020-12-01",
@@ -3902,12 +3993,17 @@
         {
           "period": "2025-07-13",
           "team": "Retired"
+        },
+        {
+          "period": "2026 Split 2",
+          "team": "Team Falcons",
+          "note": "Substitute"
         }
       ],
       "approxTotalWinnings": "$187,903"
     },
     "photoUrl": "player_photos/iitztimmy.webp",
-    "isCC": true,
+    "isCC": false,
     "algsAliases": [
       "iiTzTimmy"
     ],
@@ -3946,7 +4042,8 @@
         "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_1/North_America"
       }
     ],
-    "isCreator": true
+    "isCreator": true,
+    "isPro": true
   },
   {
     "id": "albralelie",
@@ -3975,7 +4072,9 @@
       "keyboard": "Meletrix BOOG75",
       "monitor": "Sony INZONE M10S",
       "resolution": "1920×1080 (16:9)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "mousepad": "WALLHACK SP-005",
+      "headset": "Razer BlackShark V2 Pro Black"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -4007,6 +4106,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-12-01",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/albralelie/",
+        "summary": "鼠标垫为 WALLHACK SP-005，耳机为 BlackShark V2 Pro 黑色版。"
+      },
       {
         "date": "2026-12-01",
         "source": "ProSettings.net Albralelie",
@@ -4293,7 +4399,9 @@
       "romanizedName": "Evan Verhulst",
       "approxTotalWinnings": "$667,975"
     },
-    "photoUrl": "player_photos/verhulst.webp"
+    "photoUrl": "player_photos/verhulst.webp",
+    "isPro": false,
+    "isCC": false
   },
   {
     "id": "sweetdreams",
@@ -4322,7 +4430,10 @@
       "keyboard": "Wooting 60HE+",
       "monitor": "Sony INZONE M10S",
       "resolution": "1680×1050 (16:10)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "mousepad": "Artisan Ninja FX Zero Soft Black",
+      "headset": "Bose QuietComfort 20",
+      "earphones": "Sennheiser IE 600"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -4354,6 +4465,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-12-07",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/sweet/",
+        "summary": "鼠标垫为 Artisan Zero Soft，耳机栏列出 Bose QC20 和 Sennheiser IE 600。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -4417,7 +4535,9 @@
       ],
       "approxTotalWinnings": "$442,892"
     },
-    "photoUrl": "player_photos/sweetdreams.webp"
+    "photoUrl": "player_photos/sweetdreams.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "selly",
@@ -4542,7 +4662,8 @@
     },
     "photoUrl": "player_photos/selly.webp",
     "isCC": false,
-    "isCreator": true
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "ras",
@@ -4596,6 +4717,14 @@
       "pollingRate": "1000Hz"
     },
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2026-07-17",
+        "source": "FPS Loadout",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-ras/",
+        "summary": "清单列出 PRO X2 SUPERSTRIKE、Obsidian PRO Air、SP-004 FutureFall、XL2546K 和 SE215。",
+        "note": "键盘同时列出 Apex Pro 和 VENOM60HE，未区分主用。"
+      },
       {
         "date": "2024-10-07",
         "source": "ProSettings.net Ras",
@@ -4677,9 +4806,12 @@
       "keyboard": "SteelSeries Apex Pro TKL",
       "monitor": "ZOWIE XL2546",
       "headset": "ASTRO A40",
-      "updatedAt": "2024-10-07"
+      "updatedAt": "2024-10-07",
+      "skates": "X-Raypad Obsidian PRO Air",
+      "earphones": "Shure SE215 Clear"
     },
-    "isCreator": true
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "hiswattson",
@@ -4733,6 +4865,13 @@
     },
     "history": [
       {
+        "date": "2026-12-29",
+        "gearDate": "2026-01-10",
+        "source": "FPS Loadout",
+        "sourceUrl": "https://www.fps-loadout.com/apexlegends-hiswattson/",
+        "summary": "耳机为 Philips SHP9500。"
+      },
+      {
         "date": "2025-12-15",
         "source": "ProSettings.net HisWattson",
         "sourceUrl": "https://prosettings.net/players/hiswattson/",
@@ -4784,9 +4923,11 @@
       "mouse": "Razer Viper Ultimate",
       "mousepad": "Xraypad Aqua Control II Black",
       "keyboard": "Razer BlackWidow V3 Pro",
-      "updatedAt": "2025-12-15"
+      "updatedAt": "2025-12-15",
+      "headset": "Philips SHP9500"
     },
-    "isCreator": true
+    "isCreator": true,
+    "isPro": false
   },
   {
     "id": "reps",
@@ -4816,7 +4957,8 @@
       "mousepad": "Artisan Raiden Mid",
       "monitor": "ZOWIE XL2566K",
       "resolution": "1920×1080 (16:9)",
-      "updatedAt": "2026-12-22"
+      "updatedAt": "2026-12-22",
+      "headset": "Logitech G Pro X Headset"
     },
     "autoApply": {
       "videoPresetId": "ultra_low_skin",
@@ -4848,6 +4990,13 @@
       }
     ],
     "history": [
+      {
+        "date": "2026-12-29",
+        "gearDate": "2025-02-10",
+        "source": "ProSettings",
+        "sourceUrl": "https://prosettings.net/players/reps/",
+        "summary": "2025 年记录使用 Logitech G Pro X Headset 和 Artisan Raiden FX Mid。"
+      },
       {
         "date": "2026-12-22",
         "source": "ProSettings 核对",
@@ -4906,7 +5055,9 @@
       ],
       "approxTotalWinnings": "$682,946"
     },
-    "photoUrl": "player_photos/reps.webp"
+    "photoUrl": "player_photos/reps.webp",
+    "isPro": false,
+    "isCC": false
   },
   {
     "id": "koyful",
@@ -5039,12 +5190,14 @@
       "perOpticEnabled": false,
       "note": "北美顶级手柄 4-3 线性无死区，实拍来自 BV1s7QiBMEUZ (2026-04-14)。"
     },
-    "avatarUrl": "avatars/koyful.webp"
+    "avatarUrl": "avatars/koyful.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "lily",
     "name": "Lily",
-    "tag": "职业手柄 · APAC-N",
+    "tag": "CC · 手柄 · APAC-N",
     "region": "APAC-N",
     "sourceLabel": "Twitch xlily_s 简介 / YouTube Xedd Settings (2026-12)",
     "sourceUrl": "https://www.bilibili.com/video/BV1Z38Q6DErP",
@@ -5127,7 +5280,19 @@
       "controller": "GameSir Tarantula 8K (8000Hz · 10bit circle)",
       "resolution": "1920×1440 (4:3)",
       "updatedAt": "2026-12-25"
-    }
+    },
+    "isPro": false,
+    "isCC": true,
+    "ccHistory": [
+      {
+        "kind": "CC",
+        "event": "2026 Split 2 CC",
+        "region": "APAC North",
+        "split": "2026 Split 2",
+        "team": "TIR GAMING",
+        "sourceUrl": "https://algs.ea.com/en/leaderboards?tab=players&season=algs-season-6&event=split-2-challenger-circuit"
+      }
+    ]
   },
   {
     "id": "lykq",
@@ -5546,7 +5711,9 @@
         }
       ]
     },
-    "avatarUrl": "avatars/lykq.webp"
+    "avatarUrl": "avatars/lykq.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "sacred",
@@ -5626,7 +5793,9 @@
     "avatarUrl": "avatars/sacred.webp",
     "bio": {
       "team": "NRG"
-    }
+    },
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "eastyy_dengyuandong",
@@ -5737,7 +5906,9 @@
       "resolution": "2560×1440 (16:9)",
       "updatedAt": "2026-12-22"
     },
-    "avatarUrl": "avatars/eastyy_dengyuandong.webp"
+    "avatarUrl": "avatars/eastyy_dengyuandong.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "hinson_xizhuang",
@@ -5997,12 +6168,14 @@
       "approxTotalWinnings": "$99,778"
     },
     "photoUrl": "player_photos/wenxx.webp",
-    "avatarUrl": "avatars/wenxx.webp"
+    "avatarUrl": "avatars/wenxx.webp",
+    "isPro": true,
+    "isCC": false
   },
   {
     "id": "bubblegum",
     "name": "Bubblegum",
-    "tag": "PRO · 手柄 · 多赛季世一猎 · Twitch",
+    "tag": "手柄 · 多赛季世一猎 · Twitch",
     "sourceLabel": "B站搬运 BV1VpyWzDEDa (2026-11-20)",
     "sourceUrl": "https://www.bilibili.com/video/BV1VpyWzDEDa",
     "verifiedDate": "2026-11-20",
@@ -6084,7 +6257,7 @@
       "twitter": "https://x.com/bzbblegums",
       "liquipedia": "https://liquipedia.net/apexlegends/Bzbblegum"
     },
-    "isCC": true,
+    "isCC": false,
     "algsAliases": [
       "Bzbblegum"
     ],
@@ -6122,12 +6295,13 @@
         "team": "2German1Polish",
         "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025/Split_1/Challenger_Circuit_1/EMEA"
       }
-    ]
+    ],
+    "isPro": false
   },
   {
     "id": "zuni",
     "name": "Zuni",
-    "tag": "职业 · EMEA · 键鼠 · B站+油管",
+    "tag": "键鼠 · EMEA · B站+油管",
     "region": "EMEA",
     "sourceLabel": "YouTube / B站转载 (BV1wejQ6fEEV, 2026-06-24)",
     "sourceUrl": "https://www.bilibili.com/video/BV1wejQ6fEEV/",
@@ -6510,7 +6684,7 @@
         }
       ]
     },
-    "isCC": true,
+    "isCC": false,
     "avatarUrl": "avatars/zuni.webp",
     "algsAliases": [
       "Zuni"
@@ -6591,7 +6765,8 @@
         "team": "ACH MEIN GOTT",
         "sourceUrl": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2023/Split_2/Challenger_Circuit_1/EMEA"
       }
-    ]
+    ],
+    "isPro": false
   },
   {
     "id": "xiaore",
@@ -7094,9 +7269,9 @@
   {
     "id": "lizhi",
     "name": "荔枝Kouun · lizhi",
-    "tag": "CC · 主播 · APAC-S · B站",
+    "tag": "主播 · APAC-S · B站",
     "region": "APAC-S",
-    "isCC": true,
+    "isCC": false,
     "isCreator": true,
     "algsAliases": [
       "lizhi"

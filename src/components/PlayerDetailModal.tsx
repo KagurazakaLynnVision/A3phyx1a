@@ -1,3 +1,4 @@
+import { getPlayerRoleFlags, getWikiRoleFlags, eligibilityDate } from '../data/algsEligibility';
 import { DisplayColorStudio } from "./DisplayColorStudio";
 import { getTeamLogoPath, isMonoDarkTeamLogo } from "../data/teamLogos";
 import { buildPlayerTimeline } from '../data/teamHistoryData';
@@ -5,8 +6,11 @@ import { CareerGanttTimeline } from './CareerGanttTimeline';
 import { InGameSettingsTabsCard } from './InGameSettingsTabsCard';
 import { normalizeRegion } from '../data/regionCompliance';
 import { RegionBadge } from '../components/RegionBadge';
-import { QqDisplayTip } from '../components/QqDisplayTip';
-import { useEffect, useState } from 'react';
+import { PeripheralThumbnail } from './PeripheralThumbnail';
+import { DisplaySettingsDisclosure } from '../components/DisplaySettingsDisclosure';
+import { useEffect, useRef, useState } from 'react';
+import { topModal, useModalEscape } from '../hooks/useModalEscape';
+import { focusInitialModalTarget, trapModalTabKey } from '../lib/modalFocus';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Trophy,
@@ -47,10 +51,10 @@ import { PlayerAvatar } from './PlayerAvatar';
 import {
   PeripheralCatalogItem,
   PeripheralCategory,
-  getPeripheralImageUrl,
   matchPeripheralCatalog,
+  peripheralModelLabel,
 } from '../data/peripheralCatalog';
-import { getBuiltinAvatarUrl, getM10sDisplayTip, PlayerPresetProfile, hasM10sMonitor } from '../data/playerPresets';
+import { getBuiltinAvatarUrl, PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry, REGION_LABELS } from '../data/liquipediaPlayers';
 import { resolveUnifiedPlayer } from '../data/unifiedPlayer';
 import { CalcSourcePlayer, calcCm360 } from './SensitivityCalculator';
@@ -199,17 +203,44 @@ export function PlayerDetailModal({
   onToggleCompare,
   onToast,
 }: PlayerDetailModalProps) {
+  const isOpen = Boolean(target);
+  const dialog = useModalEscape(isOpen, onClose);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const targetKey = target
+    ? target.kind === 'dynamic'
+      ? `d:${target.profile.id}`
+      : `w:${target.entry.id}`
+    : null;
   const [citeFormat, setCiteFormat] = useState<CiteFormat>('harvard');
   const [highlightedRef, setHighlightedRef] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!target) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (!targetKey) return;
+    const opener = document.activeElement;
+    if (topModal() === dialog.current) {
+      focusInitialModalTarget(dialog.current, closeButtonRef.current);
+    }
+    return () => {
+      if (
+        opener instanceof HTMLElement &&
+        opener !== document.body &&
+        opener !== document.documentElement &&
+        opener.isConnected &&
+        !document.querySelector('[role="dialog"], dialog[open]')
+      ) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, [targetKey, dialog]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      trapModalTabKey(event, dialog.current, topModal() === dialog.current);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [target, onClose]);
+  }, [isOpen, dialog]);
 
   const handleCopy = async (text: string, label: string) => {
     const ok = await copyTextSafe(text);
@@ -239,11 +270,16 @@ export function PlayerDetailModal({
             className="absolute inset-0 bg-black/45 backdrop-blur-md"
           />
           <motion.div
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="选手详情"
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-[28px] p-5 sm:p-6"
+            className="liquid-glass relative z-10 max-h-[90vh] w-full max-w-4xl overflow-x-hidden overflow-y-auto rounded-[28px] p-5 outline-none sm:p-6"
           >
             {(() => {
               const resolved = resolveUnifiedPlayer(target, allPresets, wikiPlayers);
@@ -255,6 +291,7 @@ export function PlayerDetailModal({
                 : linkedWiki
                   ? { kind: 'wiki', entry: linkedWiki }
                   : target;
+              const competition = target.kind === 'wiki' ? getWikiRoleFlags(target.entry.wikiTitle) : getPlayerRoleFlags(unified);
               const name = unified.name;
               const sourceUrl = unified.sourceUrl || linkedWiki?.sourceUrl;
               const updatedAt = unified.verifiedDate || linkedWiki?.lastUpdated || '未标注';
@@ -291,6 +328,7 @@ export function PlayerDetailModal({
               if (periph?.keyboard) peripheralRows.push({ label: '键盘', value: periph.keyboard, icon: Keyboard });
               if (periph?.monitor) peripheralRows.push({ label: '显示器', value: periph.monitor, icon: Monitor });
               if (periph?.headset) peripheralRows.push({ label: '耳机', value: periph.headset, icon: Headphones });
+              if (periph?.earphones) peripheralRows.push({ label: '入耳式', value: periph.earphones, icon: Headphones });
               if (periph?.controller) peripheralRows.push({ label: '手柄', value: periph.controller, icon: Gamepad2 });
               if (periph?.resolution) peripheralRows.push({ label: '分辨率', value: periph.resolution, icon: Monitor });
 
@@ -322,7 +360,11 @@ export function PlayerDetailModal({
                 seenUrls.add(u);
                 refs.push({ num: refs.length + 1, title, publisher, date, url: u });
               };
+              const gearRecords = unified.history?.filter(h => h.gearDate && h.sourceUrl) ?? [];
+              const gearRecord = gearRecords[0];
               pushRef(sourceUrl, `${name} · ${sourceLabel}`, isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia Apex Legends Wiki', updatedAt);
+              pushRef(competition.url, competition.description, '赛事资格核对', eligibilityDate);
+              pushRef(competition.ccUrl, '挑战者巡回赛', 'ALGS', eligibilityDate);
               if (unified.links) {
                 pushRef(unified.links.liquipedia, `${name} - Liquipedia Apex Legends Wiki`, 'Liquipedia', updatedAt);
                 pushRef(unified.links.bilibili, `${unified.links.bilibiliLabel || name} - Bilibili 主页`, 'Bilibili', updatedAt);
@@ -330,7 +372,7 @@ export function PlayerDetailModal({
               }
               if (unified.history) {
                 for (const h of unified.history) {
-                  pushRef(h.sourceUrl, `${name} · ${h.source}`, h.source, h.date);
+                  pushRef(h.sourceUrl, `${name} · ${h.source}`, h.source, h.gearDate || h.date);
                 }
               }
 
@@ -377,7 +419,10 @@ export function PlayerDetailModal({
 
               const secNum = (id: string) => tocItems.find((i) => i.id === id)?.num ?? '';
               const sourceShort = isDyn ? sourceLabel.split('/')[0].trim() : 'Liquipedia';
-              const gearDate = unified.peripherals?.updatedAt || linkedWiki?.hardwareUpdated || '未标注';
+              const gearRefs = gearRecord
+                ? refs.filter(ref => gearRecords.some(h => h.sourceUrl === ref.url && h.date === gearRecord.date))
+                : refs.slice(0, 1);
+              const gearDate = gearRecord?.gearDate || unified.peripherals?.updatedAt || linkedWiki?.hardwareUpdated || '未标注';
               const settingsFresh = getStalenessBadge(updatedAt);
               const gearFresh = getStalenessBadge(gearDate);
 
@@ -434,9 +479,10 @@ export function PlayerDetailModal({
                         </a>
                       )}
                       <button
+                        ref={closeButtonRef}
                         type="button"
                         onClick={onClose}
-                        className="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        className="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                         style={{ color: 'var(--text-secondary)' }}
                         aria-label="关闭"
                       >
@@ -754,7 +800,7 @@ export function PlayerDetailModal({
                                         {snap.date}
                                       </span>
                                       <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                                        {snap.source}
+                                        {snap.source}{snap.gearDate && ` · 外设清单 ${snap.gearDate}`}
                                         {refMatch && (
                                           <button
                                             type="button"
@@ -799,17 +845,18 @@ export function PlayerDetailModal({
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
                           <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {secNum('wiki-gear')}. 外设与硬件
-                            {refs[0] && (
+                            {gearRefs.map(ref => (
                               <button
+                                key={ref.url}
                                 type="button"
-                                onClick={() => jumpToRef((refs[1] ?? refs[0]).num)}
+                                onClick={() => jumpToRef(ref.num)}
                                 className="ml-1 cursor-pointer align-super font-mono text-[11px] hover:underline"
                                 style={{ color: 'var(--accent-text)' }}
-                                title={`跳转到来源 [${(refs[1] ?? refs[0]).num}]：${(refs[1] ?? refs[0]).title}`}
+                                title={`跳转到来源 [${ref.num}]：${ref.title}`}
                               >
-                                [{(refs[1] ?? refs[0]).num}]
+                                [{ref.num}]
                               </button>
-                            )}
+                            ))}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                             <span
@@ -817,7 +864,7 @@ export function PlayerDetailModal({
                               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
                             >
                               <Calendar className="h-3 w-3 opacity-70" />
-                              {sourceShort} · {gearDate}
+                              {gearRecord?.source || sourceShort} · {gearDate}
                             </span>
                             {gearFresh && (
                               <span
@@ -839,6 +886,7 @@ export function PlayerDetailModal({
                                 键盘: 'keyboard',
                                 显示器: 'monitor',
                                 耳机: 'headset',
+                                入耳式: 'headset',
                                 手柄: 'controller',
                               };
                               const matched = catMap[row.label] ? matchPeripheralCatalog(row.value, catMap[row.label]) : null;
@@ -848,16 +896,7 @@ export function PlayerDetailModal({
                               );
                               const cardBody = (
                                 <>
-                                  {matched ? (
-                                    <img
-                                      src={getPeripheralImageUrl(matched)}
-                                      alt={matched.name}
-                                      draggable={false}
-                                      className="h-11 w-11 shrink-0 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.22)] transition-transform group-hover:scale-105"
-                                    />
-                                  ) : (
-                                    <Icon className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-                                  )}
+                                  <PeripheralThumbnail item={matched} icon={Icon} className="h-11 w-11 transition-transform group-hover:scale-105" />
                                   <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between gap-1 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                                       <span>{row.label}</span>
@@ -867,8 +906,8 @@ export function PlayerDetailModal({
                                         </span>
                                       )}
                                     </div>
-                                    <div className="mt-0.5 break-words text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
-                                      {row.value}
+                                    <div title={row.value} className="mt-0.5 break-words text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                                      {row.label === '分辨率' ? row.value : peripheralModelLabel(row.value)}
                                     </div>
                                   </div>
                                 </>
@@ -993,52 +1032,7 @@ export function PlayerDetailModal({
                           </div>
                         )}
 
-                        <QqDisplayTip playerId={unified.id} />
-                        {hasM10sMonitor(periph?.monitor) && (() => {
-                          const m10sTip = getM10sDisplayTip(unified.id);
-                          return (
-                            <div
-                              className="mt-3 rounded-2xl border p-3.5 text-xs leading-relaxed"
-                              style={{
-                                backgroundColor: 'var(--accent-soft)',
-                                borderColor: 'color-mix(in srgb, var(--accent) 28%, transparent)',
-                                color: 'var(--text-secondary)',
-                              }}
-                            >
-                              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
-                                  {m10sTip.title}
-                                </span>
-                                <a
-                                  href={m10sTip.downloadUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
-                                  style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                                >
-                                  {m10sTip.downloadLabel}
-                                  <ExternalLink className="h-3 w-3" />
-                                </a>
-                              </div>
-                              {m10sTip.items && m10sTip.items.length > 0 && (
-                                <div className="mb-2 flex flex-wrap gap-1.5">
-                                  {m10sTip.items.map((item) => (
-                                    <span
-                                      key={item}
-                                      className="rounded-xl px-2.5 py-1 text-[11px] font-medium"
-                                      style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
-                                    >
-                                      {item}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                              <p className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                                {m10sTip.note}
-                              </p>
-                            </div>
-                          );
-                        })()}
+                        <DisplaySettingsDisclosure playerId={unified.id} monitor={periph?.monitor} />
                         {unified.id === "noname" && <DisplayColorStudio key="noname" compact initialPresetId="noname_m10s" />}
                         {unified.id === "apex_qq" && <DisplayColorStudio key="qq" compact initialPresetId="qq_zowie" />}
                       </section>
@@ -1218,6 +1212,7 @@ export function PlayerDetailModal({
                                   </a>
                                   <span style={{ color: 'var(--text-muted)' }}>
                                     {' '}— {r.publisher} ({r.date})
+                                    {gearRecord?.sourceUrl === r.url && gearRecord.gearDate !== r.date && ` · 外设清单 ${gearRecord.gearDate}`}
                                   </span>
                                 </div>
                               </li>
@@ -1318,7 +1313,13 @@ export function PlayerDetailModal({
                               ['英文拼写', bio?.romanizedName],
                               ['国家/地区', <RegionBadge raw={countryText || region} />],
                               ['出生日期', bio?.born],
-                              ['状态', bio?.status],
+                              ['状态', competition.url ? (
+                                <a href={competition.url} target="_blank" rel="noopener noreferrer"
+                                  className="text-[var(--accent-text)] hover:underline" title={competition.description}>
+                                  {competition.label}{competition.isFormer && competition.isCC ? ' · CC' : ''}
+                                  <ExternalLink className="ml-1 inline h-3 w-3" />
+                                </a>
+                              ) : bio?.status],
                               ['活跃年份', bio?.yearsActive],
                               ['所属战队', teamText],
                               ['常用 ID', bio?.alternateIds?.join('、')],
@@ -1378,7 +1379,7 @@ export function PlayerDetailModal({
 
                         {isDyn && unified.ccHistory && unified.ccHistory.length > 0 && (
                           <section className={infoCard}>
-                            <h4 className={infoHeading}>ALGS 挑战者赛 (CC) 核验记录</h4>
+                            <h4 className={infoHeading}>ALGS 挑战者赛与资格赛履历</h4>
                             <ul className="mt-2 space-y-1.5 text-[11px]">
                               {unified.ccHistory.slice(0, 5).map((entry, idx) => (
                                 <li

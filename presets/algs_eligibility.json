@@ -1,0 +1,3577 @@
+{
+  "season": "Year 6 Split 2",
+  "checkedAt": "2026-12-29",
+  "sources": {
+    "8": "https://algs.ea.com/en/leaderboards?tab=players&season=algs-season-6&event=split-2-challenger-circuit",
+    "13": "https://algs.ea.com/en/year-5/split-1-pro-league-americas",
+    "14": "https://algs.ea.com/en/year-5/split-1-pro-league-emea",
+    "15": "https://algs.ea.com/en/year-5/split-1-pro-league-apac-south",
+    "16": "https://algs.ea.com/en/year-5/split-1-pro-league-apac-north",
+    "19": "https://algs.ea.com/en/year-5/split-2-pro-league-apac-north",
+    "20": "https://algs.ea.com/en/year-5/split-2-pro-league-americas",
+    "21": "https://algs.ea.com/en/year-5/split-2-pro-league-emea",
+    "22": "https://algs.ea.com/en/year-5/split-2-pro-league-apac-south",
+    "25": "https://algs.ea.com/en/year-6/split-1-pro-league-americas",
+    "26": "https://algs.ea.com/en/year-6/split-1-pro-league-apac-north",
+    "27": "https://algs.ea.com/en/year-6/split-1-pro-league-apac-south",
+    "28": "https://algs.ea.com/en/year-6/split-1-pro-league-emea",
+    "34": "https://algs.ea.com/en/year-6/split-2-pro-league-americas",
+    "35": "https://algs.ea.com/en/year-6/split-2-pro-league-apac-south",
+    "36": "https://algs.ea.com/en/year-6/split-2-pro-league-apac-north",
+    "37": "https://algs.ea.com/en/year-6/split-2-pro-league-emea",
+    "xiaore": "https://liquipedia.net/apexlegends/Return/Results",
+    "xiaokai": "https://liquipedia.net/apexlegends/XiaoKai",
+    "lqdud_laodiao": "https://liquipedia.net/apexlegends/LqDuD",
+    "3mz": "https://liquipedia.net/apexlegends/3Mz",
+    "zuni": "https://liquipedia.net/apexlegends/Headglytch",
+    "ras": "https://liquipedia.net/apexlegends/Ras/Results",
+    "selly": "https://liquipedia.net/apexlegends/Selly/Results",
+    "hiswattson": "https://liquipedia.net/apexlegends/HisWattson/Results",
+    "reps": "https://liquipedia.net/apexlegends/Reps/Results",
+    "faide": "https://liquipedia.net/apexlegends/Faide/Results",
+    "lizhi": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Pro_League/Qualifiers/APAC_South"
+  },
+  "curated": {
+    "noname": {
+      "tier": "pro",
+      "source": "35",
+      "team": "VK GAMING",
+      "id": "01J69SW3HPRXDKE3QG9FZ0PZBD"
+    },
+    "dandanshu": {
+      "tier": "pro",
+      "source": "35",
+      "team": "black hole",
+      "id": "01K2SKPSVM1R6BWQDNJS9MC206"
+    },
+    "apex_jr": {
+      "tier": "pro",
+      "source": "35",
+      "team": "VK GAMING",
+      "id": "01J69SVD1A10VKE1671MZJTV8G"
+    },
+    "apex_qq": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Wolves Esports",
+      "id": "01J65B7R1K9SSZ8N8RNVSW10E8"
+    },
+    "pite174": {
+      "tier": "pro",
+      "source": "35",
+      "team": "PXX",
+      "id": "01J69SW2RE0YMMEEBCR42C1MQK"
+    },
+    "kasssa_kasha": {
+      "tier": "pro",
+      "source": "35",
+      "team": "VK GAMING",
+      "id": "01J69STQCN28DGE4V3VTBZTJ9J"
+    },
+    "roieee": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Relove DCG",
+      "id": "01JKJCT1AQ8W9R6FXXDHXPYRVY"
+    },
+    "eastyy_dengyuandong": {
+      "tier": "pro",
+      "source": "35",
+      "team": "black hole",
+      "id": "01JKZ1CRWCVXHXQ2KNDVKFQVTP"
+    },
+    "hinson_xizhuang": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GoaT",
+      "id": "01M1C3J90EKEHWWJ7T16DWVWXF"
+    },
+    "wenxx": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Wolves Esports",
+      "id": "01KGCDPPF31QDE80PS6DGP6NFA"
+    },
+    "ssssshaoooo": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Relove DCG",
+      "id": "01JKJDGKJ2B731V46DMH3T1VHC"
+    },
+    "imperialhal": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Falcons",
+      "id": "01J65B7NMKHGG0EFAX7JGG2HZY"
+    },
+    "zer0": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Liquid",
+      "id": "01J65B7YX133EJCY2WKCWG472F"
+    },
+    "genburten": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Crazy Thieves",
+      "id": "01J65B7YG963H022XW4RKS0W7S"
+    },
+    "albralelie": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Stallions",
+      "id": "01J7TX1VZHG1HXJC6X3A4CNYB0"
+    },
+    "sweetdreams": {
+      "tier": "pro",
+      "source": "34",
+      "team": "SSS",
+      "id": "01J65B79J9D3V006MVBGN77X0Y"
+    },
+    "koyful": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Crazy Thieves",
+      "id": "01J65B8EZPEPJWTTP92BYZYBCX"
+    },
+    "sacred": {
+      "tier": "pro",
+      "source": "34",
+      "team": "SSS",
+      "id": "01JMF5HB9TNN1Q3SKBNQMVB8X8"
+    },
+    "yukaf": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ZETA DIVISION",
+      "id": "01J65B6ECPYZRKTG46QKKKJ2ZC"
+    },
+    "lykq": {
+      "tier": "pro",
+      "source": "36",
+      "team": "WhiteGrimReaper",
+      "id": "01J65B6ESJ7EZ40K6NB2NBM2YY"
+    },
+    "euriece": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REJECT",
+      "id": "01J7TX24A1TY5QA73WGJ7DGE0X"
+    },
+    "gugu_gusenpai": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Wolves Esports",
+      "id": "01J65B7WWFN85J7Y00EMN6SBVC",
+      "note": "以 000 登记为 Wolves 替补"
+    },
+    "ckkongbai": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC-Academy",
+      "id": "01JT7R5A1F9V5MZXQ0RZEV85W8",
+      "note": "列入 TEC-Academy 常规赛名单"
+    },
+    "iitztimmy": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Falcons",
+      "id": "01J65B7JTCGF9T1XRZZ2S8QM9E",
+      "note": "退役后以 Falcons 替补身份出战 12 局"
+    },
+    "lily": {
+      "tier": "cc",
+      "source": "8",
+      "team": "TIR GAMING",
+      "id": "01KR91D6EQCZBE1Z2N8K9YDZP1",
+      "note": "亚太北挑战者巡回赛，1,430 分"
+    },
+    "verhulst": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Crazy Thieves",
+      "id": "01J65B7MTR7ZTCH6TEHN8RSAWN",
+      "note": "8 月 5 日离开 Crazy Thieves，未核实新席位"
+    },
+    "bubblegum": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Pixel Lumina",
+      "id": "01J720NMCY494HXDSWD3HCVTXE",
+      "note": "上半赛季参加常规赛，后续 LCQ 不作常规赛资格"
+    },
+    "mande": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Alliance",
+      "id": "01K6GHA4A8ZAXBFVV00HKZ0676",
+      "note": "上次核实为 Year 5 Split 2"
+    },
+    "xiaore": {
+      "tier": "pro",
+      "source": "xiaore",
+      "note": "Kirisame · 亚太南常规赛第 13 名"
+    },
+    "xiaokai": {
+      "tier": "retired",
+      "source": "xiaokai",
+      "note": "2025-02-15 退役，2025 年的 CC 记录仅作履历"
+    },
+    "lqdud_laodiao": {
+      "tier": "retired",
+      "source": "lqdud_laodiao",
+      "note": "2026-07-11 宣布退役，VKG 名单仍有登记"
+    },
+    "3mz": {
+      "tier": "cc",
+      "source": "3mz",
+      "note": "人工校正，参赛履历见选手资料"
+    },
+    "zuni": {
+      "tier": "inactive",
+      "source": "zuni",
+      "note": "9 月 9 日离开 Headglytch，未核实新席位"
+    },
+    "ras": {
+      "tier": "retired",
+      "source": "ras",
+      "note": "曾代表 Crazy Raccoon 参加亚太北常规赛"
+    },
+    "selly": {
+      "tier": "retired",
+      "source": "selly",
+      "note": "曾参加亚太北常规赛"
+    },
+    "hiswattson": {
+      "tier": "retired",
+      "source": "hiswattson",
+      "note": "曾代表 FURIA 参加北美常规赛"
+    },
+    "reps": {
+      "tier": "inactive",
+      "source": "reps",
+      "note": "曾代表 TSM 参加北美常规赛"
+    },
+    "faide": {
+      "tier": "unknown",
+      "source": "faide",
+      "note": "未查到可确认的常规赛或本期 CC 记录"
+    },
+    "lizhi": {
+      "tier": "unknown",
+      "source": "lizhi",
+      "note": "只核实到往季 CC 和资格赛"
+    }
+  },
+  "wikiProfiles": {
+    "3Mz": "3mz",
+    "Albralelie": "albralelie",
+    "BJJS 012": "dandanshu",
+    "Bzbblegum": "bubblegum",
+    "Ckkongbai": "ckkongbai",
+    "Eastyy": "eastyy_dengyuandong",
+    "Euriece": "euriece",
+    "Faide": "faide",
+    "Genburten": "genburten",
+    "GuGu": "gugu_gusenpai",
+    "Hinson": "hinson_xizhuang",
+    "HisWattson": "hiswattson",
+    "IiTzTimmy": "iitztimmy",
+    "ImperialHal": "imperialhal",
+    "JR": "apex_jr",
+    "Kasssa": "kasssa_kasha",
+    "Koyful": "koyful",
+    "LqDuD": "lqdud_laodiao",
+    "Lykq": "lykq",
+    "Mande": "mande",
+    "Noname": "noname",
+    "Pite": "pite174",
+    "QQ": "apex_qq",
+    "Ras": "ras",
+    "Reps": "reps",
+    "Return": "xiaore",
+    "Roieee": "roieee",
+    "Sacred": "sacred",
+    "Selly": "selly",
+    "ShaoJie": "ssssshaoooo",
+    "Sweetdreams": "sweetdreams",
+    "Verhulst": "verhulst",
+    "WenXx": "wenxx",
+    "XiaoKai": "xiaokai",
+    "YukaF": "yukaf",
+    "Zer0": "zer0",
+    "Zuni": "zuni"
+  },
+  "wiki": {
+    "0waRy": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "Soleil Gaming",
+      "id": "01J65B6GEEJNEDMNKREPB3F2XJ"
+    },
+    "1kxst": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TEAM ECLIPSE",
+      "id": "01JKK5Y73JTYQCQYFTCHZ2P6AJ"
+    },
+    "209Mraz": {
+      "tier": "cc",
+      "source": "8",
+      "team": "lebron fangroup",
+      "id": "01KMXQ9EVS53NMW9BMJQYE6PG6"
+    },
+    "21Faker": {
+      "tier": "cc",
+      "source": "8",
+      "team": "LAST STAND",
+      "id": "01JK5ES8XJHVAQT2N1C4K7RG0K"
+    },
+    "23Tikss": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Toska",
+      "id": "01JK2XFMWF0MRJC0NDXQ6A4M43"
+    },
+    "4Miskam": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Ben",
+      "id": "01JK3SWY9GJ039RSFKAE73DNXH"
+    },
+    "4rufa": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REJECT",
+      "id": "01J65B673069XJF3TC9A699HK2"
+    },
+    "5CG": {
+      "tier": "pro",
+      "source": "36",
+      "team": "LawsonTicketXone",
+      "id": "01J65B6G05Q7R5121F3X4NAT0K"
+    },
+    "5MoriSan": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Daikoku",
+      "id": "01JK34MMXW2JKDDTT67BYCEF12"
+    },
+    "788": {
+      "tier": "pro",
+      "source": "36",
+      "team": "BLACK Sheeps",
+      "id": "01JN3X75MXJEKJZBS1JEBF9285"
+    },
+    "7Adaaaam": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Cherviachki",
+      "id": "01JMAXANGJJ53T1D54K9R4W4TG"
+    },
+    "7ne": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "REIGNITE",
+      "id": "01JM2KQS6XH9HVZW6XESNDFDK3",
+      "ccTeam": "Cuticle"
+    },
+    "983kuma": {
+      "tier": "pro",
+      "source": "36",
+      "team": "Meteor",
+      "id": "01J80KMDYKN4C9HQYTS6MA6NEG"
+    },
+    "ABCc03117": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "ErCy",
+      "id": "01JKAMKTZXDHAJ8DFWYEEZDXRT"
+    },
+    "Acca": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ZERO",
+      "id": "01JKZVQ3NFDJXSJZW22PRVJKAK"
+    },
+    "ACEBGremZ": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Team Inferno",
+      "id": "01J7TX2322EZEJ67QTM3PRTJS2",
+      "ccTeam": "Hydrogen Bomb"
+    },
+    "Adiuvant": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "GAMBLERS",
+      "id": "01J7TX25CASGYW0N0GVY115XAE",
+      "ccTeam": "GAMBLERS"
+    },
+    "Aflow": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Comeback",
+      "id": "01JK8F9N9YQKX98QG43FBGTRK5"
+    },
+    "Aidanthedestroye": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "HUSS",
+      "id": "01J65B72PP75BQHRJN5R0MHT56"
+    },
+    "Ail3iS": {
+      "tier": "pro",
+      "source": "36",
+      "team": "SYRALE",
+      "id": "01JKZZN6WRDDQYPCD2BE74JA7G"
+    },
+    "AimbotP": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Nameless",
+      "id": "01J7SJWFT5AGG4GW7AN7952W6M"
+    },
+    "AJXNTHI": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Stay Healthy",
+      "id": "01J7SJWBGKN1YAZ43BZZ69DPMP",
+      "ccTeam": "Zero Tolerance"
+    },
+    "Akku": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Alliance",
+      "id": "01J7SJWC8312T238ZH64ZT6V18"
+    },
+    "Akwaintance": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Brandon",
+      "id": "01JJR8RP0M73BJBVC088R2KP3J"
+    },
+    "Allmyfaul": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC Black",
+      "id": "01K2EMDAYJ1NC8J7CFNW0PZN48"
+    },
+    "Amaki": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "TIR GAMING",
+      "id": "01JP56DRV8GDHAYPFFS4ZQNH8G"
+    },
+    "Amejiman": {
+      "tier": "pro",
+      "source": "36",
+      "team": "O2esports",
+      "id": "01KJ5CRTGM1GWQS23HGKZHHJXF"
+    },
+    "Anaya": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "ZERO ONE",
+      "id": "01J69STJD51FQ619EX107RPQAY"
+    },
+    "Andong": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "SmileW",
+      "id": "01JK2XV6H0QWTDR217SYWXKJVX",
+      "ccTeam": "Fizzy Bubbly"
+    },
+    "AndyJax": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Passion",
+      "id": "01J7SJW6BE95NM339Z25PMCT4Z"
+    },
+    "Aneqiii": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Take Flyte",
+      "id": "01JM87TMAYCZCW9FQC7NV05BM7"
+    },
+    "AochasoN": {
+      "tier": "pro",
+      "source": "36",
+      "team": "O2esports",
+      "id": "01JKTS68G85YEY3Z1D2E0ZN6CR"
+    },
+    "Apryze": {
+      "tier": "cc",
+      "source": "8",
+      "team": "The B Team",
+      "id": "01JTC8ASVSQWJASRTRHJV907DB"
+    },
+    "AQBAJAPAN": {
+      "tier": "pro",
+      "source": "36",
+      "team": "WhiteGrimReaper",
+      "id": "01JMEX2436Z3Q2J860P58Z07H5"
+    },
+    "Arctic": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Ronin",
+      "id": "01J65B89SCV96MERNYCFFXW2EH"
+    },
+    "ArtsyXVI": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Avail Syndicate",
+      "id": "01JMXWTM77NREARFZX7CJM1GJV"
+    },
+    "Artyco": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Blessed",
+      "id": "01J65B81QQBN2MQQY96D67BYDY"
+    },
+    "Arztyy": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "ZIPLINE MAFIA",
+      "id": "01JMFM2JRA7E0JG6KWD4MWNM5A"
+    },
+    "ASIAZXD": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GenG Esports",
+      "id": "01JKGNYX0H7XXMAQR5SG72J0BD"
+    },
+    "ASKYY": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Potassium",
+      "id": "01JF0QNBZMHK1YAE1R3A0YHME4",
+      "ccTeam": "2Girls1Oldman"
+    },
+    "Asvx25": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "KNOW ABOUT ME",
+      "id": "01JKWC2EFQMDRJGQG4BEK9PJZZ"
+    },
+    "AugustDream": {
+      "tier": "retired",
+      "source": "22",
+      "team": "MDYB",
+      "id": "01JKWAT2A6HGAQB0VZSXXCSADP"
+    },
+    "Aurora": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ORB GARDEN",
+      "id": "01JK60455DFVTGDETDQG4Q9E2V"
+    },
+    "Aveckii": {
+      "tier": "retired",
+      "source": "25",
+      "team": "Men Of Culture",
+      "id": "01JMNY8KP0S0ZR5DC5CSA36ZES"
+    },
+    "Avexys": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Zoners",
+      "id": "01J7TX1YSVX1XAP42P5H3EYJQQ"
+    },
+    "Aviisan": {
+      "tier": "pro",
+      "source": "35",
+      "team": "UBI CILEMBU",
+      "id": "01K1SXKWCYD6MNX35HMD8BJFA2"
+    },
+    "Awons": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sesame oil",
+      "id": "01J7TX26JTAHFP2Z297QH54BB9"
+    },
+    "Axis": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REJECT",
+      "id": "01JN3ZPWPPQVYEMAXDW8YF4ZZC"
+    },
+    "Ayakiku": {
+      "tier": "pro",
+      "source": "36",
+      "team": "4QuattroFormaggi",
+      "id": "01JK2YVW5Q0S332V1WZ7QA3JF3"
+    },
+    "AyanaMeMy": {
+      "tier": "pro",
+      "source": "36",
+      "team": "noEND",
+      "id": "01JMCH1VBKTGJ3E62R2CKV8SXR"
+    },
+    "Azazel": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "LEAVENOWITNESS",
+      "id": "01J65B5YHKWBPQWT4ZGNH8DWMZ"
+    },
+    "B4mbino": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "Zero Tenacity",
+      "id": "01J7SJWG8C44EAY6KMM54MK3D5",
+      "ccTeam": "Radegast 12"
+    },
+    "Baazeh": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "TEST REGION",
+      "id": "01JKREM03MW98P7FBWWRE20M54"
+    },
+    "BadSniper": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "Babaji",
+      "id": "01JF0QNM6TWTA28GVK9VJP0376",
+      "ccTeam": "Nemesis"
+    },
+    "Bakrryboo": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Source Gaming",
+      "id": "01JK30V706TAMW3YASB42K2RD2",
+      "ccTeam": "MEOWERS"
+    },
+    "Banana789": {
+      "tier": "cc",
+      "source": "8",
+      "team": "One Chance",
+      "id": "01JK2Z310H3JJ99H7ZCH0BTAQ5"
+    },
+    "Bark": {
+      "tier": "cc",
+      "source": "8",
+      "team": "TriHAM",
+      "id": "01JMEZYHBJ9C8JYC17YWJ5XJX0"
+    },
+    "Beamzy": {
+      "tier": "pro",
+      "source": "37",
+      "team": "FUL",
+      "id": "01JK34YY16VQ2ZC1C7475WTMR2"
+    },
+    "Belleroui": {
+      "tier": "cc",
+      "source": "8",
+      "team": "KATANA",
+      "id": "01JKNSCCMDMSA518AF9H9P3ZBT"
+    },
+    "Bieyun": {
+      "tier": "pro",
+      "source": "35",
+      "team": "SaWeiQi",
+      "id": "01JKB4GJPQ3VKD8RY714B54KBY"
+    },
+    "Bigluie": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Unreal Nightmare",
+      "id": "01J7TX21JWTJS3A6BJDRGJV7QN"
+    },
+    "Billie": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Pixel Lumina",
+      "id": "01JJR2G4Q54P0VKBGC1MSBQT9A"
+    },
+    "Biohazardsv": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Clocks",
+      "id": "01JRXKEP2W0FDYXQX9K8SBRS2H"
+    },
+    "BlackRoad": {
+      "tier": "pro",
+      "source": "35",
+      "team": "HABNW",
+      "id": "01JKD9JYDNENZ88W1JXDAH1DCK"
+    },
+    "Blasts": {
+      "tier": "pro",
+      "source": "37",
+      "team": "GaiminGladiators",
+      "id": "01J65B709W29TSPKAK90Y77ESD"
+    },
+    "Blinkzr": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sentinels",
+      "id": "01J7TX1Y5KYV5S902MRQWKP2TD"
+    },
+    "Bofer": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "The Durags",
+      "id": "01J7TX20AN9JDZHW06AZY0M408",
+      "ccTeam": "DURAGS"
+    },
+    "BoLin": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC-Academy",
+      "id": "01J65B7C03NBGZXEMGSZX9PEQT"
+    },
+    "Brenn": {
+      "tier": "pro",
+      "source": "37",
+      "team": "JOB",
+      "id": "01JK40MRXFXV03XZ5DHVK7AGQS"
+    },
+    "Bronzey": {
+      "tier": "retired",
+      "source": "13",
+      "team": "100 Thieves",
+      "id": "01J65B7KM7V73BV22NBESZBGZD"
+    },
+    "Bursty": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "Forbidden Gaming",
+      "id": "01J7TX25Z2VMJ827MYRKG1S1HE"
+    },
+    "Butteramn": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tilamichu",
+      "id": "01JKR0R24EEFDHPM3PVFBHB1WN"
+    },
+    "Buxtz": {
+      "tier": "pro",
+      "source": "34",
+      "team": "SLG",
+      "id": "01JK2XS5236DFXD7KX215D9NV5"
+    },
+    "C4lmerq": {
+      "tier": "pro",
+      "source": "36",
+      "team": "noEND",
+      "id": "01JPT0ZT4GA1E5Y4GH9FMTAV2S"
+    },
+    "Caigou": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GoaT",
+      "id": "01JVMF3VEDPHR4K5PZ86J3WS3F"
+    },
+    "Carter": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Vision",
+      "id": "01J7TX1X9R1X1S965AVGR3R6QW"
+    },
+    "Cates": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Source Gaming",
+      "id": "01J7TX28JW2R7DE0HRTMHBSJRK",
+      "ccTeam": "Twerkaholics"
+    },
+    "Chappy": {
+      "tier": "pro",
+      "source": "36",
+      "team": "KINOTROPE CLUB",
+      "id": "01JK65APY4GMXWS3QDBVGGJM67"
+    },
+    "Charmander": {
+      "tier": "pro",
+      "source": "34",
+      "team": "W Press",
+      "id": "01J7TX1WPVDCXJJ57XPWZSRNTV"
+    },
+    "Chasemob": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Pioneers",
+      "id": "01J7TX213NWF4ASETY66EJD8EM"
+    },
+    "Chik1s": {
+      "tier": "pro",
+      "source": "34",
+      "team": "SLG",
+      "id": "01JK9ECTVKNHN8Y3WFCBC4AC7P"
+    },
+    "Chisu": {
+      "tier": "pro",
+      "source": "35",
+      "team": "ARAM",
+      "id": "01JK6N9V06F91Q96RHFSYT34YV"
+    },
+    "Chr1s878": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "StinkyB",
+      "id": "01JKCKXBFG0544P8MZTAAXPK56",
+      "ccTeam": "CNM"
+    },
+    "Chrom": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "KNOW ABOUT ME",
+      "id": "01JE1VVJYP0QDX7110TZFWVV4X"
+    },
+    "Chxrge": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ForFun",
+      "id": "01JATHX5GDXREVKTRV31HW3D9Y"
+    },
+    "Cinap": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ENTER FORCE.36",
+      "id": "01J69SV4ZVFZXJ0ZBQM1HQCNWX"
+    },
+    "Cjracked": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Awakened",
+      "id": "01J7SJW4N1V69BZ705WZNN32C4",
+      "ccTeam": "Phalanx"
+    },
+    "Clane": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tuff Ticklers",
+      "id": "01JK4A3MSFF8AXH4G88FFFDX90"
+    },
+    "Cleaveee": {
+      "tier": "pro",
+      "source": "37",
+      "team": "REDRAGON",
+      "id": "01JKVHMH29NNT6R7H99PVDQN9V"
+    },
+    "Cloaked": {
+      "tier": "pro",
+      "source": "34",
+      "team": "W Press",
+      "id": "01J7TX252GM2CF0DXHXSN26ADJ"
+    },
+    "Clone": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Take Flyte",
+      "id": "01JF0QNKWVQMSK2QSHNXK21MGY",
+      "ccTeam": "Nemesis"
+    },
+    "CloverX": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Enygma",
+      "id": "01JK3CEKJC63HHXNJ792W22CRS"
+    },
+    "Co2": {
+      "tier": "pro",
+      "source": "36",
+      "team": "XECT",
+      "id": "01KJ84ANA1W0PNHM89F3HRYCEE"
+    },
+    "CohMe1": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Trident IGL",
+      "id": "01JK2YCA9R5MYB0852ZZSGCJ4S"
+    },
+    "Cole": {
+      "tier": "pro",
+      "source": "34",
+      "team": "NinjasinPyjamas",
+      "id": "01JK57CFP22QV3BSK1EH5V5PD0"
+    },
+    "Crook": {
+      "tier": "pro",
+      "source": "34",
+      "team": "BRAINROTTING",
+      "id": "01J7TX1WDAMTYENTNEPKNCB1K6"
+    },
+    "CruelBuckle": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Buckle Boys",
+      "id": "01J7TX228K2G48K9Y5V4C3YH26"
+    },
+    "Crumbs": {
+      "tier": "pro",
+      "source": "35",
+      "team": "CPR",
+      "id": "01JKD8SYWNRKDTBQCK1B3ZF08C"
+    },
+    "Curihara": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "REIGNITE",
+      "id": "01J69SW9WVCG4FN6CB1R11CG6H"
+    },
+    "Cxxihua": {
+      "tier": "pro",
+      "source": "36",
+      "team": "4QuattroFormaggi",
+      "id": "01JK8PCM45HPARPSZCZ66JRJ80"
+    },
+    "D0ubl3w": {
+      "tier": "cc",
+      "source": "8",
+      "team": "asd",
+      "id": "01KS0YN7YPK4ZRSHRWWNGQJ7DJ"
+    },
+    "DAMADAO": {
+      "tier": "pro",
+      "source": "36",
+      "team": "KINOTROPE CLUB",
+      "id": "01JMEZXTZAQE8VA25MC927SFZ8"
+    },
+    "Dark": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Forged Wolves",
+      "id": "01J7TXAG6G8W3639XCFWCCX099"
+    },
+    "Datch": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RED Rams",
+      "id": "01J65B6WK82YSZAYEJ4Q6WPE3W"
+    },
+    "Deadlysoos": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Zesty Besties",
+      "id": "01JK2Y37QK2W6HNDMP5NXWT31Q"
+    },
+    "Deathtenys": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "SETOUCHI SPARKS",
+      "id": "01JK2ZKKXM6WTWP3MQNX5G3085",
+      "ccTeam": "Death Children"
+    },
+    "Declx": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "SLR",
+      "id": "01JM78YNZY64PM24N6XFG6KH1R",
+      "ccTeam": "SPS"
+    },
+    "Deeds": {
+      "tier": "pro",
+      "source": "34",
+      "team": "HUSS",
+      "id": "01J69SXCESW6K6D3X60XB6900C"
+    },
+    "Delroar": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Above All",
+      "id": "01JJTBYN8REJM336C6ZVW4X3PY"
+    },
+    "Denzaay": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "SJP2",
+      "id": "01JF0QNRVP45JEDT09YGTE6W51"
+    },
+    "Dexter": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GenG Esports",
+      "id": "01J65B7F6PE7V0T40S65T5ZPV4"
+    },
+    "DieNastied": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "Most Loved",
+      "id": "01J7TX23VM0K0DH5QS521KWAJD"
+    },
+    "Dig": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Forged Wolves",
+      "id": "01JF0PJDJD098J3421VKQJE42C"
+    },
+    "Dijai": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "KILLER WHALES",
+      "id": "01JRB366PXZ46S45VQMXSJQ1ZF",
+      "ccTeam": "KDV"
+    },
+    "DiLu": {
+      "tier": "cc",
+      "source": "8",
+      "team": "KFG Esports",
+      "id": "01JK31K3C3DEAY8N1ZJY9SZJX9"
+    },
+    "Dom2Cracked": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Womp Womp",
+      "id": "01JKPHZXE3PA2QVMMHHW7CH5H5"
+    },
+    "Donsonnn": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "team mango",
+      "id": "01JS6EH71MYY2E5ZKHMK1CJM0Q"
+    },
+    "Dooplex": {
+      "tier": "pro",
+      "source": "34",
+      "team": "HUSS",
+      "id": "01JKVTZ3PG0QN6B6KT0W2ZVZB8"
+    },
+    "Doramin": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "KNOW ABOUT ME",
+      "id": "01JKZWDA774SAV6WXSBR9MNMKQ",
+      "ccTeam": "iAM"
+    },
+    "Double0negative": {
+      "tier": "cc",
+      "source": "8",
+      "team": "AIM ASSIST",
+      "id": "01JMDP3KKW9145AC5P00CFWNK9"
+    },
+    "Dropped": {
+      "tier": "pro",
+      "source": "34",
+      "team": "DKF",
+      "id": "01J69SX1YQTDN4Q8SZ50KF3BZH"
+    },
+    "Ed": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Fear the Lamb",
+      "id": "01JR8FD3MARTX9P9JEQTBRKNTP"
+    },
+    "Eeth": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "The Durags",
+      "id": "01J7TX20636P0R9HNXDSZRGXRM",
+      "ccTeam": "DURAGS"
+    },
+    "Egoist": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ZERO",
+      "id": "01JK2XJ8HJHRMNBTCJTM5E589T"
+    },
+    "Ein": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FNATIC",
+      "id": "01J69SVF4BPVKAES02B5PXEV53"
+    },
+    "Elonzy": {
+      "tier": "pro",
+      "source": "37",
+      "team": "ZIPLINE MAFIA",
+      "id": "01J7SJWA01996YR9G7MSARRA1F"
+    },
+    "Enemy": {
+      "tier": "pro",
+      "source": "34",
+      "team": "BRAINROTTING",
+      "id": "01J65B7K77R1EYJEWB10E77W8D"
+    },
+    "ESK": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Bacalhau",
+      "id": "01JM029VCMR7KJY1SWZ87FACGJ"
+    },
+    "Eslopes": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Zest Fest",
+      "id": "01JK2XXAS5PYWWTSRB21QJ6H54",
+      "ccTeam": "Zest Fest"
+    },
+    "Excentis": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Everborn",
+      "id": "01J7SJWBC2WFX4WV4BA10Y6ECK"
+    },
+    "Exguze": {
+      "tier": "pro",
+      "source": "37",
+      "team": "ZIPLINE MAFIA",
+      "id": "01JMFJPT9JJDH7Y4B2NJJ6K136"
+    },
+    "Exitlifee": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "The Boys",
+      "id": "01JMDK7MBBZ7FVCC3XCBFJP36X",
+      "ccTeam": "Inside The Ring"
+    },
+    "Exotiicuh": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Team Inferno",
+      "id": "01JME1EXD3T43G0D58KPPXFAYP"
+    },
+    "Exterin0": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Zenithh",
+      "id": "01JP3Q8876F7WWWFNH6MS95HRW"
+    },
+    "FaFaFIF": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Comeback",
+      "id": "01JKB0BSCSC01W8BN60D4H2WB3"
+    },
+    "Falcons": {
+      "tier": "retired",
+      "source": "14",
+      "team": "Stay Healthy",
+      "id": "01J7SJWB7CQXVZPYRK3XTGR2VS"
+    },
+    "Fehr": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "AAAAAAAAAAHHHHHH",
+      "id": "01JK48BM0687EN1ZJEFW81290N"
+    },
+    "FengchunOvO": {
+      "tier": "pro",
+      "source": "35",
+      "team": "2c1m",
+      "id": "01KEVFQ7NS90ZEM81VBM7JCCBH"
+    },
+    "Feuda": {
+      "tier": "retired",
+      "source": "37",
+      "team": "D4C",
+      "id": "01J69SX05H3WRPVDASTM09DT3J"
+    },
+    "Fia": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RED Rams",
+      "id": "01JK30X2VH8HKP0PNQ0GPAKHRE"
+    },
+    "Fish": {
+      "tier": "retired",
+      "source": "37",
+      "team": "BPR",
+      "id": "01JK5R4P56M4RA9KPPNQTHBHM1"
+    },
+    "Flinzar": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Stick Drift Op",
+      "id": "01JM89NJX8WR45NFJ36X7859AN"
+    },
+    "Floating": {
+      "tier": "pro",
+      "source": "34",
+      "team": "DKF",
+      "id": "01J7TX28WRSS3T1XN0E8235WBB"
+    },
+    "Folti": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tick Trick Track",
+      "id": "01JM1Z7PWBTAM8JX3ZXX6S2WJV"
+    },
+    "Fredstxr": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sesame oil",
+      "id": "01K2DP7WM6BPV2Q40ANVAPFAR1"
+    },
+    "Friqz": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "OrglessAndHungry",
+      "id": "01J7SJW58F3Y9S140A16MQK0J1"
+    },
+    "Ftyan": {
+      "tier": "pro",
+      "source": "36",
+      "team": "TIE",
+      "id": "01J80KMAM4HAMB0V0111VGT20H"
+    },
+    "FunFPS": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sentinels",
+      "id": "01J69SWSKXCTRK5QXEA4022Y4W"
+    },
+    "G8": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TuBoShu",
+      "id": "01K1XKDVR1JFRG3QG25EP1VS3A"
+    },
+    "Gavomk": {
+      "tier": "pro",
+      "source": "36",
+      "team": "NOEZ FOXX",
+      "id": "01JMCTGRWQ1Z0XAKAAFN9GZ2HA"
+    },
+    "Gaxxra": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "Stargazer",
+      "id": "01JK5KZE94SS25J0FSCZSHBKKH"
+    },
+    "Gdolphn": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "1OK",
+      "id": "01JF0QNQSYK5F5EPQ3T65RTQFK"
+    },
+    "Gelekoek": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Fear the Lamb",
+      "id": "01JK3SD43H5WP1WJ7JWJT998VY"
+    },
+    "Gent": {
+      "tier": "pro",
+      "source": "34",
+      "team": "JD GAMING",
+      "id": "01J65B7Y3G9BYMQFZSX6QQV0ZB"
+    },
+    "Ggod": {
+      "tier": "pro",
+      "source": "35",
+      "team": "2c1m",
+      "id": "01JKTRVP330PJC2FDR1MWKM1Y7"
+    },
+    "Ghostillas": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "CIMJ MX",
+      "id": "01JK4TKMSG0XDAX58DREQTM27E"
+    },
+    "Gild": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Falcons",
+      "id": "01J65B6K9EJ7BN6NQRKRQ3FZKG"
+    },
+    "Gnaske": {
+      "tier": "retired",
+      "source": "28",
+      "team": "MakeEuGreatAgain",
+      "id": "01J65B6102KYWXKACST98VQWN8"
+    },
+    "Golden": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "DGAP",
+      "id": "01JK6ZM4RZ49NMVZMZV4D3V33X",
+      "ccTeam": "DGAP"
+    },
+    "Gqzeln": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "Dory",
+      "id": "01JKV2S81QS2NG2ZJTMAY5S9K3",
+      "ccTeam": "Cuticle"
+    },
+    "Gsnkryu": {
+      "tier": "pro",
+      "source": "36",
+      "team": "noEND",
+      "id": "01JN1FCE5ZXWCEHAZVR35A7SEE"
+    },
+    "Guhdaaym": {
+      "tier": "cc",
+      "source": "8",
+      "team": "JGS",
+      "id": "01KFRQ8JN34F0Z3EZFW342ESR5"
+    },
+    "GURAN34": {
+      "tier": "retired",
+      "source": "16",
+      "team": "O2esports",
+      "id": "01JVSK8X6G41FVDW2D3MZBMX9W"
+    },
+    "Guts": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Team WaR",
+      "id": "01JF0QNH6ZAQJDD4VR2SBDX1DF"
+    },
+    "Gxnjy": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Drone of Games",
+      "id": "01JKC92WZ36Y557K3BN3PA9ZBR"
+    },
+    "Gyozey": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "CIMJ",
+      "id": "01JHBK44DNC4AWR17W7836YMRS"
+    },
+    "H1yaA": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "REALIZE ABYSS",
+      "id": "01JMFAMW3E5Q6GTG51556DGDB2"
+    },
+    "Hag": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "SILLY BILLIES",
+      "id": "01JNFVPF8X5GBH90F60N9HH4GM",
+      "ccTeam": "IGNINT"
+    },
+    "Hakis": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Alliance",
+      "id": "01J65B6AQJFP5FPMYHH3MMT39M"
+    },
+    "Halneyyy": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tilamichu",
+      "id": "01JM4RM28253M9W9YMP6M8BTK2"
+    },
+    "HammerDrill": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "BIG BOYS",
+      "id": "01J69SXGW2NP5TRGJPCC2WCS9R"
+    },
+    "Hardecki": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "TheHorde",
+      "id": "01J65B8JZBXEB5JRN6ZNFY40Z8"
+    },
+    "HeadShot": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Havoc legends",
+      "id": "01JNKB9XTBJK89F5DXG5W2E60V",
+      "ccTeam": "the westren"
+    },
+    "Heckk": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Daylight Savings",
+      "id": "01JKD7GWMY0MD44KPWKH4NZHWF"
+    },
+    "Hiarka": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TLN PIRATES",
+      "id": "01J65B6R5B7274NF2AGYMG2AXX"
+    },
+    "Hikuman": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "REDRams",
+      "id": "01JK8QMR2B7RTVJ7SACXBFV39W",
+      "ccTeam": "THE GOONz"
+    },
+    "Hiromune": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ONE",
+      "id": "01JKZWSSS996N4P3G4GK0YFYQ8"
+    },
+    "Horizxon": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "BPR",
+      "id": "01JKEKCFX98V24PTHSWX8NHXMS"
+    },
+    "Hunto": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "CatJAM",
+      "id": "01JK3YXPM8JESA1YP1ENCJ7Y0X"
+    },
+    "Hypero7": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Summer Haze",
+      "id": "01JK7CTTT8XJ0W83AQ92J8H2ZV"
+    },
+    "IBUZOSQN": {
+      "tier": "cc",
+      "source": "8",
+      "team": "GROWGaming Core",
+      "id": "01JM2GSH0D0H1WC8JTNNNF8FYF"
+    },
+    "IGARASI": {
+      "tier": "pro",
+      "source": "36",
+      "team": "SBI eSports",
+      "id": "01JN147X27DGZNEBWD6F6QREPE"
+    },
+    "IHenchman": {
+      "tier": "pro",
+      "source": "37",
+      "team": "BANDITS",
+      "id": "01J69STAGE108RV55006D77SKH"
+    },
+    "IKrrio": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Havoc legends",
+      "id": "01KJKDSVMQFCW2RVZ5V52R8PDE"
+    },
+    "ILY": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FNATIC",
+      "id": "01J69SV5SPRN1PHBQPQMPFDD9T"
+    },
+    "ImEurusk": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Storm",
+      "id": "01JKPZBBKFG7EH9WR071PHVAMN"
+    },
+    "ImLunix": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Source Gaming",
+      "id": "01J7TX28R1FSCMTX9MTQYRNTZK",
+      "ccTeam": "Glistening Glizz"
+    },
+    "ImMadness": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "FURIA",
+      "id": "01J65B6CBH8RQ8N8BQF2F91MJW"
+    },
+    "Immotai": {
+      "tier": "cc",
+      "source": "8",
+      "team": "MOX",
+      "id": "01JKEWRHT6B70842W2ZMYCG4Y5"
+    },
+    "Inkya": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "REALIZE",
+      "id": "01JKZZMRXM76CJPXVDAM0TTRDE"
+    },
+    "InSaNe": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Ball Busters",
+      "id": "01JMR0NQ6MQ8KMMCWWCD84PS2Y"
+    },
+    "Irie": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Glacier",
+      "id": "01JKBJ410HHZBQ9ZM69Z14EBQS"
+    },
+    "IShiny": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "LG",
+      "id": "01J69SWCF7EX8R91BYPFFHVZTS"
+    },
+    "Izzxxv": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FENNEL",
+      "id": "01JMCT62S02EMWDMAVCGD6NXHA"
+    },
+    "Jacky1": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Orange",
+      "id": "01J69SV99CF98RHK6FH0YN3WAT"
+    },
+    "JamesFearless": {
+      "tier": "pro",
+      "source": "34",
+      "team": "EBOYS",
+      "id": "01JTHH7K922FAATFS90WK6P3ZR"
+    },
+    "January": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "REVIVAL",
+      "id": "01J7TX24M7XTJ29VCG523EFCQ3",
+      "ccTeam": "Beans N Rice"
+    },
+    "JayHANZO": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "Ronin",
+      "id": "01JKYWAXA0WDWCA2D9KQQ9R9AH"
+    },
+    "Jesko": {
+      "tier": "pro",
+      "source": "35",
+      "team": "S8UL",
+      "id": "01J65B83QPD2PEEP4VKC3QNS6T"
+    },
+    "JFuture": {
+      "tier": "pro",
+      "source": "34",
+      "team": "DINOS",
+      "id": "01JK3REWYTANRZQH7VZHMXA991"
+    },
+    "Jomacs": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "CIMJ MX",
+      "id": "01JJPZTWP7SPC7BZ9BZRNVBD8X"
+    },
+    "Joshatronn": {
+      "tier": "pro",
+      "source": "34",
+      "team": "STRONGFISH",
+      "id": "01JHB8MHEZGZ4J87JXVJFA8BJZ"
+    },
+    "Juh1s": {
+      "tier": "pro",
+      "source": "37",
+      "team": "JOB",
+      "id": "01JHEYR008F15G19TYRQ2KJYTX"
+    },
+    "Jukes": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Cherviachki",
+      "id": "01KJ95ZHBZZAHTBQTE2EM28WQ1"
+    },
+    "Jukezy": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Nice Guys",
+      "id": "01JK6SEJ6JTPDQFR4XPCX9EZN4"
+    },
+    "Julieantic": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "The Durags",
+      "id": "01JM2Z3WVZ925K8AH6T2HH8SDN"
+    },
+    "Jusna": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ENTER FORCE.36",
+      "id": "01J65B8GJPY1QRQ9YY59QVXPDB"
+    },
+    "Juxo": {
+      "tier": "pro",
+      "source": "36",
+      "team": "WhiteGrimReaper",
+      "id": "01JKZVR7101PWDP9388YTZR0GA"
+    },
+    "Jyasintereta": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "Giver Euphoria",
+      "id": "01JMCW2WF90EPYXRT6NZ28ZK5H",
+      "ccTeam": "RIGALRISEJYASHIN"
+    },
+    "K4SHERA": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TEAM ECLIPSE",
+      "id": "01J69ST9G4ZWC7GCBYRJKHQD0T"
+    },
+    "KaishiHaa": {
+      "tier": "pro",
+      "source": "37",
+      "team": "ForFun Esports",
+      "id": "01J69ST7W30EKTM4S5M2MYVVP0"
+    },
+    "Kakigoori7": {
+      "tier": "pro",
+      "source": "36",
+      "team": "NOEZ FOXX",
+      "id": "01JM3V3D6N1SKSPR7GA4VP3G76"
+    },
+    "Kano (Chinese player)": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Sky Reign",
+      "id": "01JWZFXT4ZRAGPNYB24S3EPATY"
+    },
+    "Karahate7": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "SBI e-Sports",
+      "id": "01KJPF0D1RH9S4PBYYW840MMMP"
+    },
+    "KaronPe": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "CrazyRaccoon",
+      "id": "01J65B6SRY06NXMTDHC1KSVBGM"
+    },
+    "KatsuKing": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ONE",
+      "id": "01JMFC6T9FVY2TG30Y2ZC70QQY"
+    },
+    "Kaydnw": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Forged Wolves",
+      "id": "01J7TX236G9HQ564RM1H640MPZ"
+    },
+    "Kazakh": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Aurora",
+      "id": "01J80KXZEYDJEKHTNA5TEAJX31"
+    },
+    "Keepstar": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Oryn Esports",
+      "id": "01JK4JHQY5RPMX9EW5BSGB90KP"
+    },
+    "Keon": {
+      "tier": "pro",
+      "source": "34",
+      "team": "JD GAMING",
+      "id": "01J65B6BYBE7J02PJCCGN7D20X"
+    },
+    "Kernel garcia": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FNATIC",
+      "id": "01J69SVHB5JMGN0MX83414WCV4"
+    },
+    "KiingZ": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "Corinthians E.",
+      "id": "01J69SWF8CC84K6W0DTRXN3S91"
+    },
+    "Killoposz": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Dogred",
+      "id": "01JK3B7FZ0AV8JSNA12RRDAH0A"
+    },
+    "KIND4": {
+      "tier": "pro",
+      "source": "37",
+      "team": "BANDITS",
+      "id": "01J65B88JPX553YFQNK8HYWREP"
+    },
+    "KindlyMonkey": {
+      "tier": "cc",
+      "source": "8",
+      "team": "AIM ASSIST",
+      "id": "01JK3EVJQJK1T8VZ1FWZJ6EKVD"
+    },
+    "King Viktor": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "KILLER WHALES",
+      "id": "01JKCBJNCY8VGMBBRZ9C8PMCCA"
+    },
+    "KingMSG": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TuBoShu",
+      "id": "01J69ST4EZ8J6F7G5F4DW5NC48"
+    },
+    "Kisanss": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Finishers",
+      "id": "01J65B74Q5C5YQ6RNASGEB2M8D"
+    },
+    "Kizaron": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Infinite",
+      "id": "01J7SJWEQX3RKHVBN8GGHZFJK0"
+    },
+    "Knoqd": {
+      "tier": "pro",
+      "source": "34",
+      "team": "DKF",
+      "id": "01J69SX2QZ2E9HHKN1J13XEQKV"
+    },
+    "Ko0mbra": {
+      "tier": "cc",
+      "source": "8",
+      "team": "One Chance",
+      "id": "01J7SJW3HKP26J3VCW22FD6JDH"
+    },
+    "Kogar4shi": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "BIG BOYS",
+      "id": "01JK8QCW67R530SJE1GK985WE7"
+    },
+    "Kondamin": {
+      "tier": "cc",
+      "source": "8",
+      "team": "VAMOS",
+      "id": "01JKNAG1ZH9E9QPQZJFVRQ8G0D"
+    },
+    "Konpotq": {
+      "tier": "pro",
+      "source": "36",
+      "team": "BLACK Sheeps",
+      "id": "01JNZHVP4DWA3F9G86E6ANRQJD"
+    },
+    "Koro": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Meraki",
+      "id": "01JMCFRWNQTM59AS0B5S33P1PF",
+      "ccTeam": "mr greedy"
+    },
+    "Koron": {
+      "tier": "pro",
+      "source": "36",
+      "team": "XECT",
+      "id": "01JNKGSE02XRY8Q6Y0F1PDXDF4"
+    },
+    "Kryzen": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ashless",
+      "id": "01JK48P2KVAT2J06Q743NHZVX2"
+    },
+    "KSWINNIIE": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Potassium",
+      "id": "01J69SX0YX2GZWY4XS0MF0CK97"
+    },
+    "Kuaksi": {
+      "tier": "cc",
+      "source": "8",
+      "team": "MEOW",
+      "id": "01JK3JH4ZB2N02BVSTT4YTW5VJ"
+    },
+    "Kumaryu": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNFAZED",
+      "id": "01JK2X8JRKKV6R40T1F94VRKY3"
+    },
+    "Kurev": {
+      "tier": "pro",
+      "source": "34",
+      "team": "NinjasinPyjamas",
+      "id": "01J69SWXKBEHB0M4PZMQRE3P7E"
+    },
+    "Kuro": {
+      "tier": "pro",
+      "source": "37",
+      "team": "FUL",
+      "id": "01JK3C01DQVW3ETPC2J6J0G4BC"
+    },
+    "Kuroton": {
+      "tier": "pro",
+      "source": "36",
+      "team": "Meteor",
+      "id": "01J80KMDKKSKWHSEGDJ5BHJ4PX"
+    },
+    "Kuzmei": {
+      "tier": "pro",
+      "source": "34",
+      "team": "STRONGFISH",
+      "id": "01JK2XQT7VERQBWKY09KPPMTEB"
+    },
+    "Kyner": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TLN PIRATES",
+      "id": "01J6CFWXGNHP6PJ5FW6HH56PS9"
+    },
+    "LEAH": {
+      "tier": "pro",
+      "source": "36",
+      "team": "SYRALE",
+      "id": "01K2WDEWF6DTJ5K52QB1KFVYFF"
+    },
+    "Legacy": {
+      "tier": "pro",
+      "source": "35",
+      "team": "S8UL",
+      "id": "01J65B83AXM06WW7EW6E3Y8APJ"
+    },
+    "Legatronn": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Full XI",
+      "id": "01JK2Y2H8B46YGPMFNT3R03XBR"
+    },
+    "Lemon": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "REALIZE NOVA",
+      "id": "01JK65RJ0R7ZXBSYTP0725XJTY",
+      "ccTeam": "ORB GARDEN JP"
+    },
+    "Lexxen": {
+      "tier": "pro",
+      "source": "35",
+      "team": "FURY",
+      "id": "01JKJ0E21G11KMM406RKD80P37"
+    },
+    "Liphnn": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "NOVO esports",
+      "id": "01J7SJW6N0MCQPJSS939PVFPF2"
+    },
+    "Liuq": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "GaiminGladiators",
+      "id": "01J6HCRZWVXEV36GXFXF0YVQ7J"
+    },
+    "Lochchan": {
+      "tier": "pro",
+      "source": "35",
+      "team": "FURY",
+      "id": "01JM1AXRK2A3TEXX9WYTAZG0PR"
+    },
+    "Lockeht": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Meraki",
+      "id": "01JMCF8HW0CWR9KS428NMR5X2D"
+    },
+    "LOTR31": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Vision",
+      "id": "01J7TX1XEWYSR58MCN7GKEN8AJ"
+    },
+    "LotusNessu": {
+      "tier": "cc",
+      "source": "8",
+      "team": "MEOW",
+      "id": "01K43FH61F87GZZQ3G6C0ZDYY2"
+    },
+    "Lu1SaN": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Relove DCG",
+      "id": "01JK6GPX1GZF8Z95THET5XTCX6"
+    },
+    "Lufka": {
+      "tier": "pro",
+      "source": "37",
+      "team": "GaiminGladiators",
+      "id": "01J65B713FHA93NACY7FRXVY4H"
+    },
+    "LukaQT": {
+      "tier": "cc",
+      "source": "8",
+      "team": "MEOW",
+      "id": "01K2YKTZM40CCA4GNVZAD09SN5"
+    },
+    "Luks": {
+      "tier": "pro",
+      "source": "35",
+      "team": "MaMa Clubs",
+      "id": "01JMFQ929TDJ7ZXDDB6WC640YC"
+    },
+    "Lully": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REIGNITE",
+      "id": "01JN1CXQ6RXF9M8VB06B3FDECH"
+    },
+    "Luminous": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FCN YAMABUN",
+      "id": "01JKFRD63HNDR0QTENBPY3GGGF"
+    },
+    "Luna": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ETiAS",
+      "id": "01JMFD39RFPCJYYK06P5R83TF6"
+    },
+    "Luxr": {
+      "tier": "cc",
+      "source": "8",
+      "team": "VOID ESPORTS",
+      "id": "01JM87WNS6MRR423KG1NVKG6PQ"
+    },
+    "Lvvy": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "WeiBo Gaming",
+      "id": "01JM16H08THEJQZSQZ64TKQ6CK"
+    },
+    "Lymo": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Daylight Savings",
+      "id": "01JKBZPA2X3K5HJBNGM8H5BBJW"
+    },
+    "M1kyEGAO": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tilamichu",
+      "id": "01K0V6FYYEJKHNSDB5KYDQ98T2"
+    },
+    "M4XY": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "BPR",
+      "id": "01JMFAB6WZQE9MJSF609XZKDX7"
+    },
+    "M9vqa": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "ZIPLINE MAFIA",
+      "id": "01JNK98QD99VEZ2D224RQYTJ5H"
+    },
+    "Marat": {
+      "tier": "cc",
+      "source": "8",
+      "team": "xm4",
+      "id": "01JWWWG4EA3VZ6MAEFH6986XK4"
+    },
+    "Maron": {
+      "tier": "pro",
+      "source": "36",
+      "team": "Meteor",
+      "id": "01KKC74YQVR9RD9KCY37J4A1XW"
+    },
+    "MaTaFe": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Take Flyte",
+      "id": "01J65B87RQ9B7N8GVNGNJDVCN2"
+    },
+    "Mauzxi": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Enygma",
+      "id": "01JMB0BVTP4Y7FPEV415Q9MW2Z"
+    },
+    "Melloh": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Headglytch",
+      "id": "01K5WTX1TCXPY7ND0N2VY12N4X"
+    },
+    "Meltstera": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ZERO",
+      "id": "01J65B8CK853R7AE0C7FANSPZ0"
+    },
+    "Menino": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC Black",
+      "id": "01JD2QHG1CJHWKGVXQX51D5J4M"
+    },
+    "Mereelj": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "VCGO",
+      "id": "01JF0QNBK7M1K6R698W4CFABQ9"
+    },
+    "Mesuko": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "Stay Healthy",
+      "id": "01J7SJWB2MRZKSNFBTQVZEQM9B",
+      "ccTeam": "VOID ESPORTS"
+    },
+    "MiaK": {
+      "tier": "pro",
+      "source": "36",
+      "team": "NOEZ FOXX",
+      "id": "01J65B67WTRQ6H1SHJTP8DG5QA"
+    },
+    "Middoh": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Void Esports OCE",
+      "id": "01JKX7D91MNB7D1JE6S94XSK5X"
+    },
+    "Mido": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Kernel",
+      "id": "01KFBRJR4JEH86QAB1DJX9QCYJ",
+      "ccTeam": "SOTEN"
+    },
+    "Mike": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ZETA DIVISION",
+      "id": "01JN1J3T3FBT0H8MZFNG4BRPB9"
+    },
+    "MikeJitsu": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Storm",
+      "id": "01JMAZQ0NRW0SNF3J5SN8QR4T4"
+    },
+    "Mileena": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "SmileW",
+      "id": "01JRT5J6ZZ08XY6G2ZB4B1FD9B"
+    },
+    "Milez": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Masters of Evil",
+      "id": "01JK2XF5ACJW902H0Z44D3D8Y6",
+      "ccTeam": "DURAGS"
+    },
+    "Milim": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "BIG BOYS",
+      "id": "01JK2XJJ9RVG2PYSCFHQ176M0V",
+      "ccTeam": "Cuticle"
+    },
+    "Minun2nd": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "Potetan",
+      "id": "01JK7YNGNPV8A7BD9FQ97CQ1C6",
+      "ccTeam": "tapru2nd"
+    },
+    "Mirytaya": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Soleil Gaming",
+      "id": "01JMCVT3HYSXGVEQNH6T8CGTYX",
+      "ccTeam": "tapru2nd"
+    },
+    "MisoTongue": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "O2esports",
+      "id": "01JM2GX3MGYDV73S1CGCAN08SP"
+    },
+    "Misterosey": {
+      "tier": "pro",
+      "source": "34",
+      "team": "BRAINROTTING",
+      "id": "01JJXXPR4QXM1KQ3BGSE04HGPW"
+    },
+    "MJ": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "Bored",
+      "id": "01J7TX1VBY4QZDWJHF53Z8TMD7",
+      "ccTeam": "Chimera"
+    },
+    "Mo-mon": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ALTERNATIVE",
+      "id": "01J69SWBFJYY4Y6GZ73384CSBQ"
+    },
+    "Monsoon": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sentinels",
+      "id": "01J65B8MZT6MHE31NYWQ7K6YDB"
+    },
+    "Moses": {
+      "tier": "cc",
+      "source": "8",
+      "team": "GenZ",
+      "id": "01JNBY2JZT4WBYSCE8GXR1591D"
+    },
+    "Mosu": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TitanEsportsClub",
+      "id": "01JK5N53AY14Z208J35GSR4V7B"
+    },
+    "Movik": {
+      "tier": "pro",
+      "source": "37",
+      "team": "REDRAGON",
+      "id": "01KPRDWMVSP1XCDS4Z4YGVVB9G"
+    },
+    "MrHundor": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Vermouth 2.0",
+      "id": "01KZHZ80BPQNV18681C9B8H6BN"
+    },
+    "Mysi": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TEAM ECLIPSE",
+      "id": "01J65B6QANR4D3M83NA6T62F83"
+    },
+    "Mythh": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Noob Esports",
+      "id": "01JKG6NZ1QTHV42X4HMQSWW1NM"
+    },
+    "N1ght": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REALIZE",
+      "id": "01JKZM3J4WNJKT18PFCF5N9086"
+    },
+    "N1ks": {
+      "tier": "pro",
+      "source": "37",
+      "team": "BPR",
+      "id": "01J69STT9JMRZ35GZFVVVQJMRC"
+    },
+    "N1ng": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Orange",
+      "id": "01JKDDP1BSKH3VYD2YZ2W3W2S2"
+    },
+    "Naghz": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Made In Heaven",
+      "id": "01J65B605Y9H6Q8TNZHGY8SC6N"
+    },
+    "Nait": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "MakeEuGreatAgain",
+      "id": "01JQ4Z59EYYN1B26S47513RSZZ"
+    },
+    "Nano": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Unreal Nightmare",
+      "id": "01J7TX1Y0SBFB8EN94JPAWYRFC"
+    },
+    "Neazul": {
+      "tier": "pro",
+      "source": "34",
+      "team": "AG GLOBAL",
+      "id": "01J65B6NAJSEJ54KGBFTXZYBXY"
+    },
+    "NefuDoll": {
+      "tier": "pro",
+      "source": "36",
+      "team": "FENNEL",
+      "id": "01JKDZNPM0QC0YG9KN062P5ZYN"
+    },
+    "Negative": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Free Thinkers",
+      "id": "01JK5951V51ZGN9MCF3VWNDDKX"
+    },
+    "Nemu": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "SETOUCHI SPARKS",
+      "id": "01JKDJ7971X09D8ZX1Z5SQ83RP"
+    },
+    "NevvtonX": {
+      "tier": "cc",
+      "source": "8",
+      "team": "NO NAME",
+      "id": "01JMA4QXTMD4M9STXK98FGMBPZ"
+    },
+    "NEWKU": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Inside The Ring",
+      "id": "01J65B7ED379G3CVZ61HCGBP06",
+      "ccTeam": "Inside The Ring"
+    },
+    "Nexus": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "The Boys",
+      "id": "01JK8ZF7EQWTZHCKKEJJM6CC49",
+      "ccTeam": "Abyssal Monarch"
+    },
+    "Nezedia": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "TEST REGION",
+      "id": "01JM3NHF51N8K2WWGP4PD8A3V1",
+      "ccTeam": "FORGED IN HELL"
+    },
+    "NIKO215": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "SOTEN",
+      "id": "01JWTBBMESX29SP2MBHABHMB6N",
+      "ccTeam": "SOTEN"
+    },
+    "NIRU": {
+      "tier": "cc",
+      "source": "8",
+      "team": "NO NAME",
+      "id": "01K2PRFAAT5GKAZ4PXYSERN6MG"
+    },
+    "Nirvana": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Edward Gaming",
+      "id": "01JKB6JBA2HMZNX359FHPJ5B94"
+    },
+    "Nisa": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "Reply Totem",
+      "id": "01JKS6B1MXDNQZD5SGYQP069DX",
+      "ccTeam": "Toros"
+    },
+    "NMEgo": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "CIMJ",
+      "id": "01JK5Y4TAPFJ3HH7EEWB8M65N9",
+      "ccTeam": "TRK"
+    },
+    "Noelsang": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Comeback",
+      "id": "01JK3C8MP188NM4WPM4J8783DN"
+    },
+    "Noiises": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Citadel Gaming",
+      "id": "01JNKKDYNZEX8DV2ACV6XQW822",
+      "ccTeam": "Ball Busters"
+    },
+    "Nonameguy": {
+      "tier": "pro",
+      "source": "35",
+      "team": "HABNW",
+      "id": "01JM9JSRB4YYEHZWG9CYSTXXRC"
+    },
+    "Nono": {
+      "tier": "pro",
+      "source": "37",
+      "team": "D4C",
+      "id": "01J7SJW981HA47T3K7W124NYT3"
+    },
+    "Normal": {
+      "tier": "pro",
+      "source": "35",
+      "team": "ARAM",
+      "id": "01JKJGQVKJ8Y30SX5TZ36H5QGX"
+    },
+    "NotDaniel": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Full XI",
+      "id": "01JF0PJMXSZ8ECQE9BWNA1S08C"
+    },
+    "Null": {
+      "tier": "cc",
+      "source": "8",
+      "team": "HIDE'N'SEEK",
+      "id": "01JK33CZ8JH7D14YRP9RV37YZN"
+    },
+    "Nyanmerry": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "REJECT",
+      "id": "01JMW8RSMWQDR9JVPVNE51VN3M",
+      "ccTeam": "THE GOONz"
+    },
+    "Obito": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "MDYB",
+      "id": "01JKB74T91WJ651BV8V8VJYQM3"
+    },
+    "Obly": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ENTER FORCE.36",
+      "id": "01J65B6SBZWBJD30CTMFTGC1M1"
+    },
+    "Oh Nocturnal": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Nice Guys",
+      "id": "01J69SWTE7J8KZ5RTYGE1ZRR19"
+    },
+    "Ojrein": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Aurora",
+      "id": "01J65B8KC3CXYHNSZZ0SV7CGNF"
+    },
+    "Okkkkkjoshh": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Autobotz eSports",
+      "id": "01JKDX4K53M1KYD3JFD0NADNYQ",
+      "ccTeam": "mr greedy"
+    },
+    "Onnelu": {
+      "tier": "pro",
+      "source": "36",
+      "team": "XECT",
+      "id": "01JKP13TJ87090XTKRCS08SC1S"
+    },
+    "Osivien": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "GAMBLERS",
+      "id": "01JK2XBZWH4HWPQFJZKQTEERFY",
+      "ccTeam": "GAMBLERS"
+    },
+    "Oudee": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Lithiium-Esports",
+      "id": "01J6F05V0RQPD633CNP2F8153C"
+    },
+    "OuOKh": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "KeepGoing",
+      "id": "01J65B7VP534RF9XHVA3ER1ET6",
+      "ccTeam": "Grandpa Squad"
+    },
+    "Ouzia": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Soleil Gaming",
+      "id": "01JMCWVTMFCQPV67KN507Z8EPM",
+      "ccTeam": "GUNSO"
+    },
+    "Ozie": {
+      "tier": "pro",
+      "source": "37",
+      "team": "JOB",
+      "id": "01J7SJWCMS7WASGKR2GS79WJVM"
+    },
+    "P1npxn": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "WhiteGrimReaper",
+      "id": "01JR6RCS1J6JQ7TJWT3BTKGGKT",
+      "ccTeam": "Luckytrigger"
+    },
+    "P4NiicK": {
+      "tier": "cc",
+      "source": "8",
+      "team": "200MS",
+      "id": "01JK2V4Y81KPG7JTS6PJ03CJAX"
+    },
+    "PabloMinecraft2011": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Take Flyte",
+      "id": "01JK3P1W2F382BGA4AYQFMFC9X"
+    },
+    "Patiphan": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TitanEsportsClub",
+      "id": "01JM2FR46CJG9WB8WX4JWV66AR"
+    },
+    "Peace": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNLIMIT",
+      "id": "01JNGB1ZEED1A0H6ZDX88T4KJE"
+    },
+    "Perfections": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "HbM",
+      "id": "01JKJ9TP5MVDSS42CXFXJH4CTX",
+      "ccTeam": "WALK EM DOWN"
+    },
+    "Peterseng6974": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Inside The Ring",
+      "id": "01KFW9DYZAC2FXAJ7VGWJ0DCT9",
+      "ccTeam": "Inside The Ring"
+    },
+    "Phony": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Crazy Thieves",
+      "id": "01J65B65EP758F9MHH0QXQK5VD"
+    },
+    "Pinky": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "TriniTY",
+      "id": "01JMEPFCQ00GWKGAQSACA40Z76"
+    },
+    "Pinotr": {
+      "tier": "pro",
+      "source": "36",
+      "team": "TIE",
+      "id": "01J69SWAPAY7B9SDKPES6VT57A"
+    },
+    "Pistillo": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Liquid Alienware",
+      "id": "01J65B6P47P9116EVDPKSZAERX"
+    },
+    "PlayerKay": {
+      "tier": "pro",
+      "source": "35",
+      "team": "CPR",
+      "id": "01J65B8EJZR486NH9GNBC5WS4P"
+    },
+    "Plomme": {
+      "tier": "cc",
+      "source": "8",
+      "team": "One Chance",
+      "id": "01J7SJW37XEQVNB47XGT2Q5ZCC"
+    },
+    "PlutoReality": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Sesame oil",
+      "id": "01J7TXAFA5DBPVWM8K7BXYQE3J"
+    },
+    "ProdigyAces": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Tuff Ticklers",
+      "id": "01K46JBD150KXDE1ACEPF5361V"
+    },
+    "Prycyy": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Team RRQ",
+      "id": "01J65B7GSWTJ2FECK2VYRCVA63"
+    },
+    "Pyrosama": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Inside The Ring",
+      "id": "01JMME57P3WT3NPA4KTT24FRNT",
+      "ccTeam": "Accidental Champ"
+    },
+    "Qiuzi": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC Black",
+      "id": "01JMEGCYT5HYX01ZWJCM1C1SCW"
+    },
+    "QPMS": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Glacier",
+      "id": "01JM78AAV7M3HW0XYDYYJRPH12"
+    },
+    "QUERNI": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "SJP2",
+      "id": "01JF0QNRG7EWRJ1DPY7NGH6VP7"
+    },
+    "Qzier": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Unreal Nightmare",
+      "id": "01J80KXTR14Z6SCR1HQA3D8KAS"
+    },
+    "R33P3S": {
+      "tier": "pro",
+      "source": "35",
+      "team": "AELIX",
+      "id": "01JK2Y5B8JGXJB00N63B34Z25Y"
+    },
+    "Rakiiii": {
+      "tier": "pro",
+      "source": "35",
+      "team": "CPR",
+      "id": "01J65B7T30AQFRP8S6QS2MCD5Q"
+    },
+    "RamBeau": {
+      "tier": "retired",
+      "source": "34",
+      "team": "Nice Guys",
+      "id": "01J7TX276TJ8B02NCG29CBTPNH"
+    },
+    "RANCHES": {
+      "tier": "pro",
+      "source": "37",
+      "team": "REDRAGON",
+      "id": "01J7SJWA8W16ZPSFW6VW1YYP10"
+    },
+    "Rawtu": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Source Gaming",
+      "id": "01JK31RR3NTSVGHVMTCFGF3X2C"
+    },
+    "Razi": {
+      "tier": "pro",
+      "source": "35",
+      "team": "AELIX",
+      "id": "01JK2Y2N94QAVYCF3ADHEJ95B9"
+    },
+    "RBlackVenom": {
+      "tier": "pro",
+      "source": "37",
+      "team": "MAMMA MIA",
+      "id": "01J7SJWDDEGCZ4TFYR343TS0QB"
+    },
+    "RCeeJay": {
+      "tier": "retired",
+      "source": "22",
+      "team": "Meraki",
+      "id": "01JK74BD8TCD0EFXJW03CFNF9Z"
+    },
+    "Re1qz": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNFAZED",
+      "id": "01J69SVRGQRHE1Z2B5CGR3P1GT"
+    },
+    "Reedz": {
+      "tier": "retired",
+      "source": "20",
+      "team": "Oblivion",
+      "id": "01J65B73GCT9YE1TM9QDM7QDRR"
+    },
+    "Refra1nnn": {
+      "tier": "pro",
+      "source": "35",
+      "team": "SaWeiQi",
+      "id": "01JKTN65JT615N6AWSXCR0ZP64"
+    },
+    "RemixPowers": {
+      "tier": "pro",
+      "source": "37",
+      "team": "ForFun Esports",
+      "id": "01J69STS6B1X7SFHY78DWKZ33F"
+    },
+    "Renatricky": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "LEAVENOWITNESS",
+      "id": "01J65B85BF5MH6W18XYR3T5N20"
+    },
+    "Reo4004": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Always",
+      "id": "01JK31QYW4VEF3ZKD0EKAS3PDR"
+    },
+    "ReyzyGG": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REIGNITE",
+      "id": "01J65B8R69MPAC053YNEVW533D"
+    },
+    "Right": {
+      "tier": "pro",
+      "source": "36",
+      "team": "LawsonTicketXone",
+      "id": "01J65B6H8NCDA0F64K7A40C663"
+    },
+    "Rileymekinac": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Headglytch",
+      "id": "01J7TX1XM0DVCFMDNKSCW50F4G"
+    },
+    "Rimuffy": {
+      "tier": "cc",
+      "source": "8",
+      "team": "miffys",
+      "id": "01JMCQHAPSX2VXERE26XM6PGZS"
+    },
+    "Ringo": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ETiAS",
+      "id": "01KHRN8ZMP4GCWDDMJ3XPSNET3"
+    },
+    "RJ": {
+      "tier": "pro",
+      "source": "34",
+      "team": "W Press",
+      "id": "01JK2TPGDQG5PP8HD0SR6YMHBN"
+    },
+    "Rkn": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "OMiT",
+      "id": "01J7TX24SA8K3ADGHAF2GYHXET"
+    },
+    "RobinFTW": {
+      "tier": "cc",
+      "source": "8",
+      "team": "SeNioR",
+      "id": "01JKMFTSV98H9H0BQQ09QT1Q3T"
+    },
+    "Ronin": {
+      "tier": "pro",
+      "source": "35",
+      "team": "RENDANG",
+      "id": "01JMA103EC7QC3YXRTE92J5HHZ"
+    },
+    "RowbbeN": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Nameless",
+      "id": "01JF0QNGXV2R2C99YYPJYB2RWC"
+    },
+    "Rowhai": {
+      "tier": "pro",
+      "source": "36",
+      "team": "SBI eSports",
+      "id": "01JM2Q8KXBCHNZEZG06W6ESW6T"
+    },
+    "Roxx": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Zest Fest",
+      "id": "01JJSRYYV0SKWTF05JXM20VVY8",
+      "ccTeam": "Legion Gaming"
+    },
+    "Rudenayyyyy": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "FIZ6 Gaming",
+      "id": "01JMVX4T6E0FRN7NSMFPKPB16D"
+    },
+    "Rxgve": {
+      "tier": "cc",
+      "source": "8",
+      "team": "RKN",
+      "id": "01JMYV8MX9X4EFFM2D0E5YMP4A"
+    },
+    "Rye": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RED Rams",
+      "id": "01JK8Q7GKM937SJ5AF36N8NRN4"
+    },
+    "S0chan": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RRX",
+      "id": "01J6EQJ7R0Z0F86ABEMVMS1ETN"
+    },
+    "S1Naq": {
+      "tier": "cc",
+      "source": "8",
+      "team": "team KAI UNK",
+      "id": "01JMF78N7GRKHHV2J5EYRE19AX"
+    },
+    "Sabueso": {
+      "tier": "cc",
+      "source": "8",
+      "team": "200MS",
+      "id": "01K8G5YKNT9SGH57YB28W1GK18"
+    },
+    "Sabz": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "TEAM HERETICS",
+      "id": "01JM4J68HM41SAM0YK5JWBFZSQ"
+    },
+    "Saku": {
+      "tier": "pro",
+      "source": "36",
+      "team": "KINOTROPE gaming",
+      "id": "01J65B8CZZYY4ZA0N06BQ8WBXX"
+    },
+    "Sang": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Nice Guys",
+      "id": "01JM2F463KYFDS649K0PR9E8Q7",
+      "ccTeam": "KCS"
+    },
+    "SangJoon": {
+      "tier": "retired",
+      "source": "16",
+      "team": "CrazyRaccoon",
+      "id": "01J65B6T61Z5CMFSRY4VB11YX9"
+    },
+    "Sanya": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Blessed",
+      "id": "01J65B80GSNFH0VBB5MW8VKC0C"
+    },
+    "Sato kohai": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TitanEsportsClub",
+      "id": "01JK39ZSMG3RT99HJ3AV5T3K5R"
+    },
+    "Satuki": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ZETA DIVISION",
+      "id": "01J65B6DZVR6V5PEAYSHRN5R9C"
+    },
+    "Sauceror": {
+      "tier": "pro",
+      "source": "34",
+      "team": "ShopifyRebellion",
+      "id": "01J65B6XT7H66CYSQYD66JC1W9"
+    },
+    "Selka": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "KeepGoing",
+      "id": "01JK3KXG2MAXSE5WKMBY17014J",
+      "ccTeam": "KFG Esports"
+    },
+    "SeNa": {
+      "tier": "cc",
+      "source": "8",
+      "team": "NG",
+      "id": "01KJAB54N4S6HA85D1DVW4AFMX"
+    },
+    "Senzz": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Bacalhau",
+      "id": "01JM0GQ2X12WK8CSRV3DGAG0CD"
+    },
+    "Serialcat": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "5STAR",
+      "id": "01JK2XV4MCMHNBGDZPPNMS1ATM",
+      "ccTeam": "Redeem"
+    },
+    "Seven": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "SJP2",
+      "id": "01JF0QNS0X5Q8D6JSVXPJ8ZVT5"
+    },
+    "ShaoEn": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Bad Aim Team",
+      "id": "01JMCRK12HD9K99YK8EKTX3RRP",
+      "ccTeam": "Sky Reign"
+    },
+    "Sharky": {
+      "tier": "pro",
+      "source": "35",
+      "team": "S8UL",
+      "id": "01J65B7H6N50TAHCR84Q2WS66M"
+    },
+    "Shex": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "Passion",
+      "id": "01J7SJWG3S1X04VECBVJ7XQ6P6"
+    },
+    "Sho": {
+      "tier": "pro",
+      "source": "36",
+      "team": "RIDDLEORDER ONE",
+      "id": "01JKV09W9XNJ8VSA90XFK59T5Q"
+    },
+    "Shooby": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Stallions",
+      "id": "01J65B63DYXTXMT7SMHFQXQH5P"
+    },
+    "Shuinyou": {
+      "tier": "cc",
+      "source": "8",
+      "team": "HKUF",
+      "id": "01JM80REB5MAMC8RAGGZJ68M61"
+    },
+    "Sikezz": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Team Liquid",
+      "id": "01J65B7ZA31T3A5Z36XKRMFVY1"
+    },
+    "SilentHNL": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "HbM",
+      "id": "01K1MN459P00BJVCZ2ARQY1GNG"
+    },
+    "SillyStepSis": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "FIZ6 Gaming",
+      "id": "01JK2XWGYQ215VVRSTJCF6W7QY",
+      "ccTeam": "SeNioR"
+    },
+    "Simubo": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REALIZE",
+      "id": "01JKG9GWSKSPWTQXWK2VBF4ET0"
+    },
+    "Sinetic": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Made In Heaven",
+      "id": "01J65B8A64FEH85GH6QX3T9Z0K"
+    },
+    "Sintelle": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ParTTimers",
+      "id": "01JMCG0YSSXQDDZEWNH3C2R30C"
+    },
+    "SIZU": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REALIZE",
+      "id": "01JK5YYRSQNH9G0KX5DTT7CKM8"
+    },
+    "SkittleCakes": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Stallions",
+      "id": "01J69SX3V2JWGFRRAEE97MCJV7"
+    },
+    "Slab": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Ben",
+      "id": "01J69ST72488K7DWHZXT65W6MF"
+    },
+    "Slasher": {
+      "tier": "cc",
+      "source": "8",
+      "team": "SharkTsundere",
+      "id": "01JK3SXBM6254FSBZHCGMZJ247"
+    },
+    "Slayers": {
+      "tier": "cc",
+      "source": "8",
+      "team": "69_iQ",
+      "id": "01J69SWZC82H9R2XVHC0V6MRV9"
+    },
+    "Slayr": {
+      "tier": "pro",
+      "source": "34",
+      "team": "SSS",
+      "id": "01J65B7AC47B2MFX5T9Y2A32ZB"
+    },
+    "SmileSlime": {
+      "tier": "cc",
+      "source": "8",
+      "team": "BLUE BEES",
+      "id": "01JK2Y1XM5XSPW6XHKRJM7AKCB"
+    },
+    "Sneeky": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "SJP2",
+      "id": "01JMWHBK3TTY3900K9RGAQ4SW5",
+      "ccTeam": "OZIMEK E-SPORTS"
+    },
+    "Snip3down": {
+      "tier": "retired",
+      "source": "20",
+      "team": "100 Thieves",
+      "id": "01J6M7R77E2KPT3EWJ4NC5YRP6"
+    },
+    "SongYou": {
+      "tier": "pro",
+      "source": "35",
+      "team": "ARAM",
+      "id": "01JKE1NE6WPJ92CQWE9BTJ6X4V"
+    },
+    "Southpaw45": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Glistening Glizz",
+      "id": "01JM6RZ2VYA8CHQ2PY81V3HMR2"
+    },
+    "Soviet": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Full XI",
+      "id": "01JMDR7Y302QXDYNZRK9FBVTWR"
+    },
+    "Spirtzy": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "HbM",
+      "id": "01JKCSEDJFFE81GM0HMXYCH77D",
+      "ccTeam": "Triple D's"
+    },
+    "Splash": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "TIR GAMING",
+      "id": "01JMFBHZ1DF5EDEX105BDGQKCT",
+      "ccTeam": "TIR GAMING"
+    },
+    "Ss11": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "ZIPLINE MAFIA",
+      "id": "01JWXKQXE4X6GYDP3M3866VGSV",
+      "ccTeam": "asd"
+    },
+    "Stompez": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Unreal Nightmare",
+      "id": "01JP1NJX6T4N2XPS0CG9ZN6MH8"
+    },
+    "StrafingFlame": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Team RRQ",
+      "id": "01J65B8FCD5QNTE8PTQ4JPGV9P"
+    },
+    "SudetakiN": {
+      "tier": "inactive",
+      "source": "16",
+      "team": "TIE",
+      "id": "01J80KMAZPHYD75W6DYQPPV3B6"
+    },
+    "Swarkst3r": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Void Esports OCE",
+      "id": "01JKAZFC5WC4ZPD6W8B0RDST68"
+    },
+    "Sweterflayer": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ForFun",
+      "id": "01JK2ZNH4TMZ6PMGYPR1YQSKK3"
+    },
+    "Taida": {
+      "tier": "pro",
+      "source": "36",
+      "team": "REIGNITE",
+      "id": "01J65B8QCJY970Y67FHT3BY5VP"
+    },
+    "Taito": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Kernel",
+      "id": "01JK2YD12VHJ1WKPXWBSVH4C9R",
+      "ccTeam": "The Punisher"
+    },
+    "Taniko": {
+      "tier": "pro",
+      "source": "36",
+      "team": "BLACK Sheeps",
+      "id": "01JMCS247TQG41V092DDGACGNT"
+    },
+    "TANO": {
+      "tier": "retired",
+      "source": "36",
+      "team": "BLACK Sheeps",
+      "id": "01JM9M2WFKNPY2534E8EZYS2DB"
+    },
+    "Tap": {
+      "tier": "pro",
+      "source": "36",
+      "team": "noEND",
+      "id": "01K2FCKVVWWZJF0HG9DCZGDKEP"
+    },
+    "Taskmast33r": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TOP",
+      "id": "01J7SJW7DM9CQFCXH2G7WMBN1R"
+    },
+    "Tastingblood": {
+      "tier": "pro",
+      "source": "35",
+      "team": "HABNW",
+      "id": "01JK8NKHAHWGD6A6PN0RP3A1A7"
+    },
+    "Tayko": {
+      "tier": "pro",
+      "source": "37",
+      "team": "3 MEN",
+      "id": "01JKTK1GRXF5DB608AH9AWQ4Z7"
+    },
+    "TayluSs": {
+      "tier": "cc",
+      "source": "8",
+      "team": "LICS",
+      "id": "01JKF15BDFSC5BCYMHXMVGT4XX"
+    },
+    "Temuchi": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Glacier",
+      "id": "01JK9F2QCD6X4MB7DTXTNYMH2Q"
+    },
+    "TenTen": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Soleil Gaming",
+      "id": "01JKB392C7SPHYDTRCF2KQSXNY",
+      "ccTeam": "GUNSO"
+    },
+    "TGB": {
+      "tier": "cc",
+      "source": "8",
+      "team": "MOG",
+      "id": "01JF0QNBSMSZFCB2PBB94G5BSG"
+    },
+    "THaless": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Oryn Esports",
+      "id": "01JK49ZSR9CXRS46B3ZFYYXS2T",
+      "ccTeam": "sequence"
+    },
+    "ThaPanda": {
+      "tier": "cc",
+      "source": "8",
+      "team": "THA",
+      "id": "01KJADRTHBQHCGESZAR4K969XX"
+    },
+    "THEOZINBOY": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Oryn Esports",
+      "id": "01JK2XYQXDHZKVGS30NR8BWNFT",
+      "ccTeam": "GASLIGHTING"
+    },
+    "THONNE": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "SPS",
+      "id": "01JQSVS626QQWBBCG5XNPM9Q4D"
+    },
+    "Thurston": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GoaT",
+      "id": "01KZ9GG1AEA55GKE8RQX286FJ0"
+    },
+    "TimmyTiiimE": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "SmileW",
+      "id": "01JK2X5VS8QWAMVS75CY3ZX2KV",
+      "ccTeam": "Fizzy Bubbly"
+    },
+    "Tokken": {
+      "tier": "cc",
+      "source": "8",
+      "team": "RKN",
+      "id": "01KP8H4JZYQDHB8W30RNM6H38R"
+    },
+    "Tomanycheeters": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Men Of Culture",
+      "id": "01JM108ANKYHKNGEAHE4DXG9Y9",
+      "ccTeam": "Not Inting"
+    },
+    "Tommypocopants": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Kernel",
+      "id": "01JK2X4SFH9060RCVJ13ZDJFVB",
+      "ccTeam": "Kernel"
+    },
+    "Tomorow": {
+      "tier": "inactive",
+      "source": "19",
+      "team": "REALIZE ABYSS",
+      "id": "01JM9R1R3TSWFA65GGCZ2B9DPF"
+    },
+    "TracyDamn": {
+      "tier": "pro",
+      "source": "35",
+      "team": "MaMa Clubs",
+      "id": "01JK3DF2CPQ5YSZ1WX9VGTA3NJ"
+    },
+    "TreeCleaner": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "KeepGoing",
+      "id": "01J6CAEVSN9PT8NACJE7G6BFP3"
+    },
+    "TryhardThor": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "ATLAS",
+      "id": "01J7SJWD8BJNSHGXYZJ75FFQF0",
+      "ccTeam": "RetirementAngle"
+    },
+    "Tsuki": {
+      "tier": "pro",
+      "source": "37",
+      "team": "DN",
+      "id": "01JKP4EQGV245TKWGFPAZVJ6YM"
+    },
+    "Turtle": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "Remarkable Team",
+      "id": "01JKB5S0AKHMZFVERXTS552EE6"
+    },
+    "UmichanLoveti": {
+      "tier": "pro",
+      "source": "36",
+      "team": "TIE",
+      "id": "01JNJDS4P0RRG8T7GDXQ5SGK5R"
+    },
+    "Unlimited": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Dynamite",
+      "id": "01JK34KXNQEG2CGAJ9YZHP0BHW"
+    },
+    "Unlucky": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Alliance",
+      "id": "01J65B69GQ3DVCYBTQ3M27EQ5K"
+    },
+    "Uxako": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Team WaR",
+      "id": "01J65B6QR14S5FHN8KY5SCJ8GJ"
+    },
+    "Vaifs": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Take Flyte",
+      "id": "01JJXJF08HP397FV40N21TNSB4"
+    },
+    "Vasate": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Ben",
+      "id": "01J7SJW4B6QZRZSZCWCJHBS2SX"
+    },
+    "Vaxlon": {
+      "tier": "pro",
+      "source": "34",
+      "team": "World Wide",
+      "id": "01J65B6CREZS38J19M1WCEE9VJ"
+    },
+    "VDanDa": {
+      "tier": "cc",
+      "source": "8",
+      "team": "SLICE Esports",
+      "id": "01JKKMWEGPRYMVDYQ3WNE8M7ZN"
+    },
+    "VeGuc": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "Team Inferno",
+      "id": "01JME02RYPQ1X4YS9360G5K9EC",
+      "ccTeam": "Gucky"
+    },
+    "Vein": {
+      "tier": "pro",
+      "source": "34",
+      "team": "NinjasinPyjamas",
+      "id": "01J65B733H606FKY6AEMAPAJ7P"
+    },
+    "Verrahh": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Only Passion",
+      "id": "01JK30MFKADG9VPMKHW2BAHV8C"
+    },
+    "Vicky": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNFAZED",
+      "id": "01JN19KNM07SP7YJG338YARF41"
+    },
+    "Vicliao10q": {
+      "tier": "cc",
+      "source": "8",
+      "team": "HKUF",
+      "id": "01JM53095JS1ENRW5WCEG8938Y"
+    },
+    "Vodery": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Project Heavener",
+      "id": "01J7TXAHMPGM1SP8WH1JWSG2NG"
+    },
+    "Vooshii": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Infinite",
+      "id": "01J7SJWEWRPW8BDR68PYYH9HKT",
+      "ccTeam": "SPS"
+    },
+    "VoXyMeme": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Triple D's",
+      "id": "01JNF1M8RJSF8N75WYXYZ0FAP8"
+    },
+    "Vozskii": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Redeem",
+      "id": "01JK9AK2NVKRM6TBPEQ49JF8X4"
+    },
+    "VPill": {
+      "tier": "cc",
+      "source": "8",
+      "team": "SummerHaze",
+      "id": "01KT27YM4P85VXW5RMWT75Y4XG"
+    },
+    "Vudo": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Aura",
+      "id": "01J7TXAGB5KWMX5VQ5RCBNK8SJ"
+    },
+    "Waldkraehe": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Ball Busters",
+      "id": "01JJTFGPQ7H7SRV91145HS8W8W"
+    },
+    "Wayachang": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ALTERNATIVE",
+      "id": "01J65B6W6FDM2E0230HXPWRBCN"
+    },
+    "WeakQ": {
+      "tier": "pro",
+      "source": "37",
+      "team": "ZIPLINE MAFIA",
+      "id": "01JMFA86CN4ZZ3E731MHCWR3RH"
+    },
+    "Wiffuu": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Finishers",
+      "id": "01JS6KTG7GTADZNPW65TBD4J1B"
+    },
+    "Wifi 0": {
+      "tier": "inactive",
+      "source": "20",
+      "team": "zone spammers",
+      "id": "01J7TX25NQZPE3Z0ZGGNV2RBD5"
+    },
+    "WolveZ": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Beans N Rice",
+      "id": "01JME3V2M213PKXFSKB21FYSXG"
+    },
+    "Wqtagashi": {
+      "tier": "pro",
+      "source": "36",
+      "team": "LawsonTicketXone",
+      "id": "01J65B6GVBM6E0V70WQ188A09Z"
+    },
+    "WraiLs": {
+      "tier": "inactive",
+      "source": "25",
+      "team": "Unreal Nightmare",
+      "id": "01J7TXAGS5CWBG4KDGS9KSSVDW"
+    },
+    "WydFuture": {
+      "tier": "pro",
+      "source": "34",
+      "team": "Full XI",
+      "id": "01J7TXAF51FZBXBEB1XRY4W513"
+    },
+    "Xboltz7": {
+      "tier": "pro",
+      "source": "35",
+      "team": "UBI CILEMBU",
+      "id": "01KJWBPW6SBMN93YZV089XPA7Z"
+    },
+    "Xd": {
+      "tier": "pro",
+      "source": "35",
+      "team": "PXX",
+      "id": "01J69SVBD4JM60NFDCEAP8SN2C"
+    },
+    "Xenial": {
+      "tier": "inactive",
+      "source": "13",
+      "team": "OMiT",
+      "id": "01J7TX21E8X1PJ4GRHDKK8JRB0"
+    },
+    "Xexarzv": {
+      "tier": "pro",
+      "source": "36",
+      "team": "4QuattroFormaggi",
+      "id": "01JN8NCH450EXAMRJ53GNYZ02V"
+    },
+    "Xiaolin": {
+      "tier": "pro",
+      "source": "35",
+      "team": "TEC-Academy",
+      "id": "01JK6CXJS1TDC4V0J7677J3TQK"
+    },
+    "Xiaowei": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "Bad Aim Team",
+      "id": "01JK8S6YM44153MY9HHV0X6NQQ",
+      "ccTeam": "Lion"
+    },
+    "XiaoYiEz": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Defy Odds",
+      "id": "01JK54ABT3SRQWVVDVJ1ARJ4XR"
+    },
+    "XimLynk": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "TIR GAMING",
+      "id": "01JKGF894JB462K8VQDRFMGH2C"
+    },
+    "XKenN": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Kirisame",
+      "id": "01J80KMC24AYWGS6720QGE88VR"
+    },
+    "XOSAM2-": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "Havoc legends",
+      "id": "01KF2REPEF3D05QPTVFKJ8XTCV",
+      "ccTeam": "Havoc legends"
+    },
+    "XoyoBda": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Kirisame",
+      "id": "01J80KMCC7B21V48Z2J3PRT91M"
+    },
+    "Xsampe": {
+      "tier": "inactive",
+      "source": "28",
+      "team": "OrglessAndHungry",
+      "id": "01JF0QNCQYPT2S6FZ5RVGHJ4JE",
+      "ccTeam": "Zero Tolerance"
+    },
+    "Xtsuvi": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNLIMIT",
+      "id": "01JK2ZP1B73ZVCX0TF8KTBAKNP"
+    },
+    "XWinkler": {
+      "tier": "pro",
+      "source": "37",
+      "team": "DN",
+      "id": "01JK3EWHX6QJKTJE67XSKB3A9D"
+    },
+    "Xynew": {
+      "tier": "pro",
+      "source": "34",
+      "team": "ShopifyRebellion",
+      "id": "01J65B65VG17SKBAFP2A6HA0W9"
+    },
+    "Xzz": {
+      "tier": "pro",
+      "source": "35",
+      "team": "PXX",
+      "id": "01J65B7WFQNH15MEJ3QQ5JXZPN"
+    },
+    "YanYa": {
+      "tier": "pro",
+      "source": "34",
+      "team": "AG GLOBAL",
+      "id": "01J65B6MWY4T8KBS3HHMSAV391"
+    },
+    "Yanzz": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Made In Heaven",
+      "id": "01J7SJW6SVMKXFTYX3FYMQF2JQ"
+    },
+    "YJely": {
+      "tier": "pro",
+      "source": "34",
+      "team": "HUSS",
+      "id": "01J7TXAG1XMQNY0C7E8JGBJAF7"
+    },
+    "Yoafter": {
+      "tier": "pro",
+      "source": "35",
+      "team": "ARAM",
+      "id": "01KH3YZVZHVWZEVDS8A4QKCDFH"
+    },
+    "Yona": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "UNLIMIT",
+      "id": "01JKQ3Q7QGVRFYA276CZ79EZJP"
+    },
+    "YouL1ng": {
+      "tier": "inactive",
+      "source": "27",
+      "team": "Edward Gaming",
+      "id": "01J69SX5QH1P9TWJ5WSSC6BR2T"
+    },
+    "Youzyo": {
+      "tier": "pro",
+      "source": "36",
+      "team": "ETiAS",
+      "id": "01KHRN606BN16AAX8GP3HC3KFN"
+    },
+    "YukaPEROdator": {
+      "tier": "pro",
+      "source": "36",
+      "team": "KINOTROPE gaming",
+      "id": "01J65B8QSJMT51Z0Y1GQBS60MN"
+    },
+    "Yukoi": {
+      "tier": "pro",
+      "source": "35",
+      "team": "Void Esports OCE",
+      "id": "01JM4D0ACK890S6D26FAPY2K3P"
+    },
+    "Yulariman": {
+      "tier": "pro",
+      "source": "36",
+      "team": "UNLIMIT",
+      "id": "01JKR3XQ5DWW41V69P9RG745QS"
+    },
+    "YuRyo": {
+      "tier": "cc",
+      "source": "8",
+      "team": "ORB GARDEN JP",
+      "id": "01JMCCAF6Q7V38VBSVYHY2B8QP"
+    },
+    "Yutaku7796": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Expedition19",
+      "id": "01JM1XPKQQXQBYWWXY2BNDWD7Y"
+    },
+    "Yuuki MsR": {
+      "tier": "inactive",
+      "source": "26",
+      "team": "Kernel",
+      "id": "01JK2Z0S5BRVYKDESCNT7B3J0Y",
+      "ccTeam": "TriHAM"
+    },
+    "Yuusaki": {
+      "tier": "cc",
+      "source": "8",
+      "team": "chudmaxxing",
+      "id": "01JJW5GGZA9QPDKWR181HGV60G"
+    },
+    "Z1CKKY": {
+      "tier": "pro",
+      "source": "35",
+      "team": "GenG Esports",
+      "id": "01J65B7E0BP0J3AMAXD0SVPJKH"
+    },
+    "Zaine": {
+      "tier": "pro",
+      "source": "37",
+      "team": "GaiminGladiators",
+      "id": "01J65B60JXP9ZMAVF72NV6VYW4"
+    },
+    "Zambugs": {
+      "tier": "inactive",
+      "source": "15",
+      "team": "OutSide",
+      "id": "01JMAAS6AR4E2S0H1SZ7RCG8HN"
+    },
+    "Zap": {
+      "tier": "pro",
+      "source": "34",
+      "team": "ShopifyRebellion",
+      "id": "01J65B63TYVWBB4ZVR2S5QKBT3"
+    },
+    "Zeeko": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Shadows Of Nine",
+      "id": "01JNPR7PA45KK8HY9FPGTYG59N"
+    },
+    "ZeroNothing": {
+      "tier": "inactive",
+      "source": "14",
+      "team": "MOUZ",
+      "id": "01J7SJWBT7KPA34P0YZNGK43P2"
+    },
+    "Zeus": {
+      "tier": "inactive",
+      "source": "21",
+      "team": "KILLER WHALES",
+      "id": "01JKNNC58G2E2JD5077FQYMRVN"
+    },
+    "Zhidan": {
+      "tier": "pro",
+      "source": "37",
+      "team": "TLN PIRATES",
+      "id": "01J6CFZNBFY3RET7M4C4TTR786"
+    },
+    "Zhouzhou": {
+      "tier": "inactive",
+      "source": "22",
+      "team": "DreamFire",
+      "id": "01J69SV6SCQR4GVCPPWKW004SW"
+    },
+    "Zodxyy": {
+      "tier": "pro",
+      "source": "37",
+      "team": "D4C",
+      "id": "01JK3QM0E1Q3HY0PE6PBHA45DM"
+    },
+    "Zombare": {
+      "tier": "pro",
+      "source": "37",
+      "team": "Pixel Lumina",
+      "id": "01JK2XQW6RQVTS7HTDY92SZ0GQ"
+    },
+    "ZtaM": {
+      "tier": "cc",
+      "source": "8",
+      "team": "Zenithh",
+      "id": "01JMF7TQYZDPAGS2SA5NZ3N2N2"
+    }
+  }
+}

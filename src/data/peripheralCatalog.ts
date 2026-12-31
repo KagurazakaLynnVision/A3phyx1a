@@ -1972,7 +1972,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'AbyssGaming',
     category: 'mousepad',
     imagePath: base('abyssgaming_kongling'),
-    matchers: [/空翎/i],
+    matchers: [/空翎/i, /有翼\s*[-–—]?\s*alatus/i],
     summary: 'AbyssGaming 二次元原画超薄钢化玻璃垫，表面顺滑度高，多位国内 Apex 选手/主播高频出镜。',
     specs: [
       { label: '尺寸', value: '490×420×2mm' },
@@ -2031,7 +2031,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'PSYCHE GEAR',
     category: 'mousepad',
     imagePath: base('psyche_gear_blaze'),
-    matchers: [/psyche\s*gear/i, /\bblaze\b/i],
+    matchers: [/psyche\s*gear.*(?:spd-?01|blaze)/i, /\bblaze\b/i],
     summary: '全球限量 1000 张的涂层速度型钢化玻璃垫，大颗粒纹理反馈配合稳定追踪手感。',
     specs: [
       { label: '类型', value: '限量涂层速度玻璃垫' },
@@ -2259,7 +2259,7 @@ export const PERIPHERAL_CATALOG: PeripheralCatalogItem[] = [
     brand: 'Sony',
     category: 'headset',
     imagePath: base('sony_inzone_h9'),
-    matchers: [/inzone\s*h9/i],
+    matchers: [/inzone\s*h9\b(?!\s*(?:ii\b|Ⅱ|2\b))/i],
     summary: '索尼主动降噪无线电竞头戴耳机，耳罩软舒适，支持环境声通透与低延迟 2.4GHz。',
     specs: [
       { label: '类型', value: '无线头戴 · 主动降噪' },
@@ -2584,8 +2584,9 @@ export function getPeripheralImageUrl(item: PeripheralCatalogItem): string {
   return `${import.meta.env.BASE_URL}${item.imagePath}`;
 }
 
-export function matchPeripheralCatalog(rawText?: string | null, category?: PeripheralCategory): PeripheralCatalogItem | null {
-  if (!rawText) return null;
+const MULTI_PERIPHERAL_SEP_RE = /\s*(?:(?<!\/)\/(?!\/)|[&＆、])\s*/;
+
+function matchSinglePeripheralCatalog(rawText: string, category?: PeripheralCategory): PeripheralCatalogItem | null {
   const candidates = category
     ? PERIPHERAL_CATALOG.filter((item) => item.category === category)
     : PERIPHERAL_CATALOG;
@@ -2595,6 +2596,37 @@ export function matchPeripheralCatalog(rawText?: string | null, category?: Perip
     }
   }
   return null;
+}
+
+export function matchPeripheralCatalogItems(rawText?: string | null, category?: PeripheralCategory): PeripheralCatalogItem[] {
+  if (!rawText) return [];
+  const label = peripheralModelLabel(rawText);
+  if (!MULTI_PERIPHERAL_SEP_RE.test(label)) {
+    const single = matchSinglePeripheralCatalog(rawText, category);
+    return single ? [single] : [];
+  }
+  const seen = new Set<string>();
+  const matches: PeripheralCatalogItem[] = [];
+  for (const segment of label.split(MULTI_PERIPHERAL_SEP_RE).map((s) => s.trim()).filter(Boolean)) {
+    const matched = matchSinglePeripheralCatalog(segment, category);
+    if (matched && !seen.has(matched.id)) {
+      seen.add(matched.id);
+      matches.push(matched);
+    }
+  }
+  if (matches.length === 0) {
+    const fallback = matchSinglePeripheralCatalog(rawText, category);
+    if (fallback) matches.push(fallback);
+  }
+  return matches;
+}
+
+export function matchesPeripheralCatalogItem(rawText: string | null | undefined, item: PeripheralCatalogItem): boolean {
+  return matchPeripheralCatalogItems(rawText, item.category).some((matched) => matched.id === item.id);
+}
+
+export function matchPeripheralCatalog(rawText?: string | null, category?: PeripheralCategory): PeripheralCatalogItem | null {
+  return matchPeripheralCatalogItems(rawText, category)[0] ?? null;
 }
 
 export function getPeripheralById(id: string): PeripheralCatalogItem | undefined {
@@ -2611,7 +2643,7 @@ export interface PeripheralUsageSourcePlayer {
   lastUpdated?: string;
   hardwareUpdated?: string;
   links?: { liquipedia?: string };
-  peripherals?: Partial<Record<PeripheralCategory, string | undefined>> & { updatedAt?: string };
+  peripherals?: Partial<Record<PeripheralCategory, string | undefined>> & { updatedAt?: string; earphones?: string };
 }
 
 export interface PeripheralUsageEntry {
@@ -2727,6 +2759,11 @@ export function getPeripheralUsagePlayerKey(player: PeripheralUsageSourcePlayer)
   return `id:${player.id.trim().toLowerCase()}`;
 }
 
+// Short labels only. Matching and search still use the original equipment record.
+export function peripheralModelLabel(raw: string): string {
+  return raw.replace(/\s*(?:（[^）]*）|\([^)]*\))/gu, '').trim() || raw;
+}
+
 export function normalizePeripheralRawText(raw?: string | null): string {
   if (!raw) return '';
   const cleaned = raw.replace(/\s+/g, ' ').trim();
@@ -2774,7 +2811,8 @@ export function resolveEffectivePeripheralUsers<
   };
 
   for (const player of curatedPlayers) {
-    const raw = normalizePeripheralRawText(player.peripherals?.[category]);
+    const raw = normalizePeripheralRawText(player.peripherals?.[category]) ||
+      (category === 'headset' ? normalizePeripheralRawText(player.peripherals?.earphones) : '');
     if (!raw) continue;
     const key = getPeripheralUsagePlayerKey(player);
     const date = extractIsoDate(player.peripherals?.updatedAt) || extractIsoDate(player.verifiedDate);
@@ -2817,6 +2855,52 @@ export function resolveEffectivePeripheralUsers<
   return resolved;
 }
 
+export interface MatchedPeripheralCatalogUsers<
+  TCurated extends PeripheralUsageSourcePlayer = PeripheralUsageSourcePlayer,
+  TWiki extends PeripheralUsageSourcePlayer = PeripheralUsageSourcePlayer,
+> {
+  curated: Array<{ player: TCurated; raw: string }>;
+  wiki: Array<{ player: TWiki; raw: string }>;
+  curatedIds: Set<string>;
+  wikiIds: Set<string>;
+}
+
+export function findPeripheralCatalogUsers<
+  TCurated extends PeripheralUsageSourcePlayer,
+  TWiki extends PeripheralUsageSourcePlayer,
+>(
+  item: PeripheralCatalogItem,
+  curatedPlayers: TCurated[],
+  wikiPlayers: TWiki[],
+): MatchedPeripheralCatalogUsers<TCurated, TWiki> {
+  const resolved = resolveEffectivePeripheralUsers(item.category, curatedPlayers, wikiPlayers);
+  const curated: Array<{ player: TCurated; raw: string }> = [];
+  const wiki: Array<{ player: TWiki; raw: string }> = [];
+  const curatedIds = new Set<string>();
+  const wikiIds = new Set<string>();
+
+  for (const entry of resolved) {
+    const earphones = item.category === 'headset' ? entry.curated?.peripherals?.earphones : undefined;
+    if (earphones && matchesPeripheralCatalogItem(earphones, item) && entry.curated) {
+      curated.push({ player: entry.curated, raw: earphones });
+      curatedIds.add(entry.curated.id);
+      if (entry.wiki) wikiIds.add(entry.wiki.id);
+      continue;
+    }
+    if (!matchesPeripheralCatalogItem(entry.raw, item)) continue;
+    if (entry.source === 'curated' && entry.curated) {
+      curated.push({ player: entry.curated, raw: entry.raw });
+      curatedIds.add(entry.curated.id);
+      if (entry.wiki) wikiIds.add(entry.wiki.id);
+    } else if (entry.wiki) {
+      wiki.push({ player: entry.wiki, raw: entry.raw });
+      wikiIds.add(entry.wiki.id);
+    }
+  }
+
+  return { curated, wiki, curatedIds, wikiIds };
+}
+
 export function buildPeripheralUsageRanking(
   category: PeripheralCategory,
   curatedPlayers: PeripheralUsageSourcePlayer[],
@@ -2835,9 +2919,27 @@ export function buildPeripheralUsageRanking(
   >();
 
   for (const user of effectiveUsers) {
-    const matched = matchPeripheralCatalog(user.raw, category);
+    const matchedItems = matchPeripheralCatalogItems(user.raw, category);
+    if (matchedItems.length > 0) {
+      for (const matched of matchedItems) {
+        const existing = buckets.get(matched.id);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          buckets.set(matched.id, {
+            key: matched.id,
+            name: matched.name,
+            brand: matched.brand,
+            count: 1,
+            catalogItem: matched,
+          });
+        }
+      }
+      continue;
+    }
+
     const normRawKey = user.raw.toLowerCase().replace(/[\s_-]+/g, ' ').trim();
-    const bucketKey = matched ? matched.id : `raw:${normRawKey}`;
+    const bucketKey = `raw:${normRawKey}`;
     const existing = buckets.get(bucketKey);
     if (existing) {
       existing.count += 1;
@@ -2846,10 +2948,10 @@ export function buildPeripheralUsageRanking(
 
     buckets.set(bucketKey, {
       key: bucketKey,
-      name: matched ? matched.name : user.raw,
-      brand: matched ? matched.brand : inferPeripheralBrand(user.raw),
+      name: user.raw,
+      brand: inferPeripheralBrand(user.raw),
       count: 1,
-      catalogItem: matched,
+      catalogItem: null,
     });
   }
 

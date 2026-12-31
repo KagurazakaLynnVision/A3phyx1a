@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMotionDisabled } from '../../hooks/useMotionDisabled';
 import { MOTION_SPRINGS } from '../../lib/motion';
+import { CLEAR_CONTROL_OPTICS } from './clearOptics';
 import type { GlassOptics } from './glass-layer';
 import { useGlassDisabled } from './glass-surface';
 
@@ -10,18 +11,8 @@ const LazyGlassLayer = lazy(() =>
 );
 
 const KNOB_OPTICS: GlassOptics = {
-  bendMode: 'bezel',
+  ...CLEAR_CONTROL_OPTICS,
   bendDepth: 0.45,
-  refraction: 1.55,
-  dispersion: 0.05,
-  zoom: 1.06,
-  rimShine: 0.4,
-  saturation: 1.1,
-  light: 0.25,
-  mirror: 0.16,
-  borderAlpha: 0,
-  outlineAlpha: 0,
-  dark: { tintColor: '#1a1d28', tint: 0.22 },
 };
 
 export interface GlassSwitchProps {
@@ -47,7 +38,7 @@ export function GlassSwitch({
   const glassDisabled = useGlassDisabled();
   const motionDisabled = useMotionDisabled();
   const [engaged, setEngaged] = useState(false);
-  const showGlass = !glassDisabled && !disabled && (alwaysGlass || engaged);
+  const showGlass = !glassDisabled && !motionDisabled && !disabled && (alwaysGlass || engaged);
 
   return (
     <button
@@ -61,7 +52,7 @@ export function GlassSwitch({
       onFocus={() => setEngaged(true)}
       onBlur={() => setEngaged(false)}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+      className={`glass-switch relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
       }`}
       style={{
@@ -85,8 +76,8 @@ export function GlassSwitch({
               live={false}
               swell={false}
               pull={false}
-              blur={0.8}
-              tint={0.14}
+              blur={0}
+              tint={0}
               optics={KNOB_OPTICS}
             />
           </Suspense>

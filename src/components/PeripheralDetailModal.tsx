@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useModalEscape } from '../hooks/useModalEscape';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cpu, Download, ExternalLink, Search, Users, X } from 'lucide-react';
 import {
   PERIPHERAL_CATEGORY_LABELS,
   PeripheralCatalogItem,
+  findPeripheralCatalogUsers,
   getPeripheralImageUrl,
-  matchPeripheralCatalog,
-  resolveEffectivePeripheralUsers,
 } from '../data/peripheralCatalog';
 import { PlayerPresetProfile } from '../data/playerPresets';
 import { LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
@@ -42,7 +42,7 @@ interface PeripheralDetailModalProps {
   onClose: () => void;
   onOpenCuratedPlayer: (profile: PlayerPresetProfile) => void;
   onOpenWikiPlayer: (entry: LiquipediaPlayerEntry) => void;
-  onFilterByGear: (keyword: string) => void;
+  onFilterByGear: (keyword: string, catalogItem?: PeripheralCatalogItem) => void;
 }
 
 
@@ -71,14 +71,7 @@ export function PeripheralDetailModal({
   onOpenWikiPlayer,
   onFilterByGear,
 }: PeripheralDetailModalProps) {
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [item, onClose]);
+  const dialog = useModalEscape(Boolean(item), onClose);
 
   const users = useMemo(() => {
     if (!item) {
@@ -87,18 +80,8 @@ export function PeripheralDetailModal({
         wiki: [] as Array<{ player: LiquipediaPlayerEntry; raw: string }>,
       };
     }
-    const resolved = resolveEffectivePeripheralUsers(item.category, curatedPlayers, wikiPlayers);
-    const curated: Array<{ player: PlayerPresetProfile; raw: string }> = [];
-    const wiki: Array<{ player: LiquipediaPlayerEntry; raw: string }> = [];
-    for (const entry of resolved) {
-      if (matchPeripheralCatalog(entry.raw, item.category)?.id !== item.id) continue;
-      if (entry.source === 'curated' && entry.curated) {
-        curated.push({ player: entry.curated, raw: entry.raw });
-      } else if (entry.wiki) {
-        wiki.push({ player: entry.wiki, raw: entry.raw });
-      }
-    }
-    return { curated, wiki };
+    const matched = findPeripheralCatalogUsers(item, curatedPlayers, wikiPlayers);
+    return { curated: matched.curated, wiki: matched.wiki };
   }, [item, curatedPlayers, wikiPlayers]);
 
   return (
@@ -116,6 +99,7 @@ export function PeripheralDetailModal({
         >
           <motion.div
             key={item.id}
+            ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-label={item.name}
@@ -173,7 +157,7 @@ export function PeripheralDetailModal({
                     <button
                       type="button"
                       onClick={() => {
-                        onFilterByGear(item.name.split('(')[0].split('/')[0].trim());
+                        onFilterByGear(item.name.split('(')[0].split('/')[0].trim(), item);
                         onClose();
                       }}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--bg-hover)]"

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { GlassRange } from '../components/liquid-glass/glass-slider';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { Copy, RotateCw, Sparkles, Check, AlertCircle, Crosshair, Gauge, AlertTriangle, Gamepad2 } from 'lucide-react';
 import {
@@ -14,7 +15,7 @@ import {
   createNonameLaunchState,
   fovToScale,
 } from '../data/launchOptions';
-import type { HardwareInfo } from '../data/videoPresets';
+import { normalizeHardwareInfo, type HardwareInfo } from '../data/videoPresets';
 import { SteamAccount, bridge, isTauri } from '../lib/tauriBridge';
 import { Switch } from '../components/ui/Switch';
 import { AutoResolutionCard } from '../components/AutoResolutionCard';
@@ -159,16 +160,17 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
     }));
   };
 
-  const monitorW = hardware && hardware.monitorWidth > 0 ? hardware.monitorWidth : null;
-  const monitorH = hardware && hardware.monitorHeight > 0 ? hardware.monitorHeight : null;
+  const normHardware = useMemo(() => normalizeHardwareInfo(hardware), [hardware]);
+  const monitorW = normHardware.monitorWidth;
+  const monitorH = normHardware.monitorHeight;
   const monitorTier =
     monitorH === null ? null : monitorH >= 2160 ? '4K' : monitorH >= 1440 ? '2K' : monitorH >= 1080 ? '1K' : `${monitorH}p`;
   const yMatchedStretched = useMemo(() => {
     if (!monitorW || !monitorH) return [];
     return RESOLUTION_PRESETS.filter((r) => r.stretched && r.height === monitorH && r.width <= monitorW);
   }, [monitorW, monitorH]);
-  const monitorCurrentHz = hardware && hardware.refreshRate > 0 ? hardware.refreshRate : null;
-  const monitorMaxHz = hardware?.maxRefreshRate && hardware.maxRefreshRate > 0 ? hardware.maxRefreshRate : monitorCurrentHz;
+  const monitorCurrentHz = normHardware.refreshRate;
+  const monitorMaxHz = normHardware.maxRefreshRate ?? monitorCurrentHz;
   const showMonitorMarker = monitorMaxHz !== null && monitorMaxHz > 0 && monitorMaxHz <= 300;
   const monitorUnderclocked = monitorMaxHz !== null && monitorCurrentHz !== null && monitorMaxHz > monitorCurrentHz;
   const pct = showMonitorMarker ? (monitorMaxHz / 300) * 100 : 0;
@@ -179,20 +181,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Steam 启动项与视野联动
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-            >
-              ✓ 改的了 · 支持一键写入 Steam
-            </span>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            启动项设置
+          </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            自动定位 <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>
-            （AppID <span className="font-mono">1172470</span>），已收录全部常见启动项并逐项标注可信度与使用程度。
+            写入 Steam <code className="rounded px-1.5 py-0.5 font-mono text-xs" style={{ backgroundColor: 'var(--bg-hover)' }}>localconfig.vdf</code>，写入前自动备份。
           </p>
         </div>
 
@@ -201,7 +194,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             type="button"
             onClick={handleApplyNoname}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-medium transition-colors"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
           >
             <Sparkles className="h-3.5 w-3.5" />
             套用无名预设
@@ -244,6 +237,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </div>
           {accounts.length > 0 && (
             <select
+              aria-label="Steam 账号"
               value={selectedSteamId}
               onChange={(e) => setSelectedSteamId(e.target.value)}
               className="rounded-xl border px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)]"
@@ -277,7 +271,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 <div key={index} className="inline-flex max-w-full flex-col">
                   <code
                     className="break-all border-b-2 pb-1 font-mono text-[13px] font-medium"
-                    style={{ borderColor: "color-mix(in srgb, var(--accent) 55%, transparent)", color: "var(--accent-text)" }}
+                    style={{ borderColor: "color-mix(in srgb, var(--accent) 55%, transparent)", color: "var(--text-primary)" }}
                   >
                     {token.flag}
                   </code>
@@ -299,17 +293,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               帧率上限 (+fps_max)
             </h2>
-            <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-            >
-              实测有效 · 必选推荐
-            </span>
+
           </div>
 
           <div className="flex items-center gap-3">
             <input
               type="number"
+              aria-label="帧率数值"
               min={0}
               max={300}
               value={state.fpsMax}
@@ -328,7 +318,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               }}
             />
             <span className="rounded-full px-2.5 py-1 font-mono text-xs font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-              {state.fpsMax === 0 ? '0 (无上限)' : `${state.fpsMax} FPS`}
+              {state.fpsMax === 0 ? '不限帧' : 'FPS'}
             </span>
             <Switch
               checked={state.enableFpsMax}
@@ -349,6 +339,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 className="absolute whitespace-nowrap rounded-full px-2 text-[11px] font-semibold leading-5"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--text-primary)',
                   transform: monitorMaxHz >= 270 ? 'translateX(-100%)' : monitorMaxHz <= 30 ? 'none' : 'translateX(-50%)',
                 }}
                 onClick={() => setState(prev => ({ ...prev, enableFpsMax: true, fpsMax: monitorMaxHz }))}
@@ -358,23 +349,17 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               <span aria-hidden="true" className="pointer-events-none absolute top-5 h-3 w-px -translate-x-1/2 bg-current" />
             </div>
           )}
-          <input
-            type="range"
+          <GlassRange
             aria-label="帧率上限 (+fps_max)"
             aria-describedby="fps-danger-range"
-            style={{
-              // The 18px thumb center travels from 9px to width − 9px.
-              ['--warning-zone' as string]: 'linear-gradient(to right, transparent calc(93% - 7.74px), #ef4444 0)',
-              backgroundImage: 'var(--warning-zone), linear-gradient(var(--accent), var(--accent))',
-              backgroundSize: `100% 100%, ${state.fpsMax / 3}% 100%`,
-            }}
+            warningFrom={279}
             min={0}
             max={300}
             step={1}
             value={state.fpsMax}
             disabled={!state.enableFpsMax}
-            onChange={(e) => setState((prev) => ({ ...prev, fpsMax: Number(e.target.value) }))}
-            className="gemini-slider block my-2 w-full focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-40"
+            onChange={({ target: { valueAsNumber: fpsMax } }) => setState(prev => ({ ...prev, fpsMax }))}
+            className="w-full"
           />
         </div>
 
@@ -387,8 +372,9 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               <button
                 key={stop}
                 type="button"
+                data-active={active ? 'true' : 'false'}
                 onClick={() => setState((prev) => ({ ...prev, enableFpsMax: true, fpsMax: stop }))}
-                className="cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-[color,background-color,border-color,box-shadow]"
+                className={`${isDangerStop ? 'launch-danger-stop ' : ''}cursor-pointer rounded-xl border px-3 py-1 font-mono text-xs font-medium transition-[color,background-color,border-color,box-shadow]`}
                 style={{
                   borderColor: isDangerStop
                     ? active ? '#b91c1c' : '#ef444466'
@@ -405,7 +391,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               </button>
             );
           })}
-          <span id="fps-danger-range" className="ml-auto whitespace-nowrap text-[11px] font-medium text-[#ef4444]">
+          <span id="fps-danger-range" className="ml-auto whitespace-nowrap text-[11px] font-medium text-[var(--danger)]">
             279–300 慎用
           </span>
         </div>
@@ -435,32 +421,24 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           </div>
         )}
 
-        {/* 279–300 FPS jitter warning */}
-        <div
-          className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
-          style={{
-            backgroundColor: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning-soft)' : 'var(--bg-card-subtle)',
-            borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
-            color: inBhopWarningZone || state.fpsMax === 0 ? 'var(--warning)' : 'var(--text-muted)',
-          }}
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {state.fpsMax === 0 ? (
-              <>
-                <strong>帧率提示：</strong>高于 279 FPS 时可能出现兔子跳抖屏（画面地震）。当前为不限帧，高配电脑若长期跑满 279+，建议按需锁在 279 或 240。
-              </>
-            ) : inBhopWarningZone ? (
-              <>
-                <strong>帧率提示：</strong>超过 279 FPS 可能出现兔子跳抖屏（画面地震），请按实际手感自行取舍。
-              </>
-            ) : (
-              <>
-                <strong>帧率提示：</strong>超过 279 FPS 时可能出现兔子跳抖屏（画面地震），当前档位通常较为稳定。
-              </>
-            )}
-          </span>
-        </div>
+        {/* 279–300 FPS jitter warning (contextual) */}
+        {state.enableFpsMax && (inBhopWarningZone || state.fpsMax === 0) && (
+          <div
+            className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
+            style={{
+              backgroundColor: 'var(--warning-soft)',
+              borderColor: inBhopWarningZone ? 'var(--warning)' : 'var(--border-subtle)',
+              color: 'var(--warning)',
+            }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {state.fpsMax === 0
+                ? '不限帧时若长期高于 279 FPS，可能出现兔子跳抖屏，可按需锁在 240 或 279。'
+                : '超过 279 FPS 可能出现兔子跳抖屏，请按实际手感取舍。'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Resolution presets by aspect ratio */}
@@ -479,6 +457,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           <label className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
             写入 -w/-h 启动项
             <Switch
+              label="写入 -w/-h 启动项"
               checked={state.includeResolutionFlags}
               onChange={(v) => setState((prev) => ({ ...prev, includeResolutionFlags: v }))}
             />
@@ -592,68 +571,51 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                     );
                   })}
                 </div>
-                {aspect === '16:10' && (
-                  <p
-                    className="mt-2.5 rounded-xl border px-2.5 py-2 text-[10.5px] leading-relaxed"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-muted)' }}
-                  >
-                    按屏幕竖向（Y 轴）选择更清晰：<code>1728×1080</code> 给 1K 屏用，<code>2304×1440</code> 给 2K 屏用；<code>1920×1200</code>（1K 需超分）与 <code>2560×1600</code>（1K/2K 需超分）超出对应原生高度。
-                  </p>
-                )}
-                {aspect === '16:11' && (
-                  <aside
-                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                  >
-                    <p>
-                      16:11 介于 16:10 与 4:3（16:12）之间，常搭配 120 FOV，兼顾模型大小、模型移动速度、信息收集与压枪难度。
-                    </p>
-                    <p>
-                      <strong style={{ color: 'var(--text-primary)' }}>2026-11-04 简介更新预警</strong>
-                      <br />
-                      Apex 更新后，原去黑边启动项 <code>+building_cubemaps 1</code> 已失效，请勿再使用。
-                      请改用 <code>+mat_letterbox_aspect_min 1.0</code>，并将显卡驱动的缩放模式设为「全屏」。
-                    </p>
-                    <p>
-                      游戏内「视频」下拉框可能仍显示「4:3 和 5:4」/「1152×864」，实际生效仍为 16:11。传奇界面最底排按钮的点击热区可能略有偏移。
-                    </p>
-                    <p>
-                      B 站 UP 主 <strong>浮子沫</strong> · BV1A5dBBXE28{' '}
-                      <a
-                        href="https://www.bilibili.com/video/BV1A5dBBXE28"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                        style={{ color: 'var(--accent-text)' }}
-                        aria-label="查看浮子沫的 16:11 分辨率视频"
-                      >
-                        [1]
-                      </a>
-                    </p>
-                  </aside>
-                )}
-                {aspect === '4:3' && (
-                  <aside
-                    className="mt-3 space-y-1.5 rounded-xl border p-3 text-[11px] leading-relaxed [overflow-wrap:anywhere]"
-                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
-                  >
-                    <p>
-                      <strong style={{ color: 'var(--text-primary)' }}>超分与显示器匹配提示</strong>
-                      <br />
-                      <code>1440×1080</code> 为 1K（1080p）显示器原生高度 4:3，无需超分。
-                    </p>
-                    <p>
-                      <code>1920×1440</code> 为 2K（1440p）显示器原生高度 4:3；若使用 1K 显示器，需先在显卡驱动开启 <strong>DSR / DLDSR 超分</strong>（AMD 为 VSR）或创建自定义分辨率后再选择。
-                    </p>
-                    <p>
-                      <code>2560×1920</code> 高度超过 2K（1440p），1K / 2K 显示器均需开启超分或自定义分辨率后才会出现在列表中（4K 显示器原生可用）。
-                    </p>
-                  </aside>
-                )}
               </div>
             );
           })}
         </div>
+
+        {selectedRes && monitorW && monitorH && (selectedRes.height > monitorH || selectedRes.width > monitorW) && (
+          <div
+            className="mt-3 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed"
+            style={{ backgroundColor: 'var(--warning-soft)', borderColor: 'var(--border-subtle)', color: 'var(--warning)' }}
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              当前所选 <code className="font-mono">{selectedRes.width}×{selectedRes.height}</code> 超出主显示器原生尺寸（<code className="font-mono">{monitorW}×{monitorH}</code>），需先在显卡驱动开启 DSR/DLDSR（AMD 为 VSR）或创建自定义分辨率。
+            </span>
+          </div>
+        )}
+
+        <details
+          className="mt-3 rounded-2xl border px-3.5 py-2.5 text-xs"
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
+        >
+          <summary className="cursor-pointer font-medium" style={{ color: 'var(--text-primary)' }}>
+            了解更多（拉伸比例与去黑边说明）
+          </summary>
+          <div className="mt-2.5 space-y-2 text-[11px] leading-relaxed [overflow-wrap:anywhere]">
+            <p>
+              <strong style={{ color: 'var(--text-primary)' }}>竖向（Y 轴）匹配：</strong>
+              1K 屏优先 <code>1728×1080</code>（16:10）或 <code>1440×1080</code>（4:3）；2K 屏优先 <code>2304×1440</code>（16:10）或 <code>1920×1440</code>（4:3），无需超分。
+            </p>
+            <p>
+              <strong style={{ color: 'var(--text-primary)' }}>16:11 与去黑边：</strong>
+              原去黑边参数 <code>+building_cubemaps 1</code> 已失效，请使用 <code>+mat_letterbox_aspect_min 1.0</code> 并在显卡驱动将缩放模式设为「全屏」。游戏内下拉框可能仍显示 4:3，传奇界面最底排按钮热区可能略有偏移。参考：B 站 UP 主 <strong>浮子沫</strong> · BV1A5dBBXE28{' '}
+              <a
+                href="https://www.bilibili.com/video/BV1A5dBBXE28"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2"
+                style={{ color: 'var(--accent-text)' }}
+                aria-label="查看浮子沫的 16:11 分辨率视频"
+              >
+                [1]
+              </a>
+            </p>
+          </div>
+        </details>
       </div>
 
       {/* Auto desktop resolution switcher (syncs with selected preset) */}
@@ -674,6 +636,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 精确 FOV (110–120)
               </h2>
               <Switch
+                label="启用精确 FOV"
                 checked={state.enableFov}
                 onChange={(v) => setState((prev) => ({ ...prev, enableFov: v }))}
               />
@@ -686,16 +649,14 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 +cl_fovScale &quot;{fovToScale(state.fov)}&quot;
               </span>
             </div>
-            <input
-              type="range"
+            <GlassRange aria-label="视野 FOV"
               min={110}
               max={120}
               step={1}
-              style={{ backgroundSize: `${(state.fov - 110) * 10}% 100%` }}
               value={state.fov}
               disabled={!state.enableFov}
-              onChange={(e) => setState((prev) => ({ ...prev, fov: Number(e.target.value) }))}
-              className="gemini-slider w-full disabled:opacity-40"
+              onChange={({ target: { valueAsNumber: fov } }) => setState(prev => ({ ...prev, fov }))}
+              className="w-full"
             />
             <div className="mt-1.5 flex justify-between font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
               <span>110</span>
@@ -704,7 +665,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
             {state.enableFov && state.fov > 116 && (
               <p className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--accent-text)]">
-                视野提示：实测腰射实际视野约在 FOV 116.23 达到上限（参考职业选手 Lible_Ace 测试），继续调高主要影响开镜视野与开镜手感。
+                超过 116.23 后主要影响开镜视野（Lible_Ace 实测）。
               </p>
             )}
           </div>
@@ -721,6 +682,7 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                 <Crosshair className="h-4 w-4" /> 准心 RGB 快捷配置
               </h2>
               <Switch
+                label="启用准心 RGB 配置"
                 checked={state.enableCrosshair}
                 onChange={(v) => setState((prev) => ({ ...prev, enableCrosshair: v }))}
               />
@@ -844,9 +806,6 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               )}
             </div>
           </div>
-          <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            默认关闭（避免覆盖游戏内准心）；支持无名青蓝、溢出纯黑准星与自定义 RGB（0–255）。
-          </p>
         </div>
       </div>
 
@@ -880,6 +839,20 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
         })}
       </div>
 
+      <LaunchCatalog filterMode={filterMode} enabledIds={state.enabledIds} values={state.values}
+        setState={setState} onToast={onToast} />
+    </div>
+  );
+}
+
+// FPS and FOV change continuously. Only revisit the catalog when its own inputs change.
+const LaunchCatalog = memo(function LaunchCatalog({ filterMode, enabledIds, values, setState, onToast }:
+  Pick<LaunchBuilderState, 'enabledIds' | 'values'> & Pick<LaunchOptionsPageProps, 'onToast'> & {
+    filterMode: FilterMode;
+    setState: React.Dispatch<React.SetStateAction<LaunchBuilderState>>;
+  }) {
+  return (
+    <>
       {/* Categorized audited launch options */}
       <div className="space-y-4">
         {CATEGORIES.map((category) => {
@@ -894,17 +867,13 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
               </h3>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {items.map((item) => {
-                  const enabled = Boolean(state.enabledIds[item.id]);
+                  const enabled = Boolean(enabledIds[item.id]);
                   const relColor =
                     item.reliability === '实测有效'
                       ? { bg: 'var(--success-soft)', fg: 'var(--success)' }
                       : item.reliability === '按需谨慎'
                       ? { bg: 'var(--warning-soft)', fg: 'var(--warning)' }
                       : { bg: 'var(--danger-soft)', fg: 'var(--danger)' };
-                  const usageColor =
-                    item.usageLevel === '必选推荐' || item.usageLevel === '竞技常用'
-                      ? { bg: 'var(--accent-soft)', fg: 'var(--accent-text)' }
-                      : { bg: 'var(--bg-card)', fg: 'var(--text-muted)' };
                   return (
                     <div
                       key={item.id}
@@ -919,34 +888,18 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
                           <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                             {item.label}
                           </span>
-                          {item.inNoname && (
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                              style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                            >
-                              无名
-                            </span>
-                          )}
-                          <span
-                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: relColor.bg, color: relColor.fg }}
-                          >
-                            {item.reliability}
-                          </span>
-                          <span
-                            className="rounded-full px-1.5 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: usageColor.bg, color: usageColor.fg }}
-                          >
-                            {item.usageLevel}
-                          </span>
+                          {item.reliability !== '实测有效' && <span className="rounded-full px-1.5 py-0.5 text-[11px]"
+                            style={{ backgroundColor: relColor.bg, color: relColor.fg }}>{item.reliability}</span>}
                         </div>
-                        <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
-                          {item.description}
-                        </p>
+                        <details className="mt-1 text-[11px] text-[var(--text-muted)]">
+                          <summary className="cursor-pointer font-mono">{item.flag}</summary>
+                          <p className="mt-1">{item.description}</p>
+                          <p>{item.usageLevel}{item.inNoname && ' · 无名预设'}</p>
+                        </details>
                         {item.hasValue && enabled && (
                           <input
                             type="text"
-                            value={state.values[item.id] ?? item.defaultValue ?? ''}
+                            value={values[item.id] ?? item.defaultValue ?? ''}
                             placeholder={item.valuePlaceholder}
                             onChange={(e) =>
                               setState((prev) => ({
@@ -991,16 +944,11 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           <div className="flex items-center gap-2">
             <Gamepad2 className="h-4.5 w-4.5" style={{ color: 'var(--accent)' }} />
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              手柄（手把）玩家专属适配与参数参考
+              手柄设置
             </h2>
-            <span
-              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            >
-              零注入 · 纯参数指南
-            </span>
+
           </div>
-          {state.enabledIds.nojoy && (
+          {enabledIds.nojoy && (
             <button
               type="button"
               onClick={() =>
@@ -1018,6 +966,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
           )}
         </div>
 
+        <details className="space-y-3">
+          <summary className="cursor-pointer text-xs text-[var(--text-secondary)]">Steam Input、回报率与手柄预设</summary>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div
             className="rounded-2xl border p-4 text-xs leading-relaxed"
@@ -1095,7 +1045,8 @@ export function LaunchOptionsPage({ syncVersion = 0, onToast }: LaunchOptionsPag
             </div>
           ))}
         </div>
+        </details>
       </div>
-    </div>
+    </>
   );
-}
+});

@@ -1,0 +1,122 @@
+/* Scoped LiquidGlassDock styles (P2-06: single-row mobile dock + collapsible tools tray; desktop unchanged). */
+
+.dock-mobile-tools-toggle {
+  display: none;
+}
+
+.dock-utilities {
+  display: contents;
+}
+
+.dock-utility-label {
+  display: none;
+}
+
+@media (max-width: 39.99rem) {
+  .app-shell:has(.app-dock) {
+    --dock-clearance: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  .app-dock .liquid-glass-pill {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    row-gap: 0;
+    column-gap: 4px;
+    padding: 6px;
+    border-radius: 999px;
+    overflow: visible;
+  }
+
+  .app-dock .liquid-glass-pill .dock-tabs {
+    flex: 1 1 auto;
+    flex-basis: auto;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-padding-inline: 4px;
+  }
+
+  .app-dock .liquid-glass-pill .dock-tabs > div {
+    margin-inline: 0;
+  }
+
+  .app-dock .liquid-glass-pill .dock-tabs button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 0;
+  }
+
+  .app-dock .liquid-glass-pill .dock-mobile-tools-toggle {
+    display: inline-flex;
+    flex: none;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 0;
+    background-color: var(--field-fill);
+    box-shadow: inset 0 0 0 1px var(--shell-line);
+  }
+
+  .app-dock .liquid-glass-pill .dock-mobile-tools-toggle[aria-expanded="true"] {
+    background-color: var(--row-current);
+  }
+
+  .app-dock .liquid-glass-pill .dock-utilities {
+    display: none;
+  }
+
+  .app-dock .liquid-glass-pill .dock-utilities[data-open="true"] {
+    position: absolute;
+    right: 6px;
+    bottom: calc(100% + 8px);
+    z-index: 45;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: calc(100vw - 16px);
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--popover-fill);
+    border: 1px solid var(--shell-line);
+    box-shadow: var(--popover-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+
+  .app-dock .liquid-glass-pill .dock-utilities[data-open="true"] button {
+    min-width: 44px;
+    height: 44px;
+    padding-inline: 10px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .app-dock .liquid-glass-pill .dock-utilities[data-open="true"] .dock-utility-label {
+    display: inline;
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+}
+
+:is(.game-mode, [data-glass-mode="off"]) .app-dock .liquid-glass-pill .dock-utilities[data-open="true"] {
+  background: var(--bg-canvas);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app-dock .liquid-glass-pill .dock-utilities[data-open="true"] {
+    background: var(--bg-canvas);
+    border-color: var(--border-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

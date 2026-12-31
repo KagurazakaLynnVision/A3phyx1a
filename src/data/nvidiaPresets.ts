@@ -193,6 +193,24 @@ export const NVIDIA_EXTRA_GUIDES = [
   },
 ];
 
+// A Blob made from a JS string always encodes UTF-8, irrespective of its MIME charset.
+export function createNipBlob(xml: string): Blob {
+  const bytes = new Uint8Array((xml.length + 1) * 2);
+  const view = new DataView(bytes.buffer);
+  view.setUint16(0, 0xfeff, true);
+  for (let i = 0; i < xml.length; i++) view.setUint16((i + 1) * 2, xml.charCodeAt(i), true);
+  return new Blob([bytes], { type: 'application/xml;charset=utf-16' });
+}
+
+export function downloadNip(filename: string, xml: string): void {
+  const url = URL.createObjectURL(createNipBlob(xml));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function generateNipXml(mode: 'noname' | 'default'): string {
   const settingsXml = NVIDIA_NONAME_SETTINGS.map((item) => {
     const val = mode === 'noname' ? item.nonameValueHex : item.defaultValueHex;
@@ -229,8 +247,10 @@ ${settingsXml}
  * - 0x00ABAC21: NIS V2 Mode
  * - 0x00ABAB21: NIS V2 Value (0-100)
  */
-export function generateSharpenNipXml(sharpness: number): string {
-  const level = Math.max(0, Math.min(100, Math.round(Number.isFinite(sharpness) ? sharpness : 0)));
+export function generateSharpenNipXml(level: number): string {
+  if (!Number.isInteger(level) || level < 0 || level > 100) {
+    throw new RangeError('锐化值必须是 0 到 100 的整数');
+  }
   const enable = level > 0 ? 1 : 0;
   const allow = level > 0 ? 0x0f : 0;
   const rows = [

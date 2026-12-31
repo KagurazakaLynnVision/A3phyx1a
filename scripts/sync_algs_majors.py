@@ -29,6 +29,18 @@ UA = (
     "https://github.com/KagurazakaLynnVision/A3phyx1a; A3phyx1a@gmail.com)"
 )
 
+# Fail-closed gate: legacy Liquipedia scraping is disabled pending official API approval.
+LEGACY_LIQUIPEDIA_SYNC_DISABLED = True
+LEGACY_LIQUIPEDIA_DISABLED_REASON = (
+    "Legacy Liquipedia ALGS majors sync is disabled (fail-closed) pending official "
+    "Liquipedia API approval and separate maintainer review."
+)
+
+
+def assert_legacy_liquipedia_sync_allowed() -> None:
+    if LEGACY_LIQUIPEDIA_SYNC_DISABLED:
+        raise RuntimeError(LEGACY_LIQUIPEDIA_DISABLED_REASON)
+
 CURATED_TITLES = [
     # 2019
     "Apex Legends Invitational/Preseason",
@@ -132,6 +144,7 @@ COUNTRY_ZH = {
 
 
 def api_query(params: dict) -> dict:
+    assert_legacy_liquipedia_sync_allowed()
     q = dict(params, format="json")
     url = f"{API_BASE}?{urllib.parse.urlencode(q)}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
@@ -465,6 +478,7 @@ def parse_event(title: str, wikitext: str) -> dict | None:
 
 
 def main() -> int:
+    assert_legacy_liquipedia_sync_allowed()
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

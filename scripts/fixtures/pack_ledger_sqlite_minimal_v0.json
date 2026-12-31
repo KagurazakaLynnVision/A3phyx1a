@@ -1,0 +1,339 @@
+{
+  "fixtureId": "pack_ledger_sqlite_minimal_v0",
+  "storageBackend": "sqlite",
+  "dedupKeyFormat": "accountId::openingId",
+  "implementationMappingRequired": {
+    "sources": [
+      "$IMPL_SOURCE_AUDIO_AND_FRAME",
+      "$IMPL_SOURCE_AUDIO_ONLY",
+      "$IMPL_SOURCE_FRAME_ONLY"
+    ],
+    "packKinds": [
+      "$IMPL_PACK_STANDARD"
+    ],
+    "statuses": [
+      "$IMPL_STATUS_CONFIRMED",
+      "$IMPL_STATUS_PENDING_VERIFY"
+    ],
+    "slotValues": [
+      "$IMPL_SLOT_COMMON",
+      "$IMPL_SLOT_RARE",
+      "$IMPL_SLOT_EPIC",
+      "$IMPL_SLOT_HEIRLOOM"
+    ]
+  },
+  "steps": [
+    {
+      "stepId": "01_reject_unconfirmed_default",
+      "action": "ingest",
+      "accountConfirmed": false,
+      "accountId": "default",
+      "openingId": "op_000",
+      "captureMs": 1700000000000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "rejected_unconfirmed_default",
+        "dbRowDelta": 0
+      }
+    },
+    {
+      "stepId": "02_chain_1_of_5",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_001",
+      "captureMs": 1700000001000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "03_chain_2_of_5",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_002",
+      "captureMs": 1700000005000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_EPIC",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "04_duplicate_audio_same_opening",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_002",
+      "captureMs": 1700000005400,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_ONLY",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_EPIC",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "deduped_by_key",
+        "dbRowDelta": 0
+      }
+    },
+    {
+      "stepId": "05_chain_3_of_5",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_003",
+      "captureMs": 1700000010000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_RARE",
+          "$IMPL_SLOT_RARE",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "06_stale_old_frame",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_001",
+      "captureMs": 1700000000900,
+      "record": {
+        "source": "$IMPL_SOURCE_FRAME_ONLY",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "ignored_stale_or_duplicate",
+        "dbRowDelta": 0
+      }
+    },
+    {
+      "stepId": "07_chain_4_of_5_same_reward_a",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_004",
+      "captureMs": 1700000015000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "08_chain_5_of_5_same_reward_b",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_005",
+      "captureMs": 1700000020000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed_distinct_opening_same_slots",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "09_cross_account_same_opening_id",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_b",
+      "openingId": "op_001",
+      "captureMs": 1700000025000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_EPIC",
+          "$IMPL_SLOT_RARE"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "committed_isolated_account",
+        "dbRowDelta": 1
+      }
+    },
+    {
+      "stepId": "10_restart_sqlite_reopen",
+      "action": "simulate_process_restart_reopen_sqlite",
+      "expect": {
+        "persistedTotalRows": 6
+      }
+    },
+    {
+      "stepId": "11_replay_after_restart",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_001",
+      "captureMs": 1700000001000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_AND_FRAME",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": false,
+        "slots": [
+          "$IMPL_SLOT_COMMON",
+          "$IMPL_SLOT_RARE",
+          "$IMPL_SLOT_COMMON"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "idempotent_replay_noop",
+        "dbRowDelta": 0
+      }
+    },
+    {
+      "stepId": "12_commit_conflict_same_key_diff_payload",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_003",
+      "captureMs": 1700000030000,
+      "record": {
+        "source": "$IMPL_SOURCE_FRAME_ONLY",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": true,
+        "heirloomReward": true,
+        "slots": [
+          "$IMPL_SLOT_HEIRLOOM",
+          "$IMPL_SLOT_HEIRLOOM",
+          "$IMPL_SLOT_HEIRLOOM"
+        ],
+        "status": "$IMPL_STATUS_CONFIRMED"
+      },
+      "expect": {
+        "outcome": "conflict_detected_preserve_existing",
+        "dbRowDelta": 0,
+        "existingHeirloomRewardRemains": false
+      }
+    },
+    {
+      "stepId": "13_pending_verification",
+      "action": "ingest",
+      "accountConfirmed": true,
+      "accountId": "acct_synth_a",
+      "openingId": "op_006",
+      "captureMs": 1700000035000,
+      "record": {
+        "source": "$IMPL_SOURCE_AUDIO_ONLY",
+        "packKind": "$IMPL_PACK_STANDARD",
+        "actualOpened": false,
+        "heirloomReward": false,
+        "slots": [],
+        "status": "$IMPL_STATUS_PENDING_VERIFY"
+      },
+      "expect": {
+        "outcome": "stored_pending_verification",
+        "dbRowDelta": 1
+      }
+    }
+  ],
+  "expectedFinalSqliteState": {
+    "totalRows": 7,
+    "byAccount": {
+      "default": {
+        "totalRows": 0,
+        "confirmedActualOpened": 0,
+        "pendingRows": 0
+      },
+      "acct_synth_a": {
+        "totalRows": 6,
+        "confirmedActualOpened": 5,
+        "pendingRows": 1
+      },
+      "acct_synth_b": {
+        "totalRows": 1,
+        "confirmedActualOpened": 1,
+        "pendingRows": 0
+      }
+    }
+  }
+}

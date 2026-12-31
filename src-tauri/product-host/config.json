@@ -1,0 +1,50 @@
+{
+  "productName": "XiaoShuiGuaiGlassQA",
+  "identifier": "com.apexstudio.glassqa",
+  "build": {
+    "devUrl": null,
+    "beforeDevCommand": null,
+    "beforeBuildCommand": null,
+    "frontendDist": "../dist-product-host"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "小水怪实验室 · HostBackdrop 内部测试",
+        "url": "index.html",
+        "width": 1240,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "noRedirectionBitmap": true,
+        "shadow": false,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "product-host-main",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:default",
+            "core:window:default",
+            "core:window:allow-start-dragging",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-minimize",
+            "core:window:allow-close"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-27",
   "source": "Liquipedia (CC-BY-SA 3.0)",
   "years": [
     2027,
@@ -25,7 +25,7 @@
       "status": "upcoming",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2027/Championship",
       "standings": [],
-      "note": "赛事尚未开赛，赛果将在 Liquipedia 更新后自动同步。"
+      "note": "40 支队伍按冠军赛积分排顺位（32 积分队 + 8 LCQ 队）；图池为世界尽头、风暴点、电气区、奥林匹斯；关键节点：2027-01-11 选跳点、01-14 锁名单、01-17 国际训练赛。赛果将在开赛后同步。"
     },
     {
       "id": "apex-legends-global-series-2026-split-2-playoffs",
@@ -1764,109 +1764,109 @@
       "date": "2021-06-02 – 06-13",
       "sortDate": "2021-06-02",
       "location": "North America",
-      "prize": "$26,790,015,805,900,267,400",
+      "prize": "$690,550",
       "status": "completed",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/North_America/2021",
       "standings": [
         {
-          "rank": 21,
-          "team": "AMV",
-          "detail": "$0"
+          "rank": 1,
+          "team": "Kungarna NA",
+          "detail": "$265,591"
         },
         {
-          "rank": 22,
-          "team": "Complexity Gaming",
-          "detail": "$0"
+          "rank": 2,
+          "team": "Cloud9",
+          "detail": "$132,875"
         },
         {
-          "rank": 23,
-          "team": "Kanaka's Pets",
-          "detail": "$0"
+          "rank": 3,
+          "team": "TSM",
+          "detail": "$78,208"
         },
         {
-          "rank": 24,
-          "team": "XSET",
-          "detail": "$0"
+          "rank": 4,
+          "team": "Renegades",
+          "detail": "$46,767"
         },
         {
-          "rank": 25,
-          "team": "TSS",
-          "detail": "$0"
+          "rank": 5,
+          "team": "Spacestation Gaming",
+          "detail": "$35,154"
         },
         {
-          "rank": 26,
-          "team": "2 Brains 1 Controller",
-          "detail": "$0"
+          "rank": 6,
+          "team": "Sentinels",
+          "detail": "$26,480"
         },
         {
-          "rank": 27,
-          "team": "Lonely Fans",
-          "detail": "$0"
+          "rank": 7,
+          "team": "Alpine Esports",
+          "detail": "$19,671"
         },
         {
-          "rank": 28,
-          "team": "ESA Green",
-          "detail": "$0"
+          "rank": 8,
+          "team": "ESA Black",
+          "detail": "$15,025"
         },
         {
-          "rank": 29,
-          "team": "Ranked Is Harder",
-          "detail": "$0"
+          "rank": 9,
+          "team": "Letter E",
+          "detail": "$10,997"
         },
         {
-          "rank": 30,
-          "team": "Smile",
-          "detail": "$0"
+          "rank": 10,
+          "team": "NRG",
+          "detail": "$7,742"
         },
         {
-          "rank": 31,
-          "team": "eRa Eternity",
-          "detail": "$0"
+          "rank": 11,
+          "team": "G2 Esports",
+          "detail": "$5,419"
         },
         {
-          "rank": 32,
-          "team": "We Want LAN",
-          "detail": "$0"
+          "rank": 12,
+          "team": "Obey Alliance",
+          "detail": "$5,419"
         },
         {
-          "rank": 33,
-          "team": "Content",
-          "detail": "$0"
+          "rank": 13,
+          "team": "Charlotte Phoenix",
+          "detail": "$5,419"
         },
         {
-          "rank": 34,
-          "team": "Dudes Night Out",
-          "detail": "$0"
+          "rank": 14,
+          "team": "ESA Red",
+          "detail": "$5,419"
         },
         {
-          "rank": 35,
-          "team": "Lazarus",
-          "detail": "$0"
+          "rank": 15,
+          "team": "ESA White",
+          "detail": "$5,419"
         },
         {
-          "rank": 36,
-          "team": "KSB",
-          "detail": "$0"
+          "rank": 16,
+          "team": "Wallie Catchers",
+          "detail": "$4,029"
         },
         {
-          "rank": 37,
-          "team": "Team xD",
-          "detail": "$0"
+          "rank": 17,
+          "team": "Team Liquid",
+          "detail": "$4,029"
         },
         {
-          "rank": 38,
-          "team": "Absolute Monarchy",
-          "detail": "$0"
+          "rank": 18,
+          "team": "My Little Phony",
+          "detail": "$4,029"
         },
         {
-          "rank": 39,
-          "team": "Flash Point",
-          "detail": "$0"
+          "rank": 19,
+          "team": "Counter Logic Gaming",
+          "detail": "$4,029"
         },
         {
-          "rank": 40,
-          "team": "Pubstars",
-          "detail": "$0"
+          "rank": 20,
+          "team": "FYP",
+          "detail": "$4,029"
         }
       ]
     },
@@ -1878,109 +1878,109 @@
       "date": "2021-06-01 – 06-12",
       "sortDate": "2021-06-01",
       "location": "Europe",
-      "prize": "$26,790,015,805,900,267,400",
+      "prize": "$690,550",
       "status": "completed",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/EMEA/2021",
       "standings": [
         {
-          "rank": 21,
-          "team": "Succubus",
-          "detail": "$0"
+          "rank": 1,
+          "team": "SCARZ Europe",
+          "detail": "$265,591"
         },
         {
-          "rank": 22,
-          "team": "Kungarna",
-          "detail": "$0"
+          "rank": 2,
+          "team": "Fire Beavers",
+          "detail": "$132,875"
         },
         {
-          "rank": 23,
-          "team": "789",
-          "detail": "$0"
+          "rank": 3,
+          "team": "SoloQgoats",
+          "detail": "$78,208"
         },
         {
-          "rank": 24,
-          "team": "Myztro Gaming",
-          "detail": "$0"
+          "rank": 4,
+          "team": "UNDERRATED",
+          "detail": "$46,767"
         },
         {
-          "rank": 25,
-          "team": "Majorpushers",
-          "detail": "$0"
+          "rank": 5,
+          "team": "Aqualix",
+          "detail": "$35,154"
         },
         {
-          "rank": 26,
-          "team": "k1ck",
-          "detail": "$0"
+          "rank": 6,
+          "team": "Endeavour",
+          "detail": "$26,480"
         },
         {
-          "rank": 27,
-          "team": "ncd",
-          "detail": "$0"
+          "rank": 7,
+          "team": "Forg Gang",
+          "detail": "$19,671"
         },
         {
-          "rank": 28,
-          "team": "Game Of Drones",
-          "detail": "$0"
+          "rank": 8,
+          "team": "Gambit Esports",
+          "detail": "$15,025"
         },
         {
-          "rank": 29,
-          "team": "Disco Boys",
-          "detail": "$0"
+          "rank": 9,
+          "team": "Alliance",
+          "detail": "$10,997"
         },
         {
-          "rank": 30,
-          "team": "Dead Inside",
-          "detail": "$0"
+          "rank": 10,
+          "team": "Natus Vincere",
+          "detail": "$7,742"
         },
         {
-          "rank": 31,
-          "team": "Morning Stars",
-          "detail": "$0"
+          "rank": 11,
+          "team": "303 Esports",
+          "detail": "$5,419"
         },
         {
-          "rank": 32,
-          "team": "atk",
-          "detail": "$0"
+          "rank": 12,
+          "team": "Yapeers",
+          "detail": "$5,419"
         },
         {
-          "rank": 33,
-          "team": "Team Legion",
-          "detail": "$0"
+          "rank": 13,
+          "team": "NEW Esports",
+          "detail": "$5,419"
         },
         {
-          "rank": 34,
-          "team": "Welikethatmate",
-          "detail": "$0"
+          "rank": 14,
+          "team": "FlavorOfTheMonth",
+          "detail": "$5,419"
         },
         {
-          "rank": 35,
-          "team": "1907",
-          "detail": "$0"
+          "rank": 15,
+          "team": "Les cités de France",
+          "detail": "$5,419"
         },
         {
-          "rank": 36,
-          "team": "Flying Camels",
-          "detail": "$0"
+          "rank": 16,
+          "team": "Totem Esports",
+          "detail": "$4,029"
         },
         {
-          "rank": 37,
-          "team": "Shexwillandy",
-          "detail": "$0"
+          "rank": 17,
+          "team": "Top Dogs",
+          "detail": "$4,029"
         },
         {
-          "rank": 38,
-          "team": "Dnmk Esports",
-          "detail": "$0"
+          "rank": 18,
+          "team": "T-Rex",
+          "detail": "$4,029"
         },
         {
-          "rank": 39,
-          "team": "Team Hldc",
-          "detail": "$0"
+          "rank": 19,
+          "team": "Magicians",
+          "detail": "$4,029"
         },
         {
-          "rank": 40,
-          "team": "Insiders",
-          "detail": "$0"
+          "rank": 20,
+          "team": "Third Impact",
+          "detail": "$4,029"
         }
       ]
     },
@@ -1992,59 +1992,109 @@
       "date": "2021-05-22 – 06-06",
       "sortDate": "2021-05-22",
       "location": "日本",
-      "prize": "$1,764,001,580,590,018,350",
+      "prize": "$466,438",
       "status": "completed",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/APAC_North/2021",
       "standings": [
         {
-          "rank": 21,
-          "team": "GTS Black",
-          "detail": "$0"
+          "rank": 1,
+          "team": "FENNEL Korea",
+          "detail": "$177,319"
         },
         {
-          "rank": 22,
-          "team": "Wararabe Choja",
-          "detail": "$0"
+          "rank": 2,
+          "team": "Crazy Raccoon",
+          "detail": "$88,272"
         },
         {
-          "rank": 23,
-          "team": "Aile9 Clan",
-          "detail": "$0"
+          "rank": 3,
+          "team": "T1",
+          "detail": "$52,344"
         },
         {
-          "rank": 24,
-          "team": "Lag Gaming",
-          "detail": "$0"
+          "rank": 4,
+          "team": "FENNEL",
+          "detail": "$31,283"
         },
         {
-          "rank": 25,
-          "team": "C-VA KAGOSHIMA",
-          "detail": "$0"
+          "rank": 5,
+          "team": "Reignite North",
+          "detail": "$23,541"
         },
         {
-          "rank": 26,
-          "team": "GTS Art",
-          "detail": "$0"
+          "rank": 6,
+          "team": "Flora",
+          "detail": "$17,964"
         },
         {
-          "rank": 27,
-          "team": "USG Cruller",
-          "detail": "$0"
+          "rank": 7,
+          "team": "FTW",
+          "detail": "$15,864"
         },
         {
-          "rank": 28,
-          "team": "USG IXiA",
-          "detail": "$0"
+          "rank": 8,
+          "team": "ice cream",
+          "detail": "$11,503"
         },
         {
-          "rank": 29,
-          "team": "OneSelf",
-          "detail": "$0"
+          "rank": 9,
+          "team": "JUPITER VEGA",
+          "detail": "$8,548"
         },
         {
-          "rank": 30,
-          "team": "Connect Gaming",
-          "detail": "$0"
+          "rank": 10,
+          "team": "ORTHROS MAGICAL",
+          "detail": "$6,526"
+        },
+        {
+          "rank": 11,
+          "team": "Team UNITE",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 12,
+          "team": "RxR Clover",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 13,
+          "team": "chouette Gaming Korea",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 14,
+          "team": "Team Northeption",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 15,
+          "team": "ORTHROS FANG",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 16,
+          "team": "DAIKIN",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 17,
+          "team": "Sengoku Gaming",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 18,
+          "team": "Good 8 Squad",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 19,
+          "team": "SunSister God",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 20,
+          "team": "A2",
+          "detail": "$2,481"
         }
       ]
     },
@@ -2056,59 +2106,109 @@
       "date": "2021-05-22 – 06-05",
       "sortDate": "2021-05-22",
       "location": "Southeast Asia",
-      "prize": "$1,764,001,580,590,018,350",
+      "prize": "$466,438",
       "status": "completed",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/APAC_South/2021",
       "standings": [
         {
-          "rank": 21,
-          "team": "Sweet Assist",
-          "detail": "$0"
+          "rank": 1,
+          "team": "WOLFPACK ARCTIC",
+          "detail": "$177,319"
         },
         {
-          "rank": 22,
-          "team": "Kindergarten",
-          "detail": "$0"
+          "rank": 2,
+          "team": "Tom Yum Kung",
+          "detail": "$88,272"
         },
         {
-          "rank": 23,
-          "team": "Perihelion",
-          "detail": "$0"
+          "rank": 3,
+          "team": "Athaim",
+          "detail": "$52,344"
         },
         {
-          "rank": 24,
-          "team": "Perangai Gaming 2",
-          "detail": "$0"
+          "rank": 4,
+          "team": "Inside The Ring",
+          "detail": "$31,283"
         },
         {
-          "rank": 25,
-          "team": "Roti Sai Mai",
-          "detail": "$0"
+          "rank": 5,
+          "team": "REJECT",
+          "detail": "$23,541"
         },
         {
-          "rank": 26,
-          "team": "Dynasty esports club",
-          "detail": "$0"
+          "rank": 6,
+          "team": "EXO Clan",
+          "detail": "$17,964"
         },
         {
-          "rank": 27,
-          "team": "LNS",
-          "detail": "$0"
+          "rank": 7,
+          "team": "Dire Wolves",
+          "detail": "$15,864"
         },
         {
-          "rank": 28,
-          "team": "StrawVanChoc",
-          "detail": "$0"
+          "rank": 8,
+          "team": "Reignite South",
+          "detail": "$11,503"
         },
         {
-          "rank": 29,
-          "team": "LCQ Only",
-          "detail": "$0"
+          "rank": 9,
+          "team": "K7 Esports",
+          "detail": "$8,548"
         },
         {
-          "rank": 30,
-          "team": "BIOS ESPORTS",
-          "detail": "$0"
+          "rank": 10,
+          "team": "NLN",
+          "detail": "$6,526"
+        },
+        {
+          "rank": 11,
+          "team": "WOLFPACK SHADOW",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 12,
+          "team": "Ryze Empire Taiwan",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 13,
+          "team": "DreamFire",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 14,
+          "team": "BearClaw Gaming",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 15,
+          "team": "Evolution Esport 1",
+          "detail": "$3,653"
+        },
+        {
+          "rank": 16,
+          "team": "Inferno Esport",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 17,
+          "team": "grApe",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 18,
+          "team": "NOIR",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 19,
+          "team": "INVATE Esports",
+          "detail": "$2,481"
+        },
+        {
+          "rank": 20,
+          "team": "Evolution Xenomorph",
+          "detail": "$2,481"
         }
       ]
     },
@@ -2120,59 +2220,109 @@
       "date": "2021-05-22 – 06-05",
       "sortDate": "2021-05-22",
       "location": "South America",
-      "prize": "$17,640,015,805,900,102,660",
+      "prize": "$338,663",
       "status": "completed",
       "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/Championship/South_America/2021",
       "standings": [
         {
-          "rank": 21,
-          "team": "Leavenowitness 2",
-          "detail": "$0"
+          "rank": 1,
+          "team": "Paradox Esports",
+          "detail": "$109,333"
         },
         {
-          "rank": 22,
-          "team": "Fenix Ii",
-          "detail": "$0"
+          "rank": 2,
+          "team": "Fênix I",
+          "detail": "$54,667"
         },
         {
-          "rank": 23,
-          "team": "Lotús Branca",
-          "detail": "$0"
+          "rank": 3,
+          "team": "Dynamics",
+          "detail": "$31,283"
         },
         {
-          "rank": 24,
-          "team": "Insomnia",
-          "detail": "$0"
+          "rank": 4,
+          "team": "4All eSports",
+          "detail": "$19,512"
         },
         {
-          "rank": 25,
-          "team": "Noorg Sa",
-          "detail": "$0"
+          "rank": 5,
+          "team": "eRa Eternity BR",
+          "detail": "$14,093"
         },
         {
-          "rank": 26,
-          "team": "Always Up Team",
-          "detail": "$0"
+          "rank": 6,
+          "team": "Team Singularity",
+          "detail": "$10,838"
         },
         {
-          "rank": 27,
-          "team": "Without Name",
-          "detail": "$0"
+          "rank": 7,
+          "team": "1iQ",
+          "detail": "$7,900"
         },
         {
-          "rank": 28,
-          "team": "Keep Moving Forward",
-          "detail": "$0"
+          "rank": 8,
+          "team": "Fake Love Black",
+          "detail": "$6,351"
         },
         {
-          "rank": 29,
-          "team": "Balaligth",
-          "detail": "$0"
+          "rank": 9,
+          "team": "Flying High eSports",
+          "detail": "$4,645"
         },
         {
-          "rank": 30,
-          "team": "Tempest E-sports",
-          "detail": "$0"
+          "rank": 10,
+          "team": "Wild Esports",
+          "detail": "$3,097"
+        },
+        {
+          "rank": 11,
+          "team": "Nocturns Gaming",
+          "detail": "$2,323"
+        },
+        {
+          "rank": 12,
+          "team": "FusioN E-Sport",
+          "detail": "$2,323"
+        },
+        {
+          "rank": 13,
+          "team": "Most Valuables Players",
+          "detail": "$2,323"
+        },
+        {
+          "rank": 14,
+          "team": "Loto Gaming",
+          "detail": "$2,323"
+        },
+        {
+          "rank": 15,
+          "team": "Potatos",
+          "detail": "$2,323"
+        },
+        {
+          "rank": 16,
+          "team": "Antisocial Aimers",
+          "detail": "$1,548"
+        },
+        {
+          "rank": 17,
+          "team": "Maycam Evolve",
+          "detail": "$1,548"
+        },
+        {
+          "rank": 18,
+          "team": "Flawless Gaming",
+          "detail": "$1,548"
+        },
+        {
+          "rank": 19,
+          "team": "Mase Team",
+          "detail": "$1,548"
+        },
+        {
+          "rank": 20,
+          "team": "Team Brave Soldiers",
+          "detail": "$1,548"
         }
       ]
     },

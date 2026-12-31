@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ARMOR_BASELINES, computeWeaponMetrics, type WeaponTtkData } from '../lib/weaponStats';
+import './WeaponRankBarChart.css';
 
 const metrics = [
   ['dps', 'DPS 秒伤排行（由高到低）'],
@@ -43,10 +44,13 @@ export function WeaponRankBarChart({
   const best = rows[0]?.[metric];
 
   return (
-    <section className="gemini-surface rounded-3xl p-4 sm:p-5" aria-label="武器排行条形统计图">
+    <section
+      className="gemini-surface weapon-rank-chart rounded-3xl p-4 sm:p-5"
+      aria-label="武器排行条形统计图"
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)]">武器排行条形统计图</h4>
+          <h2 className="weapon-rank-chart-title text-sm font-semibold">武器排行条形统计图</h2>
           <div className="flex flex-wrap gap-1" role="group" aria-label="护甲基准">
             {ARMOR_BASELINES.map((armor) => (
               <button
@@ -54,21 +58,21 @@ export function WeaponRankBarChart({
                 type="button"
                 aria-pressed={healthBaseline === armor.hp}
                 onClick={() => onChangeHealth(armor.hp)}
-                className="cursor-pointer rounded-full px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]"
+                className="weapon-rank-chart-pill cursor-pointer rounded-full px-2 py-0.5 font-mono text-[11px] font-medium transition-colors"
               >
                 {armor.label}
               </button>
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="排行指标">
           {metrics.map(([key, label]) => (
             <button
               key={key}
               type="button"
               aria-pressed={metric === key}
               onClick={() => setMetric(key)}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-soft)] aria-pressed:bg-[var(--accent-soft)] aria-pressed:text-[var(--accent-text)]"
+              className="weapon-rank-chart-pill cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors"
             >
               {label}
             </button>
@@ -76,11 +80,15 @@ export function WeaponRankBarChart({
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="py-5 text-center text-xs text-[var(--text-secondary)]">该分类暂无实测条目</p>
+        <p role="status" className="weapon-rank-chart-muted py-5 text-center text-xs">
+          该分类暂无实测条目
+        </p>
       ) : (
         <>
           {metric === 'ttk' && (
-            <p className="mb-2 text-right text-xs text-[var(--text-secondary)]">击杀时间越短越快，条形越长</p>
+            <p className="weapon-rank-chart-muted mb-2 text-right text-xs">
+              击杀时间越短越快，条形越长
+            </p>
           )}
           {rows.map((w, index) => {
             const value = w[metric];
@@ -91,11 +99,11 @@ export function WeaponRankBarChart({
                 key={w.name}
                 type="button"
                 onClick={() => onSelectWeapon(w.name)}
-                className="grid w-full cursor-pointer grid-cols-[1.5rem_1fr_auto] items-center gap-x-2 gap-y-1 rounded-xl px-2 py-2 text-left text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] lg:grid-cols-[1.5rem_18rem_1fr_5rem]"
+                className="weapon-rank-chart-row grid w-full cursor-pointer grid-cols-[1.5rem_1fr_auto] items-center gap-x-2 gap-y-1 rounded-xl px-2 py-2 text-left text-xs transition-colors lg:grid-cols-[1.5rem_18rem_1fr_5rem]"
               >
                 <span
-                  className="text-center font-semibold tabular-nums"
-                  style={{ color: top ? 'var(--accent)' : 'var(--text-secondary)' }}
+                  data-top={top ? 'true' : 'false'}
+                  className="weapon-rank-chart-rank text-center font-semibold tabular-nums"
                 >
                   {value === null ? '—' : index + 1}
                 </span>
@@ -105,7 +113,7 @@ export function WeaponRankBarChart({
                   {w.s31Note && (
                     <span
                       title={w.s31Note}
-                      className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] text-amber-600 dark:text-amber-400"
+                      className="weapon-rank-chart-badge rounded-md px-1.5 py-0.5 text-[11px] font-medium"
                     >
                       S31 改动
                     </span>
@@ -113,13 +121,13 @@ export function WeaponRankBarChart({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="col-span-2 col-start-2 row-start-2 h-2 overflow-hidden rounded-full bg-[var(--border-subtle)] lg:col-auto lg:row-auto"
+                  className="weapon-rank-chart-track col-span-2 col-start-2 row-start-2 h-2 overflow-hidden rounded-full lg:col-auto lg:row-auto"
                 >
                   <span
-                    className="block h-full origin-left rounded-full transition-transform duration-200 motion-reduce:transition-none"
+                    data-top={top ? 'true' : 'false'}
+                    className="weapon-rank-chart-fill block h-full origin-left rounded-full transition-transform duration-200 motion-reduce:transition-none"
                     style={{
                       transform: `scaleX(${Math.max(0, Math.min(1, ratio))})`,
-                      backgroundColor: top ? 'var(--accent)' : 'var(--accent-soft)',
                     }}
                   />
                 </span>
@@ -131,9 +139,14 @@ export function WeaponRankBarChart({
           })}
         </>
       )}
-      <footer className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
+      <footer className="weapon-rank-chart-footer mt-3 border-t pt-3 text-[11px]">
         {ttkData.patchCovered} · {healthBaseline} HP 身体命中实时重算（基准更新 {ttkData.sourceUpdatedAt}）{' '}
-        <a href={ttkData.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-text)] hover:underline">
+        <a
+          href={ttkData.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="weapon-rank-chart-link hover:underline"
+        >
           [1]
         </a>
         {' · 支持热更新 · — 表示暂无射速数据'}

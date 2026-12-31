@@ -3,17 +3,70 @@ import { DEFAULT_CROSSHAIR_CONFIG, normalizeCrosshairConfig, type CrosshairConfi
 import { isValidWeaponTtk } from './weaponStats';
 export { isValidWeaponTtk };
 import { Channel, invoke } from '@tauri-apps/api/core';
+import { assertFeatureEnabled } from '../config/featureFlags';
 import nonamePresetJson from '../../presets/noname.json';
 import {
   APP_VERSION,
+  DEFAULT_SHARED_ALS_PROXY_URL,
   UpdateChannel,
   buildChannelEndpoints,
-  compareSemver,
 } from '../config/endpoints';
+import { assertAutoInstallAllowed, buildManifestCheckCandidates } from './appUpdate';
+import {
+  defaultDirectAlsBudget,
+  fetchMapAndServersClient,
+  resolveAlsMapServerSource,
+  sanitizeAlsError,
+  type AlsCacheState,
+  type AlsMapAndServersResponse,
+  type AlsSourceMode,
+} from './alsSharedClient.ts';
+export type { AlsCacheState, AlsMapAndServersResponse, AlsSourceMode };
+import type {
+  NativePredatorRawResponse,
+  PredatorCutoffFetchResult,
+  PredatorFetchOptions,
+} from './predatorCutoffClient.ts';
+export type { PredatorCutoffFetchResult, PredatorFetchOptions };
 import type { LiquipediaDatabase, LiquipediaPlayerEntry } from '../data/liquipediaPlayers';
 import { PlayerPresetProfile, saveCachedBuiltinPresets } from '../data/playerPresets';
 import { HardwareInfo, VideoConfigMap, NONAME_BASE_CONFIG } from '../data/videoPresets';
 import { KeybindPatchEntry } from '../data/keybindPresets';
+import type { UtilizationReading, SystemUtilization } from './utilizationMonitor';
+export type { SystemUtilization, UtilizationReading };
+import {
+  getDefaultPackLedgerBackend,
+  type AccountLedgerSnapshot,
+  type AccountPackProjection,
+  type CorrectionResult,
+  type LegacyHeirloomState,
+  type MigrationResult,
+  type PackBreakdown,
+  type PackCaptureCapabilityReport,
+  type PackCaptureRuntimeStatus,
+  type PackLedgerBackend,
+  type PackLedgerUpdateEvent,
+  type PackOpeningCorrection,
+  type PackOpeningInput,
+  type PackOpeningRecord,
+  type RecordResult,
+} from './packLedgerClient';
+export type {
+  AccountLedgerSnapshot,
+  AccountPackProjection,
+  CorrectionResult,
+  LegacyHeirloomState,
+  MigrationResult,
+  PackBreakdown,
+  PackCaptureCapabilityReport,
+  PackCaptureRuntimeStatus,
+  PackLedgerBackend,
+  PackLedgerUpdateEvent,
+  PackOpeningCorrection,
+  PackOpeningInput,
+  PackOpeningRecord,
+  RecordResult,
+};
 
 export interface BackupEntry {
   id: string;
@@ -138,6 +191,7 @@ export interface MatchRecord {
   rpDelta: number;
   killsDelta?: number;
   damageDelta?: number;
+  teammates?: string[];
 }
 
 export interface MicStatus {
@@ -149,6 +203,7 @@ export interface MicStatus {
   defaultMicName: string | null;
   defaultMicId: string | null;
   virtualMicFound: boolean;
+  cableError?: string | null;
   virtualMicName: string | null;
   virtualMicSwitched: boolean;
   apoInstalled: boolean;
@@ -158,6 +213,7 @@ export interface MicStatus {
 }
 
 export interface ApoBolinParams {
+  deviceId: string;
   deviceName: string;
   gainDb: number;
   bassDb: number;
@@ -243,6 +299,8 @@ export interface NvidiaStatus {
 export interface AppSettings {
   alsApiKey: string;
   workerUrl: string;
+  sharedAlsProxyUrl?: string;
+  livePredatorCutoffEnabled?: boolean;
   updateChannel: UpdateChannel;
   appUpdateUrl: string;
   presetSyncUrl: string;
@@ -253,6 +311,7 @@ export interface AppSettings {
   autoTrackEnabled: boolean;
   autoTrackIntervalSec: number;
   transparentRoundedCorners?: boolean;
+  numberStyle?: 'default' | 'serif';
 }
 
 export interface StreamersSyncResult {
@@ -286,6 +345,11 @@ export interface BiliLiveInfo {
   title: string;
   areaName: string;
   online: number;
+}
+
+export interface CheckBilibiliLiveStatusesOptions {
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export interface MouseTelemetry {
@@ -444,13 +508,52 @@ const hotValidators = {
 };
 type HotKey = keyof typeof hotValidators;
 
+const STRICT_SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+function isValidSemver(version: string): boolean {
+  return STRICT_SEMVER_RE.test(version.trim());
+}
+
+function compareSemverStrict(a: string, b: string): number {
+  const ma = STRICT_SEMVER_RE.exec(a.trim());
+  const mb = STRICT_SEMVER_RE.exec(b.trim());
+  if (!ma || !mb) return NaN;
+  const coreDiff =
+    (Number(ma[1]) - Number(mb[1])) ||
+    (Number(ma[2]) - Number(mb[2])) ||
+    (Number(ma[3]) - Number(mb[3]));
+  if (coreDiff !== 0) return coreDiff;
+  const pa = ma[4] ? ma[4].split('.') : [];
+  const pb = mb[4] ? mb[4].split('.') : [];
+  if (pa.length === 0 && pb.length === 0) return 0;
+  if (pa.length === 0) return 1;
+  if (pb.length === 0) return -1;
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    if (i >= pa.length) return -1;
+    if (i >= pb.length) return 1;
+    const sa = pa[i];
+    const sb = pb[i];
+    const na = /^\d+$/.test(sa);
+    const nb = /^\d+$/.test(sb);
+    if (na && nb) {
+      const diff = Number(sa) - Number(sb);
+      if (diff !== 0) return diff;
+    } else if (na !== nb) {
+      return na ? -1 : 1;
+    } else if (sa !== sb) {
+      return sa < sb ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
 function olderThan(key: HotKey, candidate: unknown, baseline: unknown) {
   if (key === 'changelog') {
-    const tuple = (value: unknown) => (value as { version: string }[])[0].version
-      .replace(/^v/, '').split(/[-+]/)[0].split('.').map(Number);
-    const a = tuple(candidate);
-    const b = tuple(baseline);
-    return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) < 0;
+    const candVer = (candidate as { version: string }[])[0].version;
+    const baseVer = (baseline as { version: string }[])[0].version;
+    const cmp = compareSemverStrict(candVer, baseVer);
+    return Number.isNaN(cmp) ? true : cmp < 0;
   }
   type Dated = { updatedAt: string; items?: unknown[] };
   const a = candidate as Dated;
@@ -500,8 +603,23 @@ export function saveLastDbRefreshAt(ts: number = Date.now()): void {
 }
 const LS_NVIDIA_MODE = 'apex-studio-mock-nvidia-mode';
 const LS_HISTORY = 'apex-studio-mock-match-history';
+const LS_ACTIVE_SQUAD = 'apex-studio-mock-active-squad';
 const historyKey = (platform?: string, uid?: string) =>
   platform && uid ? `${LS_HISTORY}:${platform}:${uid}` : LS_HISTORY;
+const activeSquadKey = (platform?: string, uid?: string) =>
+  platform && uid ? `${LS_ACTIVE_SQUAD}:${platform.trim()}:${uid.trim()}` : LS_ACTIVE_SQUAD;
+const MARKER_MAP_NAMES = new Set(['初始基准点', '段位基线同步', '赛季重置']);
+function normalizeTeammatesList(list: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of list) {
+    const name = raw.trim();
+    if (name && !out.includes(name)) {
+      out.push(name);
+      if (out.length >= 2) break;
+    }
+  }
+  return out;
+}
 const LS_SAVED_PLAYERS = 'apex-studio-saved-players';
 
 const MAP_CN: Record<string, string> = {
@@ -540,6 +658,8 @@ const DEFAULT_ENDPOINTS = buildChannelEndpoints('jsdelivr', '');
 export const DEFAULT_SETTINGS: AppSettings = {
   alsApiKey: '',
   workerUrl: '',
+  sharedAlsProxyUrl: DEFAULT_SHARED_ALS_PROXY_URL,
+  livePredatorCutoffEnabled: false,
   updateChannel: 'jsdelivr',
   appUpdateUrl: DEFAULT_ENDPOINTS.appManifestUrl,
   presetSyncUrl: DEFAULT_ENDPOINTS.nonamePresetUrl,
@@ -552,13 +672,66 @@ export const DEFAULT_SETTINGS: AppSettings = {
   transparentRoundedCorners: true,
 };
 
+const VALID_UPDATE_CHANNELS = new Set<UpdateChannel>(['github', 'jsdelivr', 'worker', 'custom']);
+
 export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(LS_SETTINGS);
-    if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const obj = parsed as Record<string, unknown>;
+    const next: AppSettings = { ...DEFAULT_SETTINGS };
+
+    if (typeof obj.alsApiKey === 'string') next.alsApiKey = obj.alsApiKey;
+    if (typeof obj.workerUrl === 'string') next.workerUrl = obj.workerUrl;
+    if (typeof obj.sharedAlsProxyUrl === 'string') next.sharedAlsProxyUrl = obj.sharedAlsProxyUrl;
+    if (typeof obj.livePredatorCutoffEnabled === 'boolean') {
+      next.livePredatorCutoffEnabled = obj.livePredatorCutoffEnabled;
+    }
+    if (
+      typeof obj.updateChannel === 'string' &&
+      VALID_UPDATE_CHANNELS.has(obj.updateChannel as UpdateChannel)
+    ) {
+      next.updateChannel = obj.updateChannel as UpdateChannel;
+    }
+    if (typeof obj.appUpdateUrl === 'string') next.appUpdateUrl = obj.appUpdateUrl;
+    if (typeof obj.presetSyncUrl === 'string') next.presetSyncUrl = obj.presetSyncUrl;
+    if (typeof obj.streamersSyncUrl === 'string') next.streamersSyncUrl = obj.streamersSyncUrl;
+    if (typeof obj.liquipediaSyncUrl === 'string') next.liquipediaSyncUrl = obj.liquipediaSyncUrl;
+    if (typeof obj.autoCheckUpdatesOnLaunch === 'boolean') {
+      next.autoCheckUpdatesOnLaunch = obj.autoCheckUpdatesOnLaunch;
+    }
+    if (
+      typeof obj.autoRefreshIntervalHours === 'number' &&
+      Number.isFinite(obj.autoRefreshIntervalHours) &&
+      obj.autoRefreshIntervalHours >= 0 &&
+      obj.autoRefreshIntervalHours <= 24
+    ) {
+      next.autoRefreshIntervalHours = obj.autoRefreshIntervalHours;
+    }
+    if (typeof obj.autoTrackEnabled === 'boolean') {
+      next.autoTrackEnabled = obj.autoTrackEnabled;
+    }
+    if (
+      typeof obj.autoTrackIntervalSec === 'number' &&
+      Number.isSafeInteger(obj.autoTrackIntervalSec) &&
+      obj.autoTrackIntervalSec >= 20
+    ) {
+      next.autoTrackIntervalSec = obj.autoTrackIntervalSec;
+    }
+    if (typeof obj.transparentRoundedCorners === 'boolean') {
+      next.transparentRoundedCorners = obj.transparentRoundedCorners;
+    }
+    if (obj.numberStyle === 'default' || obj.numberStyle === 'serif') {
+      next.numberStyle = obj.numberStyle;
+    }
+
+    return next;
   } catch {
-    return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
@@ -586,17 +759,15 @@ export interface SavedPlayer {
 export function loadSavedPlayers(): SavedPlayer[] {
   try {
     const raw = localStorage.getItem(LS_SAVED_PLAYERS);
-    if (!raw) {
-      return [
-        { uid: '2059735707', name: 'iHateTheWorld', platform: 'PC', label: '无名参考' },
-      ];
-    }
-    const parsed = JSON.parse(raw) as SavedPlayer[];
-    const cleaned = parsed.filter((p) => p.uid !== '1011154225845' && p.name !== 'Kisssshot');
-    if (cleaned.length !== parsed.length) {
-      localStorage.setItem(LS_SAVED_PLAYERS, JSON.stringify(cleaned));
-    }
-    return cleaned;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((p) =>
+      typeof p?.uid === 'string' && p.uid.trim() !== '' &&
+      typeof p.name === 'string' && p.name.trim() !== '' &&
+      ['PC', 'PS4', 'X1', 'SWITCH'].includes(p.platform) &&
+      (p.label === undefined || typeof p.label === 'string')
+    );
   } catch {
     return [];
   }
@@ -747,6 +918,43 @@ export type DisplayColorProfile = Omit<import('../data/displayColorPresets').Dis
   useNvidiaDvc?: boolean;
 };
 
+export interface LegacyDvcRecordInfo {
+  recordKey: string;
+  displayIndex: number;
+  displayName?: string | null;
+  originalLevel: number;
+  stateFingerprint: string;
+  recordFingerprint: string;
+}
+
+export interface LegacyDvcAckRequest {
+  recordKey: string;
+  expectedStateFingerprint: string;
+  expectedRecordFingerprint: string;
+  expectedOriginalLevel: number;
+  userConfirmedManualRestore: boolean;
+}
+
+export interface RecoveryFailure {
+  kind: string;
+  target: string;
+  reason: string;
+  manualSteps: string;
+  recordKey?: string | null;
+}
+
+export interface RecoveryReport {
+  attempted: boolean;
+  hasIssues: boolean;
+  restoredCount: number;
+  remainingCount: number;
+  stateFilePath?: string | null;
+  corruptedStateError?: string | null;
+  failures: RecoveryFailure[];
+  manualInstructions: string[];
+  legacyDvcRecords?: LegacyDvcRecordInfo[];
+}
+
 export interface DisplayFilterStatus {
   activePresetId: string;
   supported: boolean;
@@ -804,7 +1012,96 @@ export interface DuckEvent {
   exited?: boolean;
 }
 
+const DEFAULT_BILI_LIVE_TIMEOUT_MS = 10_000;
+
+interface BiliLiveInFlightEntry {
+  controller: AbortController;
+  consumers: number;
+  settled: boolean;
+  promise: Promise<Record<string, BiliLiveInfo>>;
+}
+
+const biliLiveInFlight = new Map<string, BiliLiveInFlightEntry>();
+
+function normalizeBilibiliUids(uids: readonly string[]): string[] {
+  if (!Array.isArray(uids) || uids.length === 0) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of uids) {
+    if (typeof raw !== 'string') continue;
+    const trimmed = raw.trim();
+    if (!/^\d+$/.test(trimmed)) continue;
+    const stripped = trimmed.replace(/^0+/, '');
+    if (!stripped) continue;
+    const num = Number(stripped);
+    if (!Number.isSafeInteger(num) || num <= 0) continue;
+    if (!seen.has(stripped)) {
+      seen.add(stripped);
+      out.push(stripped);
+    }
+  }
+  out.sort((a, b) => Number(a) - Number(b));
+  return out;
+}
+
+function parseBilibiliLiveResponse(
+  rawJson: { code?: unknown; data?: unknown } | null,
+): Record<string, BiliLiveInfo> {
+  const out: Record<string, BiliLiveInfo> = {};
+  if (!rawJson || typeof rawJson !== 'object' || Array.isArray(rawJson)) return out;
+  if (rawJson.code !== undefined && rawJson.code !== 0) return out;
+  const data = rawJson.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return out;
+  for (const [uid, info] of Object.entries(data as Record<string, unknown>)) {
+    if (!info || typeof info !== 'object' || Array.isArray(info)) continue;
+    const record = info as Record<string, unknown>;
+    const rawStatus = record.live_status;
+    if (
+      typeof rawStatus === 'boolean' ||
+      rawStatus === null ||
+      rawStatus === undefined ||
+      rawStatus === ''
+    ) {
+      continue;
+    }
+    const st = Number(rawStatus);
+    if (st !== 0 && st !== 1 && st !== 2) continue;
+    const roomId = Number(record.room_id ?? 0);
+    const online = Number(record.online ?? 0);
+    out[uid] = {
+      uid,
+      uname: String(record.uname ?? ''),
+      roomId: Number.isFinite(roomId) ? roomId : 0,
+      liveStatus: st,
+      title: String(record.title ?? ''),
+      areaName: String(record.area_v2_name ?? record.area_name ?? ''),
+      online: Number.isFinite(online) ? online : 0,
+    };
+  }
+  return out;
+}
+
+function cloneBiliLiveMap(source: Record<string, BiliLiveInfo>): Record<string, BiliLiveInfo> {
+  const copy: Record<string, BiliLiveInfo> = {};
+  for (const [uid, info] of Object.entries(source)) {
+    copy[uid] = { ...info };
+  }
+  return copy;
+}
+
+let tauriPredatorCutoffClient: ReturnType<typeof import('./predatorCutoffClient.ts').createPredatorCutoffClient> | undefined;
+
 export const bridge = {
+  async getSystemRestoreReport(): Promise<RecoveryReport | null> {
+    if (!isTauri()) return null;
+    return invoke<RecoveryReport>('get_system_restore_report');
+  },
+  async acknowledgeLegacyDvcRecord(request: LegacyDvcAckRequest): Promise<RecoveryReport> {
+    if (!isTauri()) {
+      throw new Error('仅桌面端支持确认并归档旧版 DVC 系统还原记录');
+    }
+    return invoke<RecoveryReport>('acknowledge_legacy_dvc_record', { request });
+  },
   async startAutoDuck(onEvent: (event: DuckEvent) => void): Promise<void> {
     if (!isTauri()) return onEvent({ ready: true });
     const events = new Channel<DuckEvent>();
@@ -842,9 +1139,15 @@ export const bridge = {
     return isTauri() ? invoke('list_crosshair_monitors') : [];
   },
   getDisplayFilterStatus: () => displayFilter('get_display_filter_status'),
-  applyDisplayColorFilter: (profile: DisplayColorProfile) => displayFilter('apply_display_color_filter', { profile }),
+  async applyDisplayColorFilter(profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    assertFeatureEnabled('displayColorFilter');
+    return displayFilter('apply_display_color_filter', { profile });
+  },
   restoreDisplayFilter: () => displayFilter('restore_display_filter'),
-  setDisplayFilterAuto: (enabled: boolean, profile: DisplayColorProfile) => displayFilter('set_display_filter_auto', { enabled, profile }),
+  async setDisplayFilterAuto(enabled: boolean, profile: DisplayColorProfile): Promise<DisplayFilterStatus> {
+    if (enabled) assertFeatureEnabled('displayColorFilter');
+    return displayFilter('set_display_filter_auto', { enabled, profile });
+  },
 
   async probeServerLatency(): Promise<ServerLatencyResult[]> {
     if (isTauri()) return invoke<ServerLatencyResult[]>('probe_server_latency');
@@ -865,6 +1168,7 @@ export const bridge = {
   },
 
   async applySafeSystemTweaks(): Promise<SystemTweaksStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<SystemTweaksStatus>('apply_safe_system_tweaks');
     previewTweaks = {
       supported: true, hasBackup: true, backupDate: previewTweaks.backupDate ?? new Date().toISOString(),
@@ -885,6 +1189,7 @@ export const bridge = {
   },
 
   async applySafeDebloatTweaks(selected: DebloatId[]): Promise<DebloatStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<DebloatStatus>('apply_safe_debloat_tweaks', { selected });
     if (!selected.length || selected.some(id => !Object.hasOwn(previewDebloat.states, id))) {
       throw new Error('请选择有效的降噪项');
@@ -908,6 +1213,7 @@ export const bridge = {
   },
 
   async applySafeLatencyTweaks(selected: LatencyTweakId[]): Promise<LatencyTweaksStatus> {
+    assertFeatureEnabled('systemTweaksAndRegistry');
     if (isTauri()) return invoke<LatencyTweaksStatus>('apply_safe_latency_tweaks', { selected });
     if (!selected.length || selected.some(id => !Object.hasOwn(previewLatency.states, id))) {
       throw new Error('请选择有效的低延迟优化项');
@@ -928,6 +1234,17 @@ export const bridge = {
     if (!previewLatency.backupDate) throw new Error('没有可还原的低延迟备份');
     previewLatency = previewLatencyOriginal;
     return previewLatency;
+  },
+
+  async getSystemUtilization(): Promise<UtilizationReading> {
+    if (isTauri()) {
+      const native = await invoke<SystemUtilization>('get_system_utilization');
+      return { ...native, simulated: false };
+    }
+    // Browser preview only. `simulated` makes the UI label these as fake.
+    const now = Date.now();
+    const wave = (base: number, period: number) => Math.round(base + 6 * Math.sin(now / period));
+    return { cpuPercent: wave(32, 7000), ramPercent: wave(56, 19000), gpuPercent: wave(44, 11000), sampledAtMs: now, simulated: true };
   },
 
   async getHardwareInfo(): Promise<HardwareInfo> {
@@ -1175,106 +1492,44 @@ export const bridge = {
       : '预览模式：已保存启动项至本地预览状态。';
   },
 
-  async getMapAndServers(settings: AppSettings): Promise<{
-    maps: MapRotationEntry[];
-    servers: ServerStatusEntry[];
-    live: boolean;
-    error?: string;
-  }> {
-    const error = '地图或服务器请求失败，请检查网络、ALS Key 或代理状态';
+  async getMapAndServers(settings: AppSettings): Promise<AlsMapAndServersResponse> {
     if (isTauri()) {
       try {
-        return await invoke('get_map_and_servers', {
+        return await invoke<AlsMapAndServersResponse>('get_map_and_servers', {
           apiKey: settings.alsApiKey,
           workerUrl: settings.workerUrl,
+          sharedProxyUrl: settings.sharedAlsProxyUrl ?? '',
         });
       } catch {
-        return { maps: [], servers: [], live: false, error };
+        return {
+          maps: [],
+          servers: [],
+          live: false,
+          sourceMode: resolveAlsMapServerSource(settings).mode,
+          cacheState: 'unavailable',
+          error: '地图或服务器请求失败，请检查网络、ALS Key 或代理状态',
+        };
       }
     }
+    return fetchMapAndServersClient(settings);
+  },
 
-    const endpointBase = settings.workerUrl.trim().replace(/\/$/, '');
-    const apiKey = settings.alsApiKey.trim();
-    if (endpointBase || apiKey) {
-      try {
-        const mapUrl = endpointBase
-          ? `${endpointBase}/maprotation`
-          : `https://api.mozambiquehe.re/maprotation?version=2&auth=${encodeURIComponent(apiKey)}`;
-        const srvUrl = endpointBase
-          ? `${endpointBase}/servers`
-          : `https://api.mozambiquehe.re/servers?auth=${encodeURIComponent(apiKey)}`;
-
-        const signal = AbortSignal.timeout(12_000);
-        const [mr, sr] = await Promise.all([fetch(mapUrl, { signal }), fetch(srvUrl, { signal })]);
-        if (mr.ok && sr.ok) {
-          const md = await mr.json();
-          const sd = await sr.json();
-          if (!md?.battle_royale?.current?.map || !sd || sd.Error) throw new Error(error);
-          const maps: MapRotationEntry[] = [
-            {
-              mode: '匹配模式',
-              currentMap: translateMap(md.battle_royale?.current?.map ?? 'Unknown'),
-              currentMapEn: md.battle_royale?.current?.map ?? 'Unknown',
-              nextMap: translateMap(md.battle_royale?.next?.map ?? 'Unknown'),
-              nextMapEn: md.battle_royale?.next?.map ?? 'Unknown',
-              remainingSeconds: md.battle_royale?.current?.remainingSecs ?? 0,
-            },
-            {
-              mode: '排位模式',
-              currentMap: translateMap(md.ranked?.current?.map ?? 'Unknown'),
-              currentMapEn: md.ranked?.current?.map ?? 'Unknown',
-              nextMap: translateMap(md.ranked?.next?.map ?? 'Unknown'),
-              nextMapEn: md.ranked?.next?.map ?? 'Unknown',
-              remainingSeconds: md.ranked?.current?.remainingSecs ?? 0,
-            },
-            {
-              mode: '混战 / 限时模式',
-              currentMap: translateMap(md.ltm?.current?.map ?? 'Unknown'),
-              currentMapEn: md.ltm?.current?.map ?? 'Unknown',
-              nextMap: translateMap(md.ltm?.next?.map ?? 'Unknown'),
-              nextMapEn: md.ltm?.next?.map ?? 'Unknown',
-              remainingSeconds: md.ltm?.current?.remainingSecs ?? 0,
-            },
-          ];
-
-          const servers: ServerStatusEntry[] = [];
-          const pickRegion = (obj: Record<string, { Status?: string; ResponseTime?: number }> | undefined, group: ServerStatusEntry['group']) => {
-            if (!obj) return;
-            for (const [k, v] of Object.entries(obj)) {
-              const st = v?.Status === 'UP' ? 'UP' : v?.Status === 'SLOW' ? 'SLOW' : 'DOWN';
-              servers.push({ region: k, group, status: st, responseTimeMs: v?.ResponseTime ?? 0 });
-            }
-          };
-          pickRegion(sd.EA_accounts, 'EA 登录');
-          pickRegion(sd.ApexOauth_Steam, 'Apex 匹配');
-          pickRegion(sd.ApexOauth_Crossplay, '跨平台');
-          return { maps, servers: servers.slice(0, 12), live: true };
-        }
-      } catch {
-        // Only unconfigured clients should see demo data.
-      }
-      return { maps: [], servers: [], live: false, error };
-    }
-
-    return {
-      live: false,
-      maps: [
-        { mode: '匹配模式', currentMap: '世界尽头', currentMapEn: "World's Edge", nextMap: '风暴点', nextMapEn: 'Storm Point', remainingSeconds: 3167 },
-        { mode: '排位模式', currentMap: '电流区', currentMapEn: 'E-District', nextMap: '世界尽头', nextMapEn: "World's Edge", remainingSeconds: 3167 },
-        { mode: '外卡模式', currentMap: '电流区', currentMapEn: 'E-District', nextMap: '破碎月球', nextMapEn: 'Broken Moon', remainingSeconds: 3167 },
-        { mode: '限时模式 · 混战', currentMap: '沃特森塔', currentMapEn: "Wattson's Pylon", nextMap: '骷髅镇 (团队死斗)', nextMapEn: 'Skull Town', remainingSeconds: 467 },
-      ],
-      servers: [
-        { region: 'Tokyo (东京)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 48 },
-        { region: 'Singapore (新加坡)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 62 },
-        { region: 'Hong Kong, China (中国香港)', group: 'Apex 匹配', status: 'SLOW', responseTimeMs: 118 },
-        { region: 'US West (美西)', group: 'Apex 匹配', status: 'UP', responseTimeMs: 152 },
-        { region: 'EA Login (亚太)', group: 'EA 登录', status: 'UP', responseTimeMs: 54 },
-        { region: 'EA Accounts (全球)', group: 'EA 登录', status: 'UP', responseTimeMs: 81 },
-        { region: 'Steam Auth', group: 'Apex 匹配', status: 'UP', responseTimeMs: 42 },
-        { region: 'Crossplay 服务', group: '跨平台', status: 'UP', responseTimeMs: 69 },
-      ],
+  async getPredatorCutoff(
+    settings: AppSettings,
+    options?: PredatorFetchOptions,
+  ): Promise<PredatorCutoffFetchResult> {
+    const config = {
+      enabled: settings.livePredatorCutoffEnabled === true,
+      alsApiKey: settings.alsApiKey,
     };
+    const { createPredatorCutoffClient, defaultPredatorCutoffClient } = await import('./predatorCutoffClient.ts');
+    if (isTauri()) {
+      tauriPredatorCutoffClient ??= createPredatorCutoffClient({
+        nativeFetch: (apiKey) => invoke<NativePredatorRawResponse>('get_predator_cutoff', { apiKey }),
+      });
+      return tauriPredatorCutoffClient.fetchCutoffs(config, options);
+    }
+    return defaultPredatorCutoffClient.fetchCutoffs(config, options);
   },
 
   async searchPlayer(
@@ -1307,6 +1562,16 @@ export const bridge = {
       };
     }
 
+    const budgetCheck = defaultDirectAlsBudget.tryAcquire(key, 1);
+    if (!budgetCheck.allowed) {
+      const error = budgetCheck.autoRetryPaused
+        ? 'ALS 上游返回异常限流等待时长，当前不会自动重试，请稍后手动刷新'
+        : budgetCheck.retryAfterSec
+          ? `ALS 直连请求限流退避中，请约 ${budgetCheck.retryAfterSec} 秒后再试`
+          : 'ALS 请求节流保护中（保守 ≤ 4 次/秒），请稍候';
+      return { player: null, live: false, error };
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
     const isSteam64 = /^7656119\d{10}$/.test(cleanQuery);
@@ -1324,6 +1589,13 @@ export const bridge = {
         // non-JSON response
       }
       if (!resp.ok) {
+        if (resp.status === 429 || resp.status === 503) {
+          const sanitized = sanitizeAlsError(resp.status, resp.headers, data);
+          defaultDirectAlsBudget.recordRateLimit(key, {
+            retryAfterSec: sanitized.retryAfterSec,
+            autoRetryPaused: sanitized.autoRetryPaused,
+          });
+        }
         const apiErr = typeof data.Error === 'string' ? `（${data.Error}）` : '';
         if (isSteam64) {
           return {
@@ -1535,12 +1807,71 @@ export const bridge = {
     return { running: false, exeName: null };
   },
 
+  async getActiveSquad(platform: string, uid: string): Promise<string[]> {
+    if (isTauri()) {
+      return invoke<string[]>('get_active_squad', { platform, uid });
+    }
+    try {
+      const raw = localStorage.getItem(activeSquadKey(platform, uid));
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? normalizeTeammatesList(parsed.filter((v): v is string => typeof v === 'string')) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async setActiveSquad(platform: string, uid: string, teammates: string[]): Promise<string[]> {
+    const normalized = normalizeTeammatesList(teammates);
+    if (isTauri()) {
+      return invoke<string[]>('set_active_squad', { platform, uid, teammates: normalized });
+    }
+    localStorage.setItem(activeSquadKey(platform, uid), JSON.stringify(normalized));
+    return normalized;
+  },
+
+  async setMatchTeammates(platform: string, uid: string, matchId: number, teammates: string[]): Promise<string[]> {
+    const normalized = normalizeTeammatesList(teammates);
+    if (isTauri()) {
+      return invoke<string[]>('set_match_teammates', { platform, uid, matchId, teammates: normalized });
+    }
+    const rows = await this.getMatchHistory(platform, uid);
+    const next = rows.map((r) => (r.id === matchId ? { ...r, teammates: normalized } : r));
+    localStorage.setItem(historyKey(platform, uid), JSON.stringify(next));
+    return normalized;
+  },
+
   async recordMatchSnapshot(record: NewMatchRecord, platform?: string, uid?: string): Promise<MatchRecord[]> {
     if (isTauri()) {
       return invoke('record_match_snapshot', { record, platform, uid });
     }
     const list = await this.getMatchHistory(platform, uid);
-    const next = [...list, { ...record, id: Date.now() }];
+    const last = list[list.length - 1];
+    if (last && (last.rpAfter === record.rpAfter || record.mapName === '初始基准点')) {
+      return list;
+    }
+    const actualBefore = last ? last.rpAfter : record.rpBefore;
+    const actualDelta = record.rpAfter - actualBefore;
+    const mapName = record.mapName !== '手动快照' && !MARKER_MAP_NAMES.has(record.mapName) && Math.abs(actualDelta) > 600
+      ? '赛季重置'
+      : record.mapName;
+    const stampedTeammates = MARKER_MAP_NAMES.has(mapName)
+      ? []
+      : Array.isArray(record.teammates)
+        ? normalizeTeammatesList(record.teammates)
+        : platform && uid
+          ? await this.getActiveSquad(platform, uid)
+          : [];
+    const next = [
+      ...list,
+      {
+        ...record,
+        mapName,
+        rpBefore: actualBefore,
+        rpDelta: actualDelta,
+        teammates: stampedTeammates,
+        id: Date.now(),
+      },
+    ];
     localStorage.setItem(historyKey(platform, uid), JSON.stringify(next));
     return next;
   },
@@ -1562,6 +1893,7 @@ export const bridge = {
   },
 
   async applyNvidiaPreset(mode: 'default' | 'noname' | 'sharpen' | 'sharpen_off', nipXml: string): Promise<string> {
+    if (mode === 'sharpen') assertFeatureEnabled('displayColorFilter');
     if (isTauri()) {
       return invoke<string>('apply_nvidia_preset', { mode, nipXml });
     }
@@ -1583,7 +1915,7 @@ export const bridge = {
     if (isTauri()) {
       return invoke<string>('download_nvidia_inspector');
     }
-    return '预览模式：Windows 桌面版会从此按钮自动下载官方开源 nvidiaProfileInspector.exe（0.4 MB · MIT）。';
+    throw new Error('自动下载已禁用：请在官方发布页手动核验下载，或导出 .nip 文件手动导入。');
   },
 
   async openNvidiaToolsDir(): Promise<string> {
@@ -1614,6 +1946,7 @@ export const bridge = {
   },
 
   async applyDisplayResNow(config: AutoResConfig): Promise<DisplayResStatus> {
+    assertFeatureEnabled('displayResolutionSwitch');
     if (isTauri()) {
       return invoke<DisplayResStatus>('apply_display_res_now', { config });
     }
@@ -1654,6 +1987,7 @@ export const bridge = {
   },
 
   async setDisplayResAuto(enabled: boolean, config: AutoResConfig): Promise<DisplayResStatus> {
+    if (enabled) assertFeatureEnabled('displayResolutionSwitch');
     if (isTauri()) {
       return invoke<DisplayResStatus>('set_display_res_auto', { enabled, config });
     }
@@ -1738,7 +2072,7 @@ export const bridge = {
     if (isTauri()) {
       return invoke<string>('launch_r5_launcher', { launcherPath });
     }
-    return `预览模式：将安全启动 ${launcherPath}（真机前会先校验官服未运行）。`;
+    throw new Error('无法核验 R5 启动器身份，已关闭自动启动。请确认来源并退出官服后手动启动。');
   },
 
   async openR5CfgDir(cfgPath: string): Promise<string> {
@@ -1798,6 +2132,7 @@ export const bridge = {
   },
 
   async setMicBoost(enabled: boolean): Promise<MicStatus> {
+    if (enabled) assertFeatureEnabled('micGainAndApo');
     if (isTauri()) {
       return invoke<MicStatus>('set_mic_boost', { enabled });
     }
@@ -1820,6 +2155,7 @@ export const bridge = {
   },
 
   async applyApoBolin(params: ApoBolinParams): Promise<MicStatus> {
+    assertFeatureEnabled('micGainAndApo');
     if (!isTauri()) {
       throw new Error('Equalizer APO 热更新仅支持 Windows 桌面端');
     }
@@ -1833,11 +2169,12 @@ export const bridge = {
     return invoke<MicStatus>('clear_apo_bolin');
   },
 
-  async switchDefaultMicToVirtual(enabled: boolean): Promise<MicStatus> {
+  async switchDefaultMicToVirtual(enabled: boolean, captureName?: string): Promise<MicStatus> {
+    if (enabled) assertFeatureEnabled('micGainAndApo');
     if (!isTauri()) {
       throw new Error('切换系统默认麦克风仅支持 Windows 桌面端');
     }
-    return invoke<MicStatus>('switch_default_mic_to_virtual', { enabled });
+    return invoke<MicStatus>('switch_default_mic_to_virtual', { enabled, captureName });
   },
 
   async openMicSettings(): Promise<void> {
@@ -1859,7 +2196,11 @@ export const bridge = {
     return invoke<PeripheralTelemetryResponse>('get_peripheral_telemetry');
   },
 
-  async checkAppUpdate(manifestUrl: string, workerUrl = ''): Promise<AppUpdateInfo> {
+  async checkAppUpdate(
+    manifestUrl: string,
+    workerUrl = '',
+    channel: UpdateChannel = 'jsdelivr',
+  ): Promise<AppUpdateInfo> {
     const fetchOne = async (url: string): Promise<AppUpdateInfo> => {
       const trimmed = url.trim();
       if (!trimmed) {
@@ -1876,15 +2217,115 @@ export const bridge = {
         };
       }
 
-      if (isTauri()) {
-        return invoke<AppUpdateInfo>('check_app_update', {
-          manifestUrl: trimmed,
+      let isHttps = false;
+      try {
+        isHttps = new URL(trimmed).protocol === 'https:';
+      } catch {
+        isHttps = false;
+      }
+      if (!isHttps) {
+        return {
           currentVersion: APP_VERSION,
-        });
+          latestVersion: APP_VERSION,
+          hasUpdate: false,
+          pubDate: '',
+          notes: '',
+          downloadUrl: '',
+          sourceUrl: trimmed,
+          status: 'invalid_url',
+          error: '更新源地址无效或未使用 HTTPS 协议',
+        };
+      }
+
+      const normalizeVersionedInfo = (info: AppUpdateInfo, sourceUrl: string): AppUpdateInfo => {
+        if (!info.hasUpdate && info.status !== 'update_available' && info.status !== 'up_to_date') {
+          return info;
+        }
+        const normalizedVer = String(info.latestVersion ?? '').trim().replace(/^v/i, '');
+        if (!normalizedVer || !isValidSemver(normalizedVer)) {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sha256: '',
+            sourceUrl,
+            status: 'invalid_manifest',
+            error: '更新清单版本号格式无效（非合法 SemVer）',
+          };
+        }
+        const cmp = compareSemverStrict(normalizedVer, APP_VERSION);
+        if (Number.isNaN(cmp)) {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sha256: '',
+            sourceUrl,
+            status: 'invalid_manifest',
+            error: '更新清单版本号无法解析为合法 SemVer',
+          };
+        }
+        if (cmp < 0) {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sha256: '',
+            sourceUrl,
+            status: 'stale_manifest',
+            error: `远端更新清单版本 (${normalizedVer}) 低于当前版本 (${APP_VERSION})`,
+          };
+        }
+        const hasUpdate = cmp > 0;
+        return {
+          ...info,
+          currentVersion: APP_VERSION,
+          latestVersion: normalizedVer,
+          hasUpdate,
+          sourceUrl: info.sourceUrl || sourceUrl,
+          status: hasUpdate ? 'update_available' : 'up_to_date',
+          error: null,
+        };
+      };
+
+      if (isTauri()) {
+        try {
+          const nativeInfo = await invoke<AppUpdateInfo>('check_app_update', {
+            manifestUrl: trimmed,
+            currentVersion: APP_VERSION,
+          });
+          return normalizeVersionedInfo(nativeInfo, trimmed);
+        } catch {
+          return {
+            currentVersion: APP_VERSION,
+            latestVersion: APP_VERSION,
+            hasUpdate: false,
+            pubDate: '',
+            notes: '',
+            downloadUrl: '',
+            sha256: '',
+            sourceUrl: trimmed,
+            status: 'unreachable',
+            error: '无法连接更新源（离线或原生更新检测失败）',
+          };
+        }
       }
 
       try {
-        const resp = await fetch(trimmed, { cache: 'no-store', signal: AbortSignal.timeout(12_000) });
+        const resp = await fetch(trimmed, {
+          cache: 'no-store',
+          redirect: 'error',
+          signal: AbortSignal.timeout(12_000),
+        });
         if (!resp.ok) {
           return {
             currentVersion: APP_VERSION,
@@ -1903,7 +2344,7 @@ export const bridge = {
         }
         const data = await resp.json();
         const rawVer = String(data.version ?? data.tag_name ?? '').trim().replace(/^v/i, '');
-        if (!rawVer) {
+        if (!rawVer || !isValidSemver(rawVer)) {
           return {
             currentVersion: APP_VERSION,
             latestVersion: APP_VERSION,
@@ -1911,9 +2352,10 @@ export const bridge = {
             pubDate: '',
             notes: '',
             downloadUrl: '',
+            sha256: '',
             sourceUrl: trimmed,
             status: 'invalid_manifest',
-            error: '更新清单缺少 version / tag_name 字段',
+            error: rawVer ? '更新清单版本号格式无效（非合法 SemVer）' : '更新清单缺少 version / tag_name 字段',
           };
         }
         const assets: Array<{ browser_download_url?: string; digest?: string }> = Array.isArray(data.assets) ? data.assets : [];
@@ -1931,20 +2373,22 @@ export const bridge = {
         const fallbackUrls = Array.isArray(rawFallbacks)
           ? rawFallbacks.filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
           : undefined;
-        const hasUpdate = compareSemver(rawVer, APP_VERSION) > 0;
-        return {
-          currentVersion: APP_VERSION,
-          latestVersion: rawVer,
-          hasUpdate,
-          pubDate: String(data.pub_date ?? data.published_at ?? ''),
-          notes: String(data.notes ?? data.body ?? ''),
-          downloadUrl: String(downloadUrl),
-          sha256,
-          fallbackUrls,
-          sourceUrl: trimmed,
-          status: hasUpdate ? 'update_available' : 'up_to_date',
-          error: null,
-        };
+        return normalizeVersionedInfo(
+          {
+            currentVersion: APP_VERSION,
+            latestVersion: rawVer,
+            hasUpdate: true,
+            pubDate: String(data.pub_date ?? data.published_at ?? ''),
+            notes: String(data.notes ?? data.body ?? ''),
+            downloadUrl: String(downloadUrl),
+            sha256,
+            fallbackUrls,
+            sourceUrl: trimmed,
+            status: 'update_available',
+            error: null,
+          },
+          trimmed,
+        );
       } catch {
         return {
           currentVersion: APP_VERSION,
@@ -1961,36 +2405,41 @@ export const bridge = {
       }
     };
 
-    const primary = await fetchOne(manifestUrl);
-    const cleanWorker = workerUrl.trim().replace(/\/$/, '');
-    const candidates: string[] = [];
-    if (cleanWorker) {
-      candidates.push(buildChannelEndpoints('worker', cleanWorker).appManifestUrl);
+    const candidates = buildManifestCheckCandidates(channel, manifestUrl, workerUrl);
+    if (candidates.length === 0) {
+      const trimmed = manifestUrl.trim();
+      return {
+        currentVersion: APP_VERSION,
+        latestVersion: APP_VERSION,
+        hasUpdate: false,
+        pubDate: '',
+        notes: '',
+        downloadUrl: '',
+        sourceUrl: trimmed,
+        status: trimmed ? 'invalid_url' : 'unconfigured',
+        error: trimmed ? '更新源地址无效或未使用 HTTPS 协议' : '未配置当前更新通道的更新清单地址',
+      };
     }
-    candidates.push(buildChannelEndpoints('jsdelivr', '').appManifestUrl);
-    candidates.push(buildChannelEndpoints('github', '').appManifestUrl);
 
-    const uniqueFallbacks = candidates.filter((u, idx) => u !== manifestUrl.trim() && candidates.indexOf(u) === idx);
-    let best = primary;
-    if (!best.hasUpdate) {
-      for (const fallbackUrl of uniqueFallbacks) {
-        const fallback = await fetchOne(fallbackUrl);
-        if (
-          fallback.hasUpdate &&
-          (!best.hasUpdate || compareSemver(fallback.latestVersion, best.latestVersion) > 0)
-        ) {
-          best = fallback;
-          break;
-        }
-        if (best.status !== 'up_to_date' && fallback.status === 'up_to_date') {
-          best = fallback;
-        } else if (
-          fallback.status === 'up_to_date' &&
-          best.status === 'up_to_date' &&
-          compareSemver(fallback.latestVersion, best.latestVersion) > 0
-        ) {
-          best = fallback;
-        }
+    const isBetterCandidate = (candidate: AppUpdateInfo, current: AppUpdateInfo): boolean => {
+      if (candidate.hasUpdate) {
+        if (!current.hasUpdate) return true;
+        return compareSemverStrict(candidate.latestVersion, current.latestVersion) > 0;
+      }
+      if (current.hasUpdate) return false;
+      if (candidate.status === 'up_to_date') {
+        if (current.status !== 'up_to_date') return true;
+        return compareSemverStrict(candidate.latestVersion, current.latestVersion) > 0;
+      }
+      return false;
+    };
+
+    const [primaryUrl, ...uniqueFallbacks] = candidates;
+    let best = await fetchOne(primaryUrl);
+    for (const fallbackUrl of uniqueFallbacks) {
+      const fallback = await fetchOne(fallbackUrl);
+      if (isBetterCandidate(fallback, best)) {
+        best = fallback;
       }
     }
     return best;
@@ -2002,6 +2451,8 @@ export const bridge = {
     onProgress: (ev: UpdateProgressEvent) => void,
     fallbackUrls: string[] = [],
   ): Promise<string> {
+    // Fail closed until real cryptographic signature verification is implemented.
+    assertAutoInstallAllowed();
     if (isTauri()) {
       const events = new Channel<UpdateProgressEvent>();
       events.onmessage = onProgress;
@@ -2144,49 +2595,116 @@ export const bridge = {
   async checkBilibiliLiveStatuses(
     uids: string[],
     workerUrl: string,
+    options?: CheckBilibiliLiveStatusesOptions,
   ): Promise<Record<string, BiliLiveInfo>> {
-    const cleanUids = uids
-      .map((u) => u.trim())
-      .filter((u) => /^\d+$/.test(u));
+    const signal = options?.signal;
+    if (signal?.aborted) return {};
+
+    const cleanUids = normalizeBilibiliUids(uids);
     if (cleanUids.length === 0) return {};
 
-    let rawJson: { data?: Record<string, Record<string, unknown>> } | null = null;
-    try {
-      if (isTauri()) {
-        rawJson = await invoke('check_bilibili_live_status', {
-          uids: cleanUids.map((u) => Number(u)),
-        });
-      } else {
-        const cleanWorker = workerUrl.trim().replace(/\/$/, '');
-        if (cleanWorker) {
-          const resp = await fetch(
-            `${cleanWorker}/live/bilibili?uids=${encodeURIComponent(cleanUids.join(','))}`,
-            { cache: 'no-store' },
-          );
-          if (resp.ok) rawJson = await resp.json();
+    const tauriMode = isTauri();
+    const cleanWorker = tauriMode ? '' : String(workerUrl ?? '').trim().replace(/\/$/, '');
+    if (!tauriMode && !cleanWorker) return {};
+
+    const timeoutMs =
+      typeof options?.timeoutMs === 'number' &&
+      Number.isFinite(options.timeoutMs) &&
+      options.timeoutMs > 0
+        ? options.timeoutMs
+        : DEFAULT_BILI_LIVE_TIMEOUT_MS;
+
+    const key = tauriMode
+      ? `tauri:${cleanUids.join(',')}`
+      : `web:${cleanWorker}:${cleanUids.join(',')}`;
+
+    let entry = biliLiveInFlight.get(key);
+    if (!entry) {
+      const controller = new AbortController();
+      const currentEntry: BiliLiveInFlightEntry = {
+        controller,
+        consumers: 0,
+        settled: false,
+        promise: Promise.resolve({}),
+      };
+      currentEntry.promise = (async () => {
+        let rawJson: { code?: unknown; data?: unknown } | null = null;
+        try {
+          if (tauriMode) {
+            rawJson = await invoke('check_bilibili_live_status', {
+              uids: cleanUids.map((u) => Number(u)),
+            });
+          } else {
+            const resp = await fetch(
+              `${cleanWorker}/live/bilibili?uids=${encodeURIComponent(cleanUids.join(','))}`,
+              { cache: 'no-store', signal: controller.signal },
+            );
+            if (resp.ok) rawJson = await resp.json();
+          }
+        } catch {
+          return {};
+        } finally {
+          currentEntry.settled = true;
+          if (biliLiveInFlight.get(key) === currentEntry) {
+            biliLiveInFlight.delete(key);
+          }
         }
-      }
-    } catch {
-      return {};
+        return parseBilibiliLiveResponse(rawJson);
+      })();
+      biliLiveInFlight.set(key, currentEntry);
+      entry = currentEntry;
     }
 
-    const out: Record<string, BiliLiveInfo> = {};
-    const data = rawJson?.data;
-    if (!data || typeof data !== 'object') return out;
-    for (const [uid, info] of Object.entries(data)) {
-      if (!info || typeof info !== 'object') continue;
-      const st = Number(info.live_status ?? 0);
-      out[uid] = {
-        uid,
-        uname: String(info.uname ?? ''),
-        roomId: Number(info.room_id ?? 0),
-        liveStatus: st === 1 ? 1 : st === 2 ? 2 : 0,
-        title: String(info.title ?? ''),
-        areaName: String(info.area_v2_name ?? info.area_name ?? ''),
-        online: Number(info.online ?? 0),
+    const activeEntry = entry;
+    activeEntry.consumers += 1;
+
+    return new Promise<Record<string, BiliLiveInfo>>((resolve) => {
+      let done = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+
+      const detach = (cancelledOrTimedOut: boolean) => {
+        if (done) return false;
+        done = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        if (signal) {
+          signal.removeEventListener('abort', onAbort);
+        }
+        activeEntry.consumers = Math.max(0, activeEntry.consumers - 1);
+        if (cancelledOrTimedOut && activeEntry.consumers === 0 && !activeEntry.settled) {
+          activeEntry.settled = true;
+          if (biliLiveInFlight.get(key) === activeEntry) {
+            biliLiveInFlight.delete(key);
+          }
+          activeEntry.controller.abort();
+        }
+        return true;
       };
-    }
-    return out;
+
+      const onAbort = () => {
+        if (detach(true)) resolve({});
+      };
+
+      if (signal) {
+        if (signal.aborted) {
+          onAbort();
+          return;
+        }
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      timer = setTimeout(() => {
+        if (detach(true)) resolve({});
+      }, timeoutMs);
+
+      void activeEntry.promise.then((result) => {
+        if (detach(false)) {
+          resolve(cloneBiliLiveMap(result));
+        }
+      });
+    });
   },
 
   async getTrackerStatus(): Promise<TrackerStatus> {
@@ -2294,6 +2812,10 @@ export const bridge = {
     }
     if (!/^https?:\/\//i.test(trimmed)) throw new Error('仅允许打开 HTTP 或 HTTPS 链接');
     window.open(trimmed, '_blank', 'noopener,noreferrer');
+  },
+
+  getPackLedgerBackend(): PackLedgerBackend {
+    return getDefaultPackLedgerBackend();
   },
 
   async checkRemoteNonamePreset(syncUrl: string): Promise<RemotePresetInfo> {

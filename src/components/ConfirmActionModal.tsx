@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { topModal } from '../hooks/useModalEscape';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ShieldAlert, ShieldCheck, X } from 'lucide-react';
 
@@ -27,10 +28,47 @@ export function ConfirmActionModal({
   onCancel,
   onConfirm,
 }: ConfirmActionModalProps) {
+  const id = useId();
+  const dialog = useRef<HTMLDivElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+
+  // Start on the safe choice; hand focus back to whatever opened the dialog.
+  // Passive effect on purpose: React undoes focus moves made during the commit itself.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement;
+    cancel.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  // AnimatePresence keeps the node mounted after the dialog releases keyboard ownership.
+  useLayoutEffect(() => {
+    dialog.current?.toggleAttribute('data-exiting', !open);
+  }, [open]);
+
+  // Both buttons disable while applying, so keep focus on the dialog itself.
+  useLayoutEffect(() => {
+    if (open && loading) dialog.current?.focus({ preventScroll: true });
+  }, [open, loading]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onCancel();
+      if (e.defaultPrevented || e.isComposing) return;
+      if (topModal() !== dialog.current) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (!loading && !e.repeat) onCancel();
+      }
+      if (e.key !== 'Tab' || !dialog.current) return;
+      e.preventDefault();
+      const buttons = Array.from(dialog.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+      if (!buttons.length) return;
+      const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      const next = at < 0 ? (e.shiftKey ? buttons.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+      buttons[next].focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -48,6 +86,12 @@ export function ConfirmActionModal({
             className="absolute inset-0 bg-black/40 backdrop-blur-md"
           />
           <motion.div
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`${id}-title`}
+            aria-describedby={warning ? `${id}-desc ${id}-warning` : `${id}-desc`}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -63,16 +107,17 @@ export function ConfirmActionModal({
                   <ShieldAlert className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  <h2 id={`${id}-title`} className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {title}
-                  </h3>
-                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  </h2>
+                  <p id={`${id}-desc`} className="text-xs" style={{ color: 'var(--text-muted)' }}>
                     {description}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
+                aria-label="关闭对话框"
                 disabled={loading}
                 onClick={onCancel}
                 className="cursor-pointer rounded-full p-1.5 hover:bg-[var(--bg-hover)] disabled:opacity-50"
@@ -83,7 +128,7 @@ export function ConfirmActionModal({
             </div>
 
             {warning && (
-              <div role="alert" className="mt-4 rounded-2xl p-3.5 text-xs font-semibold leading-relaxed"
+              <div id={`${id}-warning`} role="alert" className="mt-4 rounded-2xl p-3.5 text-xs font-semibold leading-relaxed"
                 style={{ backgroundColor: 'var(--warning-soft)', color: 'var(--warning)' }}>
                 {warning}
               </div>
@@ -119,6 +164,7 @@ export function ConfirmActionModal({
 
             <div className="mt-5 flex justify-end gap-2">
               <button
+                ref={cancel}
                 type="button"
                 disabled={loading}
                 onClick={onCancel}

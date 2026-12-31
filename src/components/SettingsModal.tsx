@@ -1,6 +1,7 @@
 import { PressableButton } from './fx/PressableButton';
 import { useMotionDisabled } from '../hooks/useMotionDisabled';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useModalEscape } from '../hooks/useModalEscape';
 import {
   X,
   RefreshCw,
@@ -24,9 +25,9 @@ import {
   KeyRound,
   FileJson2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { AccentTheme, ThemeMode } from '../hooks/useTheme';
-import { setGlassModePreference, useStoredGlassMode, type GlassMode } from '../hooks/useGlassPreference';
+import { setGlassModePreference, useGlassPreference, useStoredGlassMode, type GlassMode } from '../hooks/useGlassPreference';
 import { AppSettings, AppUpdateInfo, RemotePresetInfo, UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { APP_VERSION, UpdateChannel, buildChannelEndpoints } from '../config/endpoints';
 import { PlayerPresetProfile, exportPresetJson, parseImportedPresetJson } from '../data/playerPresets';
@@ -44,7 +45,7 @@ interface SettingsModalProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   appUpdate: AppUpdateInfo | null;
   onAppUpdateChange: (info: AppUpdateInfo) => void;
-  onStartAppUpdate: (info: AppUpdateInfo, workerUrl: string) => void;
+  onStartAppUpdate: (info: AppUpdateInfo, workerUrl: string, channel?: UpdateChannel) => void;
   checkingUpdate: boolean;
   updateBusy: boolean;
   updateProgress: UpdateProgressEvent | null;
@@ -63,14 +64,14 @@ const UPDATE_CHANNELS: { id: UpdateChannel; label: string }[] = [
 ];
 
 const ACCENT_OPTIONS: { id: AccentTheme; label: string; color: string; swatch?: string }[] = [
-  { id: 'mono', label: 'Apple 石墨黑白 · 默认', color: '#1d1d1f' },
+  { id: 'mono', label: 'Apple 石墨黑白', color: '#1d1d1f' },
   {
     id: 'cobalt',
     label: '深空钴蓝 · Cobalt Eclipse',
     color: '#4338ca',
     swatch: 'radial-gradient(circle at 30% 28%, #eef2ff 0%, #818cf8 36%, #4338ca 70%, #070918 100%)',
   },
-  { id: 'blue', label: 'Apple 系统蓝', color: '#0071e3' },
+  { id: 'blue', label: 'Apple 系统蓝 · 默认', color: '#0071e3' },
   { id: 'vkg', label: 'VKG 翡翠绿', color: '#04ec90' },
   { id: 'crimson', label: 'Apex 绯红', color: '#fa2d48' },
   { id: 'amber', label: '暖琥珀金', color: '#d97706' },
@@ -88,14 +89,26 @@ const THEME_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof 
   { id: 'auto', label: '自动日夜', desc: '07:00–19:00 白天，其余黑夜', icon: Clock },
   { id: 'system', label: '跟随系统', desc: '随 Windows 外观切换', icon: Monitor },
   { id: 'light', label: '白天', desc: '云雾白柔和界面', icon: Sun },
-  { id: 'dark', label: '黑夜', desc: 'Gemini 深炭灰护眼', icon: Moon },
+  { id: 'dark', label: '黑夜', desc: '深色背景', icon: Moon },
 ];
 
 const GLASS_MODE_OPTIONS: { id: GlassMode; label: string; desc: string }[] = [
-  { id: 'auto', label: '光学折射', desc: '桌面端实时液态玻璃折射' },
-  { id: 'css', label: '轻量毛玻璃', desc: '纯 CSS 模糊，更省 GPU' },
-  { id: 'off', label: '关闭透明', desc: '纯色表面，零透明合成' },
+  { id: 'auto', label: '自动玻璃', desc: '桌面端优先系统材质，网页版使用 Clear 2.0' },
+  { id: 'css', label: '轻量毛玻璃', desc: '仅在应用内模糊，不透出桌面' },
+  { id: 'off', label: '关闭透明（减透明）', desc: '使用实色背景，关闭玻璃效果' },
 ];
+
+function subscribeReducedTransparency(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const mq = window.matchMedia('(prefers-reduced-transparency: reduce)');
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
+function getReducedTransparency() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+}
 
 function SettingsDrawer({ icon: Icon, title, summary, children }: {
   icon: typeof Palette;
@@ -149,6 +162,12 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const motionDisabled = useMotionDisabled();
   const storedGlassMode = useStoredGlassMode();
+  const effectiveGlassMode = useGlassPreference(isGameMode);
+  const systemReducedTransparency = useSyncExternalStore(
+    subscribeReducedTransparency,
+    getReducedTransparency,
+    () => false,
+  );
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [showAlsKey, setShowAlsKey] = useState(false);
   const [checkingApp, setCheckingApp] = useState(false);
@@ -156,32 +175,28 @@ export function SettingsModal({
 
   const checkId = useRef(0);
   const [draftUpdate, setDraftUpdate] = useState<AppUpdateInfo | null>(null);
-  const savedSource = draft.appUpdateUrl === settings.appUpdateUrl && draft.workerUrl === settings.workerUrl;
+  const savedSource =
+    draft.updateChannel === settings.updateChannel &&
+    draft.appUpdateUrl === settings.appUpdateUrl &&
+    draft.workerUrl === settings.workerUrl;
   const appUpdate = savedSource || updateBusy ? savedUpdate : draftUpdate;
 
   useEffect(() => {
     checkId.current++;
     setCheckingApp(false);
     setDraftUpdate(null);
-  }, [open, draft.appUpdateUrl, draft.workerUrl, updateBusy, checkingUpdate]);
+  }, [open, draft.updateChannel, draft.appUpdateUrl, draft.workerUrl, updateBusy, checkingUpdate]);
 
   const handleInstallUpdate = (info: AppUpdateInfo) => {
     if (canAutoInstall(info)) onClose();
-    onStartAppUpdate(info, draft.workerUrl);
+    onStartAppUpdate(info, draft.workerUrl, draft.updateChannel);
   };
 
   useEffect(() => {
     if (open) setDraft(settings);
   }, [open, settings]);
 
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', dismiss);
-    return () => window.removeEventListener('keydown', dismiss);
-  }, [open, onClose]);
+  const dialog = useModalEscape(open, onClose);
 
   const handleSelectChannel = (channel: UpdateChannel, workerUrl = draft.workerUrl) => {
     if (channel === 'custom') {
@@ -238,7 +253,7 @@ export function SettingsModal({
     const id = ++checkId.current;
     setCheckingApp(true);
     try {
-      const info = await bridge.checkAppUpdate(draft.appUpdateUrl, draft.workerUrl);
+      const info = await bridge.checkAppUpdate(draft.appUpdateUrl, draft.workerUrl, draft.updateChannel);
       if (checkId.current !== id) return;
       if (savedSource) onAppUpdateChange(info);
       else setDraftUpdate(info);
@@ -293,6 +308,7 @@ export function SettingsModal({
             className="absolute inset-0 bg-black/35 backdrop-blur-md"
           />
           <motion.div
+            ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-label="设置与动态同步"
@@ -363,6 +379,35 @@ export function SettingsModal({
                   </div>
                 </section>
 
+                <section>
+                  <h3 className="mb-2.5 type-label font-semibold text-[var(--text-muted)]">大号数字字体</h3>
+                  <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="大号数字字体">
+                    {(['default', 'serif'] as const).map((style) => {
+                      const selected = (draft.numberStyle ?? 'serif') === style;
+                      return (
+                        <button
+                          key={style}
+                          type="button"
+                          aria-pressed={selected}
+                          data-number-style={style}
+                          onClick={() => setDraft({ ...draft, numberStyle: style })}
+                          className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-2 text-xs"
+                          style={{
+                            borderColor: selected ? 'var(--accent-text)' : 'transparent',
+                            backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-card-subtle)',
+                          }}
+                        >
+                          {style === 'default' ? '原有字体' : '衬线 · Claude 风格'}
+                          <span aria-hidden="true" className="metric-value font-mono text-xl tabular-nums">34.64</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 type-caption text-[var(--text-muted)]">
+                    用于战绩、续航和换算结果。衬线样式优先使用本机的 Anthropic Serif，未安装时使用 Source Serif 4。
+                  </p>
+                </section>
+
                 <section className="space-y-3">
                   <h3 className="flex justify-between type-caption font-semibold text-[var(--text-muted)]">
                     主题强调色
@@ -399,14 +444,14 @@ export function SettingsModal({
                     </div>
                   )}
                   <div className="pt-3">
-                    <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
                         <Sparkles className="h-3.5 w-3.5" />
-                        液态玻璃材质
+                        液态玻璃与减透明
                       </span>
-                      {isGameMode && (
+                      {(isGameMode || systemReducedTransparency || (storedGlassMode !== 'off' && effectiveGlassMode === 'off')) && (
                         <span className="rounded-full px-2 py-0.5 text-[10.5px] font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
-                          游戏模式中已自动降级为关闭
+                          {isGameMode ? '游戏模式中已自动降级为关闭' : systemReducedTransparency ? '系统已开启减少透明，当前自动降级' : '系统高对比模式下已关闭透明'}
                         </span>
                       )}
                     </div>
@@ -454,7 +499,15 @@ export function SettingsModal({
               <SettingsDrawer
                 icon={KeyRound}
                 title="ALS 接口与缓存代理"
-                summary={draft.alsApiKey.trim() ? '已填写 Key' : '未填写 Key'}
+                summary={
+                  draft.workerUrl.trim()
+                    ? '自定义代理'
+                    : draft.alsApiKey.trim()
+                      ? '已填写 Key'
+                      : (draft.sharedAlsProxyUrl ?? '').trim()
+                        ? '共享代理'
+                        : '未配置'
+                }
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-label font-semibold" style={{ color: 'var(--text-muted)' }}>
@@ -554,7 +607,7 @@ export function SettingsModal({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                    公益缓存代理地址（Cloudflare Worker，推荐公开打包时填入）
+                    公益缓存代理地址（既有自定义 Worker，用于更新/预设及优先地图代理）
                   </label>
                   <input
                     type="text"
@@ -571,6 +624,26 @@ export function SettingsModal({
                     }}
                   />
                 </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    共享 ALS 只读代理地址（可选，默认关闭；仅限地图轮换与服务器状态）
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.sharedAlsProxyUrl ?? ''}
+                    onChange={(e) => setDraft({ ...draft, sharedAlsProxyUrl: e.target.value })}
+                    placeholder="留空即关闭（待正式域名部署后再填入，如 http://localhost:5173）"
+                    className="w-full rounded-xl border px-3 py-2 text-xs outline-none focus:border-[var(--accent)]"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  <p className="mt-1 type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
+                    优先级：既有自定义代理 &gt; 个人 ALS Key &gt; 共享 ALS 代理 &gt; 本地演示。仅请求 /maprotation 与 /servers，不影响软件更新、预设同步、资讯或战绩查询，且禁止在地址中携带 Key。
+                  </p>
+                </div>
               </SettingsDrawer>
 
               <SettingsDrawer
@@ -586,7 +659,7 @@ export function SettingsModal({
                         className="rounded-full px-2 py-0.5 font-mono text-[11px] font-medium"
                         style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                       >
-                        v{APP_VERSION}-beta
+                        v{APP_VERSION}
                       </span>
                     </div>
                     <div className="type-hint type-caption" style={{ color: 'var(--text-muted)' }}>
@@ -738,6 +811,11 @@ export function SettingsModal({
                         {appUpdate.hasUpdate ? (
                           <>
                             <div className="font-semibold">发现新版本 v{appUpdate.latestVersion}</div>
+                            {!canAutoInstall(appUpdate) && (
+                              <p className="type-hint reading-width">
+                                未启用签名验证，暂不支持一键静默更新；请前往官方发布页手动下载。
+                              </p>
+                            )}
                             {appUpdate.notes && (
                               <p className="type-hint reading-width line-clamp-2">{appUpdate.notes}</p>
                             )}
@@ -749,7 +827,7 @@ export function SettingsModal({
                         )}
                       </div>
                     </div>
-                    {appUpdate.hasUpdate && (appUpdate.downloadUrl || canAutoInstall(appUpdate)) && (
+                    {appUpdate.hasUpdate && (
                       <button
                         type="button"
                         disabled={updateBusy || checkingApp || checkingUpdate}
@@ -763,7 +841,7 @@ export function SettingsModal({
                             : updateProgress?.total ? `更新中 ${updateProgress.percent ?? 0}%` : '更新中…'
                           : canAutoInstall(appUpdate)
                             ? '一键更新并重启'
-                            : '前往下载'}
+                            : '前往官方发布页'}
                         {!updateBusy && !canAutoInstall(appUpdate) && (
                           <ExternalLink className="h-3 w-3" />
                         )}
@@ -822,7 +900,10 @@ export function SettingsModal({
                     · GitHub Issues。
                   </p>
                   <p className="type-hint">
-                    AI 协作声明：本项目开发、界面优化与文档整理过程中使用了 AI 辅助工具（<strong>Gemini</strong> 与 <strong>Astra / gpt-6.3-astra</strong>）；全部源码与变更记录已在 GitHub 公开，可随时核查与反馈。
+                    AI 协作致谢：<strong>OpenAI Codex（GPT-6.3 Astra、GPT-6.2 Sol）</strong>、<strong>Google Gemini App（Neon）</strong>、<strong>Google Antigravity（Neon、Carbon）</strong>、<strong>Claude Sonnet 5.6</strong>、<strong>Qwen3.5-35B-A3B（本地）</strong> 与 <strong>ChatGPT Dot</strong> 参与了开发、设计、独立审查与测试协作。
+                  </p>
+                  <p className="type-hint">
+                    模型名称按协作工具内显示记录；AI 仅作辅助，最终验证与发布由项目维护者负责。已公开源码及发布记录可在 GitHub 核查。
                   </p>
                   <p className="mt-1 font-medium text-[var(--warning)]">
                     官方免费声明：本软件官方原版永久免费开源（MIT 协议允许在保留版权声明前提下二次分发），若有人将官方原版冒充付费渠道出售给您，请立即退款！

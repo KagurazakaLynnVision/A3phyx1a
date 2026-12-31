@@ -1,0 +1,7 @@
+MediaPipe Face Landmarker float16/1 and Tasks Vision 0.10.35
+
+The model file has SHA-256 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff, matching the artifact listed in https://huggingface.co/litert-community/MediaPipe-FaceLandmarker/blob/cfb66f449dc5cb9f8dada3d52174d4cdae1c9ef1/README.md (Apache-2.0). Redistribution of the exact model family is addressed by the upstream maintainers at https://github.com/google-ai-edge/mediapipe/issues/6438 and https://github.com/google-ai-edge/mediapipe/issues/6446.
+
+The full upstream license is supplied verbatim from https://raw.githubusercontent.com/google-ai-edge/mediapipe/f8ef212d5c962c0e853db7e59d217056b187084b/LICENSE. A root NOTICE file returned HTTP 404 at that revision. The npm package identifies Apache-2.0.
+
+Outstanding: the exact precompiled Tasks Vision 0.10.35 WASM corresponding-source association (including Eigen) and complete third-party notices have not been confirmed; see https://github.com/google-ai-edge/mediapipe/issues/6355. This is not a claim of completed release compliance. Do not publicly distribute the installer until these are resolved.

@@ -149,6 +149,21 @@ const OFFICIAL_LINKS = [
     desc: 'EMEA 赛区积分与选手转会',
     url: 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/EMEA',
   },
+  {
+    label: 'Eternal Esports Club (EEC)',
+    desc: 'ALGS 国际训练赛分组、跳点与实时积分',
+    url: 'https://eternalesports.club/',
+  },
+  {
+    label: 'Overstat 赛事与训练赛',
+    desc: '亚太南及各赛区训练赛、杯赛与圈型统计',
+    url: 'https://overstat.gg/',
+  },
+  {
+    label: 'B 站 · 毕生温柔_',
+    desc: 'CN 赛事资讯、战队冠名/更名与签约动态校准参考',
+    url: 'https://space.bilibili.com/34220881',
+  },
 ];
 
 const TeamRosterModal = loadView(async () => (await import('../components/TeamRosterModal')).TeamRosterModal);
@@ -292,7 +307,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
           ALGS 赛果与训练赛
         </h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          查看亚太南队伍训练赛分数及 2019–2027 年官方赛事排名（每周自动从 Liquipedia 同步，更新于 {majorsData.updatedAt}）。
+          Liquipedia · {majorsData.updatedAt}
         </p>
       </header>
       <ApacScrims />
@@ -319,7 +334,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                   }}
                 >
                   {year}
-                  <span className="ml-1 opacity-70">{count}</span>
+                  <span className="matches-year-count ml-1 opacity-70">{count}</span>
                 </button>
               );
             })}
@@ -403,7 +418,7 @@ export function MatchesPage({ onOpenPlayerProfile }: MatchesPageProps) {
                     >
                       {ev.status === 'upcoming' ? `${ev.tier} · 即将开赛` : ev.tier}
                     </span>
-                    <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="glass-readable-label font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
                       {ev.date}
                     </span>
                   </div>

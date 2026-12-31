@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useModalEscape } from '../hooks/useModalEscape';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Scale, X, Trash2 } from 'lucide-react';
 import { calcCm360 } from './SensitivityCalculator';
@@ -66,7 +66,7 @@ function toSnapshot(t: PlayerDetailTarget): CompareSnapshot {
       mousepad: p.peripherals?.mousepad || '—',
       keyboard: p.peripherals?.keyboard || '—',
       monitor: p.peripherals?.monitor || '—',
-      headset: p.peripherals?.headset || '—',
+      headset: [p.peripherals?.headset, p.peripherals?.earphones].filter(Boolean).join(' / ') || '—',
       controller: p.peripherals?.controller || '—',
     };
   }
@@ -118,14 +118,7 @@ const COMPARE_ROWS: Array<{ key: keyof CompareSnapshot; label: string; mono?: bo
 ];
 
 export function PlayerCompareModal({ open, items, onClose, onRemove, onClear }: PlayerCompareModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const dialog = useModalEscape(open, onClose);
 
   const snaps = items.map(toSnapshot);
 
@@ -141,6 +134,10 @@ export function PlayerCompareModal({ open, items, onClose, onRemove, onClear }: 
             className="absolute inset-0 bg-black/45 backdrop-blur-md"
           />
           <motion.div
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="选手横评"
             initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}

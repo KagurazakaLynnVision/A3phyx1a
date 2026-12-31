@@ -1,0 +1,101 @@
+/* Flush translucent sub-navigation: wraps cleanly, transparent at rest, hairline divider below. */
+.subnav {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 6px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--shell-line);
+  font-variant-numeric: tabular-nums;
+}
+.subnav button {
+  position: relative;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--row-radius, 7px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--shell-sub);
+  font-size: var(--type-nav-size, 13px);
+  line-height: var(--type-nav-leading, 18px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.subnav button:hover {
+  color: var(--shell-ink);
+  background: var(--row-hover);
+}
+.subnav button:active {
+  background: var(--row-down);
+}
+.subnav button[aria-current="page"] {
+  background: var(--row-current);
+  border-color: var(--shell-line);
+  color: var(--shell-ink);
+  font-weight: 600;
+}
+.subnav button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+/* Under Clear 2.0 WebGL2, keep unselected tabs transparent and highlight only hover/current. */
+.subnav[data-glass-ready] button {
+  background: transparent;
+  color: var(--shell-sub);
+  box-shadow: none;
+}
+.subnav[data-glass-ready] button:hover {
+  background: var(--row-hover);
+  color: var(--shell-ink);
+}
+.subnav[data-glass-ready] button[aria-current="page"] {
+  background: var(--row-current);
+  border-color: var(--shell-line);
+  color: var(--shell-ink);
+}
+
+:is(.game-mode, [data-glass-mode="off"]) .subnav > canvas {
+  display: none !important;
+}
+:is(.game-mode, [data-glass-mode="off"]) .subnav {
+  background: transparent !important;
+  border-bottom-color: var(--border-subtle) !important;
+}
+:is(.game-mode, [data-glass-mode="off"]) .subnav button[aria-current="page"] {
+  background: var(--bg-card-subtle) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .subnav > canvas { display: none !important; }
+  .subnav {
+    background: transparent !important;
+    border-bottom-color: var(--border-subtle) !important;
+  }
+  .subnav button[aria-current="page"] {
+    background: var(--bg-card-subtle) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .subnav > canvas { display: none !important; }
+  .subnav {
+    background: transparent !important;
+    border-bottom-color: var(--border-strong) !important;
+  }
+  .subnav button[aria-current="page"] {
+    background: var(--bg-canvas) !important;
+    border-color: var(--border-strong) !important;
+    color: var(--text-primary) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subnav, .subnav * { transition: none !important; animation: none !important; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Cpu, RotateCcw, Sparkles, Download, ShieldAlert, CheckCircle2, FolderOpen } from 'lucide-react';
-import { NVIDIA_EXTRA_GUIDES, NVIDIA_NONAME_SETTINGS, generateNipXml } from '../data/nvidiaPresets';
+import { Cpu, RotateCcw, Sparkles, Download, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { NVIDIA_EXTRA_GUIDES, NVIDIA_NONAME_SETTINGS, downloadNip, generateNipXml } from '../data/nvidiaPresets';
 import { NvidiaStatus, bridge } from '../lib/tauriBridge';
 
 interface NvidiaPageProps {
@@ -11,31 +11,16 @@ interface NvidiaPageProps {
 export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
   const [status, setStatus] = useState<NvidiaStatus | null>(null);
   const [applying, setApplying] = useState(false);
-  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    bridge.getNvidiaStatus().then(setStatus);
+    void bridge.getNvidiaStatus().then(setStatus).catch(() => setStatus(null));
   }, [syncVersion]);
 
-  const handleDownloadInspector = async () => {
-    setDownloading(true);
+  const handleOfficialRelease = async () => {
     try {
-      const msg = await bridge.downloadNvidiaInspector();
-      setStatus(await bridge.getNvidiaStatus());
-      onToast(msg, 'success');
+      await bridge.openExternalUrl('https://github.com/Orbmu2k/nvidiaProfileInspector/releases/tag/v3.0.2.1');
     } catch (e) {
-      onToast(`下载组件失败：${String(e)}`, 'warning');
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const handleOpenToolsDir = async () => {
-    try {
-      const dir = await bridge.openNvidiaToolsDir();
-      onToast(`已打开组件目录：${dir}`, 'info');
-    } catch (e) {
-      onToast(`无法打开目录：${String(e)}`, 'warning');
+      onToast(`无法打开官方发布页：${String(e)}`, 'warning');
     }
   };
 
@@ -44,25 +29,19 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
     try {
       const xml = generateNipXml(mode);
       const msg = await bridge.applyNvidiaPreset(mode, xml);
-      setStatus(await bridge.getNvidiaStatus());
       onToast(msg, 'success');
     } catch (e) {
       onToast(`应用失败：${String(e)}`, 'warning');
     } finally {
       setApplying(false);
+      void bridge.getNvidiaStatus().then(setStatus).catch(() => setStatus(null));
     }
   };
 
   const handleDownloadNip = (mode: 'default' | 'noname') => {
-    const xml = generateNipXml(mode);
-    const blob = new Blob([xml], { type: 'application/xml;charset=utf-16' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = mode === 'noname' ? 'ApexLegends_NoName.nip' : 'ApexLegends_Default.nip';
-    a.click();
-    URL.revokeObjectURL(url);
-    onToast(`已导出 ${a.download}`, 'info');
+    const filename = mode === 'noname' ? 'ApexLegends_NoName.nip' : 'ApexLegends_Default.nip';
+    downloadNip(filename, generateNipXml(mode));
+    onToast(`已请求导出 ${filename}`, 'info');
   };
 
   return (
@@ -77,7 +56,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
               className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
             >
-              ✓ 改的了 · 支持一键应用 3D 配置
+              {status?.inspectorAvailable ? '支持一键应用 3D 配置' : '支持导出 .nip 手动导入'}
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -89,7 +68,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
           <button
             type="button"
             onClick={() => handleApply('default')}
-            disabled={applying}
+            disabled={applying || !status?.inspectorAvailable}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
           >
@@ -99,7 +78,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
           <button
             type="button"
             onClick={() => handleApply('noname')}
-            disabled={applying}
+            disabled={applying || !status?.inspectorAvailable}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-92 disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
@@ -138,26 +117,25 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {status && !status.inspectorAvailable && (
+          {!status?.inspectorAvailable && (
             <>
               <button
                 type="button"
-                onClick={handleDownloadInspector}
-                disabled={downloading}
+                onClick={handleOfficialRelease}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
                 style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 <Download className="h-3.5 w-3.5" />
-                {downloading ? '下载中…' : '一键下载组件 (0.4 MB)'}
+                官方发布页
               </button>
               <button
                 type="button"
-                onClick={handleOpenToolsDir}
+                onClick={() => handleDownloadNip('default')}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
                 style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
               >
-                <FolderOpen className="h-3.5 w-3.5" />
-                打开 tools 目录
+                <Download className="h-3.5 w-3.5" />
+                导出默认 .nip
               </button>
             </>
           )}
@@ -168,7 +146,7 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
             style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-card)' }}
           >
             <Download className="h-3.5 w-3.5" />
-            导出 .nip 文件
+            导出无名 .nip
           </button>
         </div>
       </div>
@@ -179,21 +157,19 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
         >
           <div className="min-w-0 flex-1 leading-relaxed">
-            <strong style={{ color: 'var(--text-primary)' }}>尚未检测到静默导入组件 nvidiaProfileInspector.exe</strong>
+            <strong style={{ color: 'var(--text-primary)' }}>静默导入不可用</strong>
             <span className="ml-1.5">
-              （新版正式包已自动内置）。老版本用户可直接点右侧「一键下载组件」自动拉取 MIT 官方原版，或将文件放入{' '}
-              <code className="font-mono text-[11px]">{status.toolsDir || 'tools/'}</code>；也可以导出 <code className="font-mono text-[11px]">.nip</code> 手动导入。
+              仅 Windows 版可使用通过 SHA-256 校验的随包组件。应用不会自动下载或运行用户目录中的工具。请导出 .nip，在官方发布页手动核验工具后自行导入。
             </span>
           </div>
           <button
             type="button"
-            onClick={handleDownloadInspector}
-            disabled={downloading}
+            onClick={handleOfficialRelease}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <Download className="h-3 w-3" />
-            {downloading ? '下载中…' : '立即自动安装'}
+            官方发布页
           </button>
         </div>
       )}
@@ -251,9 +227,9 @@ export function NvidiaPage({ syncVersion = 0, onToast }: NvidiaPageProps) {
         {NVIDIA_EXTRA_GUIDES.map((guide) => (
           <div key={guide.id} className="gemini-surface rounded-3xl p-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+              <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                 {guide.title}
-              </h3>
+              </h2>
               <span
                 className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
                 style={{

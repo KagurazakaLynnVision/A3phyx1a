@@ -1,9 +1,11 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crosshair, Minus, Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import {
   CROSSHAIR_PRESETS, DEFAULT_CROSSHAIR_CONFIG, HOTKEY_KEYS, HOTKEY_MODIFIERS,
   normalizeCrosshairConfig, rasterizeCrosshair, selectCrosshairPreset, type CrosshairConfig,
 } from '../data/crosshairPresets';
+import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 import { bridge, type CrosshairMonitor, type CrosshairStatus } from '../lib/tauriBridge';
 
 const STORAGE_KEY = 'apex-studio-crosshair';
@@ -79,7 +81,7 @@ function Slider({ label, value, min, max, unit = 'px', change, fine }: {
       <span className="w-12 shrink-0">{label}</span>
       {fine && <button aria-label={label + '减 1px'} className={smallButton} disabled={value <= min}
         onClick={() => change(value - 1)}><Minus size={13} /></button>}
-      <input type="range" aria-label={label} className="min-w-0 flex-1 cursor-pointer accent-[var(--accent)]"
+      <GlassRange aria-label={label} className="min-w-0 flex-1"
         value={value} min={min} max={max} step={1} onChange={e => change(e.currentTarget.valueAsNumber)} />
       {fine && <button aria-label={label + '加 1px'} className={smallButton} disabled={value >= max}
         onClick={() => change(value + 1)}><Plus size={13} /></button>}
@@ -119,8 +121,8 @@ export function CrosshairOverlayCard() {
   useEffect(() => {
     if (!enabled || busy) return;
     let active = true;
-    const timer = window.setInterval(async () => {
-      if (document.hidden) return;
+    const refresh = async () => {
+      if (!active || isBackgroundThrottled()) return;
       const current = revision.current;
       try {
         const s = await bridge.getCrosshairStatus();
@@ -128,8 +130,12 @@ export function CrosshairOverlayCard() {
       } catch (e) {
         if (active) setError(String(e));
       }
-    }, 1000);
-    return () => { active = false; window.clearInterval(timer); };
+    };
+    const timer = window.setInterval(() => { void refresh(); }, 1000);
+    const unsubscribe = subscribeThrottleState((throttled) => {
+      if (!throttled) void refresh();
+    });
+    return () => { active = false; window.clearInterval(timer); unsubscribe(); };
   }, [enabled, busy]);
 
   function remember(c: CrosshairConfig) {

@@ -1,0 +1,349 @@
+/* Scoped contrast tokens for WeaponRankBarChart only.
+ * Guarantees >= 3:1 bar-vs-track and >= 4.5:1 text contrast across
+ * 7 accents x 2 themes x light/dark desktop glass backdrops without altering global tokens.
+ */
+.weapon-rank-chart {
+  --wrc-surface: var(--bg-card);
+  --wrc-text: #14161a;
+  --wrc-text-muted: #3b3f47;
+  --wrc-track: rgb(228 232 240 / 0.94);
+  --wrc-track-ring: rgb(15 23 42 / 0.10);
+  --wrc-bar-top: #18181b;
+  --wrc-bar-regular: #52525b;
+  --wrc-rank-top: #14161a;
+  --wrc-row-hover: rgb(15 23 42 / 0.055);
+  --wrc-pill-hover: rgb(15 23 42 / 0.06);
+  --wrc-pill-active-bg: rgb(232 237 246 / 0.94);
+  --wrc-pill-active-fg: #14161a;
+  --wrc-pill-active-border: rgb(15 23 42 / 0.20);
+  --wrc-badge-bg: rgb(254 243 199 / 0.92);
+  --wrc-badge-fg: #78350f;
+  --wrc-link: #14161a;
+  --wrc-divider: rgb(15 23 42 / 0.12);
+  background-color: var(--wrc-surface);
+  color: var(--wrc-text);
+}
+
+/* Light theme: 7 accent palettes */
+:root:not(.dark)[data-accent="blue"] .weapon-rank-chart {
+  --wrc-bar-top: #0052b4;
+  --wrc-bar-regular: #4a6482;
+  --wrc-rank-top: #004ca3;
+  --wrc-pill-active-fg: #004ca3;
+  --wrc-pill-active-border: rgb(0 76 163 / 0.30);
+  --wrc-link: #004ca3;
+}
+
+:root:not(.dark)[data-accent="mono"] .weapon-rank-chart {
+  --wrc-bar-top: #18181b;
+  --wrc-bar-regular: #52525b;
+  --wrc-rank-top: #14161a;
+  --wrc-pill-active-fg: #14161a;
+  --wrc-pill-active-border: rgb(20 22 26 / 0.28);
+  --wrc-link: #14161a;
+}
+
+:root:not(.dark)[data-accent="crimson"] .weapon-rank-chart {
+  --wrc-bar-top: #b4162d;
+  --wrc-bar-regular: #8a4450;
+  --wrc-rank-top: #a31227;
+  --wrc-pill-active-fg: #a31227;
+  --wrc-pill-active-border: rgb(163 18 39 / 0.30);
+  --wrc-link: #a31227;
+}
+
+:root:not(.dark)[data-accent="vkg"] .weapon-rank-chart {
+  --wrc-bar-top: #006e40;
+  --wrc-bar-regular: #3a6b56;
+  --wrc-rank-top: #005c35;
+  --wrc-pill-active-fg: #005c35;
+  --wrc-pill-active-border: rgb(0 92 53 / 0.30);
+  --wrc-link: #005c35;
+}
+
+:root:not(.dark)[data-accent="amber"] .weapon-rank-chart {
+  --wrc-bar-top: #9a4607;
+  --wrc-bar-regular: #7c5838;
+  --wrc-rank-top: #853a06;
+  --wrc-pill-active-fg: #853a06;
+  --wrc-pill-active-border: rgb(133 58 6 / 0.30);
+  --wrc-link: #853a06;
+}
+
+:root:not(.dark)[data-accent="emerald"] .weapon-rank-chart {
+  --wrc-bar-top: #046649;
+  --wrc-bar-regular: #396b5c;
+  --wrc-rank-top: #045940;
+  --wrc-pill-active-fg: #045940;
+  --wrc-pill-active-border: rgb(4 89 64 / 0.30);
+  --wrc-link: #045940;
+}
+
+:root:not(.dark)[data-accent="cobalt"] .weapon-rank-chart {
+  --wrc-bar-top: #3730a3;
+  --wrc-bar-regular: #545294;
+  --wrc-rank-top: #312a96;
+  --wrc-pill-active-fg: #312a96;
+  --wrc-pill-active-border: rgb(49 42 150 / 0.30);
+  --wrc-link: #312a96;
+}
+
+/* Dark theme base */
+.dark .weapon-rank-chart {
+  --wrc-text: #f5f5f7;
+  --wrc-text-muted: #c8ccd6;
+  --wrc-track: rgb(22 26 34 / 0.94);
+  --wrc-track-ring: rgb(255 255 255 / 0.12);
+  --wrc-bar-top: #f5f5f7;
+  --wrc-bar-regular: #9494a0;
+  --wrc-rank-top: #f5f5f7;
+  --wrc-row-hover: rgb(255 255 255 / 0.08);
+  --wrc-pill-hover: rgb(255 255 255 / 0.08);
+  --wrc-pill-active-bg: rgb(38 44 56 / 0.92);
+  --wrc-pill-active-fg: #f5f5f7;
+  --wrc-pill-active-border: rgb(255 255 255 / 0.24);
+  --wrc-badge-bg: rgb(69 44 10 / 0.90);
+  --wrc-badge-fg: #fcd34d;
+  --wrc-link: #f5f5f7;
+  --wrc-divider: rgb(255 255 255 / 0.12);
+}
+
+/* Dark theme: 7 accent palettes */
+.dark[data-accent="blue"] .weapon-rank-chart {
+  --wrc-bar-top: #3b9eff;
+  --wrc-bar-regular: #6f8dad;
+  --wrc-rank-top: #6bc4ff;
+  --wrc-pill-active-fg: #6bc4ff;
+  --wrc-pill-active-border: rgb(107 196 255 / 0.34);
+  --wrc-link: #6bc4ff;
+}
+
+.dark[data-accent="mono"] .weapon-rank-chart {
+  --wrc-bar-top: #f5f5f7;
+  --wrc-bar-regular: #9494a0;
+  --wrc-rank-top: #f5f5f7;
+  --wrc-pill-active-fg: #f5f5f7;
+  --wrc-pill-active-border: rgb(245 245 247 / 0.30);
+  --wrc-link: #f5f5f7;
+}
+
+.dark[data-accent="crimson"] .weapon-rank-chart {
+  --wrc-bar-top: #ff546d;
+  --wrc-bar-regular: #be7482;
+  --wrc-rank-top: #ff7b8d;
+  --wrc-pill-active-fg: #ff7b8d;
+  --wrc-pill-active-border: rgb(255 123 141 / 0.34);
+  --wrc-link: #ff7b8d;
+}
+
+.dark[data-accent="vkg"] .weapon-rank-chart {
+  --wrc-bar-top: #1ee894;
+  --wrc-bar-regular: #5ca889;
+  --wrc-rank-top: #3ef2a8;
+  --wrc-pill-active-fg: #3ef2a8;
+  --wrc-pill-active-border: rgb(62 242 168 / 0.34);
+  --wrc-link: #3ef2a8;
+}
+
+.dark[data-accent="amber"] .weapon-rank-chart {
+  --wrc-bar-top: #f59e0b;
+  --wrc-bar-regular: #bc8f56;
+  --wrc-rank-top: #fbbf24;
+  --wrc-pill-active-fg: #fbbf24;
+  --wrc-pill-active-border: rgb(251 191 36 / 0.34);
+  --wrc-link: #fbbf24;
+}
+
+.dark[data-accent="emerald"] .weapon-rank-chart {
+  --wrc-bar-top: #34d399;
+  --wrc-bar-regular: #5fa38b;
+  --wrc-rank-top: #5eead4;
+  --wrc-pill-active-fg: #5eead4;
+  --wrc-pill-active-border: rgb(94 234 212 / 0.34);
+  --wrc-link: #5eead4;
+}
+
+.dark[data-accent="cobalt"] .weapon-rank-chart {
+  --wrc-bar-top: #818cf8;
+  --wrc-bar-regular: #848ac7;
+  --wrc-rank-top: #a5b4fc;
+  --wrc-pill-active-fg: #a5b4fc;
+  --wrc-pill-active-border: rgb(165 180 252 / 0.36);
+  --wrc-link: #a5b4fc;
+}
+
+/* Localized translucent reading plate in native frameless glass mode:
+ * Preserves window transparency while bounding worst-case #000/#fff desktop bleed.
+ */
+html.tauri-frameless .weapon-rank-chart {
+  --wrc-surface: rgb(252 253 255 / 0.80);
+}
+
+html.tauri-frameless.dark .weapon-rank-chart {
+  --wrc-surface: rgb(14 17 24 / 0.82);
+}
+
+.weapon-rank-chart-title {
+  color: var(--wrc-text);
+}
+
+.weapon-rank-chart-muted {
+  color: var(--wrc-text-muted);
+}
+
+.weapon-rank-chart-pill {
+  color: var(--wrc-text-muted);
+  border: 1px solid transparent;
+}
+
+.weapon-rank-chart-pill:hover {
+  background-color: var(--wrc-pill-hover);
+  color: var(--wrc-text);
+}
+
+.weapon-rank-chart-pill[aria-pressed="true"] {
+  background-color: var(--wrc-pill-active-bg);
+  color: var(--wrc-pill-active-fg);
+  border-color: var(--wrc-pill-active-border);
+}
+
+.weapon-rank-chart-row {
+  color: var(--wrc-text);
+}
+
+.weapon-rank-chart-row:hover {
+  background-color: var(--wrc-row-hover);
+}
+
+.weapon-rank-chart-rank {
+  color: var(--wrc-text-muted);
+}
+
+.weapon-rank-chart-rank[data-top="true"] {
+  color: var(--wrc-rank-top);
+}
+
+.weapon-rank-chart-badge {
+  background-color: var(--wrc-badge-bg);
+  color: var(--wrc-badge-fg);
+}
+
+.weapon-rank-chart-track {
+  background-color: var(--wrc-track);
+  box-shadow: inset 0 0 0 1px var(--wrc-track-ring);
+}
+
+.weapon-rank-chart-fill {
+  background-color: var(--wrc-bar-regular);
+}
+
+.weapon-rank-chart-fill[data-top="true"] {
+  background-color: var(--wrc-bar-top);
+}
+
+.weapon-rank-chart-footer {
+  border-top-color: var(--wrc-divider);
+  color: var(--wrc-text-muted);
+}
+
+.weapon-rank-chart-link {
+  color: var(--wrc-link);
+}
+
+.weapon-rank-chart :is(button, a):focus-visible {
+  outline: 2px solid var(--wrc-link);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weapon-rank-chart-fill {
+    transition: none !important;
+  }
+}
+
+html.game-mode .weapon-rank-chart-fill {
+  transition: none !important;
+}
+
+/* Active product-host native glass: dark translucent reading surface & light ink
+ * regardless of light/dark app theme, avoiding opaque white slab over bright wallpapers. */
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"]) .weapon-rank-chart {
+    --wrc-surface: rgb(10 13 18 / 0.24);
+    --wrc-text: #f6f7f9;
+    --wrc-text-muted: #e2e6ee;
+    --wrc-track: rgb(22 26 34 / 0.86);
+    --wrc-track-ring: rgb(255 255 255 / 0.14);
+    --wrc-bar-top: #f5f5f7;
+    --wrc-bar-regular: #9ca3af;
+    --wrc-rank-top: #f6f7f9;
+    --wrc-row-hover: rgb(255 255 255 / 0.08);
+    --wrc-pill-hover: rgb(255 255 255 / 0.08);
+    --wrc-pill-active-bg: rgb(32 38 48 / 0.88);
+    --wrc-pill-active-fg: #f6f7f9;
+    --wrc-pill-active-border: rgb(255 255 255 / 0.24);
+    --wrc-badge-bg: rgb(69 44 10 / 0.88);
+    --wrc-badge-fg: #fde68a;
+    --wrc-link: #f6f7f9;
+    --wrc-divider: rgb(255 255 255 / 0.14);
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="blue"] .weapon-rank-chart {
+    --wrc-bar-top: #3b9eff;
+    --wrc-bar-regular: #6f8dad;
+    --wrc-rank-top: #6bc4ff;
+    --wrc-pill-active-fg: #6bc4ff;
+    --wrc-pill-active-border: rgb(107 196 255 / 0.34);
+    --wrc-link: #6bc4ff;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="mono"] .weapon-rank-chart {
+    --wrc-bar-top: #f5f5f7;
+    --wrc-bar-regular: #9ca3af;
+    --wrc-rank-top: #f6f7f9;
+    --wrc-pill-active-fg: #f6f7f9;
+    --wrc-pill-active-border: rgb(245 245 247 / 0.30);
+    --wrc-link: #f6f7f9;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="crimson"] .weapon-rank-chart {
+    --wrc-bar-top: #ff546d;
+    --wrc-bar-regular: #be7482;
+    --wrc-rank-top: #ff7b8d;
+    --wrc-pill-active-fg: #ff7b8d;
+    --wrc-pill-active-border: rgb(255 123 141 / 0.34);
+    --wrc-link: #ff7b8d;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="vkg"] .weapon-rank-chart {
+    --wrc-bar-top: #1ee894;
+    --wrc-bar-regular: #5ca889;
+    --wrc-rank-top: #3ef2a8;
+    --wrc-pill-active-fg: #3ef2a8;
+    --wrc-pill-active-border: rgb(62 242 168 / 0.34);
+    --wrc-link: #3ef2a8;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="amber"] .weapon-rank-chart {
+    --wrc-bar-top: #f59e0b;
+    --wrc-bar-regular: #bc8f56;
+    --wrc-rank-top: #fbbf24;
+    --wrc-pill-active-fg: #fbbf24;
+    --wrc-pill-active-border: rgb(251 191 36 / 0.34);
+    --wrc-link: #fbbf24;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="emerald"] .weapon-rank-chart {
+    --wrc-bar-top: #34d399;
+    --wrc-bar-regular: #5fa38b;
+    --wrc-rank-top: #5eead4;
+    --wrc-pill-active-fg: #5eead4;
+    --wrc-pill-active-border: rgb(94 234 212 / 0.34);
+    --wrc-link: #5eead4;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"])[data-accent="cobalt"] .weapon-rank-chart {
+    --wrc-bar-top: #818cf8;
+    --wrc-bar-regular: #848ac7;
+    --wrc-rank-top: #a5b4fc;
+    --wrc-pill-active-fg: #a5b4fc;
+    --wrc-pill-active-border: rgb(165 180 252 / 0.36);
+    --wrc-link: #a5b4fc;
+  }
+  html.tauri-frameless[data-host-glass="on"]:not(.game-mode, [data-glass-mode="off"]) .weapon-rank-chart-row {
+    padding-block: 6px;
+  }
+}

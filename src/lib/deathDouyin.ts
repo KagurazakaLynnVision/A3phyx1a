@@ -1,6 +1,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { bridge, isTauri } from './tauriBridge';
 import { applyCurrencySnapshot } from './currencySync';
+import { getSummarySessionState } from './summarySession';
 
 export type DeathTargetPresetId =
   | 'douyin_rec'
@@ -36,6 +37,7 @@ export interface DeathDouyinConfig {
   enabled: boolean;
   triggerOnEliminated: boolean;
   triggerOnSummary: boolean;
+  waitForSummaryScreenshot: boolean;
   countdownSec: number;
   cooldownSec: number;
   presetId: DeathTargetPresetId;
@@ -46,6 +48,7 @@ export interface DeathDouyinConfig {
 export interface DeathDouyinRuntime {
   watching: boolean;
   sharedWithSummary: boolean;
+  waitingForSummary: boolean;
   statusText: string;
   countdownRemaining: number | null;
   pendingReason: string;
@@ -53,6 +56,7 @@ export interface DeathDouyinRuntime {
 }
 
 const STORAGE_KEY = 'apex-studio-death-douyin-v1';
+const SUMMARY_WAIT_TIMEOUT_MS = 12_000;
 
 function todayKey() {
   const d = new Date();
@@ -71,6 +75,7 @@ export function getDefaultDeathDouyinConfig(): DeathDouyinConfig {
     enabled: false,
     triggerOnEliminated: true,
     triggerOnSummary: true,
+    waitForSummaryScreenshot: true,
     countdownSec: 3,
     cooldownSec: 60,
     presetId: 'douyin_rec',
@@ -97,6 +102,7 @@ export function loadDeathDouyinConfig(): DeathDouyinConfig {
       enabled: Boolean(p.enabled),
       triggerOnEliminated: p.triggerOnEliminated !== false,
       triggerOnSummary: p.triggerOnSummary !== false,
+      waitForSummaryScreenshot: p.waitForSummaryScreenshot !== false,
       countdownSec: [0, 3, 5, 8].includes(Number(p.countdownSec)) ? Number(p.countdownSec) : 3,
       cooldownSec: [30, 60, 120, 180].includes(Number(p.cooldownSec)) ? Number(p.cooldownSec) : 60,
       presetId: DEATH_TARGET_PRESETS.some((x) => x.id === p.presetId) ? (p.presetId as DeathTargetPresetId) : 'douyin_rec',
@@ -138,13 +144,16 @@ let configState: DeathDouyinConfig = loadDeathDouyinConfig();
 let runtimeState: DeathDouyinRuntime = {
   watching: false,
   sharedWithSummary: false,
+  waitingForSummary: false,
   statusText: '未开启',
   countdownRemaining: null,
   pendingReason: '',
   lastCooldownUntil: 0,
 };
 let ownsOcr = false;
+let watchEpoch = 0;
 let countdownTimer: number | null = null;
+let summaryWaitTimer: number | null = null;
 const listeners = new Set<Listener>();
 let initialized = false;
 
@@ -164,12 +173,23 @@ function isWindowsTauri() {
   return isTauri() && navigator.userAgent.includes('Windows');
 }
 
+function clearSummaryWait() {
+  if (summaryWaitTimer !== null) {
+    window.clearTimeout(summaryWaitTimer);
+    summaryWaitTimer = null;
+  }
+  if (runtimeState.waitingForSummary) {
+    runtimeState = { ...runtimeState, waitingForSummary: false };
+  }
+}
+
 function clearCountdown() {
+  clearSummaryWait();
   if (countdownTimer !== null) {
     window.clearInterval(countdownTimer);
     countdownTimer = null;
   }
-  runtimeState = { ...runtimeState, countdownRemaining: null, pendingReason: '' };
+  runtimeState = { ...runtimeState, countdownRemaining: null, waitingForSummary: false, pendingReason: '' };
 }
 
 export function cancelPendingJump() {
@@ -209,6 +229,7 @@ export function triggerDeathJump(reason: string, force = false) {
     if (Date.now() < runtimeState.lastCooldownUntil) return;
     if (runtimeState.countdownRemaining !== null) return;
   }
+  clearSummaryWait();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('apex-death-triggered', { detail: { reason, force } }));
   }
@@ -237,18 +258,69 @@ export function triggerDeathJump(reason: string, force = false) {
   }, 1000);
 }
 
+function beginWaitForSummaryScreenshot(reason: string) {
+  if (runtimeState.waitingForSummary || runtimeState.countdownRemaining !== null) return;
+  if (Date.now() < runtimeState.lastCooldownUntil) return;
+  clearSummaryWait();
+  runtimeState = {
+    ...runtimeState,
+    waitingForSummary: true,
+    pendingReason: reason,
+    statusText: `已检测到「${reason}」，等待结算页自动截图完成再跳转（最多 12s，防抢前台漏图）`,
+  };
+  emit();
+  summaryWaitTimer = window.setTimeout(() => {
+    summaryWaitTimer = null;
+    if (!runtimeState.waitingForSummary) return;
+    const pending = runtimeState.pendingReason || reason;
+    runtimeState = { ...runtimeState, waitingForSummary: false };
+    triggerDeathJump(`${pending}（结算等待超时兜底）`);
+  }, SUMMARY_WAIT_TIMEOUT_MS);
+}
+
+function releaseSummaryWait(suffix: string) {
+  if (!runtimeState.waitingForSummary) return;
+  const pending = runtimeState.pendingReason || '对局结算';
+  clearSummaryWait();
+  triggerDeathJump(`${pending} · ${suffix}`);
+}
+
 function handleExternalDeathEvent(ev: Event) {
   const detail = (ev as CustomEvent<{ summary?: boolean; keyword?: string }>).detail ?? {};
   const isSummary = Boolean(detail.summary);
-  if (isSummary && !configState.triggerOnSummary) return;
-  if (!isSummary && !configState.triggerOnEliminated) return;
-  triggerDeathJump(detail.keyword || (isSummary ? '对局总结页' : '淘汰画面'));
+  if (isSummary) {
+    if (runtimeState.waitingForSummary) {
+      releaseSummaryWait('结算页已就绪');
+      return;
+    }
+    if (!configState.triggerOnSummary) return;
+    triggerDeathJump(detail.keyword || '对局总结页');
+    return;
+  }
+  if (!configState.triggerOnEliminated) return;
+  const reason = detail.keyword || '淘汰画面';
+  const summarySession = getSummarySessionState();
+  if (configState.waitForSummaryScreenshot && summarySession.active && summarySession.automatic) {
+    beginWaitForSummaryScreenshot(reason);
+    return;
+  }
+  triggerDeathJump(reason);
 }
 
 export function initDeathDouyinGlobal() {
   if (initialized) return;
   initialized = true;
   window.addEventListener('apex-player-dead', handleExternalDeathEvent);
+  window.addEventListener('apex-summary-captured', () => {
+    if (runtimeState.waitingForSummary) {
+      releaseSummaryWait('结算截图已完成');
+    }
+  });
+  window.addEventListener('apex-summary-anchor-missed', () => {
+    if (runtimeState.waitingForSummary) {
+      releaseSummaryWait('已返回大厅');
+    }
+  });
   window.addEventListener('apex-summary-upgraded', () => {
     if (!configState.enabled) return;
     ownsOcr = false;
@@ -260,10 +332,16 @@ export function initDeathDouyinGlobal() {
     };
     emit();
   });
+  window.addEventListener('apex-summary-stopped', () => {
+    if (!configState.enabled || ownsOcr) return;
+    // 共享的全功能结算 OCR 已手动停止，自动回退拉起独立 deathOnly 监听
+    void startDeathWatcher();
+  });
 }
 
 export async function startDeathWatcher(): Promise<void> {
   initDeathDouyinGlobal();
+  const myEpoch = ++watchEpoch;
   if (!isWindowsTauri()) {
     runtimeState = {
       ...runtimeState,
@@ -277,6 +355,7 @@ export async function startDeathWatcher(): Promise<void> {
   type OcrEvent = { ready?: boolean; ended?: boolean; error?: string; dead?: boolean; summary?: boolean; keyword?: string; currency?: boolean; metals?: number; tokens?: number; coins?: number; exotics?: number | null; source?: 'lobby' | 'pack' };
   const events = new Channel<OcrEvent>();
   events.onmessage = (e) => {
+    if (myEpoch !== watchEpoch) return;
     if (e.ended) {
       ownsOcr = false;
       runtimeState = { ...runtimeState, watching: false, sharedWithSummary: false, statusText: 'OCR 监听已结束' };
@@ -305,10 +384,16 @@ export async function startDeathWatcher(): Promise<void> {
   };
   try {
     await invoke('start_summary', { automatic: true, deathOnly: true, events });
+    if (myEpoch !== watchEpoch || !configState.enabled) {
+      // Stopped while start_summary was in-flight: immediately clean up orphan OCR process
+      try { await invoke('stop_summary'); } catch { /* ignore */ }
+      return;
+    }
     ownsOcr = true;
     runtimeState = { ...runtimeState, watching: true, sharedWithSummary: false, statusText: '正在启动 Windows OCR 侦测…' };
     emit();
   } catch (err) {
+    if (myEpoch !== watchEpoch) return;
     const msg = String(err);
     if (msg.includes('OCR_ALREADY_RUNNING')) {
       ownsOcr = false;
@@ -329,6 +414,7 @@ export async function startDeathWatcher(): Promise<void> {
 }
 
 export async function stopDeathWatcher(): Promise<void> {
+  watchEpoch++;
   clearCountdown();
   if (ownsOcr && isWindowsTauri()) {
     ownsOcr = false;
@@ -338,7 +424,7 @@ export async function stopDeathWatcher(): Promise<void> {
       // ignore stop error
     }
   }
-  runtimeState = { ...runtimeState, watching: false, sharedWithSummary: false, statusText: '已关闭' };
+  runtimeState = { ...runtimeState, watching: false, sharedWithSummary: false, waitingForSummary: false, statusText: '已关闭' };
   emit();
 }
 

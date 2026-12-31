@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from '../lib/lineCharts';
-import { TRAFFIC_CURVE_DATES, TRAFFIC_CURVE_SERIES } from '../data/streamerTraffic';
+import type { TrafficCurveSeries } from '../data/streamerTraffic';
+import {
+  buildTrafficChartBaseOption,
+  buildTrafficChartDataOption,
+  TRAFFIC_CHART_UPDATE_OPTIONS,
+} from './trafficChartHelpers';
 
-function formatPeak(value: number) {
-  if (value >= 10000) return `${Number((value / 10000).toFixed(1))}w`;
-  return value >= 1000 ? `${value / 1000}k` : String(value);
-}
-
-export default function TrafficChart({ days, hidden }: { days: number; hidden: string[] }) {
+export default function TrafficChart({ hidden, rows, dates }: { hidden: string[]; rows: TrafficCurveSeries[]; dates: string[] }) {
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
 
@@ -16,39 +16,37 @@ export default function TrafficChart({ days, hidden }: { days: number; hidden: s
     const instance = echarts.init(element);
     chart.current = instance;
 
-    function applyTheme() {
-      const styles = getComputedStyle(document.documentElement);
-      const color = (key: string) => styles.getPropertyValue(key).trim();
-      const muted = color('--text-muted');
-      const border = color('--border-subtle');
-      instance.setOption<echarts.EChartsOption>({
-        animation: echarts.chartMotion(), animationDuration: 220, animationDurationUpdate: 150,
-        grid: { left: 40, right: 20, top: 16, bottom: 28 },
-        tooltip: {
-          trigger: 'axis', order: 'valueDesc', confine: true,
-          backgroundColor: color('--bg-card'), borderColor: border,
-          textStyle: { color: color('--text-primary'), fontSize: 12 },
-        },
-        xAxis: {
-          type: 'category', boundaryGap: false,
-          axisLabel: { color: muted, fontSize: 11, hideOverlap: true },
-          axisLine: { lineStyle: { color: border } },
-          axisTick: { show: false },
-        },
-        yAxis: {
-          type: 'value', min: 0,
-          axisLabel: { color: muted, fontSize: 11, formatter: formatPeak },
-          splitLine: { lineStyle: { color: border, type: 'dashed' } },
-        },
-      });
+    let lastThemeSig = '';
+    let lastMotion = echarts.chartMotion();
+
+    function applyTheme(force = false) {
+      const t = echarts.readChartTokens();
+      const motion = echarts.chartMotion();
+      const sig = `${t.bgCard}|${t.borderSubtle}|${t.textPrimary}|${t.textMuted}|${t.fontMono}`;
+      if (!force && sig === lastThemeSig) {
+        if (motion !== lastMotion) {
+          lastMotion = motion;
+          instance.setOption({ animation: motion });
+        }
+        return;
+      }
+      lastThemeSig = sig;
+      lastMotion = motion;
+      instance.setOption<echarts.EChartsOption>(buildTrafficChartBaseOption(t, motion));
     }
 
-    applyTheme();
-    const theme = new MutationObserver(applyTheme);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    const unwatch = echarts.watchChartSize(element, () => instance.resize());
+    applyTheme(true);
+    const theme = new MutationObserver(() => applyTheme(false));
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-accent'] });
+    const unwatchSize = echarts.watchChartSize(element, () => instance.resize());
+    const unwatchMotion = echarts.watchChartMotion((enabled) => {
+      if (enabled === lastMotion) return;
+      lastMotion = enabled;
+      instance.setOption({ animation: enabled });
+    });
     return () => {
-      unwatch();
+      unwatchSize();
+      unwatchMotion();
       theme.disconnect();
       instance.dispose();
       chart.current = null;
@@ -56,16 +54,11 @@ export default function TrafficChart({ days, hidden }: { days: number; hidden: s
   }, []);
 
   useEffect(() => {
-    chart.current?.setOption<echarts.EChartsOption>({
-      xAxis: { data: TRAFFIC_CURVE_DATES.slice(-days) },
-      series: TRAFFIC_CURVE_SERIES.filter(({ id }) => !hidden.includes(id))
-        .map(({ id, name, color, values }) => ({
-          id, name, color, data: values.slice(-days),
-          type: 'line' as const, smooth: 0.25, symbol: 'circle', symbolSize: 5,
-          showSymbol: false, lineStyle: { width: 2 },
-        })),
-    }, { replaceMerge: ['series'] });
-  }, [days, hidden]);
+    chart.current?.setOption<echarts.EChartsOption>(
+      buildTrafficChartDataOption({ hidden, rows, dates }),
+      { replaceMerge: [...TRAFFIC_CHART_UPDATE_OPTIONS.replaceMerge] },
+    );
+  }, [hidden, rows, dates]);
 
-  return <div ref={container} className="h-[260px] w-full" />;
+  return <div ref={container} className="w-full" style={{ height: Math.max(260, 54 + rows.length * 23) }} />;
 }

@@ -1,6 +1,17 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw, Server, MapPin, Clock, Radio } from 'lucide-react';
-import { AppSettings, MapRotationEntry, ServerStatusEntry, ServerLatencyResult, bridge, isTauri } from '../lib/tauriBridge';
+import { RefreshCw, Server, MapPin, Clock, Radio, ExternalLink } from 'lucide-react';
+import {
+  AppSettings,
+  AlsCacheState,
+  AlsSourceMode,
+  MapRotationEntry,
+  ServerStatusEntry,
+  ServerLatencyResult,
+  bridge,
+  isTauri,
+} from '../lib/tauriBridge';
+import { MAX_AUTO_RETRY_AFTER_SEC, normalizeIsoTimestamp } from '../lib/alsSharedClient';
+import { ALS_ATTRIBUTION_TEXT, ALS_ATTRIBUTION_URL } from '../config/endpoints';
 import { SlidingNumber, formatCountdown } from '../components/ui/SlidingNumber';
 import { isBackgroundThrottled, subscribeThrottleState } from '../lib/gameModeRuntime';
 
@@ -16,16 +27,31 @@ const MODE_ACCENTS = [
   'linear-gradient(135deg, rgba(251,188,4,0.16), rgba(234,67,53,0.06))',
 ];
 
+const SOURCE_MODE_BADGE: Record<AlsSourceMode, string> = {
+  'custom-proxy': '自定义代理',
+  'personal-key': '实时 API',
+  'shared-proxy': '共享代理',
+  demo: '演示预览',
+};
+
+const monotonicMs = () =>
+  typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+
 export function MapServerPage({ settings, onToast }: MapServerPageProps) {
   const [maps, setMaps] = useState<MapRotationEntry[]>([]);
   const [servers, setServers] = useState<ServerStatusEntry[]>([]);
   const [isLive, setIsLive] = useState(false);
+  const [sourceMode, setSourceMode] = useState<AlsSourceMode>('demo');
+  const [cacheState, setCacheState] = useState<AlsCacheState>('unavailable');
+  const [lastFetchedAt, setLastFetchedAt] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState('');
   const retries = useRef(new Map<string, number>());
   const nextRetry = useRef(0);
-  const lastTick = useRef(Date.now());
+  const lastTick = useRef(monotonicMs());
   const requestId = useRef(0);
 
   const loadData = async (manual = false) => {
@@ -34,23 +60,43 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
     try {
       const res = await bridge.getMapAndServers(settings);
       if (request !== requestId.current) return;
+      setSourceMode(res.sourceMode);
+      setCacheState(res.cacheState);
+      setLastFetchedAt(normalizeIsoTimestamp(res.lastFetchedAt));
       setError(res.error ?? '');
+      if (res.autoRetryPaused) {
+        nextRetry.current = Number.POSITIVE_INFINITY;
+      } else if (res.retryAfterSec && Number.isFinite(res.retryAfterSec) && res.retryAfterSec > 0) {
+        if (res.retryAfterSec > MAX_AUTO_RETRY_AFTER_SEC) {
+          nextRetry.current = Number.POSITIVE_INFINITY;
+        } else {
+          nextRetry.current = Math.max(nextRetry.current, monotonicMs() + res.retryAfterSec * 1000);
+        }
+      }
       if (res.error) {
+        setIsLive(false);
         if (manual) onToast(res.error, 'warning');
         return;
       }
+      nextRetry.current = 0;
       for (const map of res.maps) {
         if (map.remainingSeconds > 0) retries.current.delete(map.mode);
       }
-      lastTick.current = Date.now();
+      lastTick.current = monotonicMs();
       setMaps(res.maps);
       setServers(res.servers);
       setIsLive(res.live);
       if (manual) {
+        const liveMsg =
+          res.sourceMode === 'shared-proxy'
+            ? '已从共享 ALS 只读代理刷新实时数据'
+            : res.sourceMode === 'custom-proxy'
+              ? '已从自定义代理刷新实时数据'
+              : '已从 ALS 接口刷新实时数据';
         onToast(
           res.live
-            ? '已从 ALS 接口刷新实时数据'
-            : '未配置 ALS Key（请去 portal.apexlegendsapi.com 免费获取并填入「战绩与追分」或「设置」）',
+            ? liveMsg
+            : '未配置 ALS Key 或代理，当前为演示预览（可在「设置」配置个人 Key 或代理）',
           res.live ? 'success' : 'info',
         );
       }
@@ -66,16 +112,16 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
     setServers([]);
     setIsLive(false);
     void loadData(false);
-  }, [settings.alsApiKey, settings.workerUrl]);
+  }, [settings.alsApiKey, settings.workerUrl, settings.sharedAlsProxyUrl]);
 
   useEffect(() => {
-    if (!isLive || loading || Date.now() < nextRetry.current) return;
+    if (!isLive || loading || monotonicMs() < nextRetry.current) return;
     const expired = maps.filter(m => m.remainingSeconds === 0 && (retries.current.get(m.mode) ?? 0) < 3);
     if (!expired.length) return;
     for (const { mode } of expired) {
       retries.current.set(mode, (retries.current.get(mode) ?? 0) + 1);
     }
-    nextRetry.current = Date.now() + 30_000;
+    nextRetry.current = monotonicMs() + 30_000;
     void loadData();
   }, [maps, loading, isLive]);
 
@@ -83,7 +129,7 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
   useEffect(() => {
     function tick() {
       if (isBackgroundThrottled()) return;
-      const elapsed = Math.floor((Date.now() - lastTick.current) / 1000);
+      const elapsed = Math.floor((monotonicMs() - lastTick.current) / 1000);
       if (elapsed <= 0) return;
       lastTick.current += elapsed * 1000;
       setMaps(prev => prev.some(m => m.remainingSeconds > 0) ? prev.map(m => ({
@@ -100,9 +146,20 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
     };
   }, []);
 
+  const badgeText = error
+    ? (cacheState === 'expired' ? '缓存已过期' : '暂不可用')
+    : isLive
+      ? SOURCE_MODE_BADGE[sourceMode]
+      : '演示预览';
+
   return (
     <div className="space-y-6">
-      {error && <p role="status" className="text-xs" style={{ color: 'var(--accent-text)' }}>{error}</p>}
+      {error && (
+        <p role="status" className="text-xs" style={{ color: 'var(--accent-text)' }}>
+          {error}
+          {cacheState === 'expired' && lastFetchedAt ? `（上次拉取：${lastFetchedAt}）` : ''}
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -113,15 +170,23 @@ export function MapServerPage({ settings, onToast }: MapServerPageProps) {
               className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
               style={{
                 backgroundColor: isLive ? 'var(--success-soft)' : 'var(--accent-soft)',
-                color: isLive ? 'var(--success)' : 'var(--accent-text)',
+                color: isLive ? 'var(--success)' : 'var(--text-primary)',
               }}
             >
               <Radio className="h-3 w-3" />
-              {error ? '刷新失败' : isLive ? '实时 API' : '演示预览'}
+              {badgeText}
             </span>
           </div>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            数据源：apexlegendsstatus.com（本地每秒平滑倒计时，不重复消耗接口配额）。
+            <button
+              type="button"
+              onClick={() => bridge.openExternalUrl(ALS_ATTRIBUTION_URL)}
+              className="inline-flex cursor-pointer items-center gap-1 hover:underline"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {ALS_ATTRIBUTION_TEXT}
+              <ExternalLink className="h-3 w-3 opacity-70" />
+            </button>
           </p>
         </div>
 
@@ -316,7 +381,7 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
         <div className="flex flex-wrap items-center justify-between gap-1">
           <strong>{row.name}</strong>
           <div className="flex items-center gap-1.5 text-[11px]">
-            <span className="rounded-md bg-slate-400/10 px-1.5 py-0.5">{row.regionGroup}</span>
+            <span className="glass-readable-label rounded-md bg-slate-400/10 px-1.5 py-0.5">{row.regionGroup}</span>
             {als && (
               <span title={als.detail} className="inline-flex items-center gap-1 whitespace-nowrap">
                 <span className={`h-1.5 w-1.5 rounded-full ${alsDots[als.status]}`} />
@@ -434,14 +499,14 @@ const LatencyPanel = memo(function LatencyPanel({ servers }: { servers: ServerSt
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {regionRows.map(row => renderCard(row, row.id === bestId))}
       </div>
-      <footer className="space-y-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-        <h3 className="font-semibold text-[var(--text-primary)]">加速器联动与测速原理说明</h3>
+      <details className="space-y-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
+        <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">测速原理与加速器设置</summary>
         <p>Tauri 桌面版使用原生 TCP 连接耗时估算 <strong>TCP SYN-ACK RTT</strong>，与商业加速器的 TCP 直测原理相同，不计入 HTTP 请求和 TLS 握手耗时。</p>
         <p>浏览器预览通过 HTTP <code>fetch</code> 测速，包含浏览器处理开销，新建连接时还包含 TLS 握手，读数通常高于游戏内延迟。</p>
         <p>开启<strong>路由模式 / 虚拟网卡 (TUN) / 全局代理</strong>后，若加速器接管测速流量，持续监测会跟踪路由切换后的延迟变化。与上次测速相差至少 5 ms 时显示差值。</p>
         <p>若加速器为<strong>仅加速 <code>r5apex.exe</code> 的进程模式</strong>，不会接管本软件测速流量。如需对比加速效果，请切换路由模式，或以游戏内大厅延迟为准。</p>
         <p>AWS GameLift 未提供香港控制面域名，香港改测同区域（ap-east-1）的 DynamoDB 端点，无法保证与对局服务器位于同一可用区。区服结果仅供估算游戏延迟。丢包率按计时探测失败比例计算。</p>
-      </footer>
+      </details>
     </section>
   );
 });

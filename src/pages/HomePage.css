@@ -1,0 +1,775 @@
+/* Scoped HomePage main-area styles (Mingo continuous-glass layout; zero shared-shell overrides). */
+.home-features.home-workspace {
+  --hw-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hw-line: var(--shell-line, var(--border-subtle));
+  --hw-ink: var(--shell-ink, var(--text-primary));
+  --hw-sub: var(--shell-sub, var(--text-secondary));
+  --hw-wash: var(--panel-wash, transparent);
+  --hw-hover: var(--row-hover, var(--bg-hover));
+  --hw-down: var(--row-down, var(--bg-hover));
+  --hw-util-cpu: #d96b08;
+  --hw-util-ram-from: #0891b2;
+  --hw-util-ram-to: #16a34a;
+  --hw-util-gpu-from: #2563eb;
+  --hw-util-gpu-to: #7c3aed;
+  --hw-gain: #0a8769;
+  --hw-loss: #c9372c;
+  --hw-tick-off: color-mix(in srgb, var(--text-muted) 22%, transparent);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark .home-workspace {
+  --hw-util-cpu: #fb923c;
+  --hw-util-ram-from: #22d3ee;
+  --hw-util-ram-to: #4ade80;
+  --hw-util-gpu-from: #60a5fa;
+  --hw-util-gpu-to: #a78bfa;
+  --hw-gain: #2dd4bf;
+  --hw-loss: #fb7185;
+}
+
+.home-workspace > * { min-width: 0; }
+
+/* Launcher and search share one row when the workspace has room. */
+.home-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hw-line);
+}
+@container (width > 520px) {
+  .home-search-btn { grid-area: 1 / 2; }
+  .home-features .apex-launcher-home { grid-area: 1 / 1; }
+  .home-features-title,
+  .home-tray-connected {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.home-features.home-workspace .home-features-title.type-display {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--hw-ink);
+}
+.home-search-btn {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--row-h, 32px);
+  padding: 0 10px;
+  border-radius: var(--field-radius, 8px);
+  border: 1px solid var(--hw-line);
+  background: var(--field-fill, var(--hw-wash));
+  color: var(--hw-sub);
+  font-size: var(--type-meta-size, 12px);
+  line-height: var(--type-meta-leading, 16px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 90ms ease, color 90ms ease, border-color 90ms ease;
+}
+.home-search-btn:focus-visible,
+.home-status-card:focus-visible,
+.home-workspace .home-feat-card:focus-visible,
+.home-account-select:focus-visible,
+.home-kpi-link:focus-visible,
+.home-kpi-detail-btn:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent-text));
+  outline-offset: 2px;
+}
+.home-search-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: transparent;
+  border: 1px solid var(--hw-line);
+  color: var(--hw-sub);
+}
+
+/* Primary launcher row: prominent Launch Apex + clear VK manual-confirm & Steam direct paths */
+.home-features .apex-launcher-home {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+}
+
+.home-features .apex-launcher-start {
+  grid-row: 1 / span 2;
+  width: 176px;
+  height: 36px;
+  padding-inline: 8px;
+  border-radius: var(--row-radius, 7px);
+  font-size: var(--type-section-size, 14px);
+  line-height: var(--type-section-leading, 20px);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--hw-ink) 12%, transparent);
+  color: var(--hw-ink);
+  border: 1px solid var(--border-strong);
+}
+.home-features .apex-launcher-start[aria-disabled="false"] svg {
+  color: var(--accent-text);
+}
+
+.home-features .apex-launcher-route {
+  grid-column: 2;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hw-ink);
+  line-height: 1.35;
+}
+
+.home-features .apex-launcher-steam {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 32px;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--hw-ink);
+  background: transparent;
+  border-radius: var(--row-radius, 7px);
+  padding-inline: 8px;
+  margin-left: -8px;
+}
+
+.home-features .apex-launcher-note {
+  grid-area: 3 / 1 / auto / -1;
+  color: var(--hw-sub);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (hover: hover) {
+  .home-features .apex-launcher-steam:hover {
+    background: var(--hw-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@container (width >= 700px) {
+  .home-features .apex-launcher-home {
+    grid-template-columns: auto max-content max-content minmax(0, 1fr);
+  }
+  .home-features .apex-launcher-start { grid-row: 1; }
+  .home-features .apex-launcher-steam { grid-column: 3; margin-left: 0; }
+  .home-features .apex-launcher-note { grid-area: 1 / 4; }
+}
+
+@container (max-width: 520px) {
+  .home-features .apex-launcher-home {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .home-features .apex-launcher-start {
+    grid-area: 1 / 1 / auto / -1;
+    width: 100%;
+    height: 48px;
+    margin-bottom: 4px;
+  }
+  .home-features .apex-launcher-route { grid-column: 1; }
+  .home-features .apex-launcher-steam {
+    grid-column: 2;
+    justify-self: end;
+    min-height: 44px;
+    margin-left: 0;
+    padding-inline: 6px 0;
+  }
+}
+
+/* Band 1: Pre-game status strip (continuous hairline section, zero nested card boxes) */
+.home-tray {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--hw-line);
+  display: grid;
+  gap: 4px;
+}
+.home-tray-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 2px;
+}
+.home-tray-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--hw-sub);
+  line-height: 16px;
+}
+.home-tray-meta {
+  font-size: 11.5px;
+  color: var(--hw-sub);
+  line-height: 16px;
+}
+
+.home-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  background: var(--hw-wash);
+  border-radius: var(--field-radius, 8px);
+}
+.home-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--hw-line);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 90ms ease;
+}
+.home-status-card:first-child { border-radius: var(--field-radius, 8px) 0 0 var(--field-radius, 8px); }
+.home-status-card:last-child {
+  border-right: 0;
+  border-radius: 0 var(--field-radius, 8px) var(--field-radius, 8px) 0;
+}
+.home-status-card:active { background: var(--hw-down); }
+.home-status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.home-status-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.home-status-icon {
+  width: 15px;
+  height: 15px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hw-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.home-status-icon[data-tone="ok"] { color: var(--success); }
+.home-status-icon[data-tone="warn"] { color: var(--warning); }
+.home-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 550;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hw-sub);
+  white-space: nowrap;
+  flex: none;
+}
+.home-status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.home-status-badge[data-tone="ok"] { color: var(--success); }
+.home-status-badge[data-tone="warn"] { color: var(--warning); }
+.home-status-card h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hw-ink);
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-status-card p {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 12px;
+  color: var(--hw-sub);
+  line-height: 1.4;
+}
+
+/* Preserved 6-shortcut strip: continuous transparent rows on the glass surface */
+.home-workspace .home-feat-grid {
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hw-line);
+}
+.home-workspace .home-feat-card {
+  min-height: 36px;
+  padding: 0 10px;
+  justify-content: flex-start;
+  gap: 7px;
+  border-radius: var(--row-radius, 7px);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--hw-ink);
+  font-size: var(--type-nav-size, 13px);
+  line-height: var(--type-nav-leading, 18px);
+  font-weight: 500;
+  transition: background-color 90ms ease, color 90ms ease;
+}
+.home-workspace .home-feat-icon {
+  color: var(--hw-sub);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.home-workspace .home-feat-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-workspace .home-feat-card:active {
+  background: var(--hw-down);
+}
+
+/* Band 2: Compact 4-column KPI micro-visual band (continuous hairline strip, zero card slab) */
+.home-kpi-section {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.home-kpi-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 0 2px;
+}
+.home-kpi-bar-title {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--hw-sub);
+  line-height: 16px;
+}
+.home-kpi-bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.home-account-picker {
+  display: inline-flex;
+  align-items: center;
+}
+.home-account-select {
+  min-height: 28px;
+  max-width: 240px;
+  padding: 2px 8px;
+  border-radius: var(--field-radius, 8px);
+  border: 1px solid var(--hw-line);
+  background: var(--field-fill, var(--hw-wash));
+  color: var(--hw-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.home-kpi-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--row-radius, 7px);
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 90ms ease;
+}
+.home-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--hw-wash);
+  border: 0;
+  border-top: 1px solid var(--hw-line);
+  border-bottom: 1px solid var(--hw-line);
+  border-radius: 0;
+  overflow: hidden;
+}
+.home-kpi-cell {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  border-right: 1px solid var(--hw-line);
+}
+.home-kpi-cell:last-child { border-right: 0; }
+.home-kpi-top { display: flex; align-items: flex-start; gap: 7px; }
+.home-kpi-ico {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--hw-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.home-kpi-meta { min-width: 0; flex: 1; }
+.home-kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--hw-sub);
+  line-height: 16px;
+}
+.home-kpi-label > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-kpi-pill {
+  font-size: 10px;
+  font-weight: 550;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px dashed var(--warning);
+  color: var(--hw-ink);
+  white-space: nowrap;
+}
+.home-kpi-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.home-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: normal;
+  color: var(--hw-ink);
+  line-height: 1.2;
+}
+.home-kpi-val[data-loss="false"] { color: var(--success); }
+.home-kpi-val[data-loss="true"] { color: var(--danger); }
+.home-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--hw-sub);
+}
+.home-kpi-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-top: 2px;
+}
+.home-kpi-viz-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.home-kpi-viz-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.home-kpi-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--hw-line);
+  background: transparent;
+  color: var(--hw-sub);
+  font-size: 10.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 90ms ease, color 90ms ease;
+}
+
+/* Expandable personal concrete score list */
+.home-kpi-drawer {
+  background: var(--hw-wash);
+  border-bottom: 1px solid var(--hw-line);
+  padding: 8px 12px;
+  display: grid;
+  gap: 6px;
+}
+.home-kpi-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--hw-sub);
+}
+.home-kpi-score-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 184px;
+  overflow-y: auto;
+}
+.home-kpi-score-row {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--hw-line);
+  font-size: 11.5px;
+  color: var(--hw-sub);
+}
+.home-kpi-score-ts,
+.home-kpi-score-delta,
+.home-kpi-score-after {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.home-kpi-score-map {
+  color: var(--hw-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-kpi-score-delta {
+  font-weight: 600;
+  color: var(--hw-ink);
+}
+.home-kpi-score-delta[data-r="pos"] { color: var(--hw-gain); }
+.home-kpi-score-delta[data-r="neg"] { color: var(--hw-loss); }
+.home-kpi-score-after {
+  color: var(--hw-sub);
+}
+
+/* KPI 1: Historical Predator cutoff sparkline */
+.home-kpi-preset-note {
+  font-size: 11px;
+  color: var(--hw-sub);
+  line-height: 16px;
+}
+.home-kpi-empty {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--hw-line);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--hw-sub);
+}
+.home-kpi-spark-wrap {
+  display: grid;
+  gap: 2px;
+}
+.home-kpi-spark-label {
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--hw-sub);
+}
+.home-mini-svg { width: 100%; height: 24px; display: block; overflow: visible; color: var(--accent); }
+
+/* KPI 2: Real System Utilization triplet (CPU warm orange / RAM teal-green / GPU blue-violet) */
+.home-util-bars { display: grid; gap: 4px; }
+.home-util-line {
+  display: grid;
+  grid-template-columns: 30px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--hw-sub);
+}
+.home-util-line strong {
+  font-family: var(--font-mono);
+  text-align: right;
+  color: var(--hw-ink);
+  font-weight: 600;
+}
+.home-util-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--field-fill, var(--bg-input));
+  overflow: hidden;
+}
+.home-util-track[data-unknown="true"] {
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 4px, transparent 4px 8px);
+  opacity: 0.52;
+}
+.home-util-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform 220ms var(--hw-ease-out);
+}
+.home-util-fill-cpu { background: var(--hw-util-cpu); }
+.home-util-fill-ram { background: linear-gradient(90deg, var(--hw-util-ram-from), var(--hw-util-ram-to)); }
+.home-util-fill-gpu { background: linear-gradient(90deg, var(--hw-util-gpu-from), var(--hw-util-gpu-to)); }
+.home-util-bars[data-dim="true"] .home-util-fill { opacity: 0.42; }
+
+/* KPI 3: Personal recent dot matrix */
+.home-dot-matrix { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.home-dot-matrix i { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--hw-tick-off); }
+.home-dot-matrix i[data-r="pos"] { background: var(--hw-gain); }
+.home-dot-matrix i[data-r="neg"] { background: var(--hw-loss); opacity: 0.78; }
+.home-dot-matrix i[data-r="even"] { background: var(--text-muted); opacity: 0.5; }
+
+/* KPI 4: Personal 24h delta bar strip */
+.home-bar-strip { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 3px; height: 24px; }
+.home-bar-strip span { display: block; border-radius: 2px 2px 1px 1px; background: var(--hw-tick-off); min-height: 4px; }
+.home-bar-strip span[data-r="pos"] { background: var(--hw-gain); opacity: 0.85; }
+.home-bar-strip span[data-r="neg"] { background: var(--hw-loss); opacity: 0.72; }
+.home-bar-strip span[data-r="even"] { background: var(--text-muted); opacity: 0.5; }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-search-btn:hover { background: var(--hw-hover); color: var(--hw-ink); }
+  .home-status-card:hover { background: var(--hw-hover); }
+  .home-kpi-link:hover { background: var(--hw-hover); }
+  .home-kpi-detail-btn:hover { background: var(--hw-hover); color: var(--hw-ink); }
+  .home-workspace .home-feat-card:hover {
+    background: var(--hw-hover);
+    border-color: transparent;
+    color: var(--hw-ink);
+  }
+  .home-workspace .home-feat-card:hover .home-feat-icon { color: var(--accent-text); }
+}
+
+@container (max-width: 900px) {
+  .home-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-status-card:first-child,
+  .home-status-card:last-child { border-radius: 0; }
+  .home-status-card:nth-child(2n) { border-right: 0; }
+  .home-status-card:nth-child(-n + 2) { border-bottom: 1px solid var(--hw-line); }
+  .home-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-kpi-cell:nth-child(2n) { border-right: 0; }
+  .home-kpi-cell:nth-child(-n + 2) { border-bottom: 1px solid var(--hw-line); }
+}
+
+@container (max-width: 520px) {
+  .home-features.home-workspace { gap: 10px; }
+  .home-search-kbd { display: none; }
+  .home-search-btn { min-height: 44px; padding: 0 12px; }
+  .home-tray-head { justify-content: space-between; }
+  .home-status-grid {
+    grid-template-columns: minmax(0, 1fr);
+    background: transparent;
+    border-radius: 0;
+  }
+  .home-status-card {
+    min-height: 52px;
+    padding: 7px 2px;
+    gap: 2px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hw-line);
+    border-radius: 0;
+  }
+  .home-status-card:last-child { border-bottom: 0; }
+  .home-status-card p { font-size: 11.5px; line-height: 1.35; }
+  .home-workspace .home-feat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 6px;
+    padding-bottom: 10px;
+  }
+  .home-workspace .home-feat-card {
+    min-height: 44px;
+    background: var(--hw-wash);
+  }
+  .home-kpi-strip { grid-template-columns: minmax(0, 1fr); }
+  .home-kpi-cell {
+    padding: 9px 4px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hw-line);
+  }
+  .home-kpi-cell:last-child { border-bottom: 0; }
+  .home-kpi-score-row {
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+  }
+}
+
+@media (width < 640px), (pointer: coarse) {
+  .home-search-btn,
+  .home-status-card,
+  .home-workspace .home-feat-card,
+  .home-features .apex-launcher-start,
+  .home-features .apex-launcher-steam,
+  .home-account-select,
+  .home-kpi-link,
+  .home-kpi-detail-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .home-features .apex-launcher-start,
+  .home-search-btn,
+  .home-status-grid,
+  .home-kpi-strip,
+  .home-kpi-drawer,
+  .home-account-select,
+  .home-features .apex-launcher-steam:hover {
+    background: var(--bg-canvas);
+    border-color: var(--text-secondary);
+  }
+  .home-workspace .home-feat-card {
+    border-color: var(--border-subtle);
+  }
+}
+
+[data-glass-mode="off"] .home-features .apex-launcher-start,
+[data-glass-mode="off"] .home-status-grid,
+[data-glass-mode="off"] .home-kpi-strip,
+[data-glass-mode="off"] .home-kpi-drawer,
+[data-glass-mode="off"] .home-account-select,
+[data-glass-mode="off"] .home-search-btn {
+  background: var(--bg-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-workspace *, .home-workspace *::before, .home-workspace *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html.game-mode .home-workspace *,
+html.game-mode .home-workspace *::before,
+html.game-mode .home-workspace *::after {
+  animation: none !important;
+  transition: none !important;
+}

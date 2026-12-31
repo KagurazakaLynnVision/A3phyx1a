@@ -1,0 +1,230 @@
+{
+  "upstream": "livliv-dev/player",
+  "version": "0.7.5",
+  "commit": "d6881779764f4446d8a33f60c894a89081993da3",
+  "license": "Apache-2.0",
+  "verifiedSourceFiles": 125,
+  "reference": {
+    "package.json": "45a43c20653f8c8909d3362e0cceb07204b738079e4795027677b4a123d8b3cc",
+    "FORMAT.md": "dde1cf7f97001873a43fda1bf475648f231d8d29b98603329512195e27e6c4ec",
+    "schema/livliv-model-v4.4.json": "6ce335ee532a41f719950c5f5d475204454ec2716c50ec817931bf6294a6f27f"
+  },
+  "files": [
+    {
+      "path": "driver.ts",
+      "bytes": 1328,
+      "sha256": "6fe072a2bf9d42a24e9cf43d81db943a6ddd45f52bf49888a47c9902a6f0b4a0",
+      "origin": "Apex Studio integration"
+    },
+    {
+      "path": "drop.livliv",
+      "bytes": 9844,
+      "sha256": "8268029f1a8afcc57d9645b17749913edfa881eb8d510261c053f649974e360c",
+      "origin": "Original Apex Studio geometric test fixture, scripts/make_livliv_fixture.py",
+      "contents": {
+        "model.json": "afb4d4d6e4e8d3c0e4c777b438b6bfe1a0fb97021db5b2a87b55c0f3bd437f7b",
+        "textures/face.png": "a1b7a7004a8cd5a142a6ad5f347a432c1a0f35d998886c5fdde445744176f623",
+        "textures/lid_L.png": "ff1071539e1acf50928729dfaabbac48008c068753818bf4467fe2558f41ace4",
+        "textures/mask_L.png": "dc098ab6374d3e9b3bea932566115f3b2abc77bd02e78c47f33be0510b44c080",
+        "textures/eye_L.png": "7083056e1f0564b46d8b891efa71f0d8f595171c66b39b6aaa4627a5305d2535",
+        "textures/iris_L.png": "ab244ffaa32940887968048e131c0306e340acbcb46da1966aad23a9568b2a9a",
+        "textures/lid_R.png": "ff1071539e1acf50928729dfaabbac48008c068753818bf4467fe2558f41ace4",
+        "textures/mask_R.png": "dc098ab6374d3e9b3bea932566115f3b2abc77bd02e78c47f33be0510b44c080",
+        "textures/eye_R.png": "7083056e1f0564b46d8b891efa71f0d8f595171c66b39b6aaa4627a5305d2535",
+        "textures/iris_R.png": "ab244ffaa32940887968048e131c0306e340acbcb46da1966aad23a9568b2a9a",
+        "textures/half.png": "ca43fa40265c0ea57c828d3d8d2109cc5f34617f5b23a1ccd4324f706a9580dd",
+        "textures/open.png": "472a36f23cadc102721938671fb6e621ed1f026d08dece9d3c1abb33d5f20894",
+        "textures/mouth.png": "11e1d00711c692bb7a8019985116b4257ecb0b10094992801030e6a245ab3c59",
+        "textures/x_cheeks.png": "4aced940eff3861e758094db51110ef087c2dc4931ad822410fb012f4457ce32"
+      }
+    },
+    {
+      "path": "package.ts",
+      "bytes": 9526,
+      "sha256": "a0c7359464a6f06a757877e7a0e88540685487aa9e2ba10098b132f199903a41",
+      "origin": "Apex Studio integration"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "path": "vendor/NOTICE",
+      "bytes": 2584,
+      "sha256": "a5cf98c6fea6f36e0b052fea97a248bed7605c5487f5ff8f52ff276c16522c11",
+      "blob_sha": "aba114eaf7803982791d215b1ba31627255c399b"
+    },
+    {
+      "path": "vendor/src/anchors.ts",
+      "bytes": 756,
+      "sha256": "87b8f72aea41c408f3e8e55d592cb3ef85b455392027188746bcf7fca65594ab",
+      "blob_sha": "fbdc4ecdfef23da219d8bf920dc0b2820b697aee"
+    },
+    {
+      "path": "vendor/src/base.ts",
+      "bytes": 43690,
+      "sha256": "f6a0ddd6b3a85bce3de9dbe7043e621a951c22eadd111d241452c46d0bace4a0",
+      "blob_sha": "d5b7e12178979ee2c4f461af7b5fda3eea1f7441"
+    },
+    {
+      "path": "vendor/src/errors.ts",
+      "bytes": 1853,
+      "sha256": "4e7a7885ba7c66dbd8b8051dd1eb092d09e91a24a967e6f2a5c371dcce598cf4",
+      "blob_sha": "5cb794d40d1e67797c110ab94813077d1324f538"
+    },
+    {
+      "path": "vendor/src/feel.ts",
+      "bytes": 394,
+      "sha256": "38ec070499a0b9a8c0904755c8de29034f80b528e42737c353daa9e6dd6206a7",
+      "blob_sha": "af08aaa569432888d9c7bb969c1e08327c097863"
+    },
+    {
+      "path": "vendor/src/files.ts",
+      "bytes": 6946,
+      "sha256": "c38b7818bc0269771fa920c6ad0ae95e52f25a4ed60112d25380f3e055bca518",
+      "blob_sha": "bdd393e30868225a5dbc153372759148667e194d"
+    },
+    {
+      "path": "vendor/src/follow.ts",
+      "bytes": 4481,
+      "sha256": "90cae3e70e35e0677ae7f6d78c325a361b83258b7fa76888a784e01f12625e91",
+      "blob_sha": "734966dff20ccc61837a4ca2647e90501968207f"
+    },
+    {
+      "path": "vendor/src/index.ts",
+      "bytes": 23068,
+      "sha256": "64a119d2e828b6a769b3da367de0d3943e0d6d58393e1e1ea00735e1334d1ff3",
+      "blob_sha": "cb652f6e74bd43084bb625b4e71a2bb394297f8d"
+    },
+    {
+      "path": "vendor/src/mark.ts",
+      "bytes": 5224,
+      "sha256": "16f21a1fb871b28827d4344e5d670d5762fb02c5e5323459dca139bddb98a409",
+      "blob_sha": "80ecfd0185f1b18fc73b5ce577dac383c95448ef"
+    },
+    {
+      "path": "vendor/src/profile.ts",
+      "bytes": 4078,
+      "sha256": "b34953f6ad9ff247dbf3bf4753f0d8f80c1be92c5692a687cf21fe98218ae4ec",
+      "blob_sha": "2f4e9bd8ffa286b8ef5240b2748f48591be49d83"
+    },
+    {
+      "path": "vendor/src/release.ts",
+      "bytes": 1495,
+      "sha256": "7ff2ad2bdf82c8d72c753fae7619de25cc8ac7cdbcda735144a8464f52be1fd1",
+      "blob_sha": "7d5f729fe91d83234e6602a4632bc29e1ef68ce3"
+    },
+    {
+      "path": "vendor/src/runtime/actions.ts",
+      "bytes": 22565,
+      "sha256": "410c114a9748fd472584ed4bc13f61b0d15f09ef16cd3c10f7101098b88425eb",
+      "blob_sha": "cda4a30064b828643a448ce6b686593982c61074"
+    },
+    {
+      "path": "vendor/src/runtime/brand.ts",
+      "bytes": 11629,
+      "sha256": "28904ff4dc934e44e22dd7e1f79ef6498e724231e104cc240f0d599eeb1e795a",
+      "blob_sha": "2e3fd241d23962f129a861bac117dec08c6ca169"
+    },
+    {
+      "path": "vendor/src/runtime/dynamics.ts",
+      "bytes": 26869,
+      "sha256": "8650e44dfa2f2143500472ee49b1c25e859e3157e75f38c6bd155841a557c240",
+      "blob_sha": "6d2dc0e00e59b3cb6d1c4cfbb3e0789a4fb2f610"
+    },
+    {
+      "path": "vendor/src/runtime/eyes.ts",
+      "bytes": 6432,
+      "sha256": "b5b83db29ad0e386cbfca418f0c326e16a1dbaaa5e93d3fd2079adebc49cdc18",
+      "blob_sha": "2491a978226b50ff2cfb1adcac6d5bb35aa73c95"
+    },
+    {
+      "path": "vendor/src/runtime/facial.ts",
+      "bytes": 4455,
+      "sha256": "1c68eab3f90c665a4d04481cc167dd06ac19227b280edfe2ebb8252768a28ed2",
+      "blob_sha": "328e3370142604510a1e4f4398170db1630feac2"
+    },
+    {
+      "path": "vendor/src/runtime/format.ts",
+      "bytes": 24166,
+      "sha256": "71c7ecb197b45e2a6c7d418d90a1c758de7bdaf8f01dd64351613604ede0596f",
+      "blob_sha": "d6f6b9c02720ff6b99c7b6c98ddacee41909243f"
+    },
+    {
+      "path": "vendor/src/runtime/fullbody.ts",
+      "bytes": 6312,
+      "sha256": "4a4748bfa3be434bddd37dce1f993d560606b19e05a87fb09b74296f60d8f397",
+      "blob_sha": "9b55c77d40449d04e77b2727c02daf58d94f1229"
+    },
+    {
+      "path": "vendor/src/runtime/idle.ts",
+      "bytes": 27501,
+      "sha256": "e43456c2aa0f54480fc3df5108506f37aa12f047c9aff319d16550ec402dd59c",
+      "blob_sha": "75e8d319724b883c5b1ed8ed8fa6e4691e298f9f"
+    },
+    {
+      "path": "vendor/src/runtime/keys.ts",
+      "bytes": 823,
+      "sha256": "b897df6384a94f9ad13a40b40f5cd1125aaebbfe2b8903f70aa418b13731c156",
+      "blob_sha": "b816536383fa5edbc26ff2a6e06483f7af106df5"
+    },
+    {
+      "path": "vendor/src/runtime/load.ts",
+      "bytes": 3027,
+      "sha256": "f36d63d29a160a6d4858b5249ad0eb7a66f3cd58cc06da44051bf263298a3aa5",
+      "blob_sha": "6c6024cf1e9ffc4e94b8620cf96c490b53738df2"
+    },
+    {
+      "path": "vendor/src/runtime/model.ts",
+      "bytes": 19954,
+      "sha256": "4d72fe87665b20fa507a38ae28d2c9773c43e142449d49e240282832c7828e6d",
+      "blob_sha": "d89798b04847ab777cadb0ab860a8747471abfce"
+    },
+    {
+      "path": "vendor/src/runtime/params.ts",
+      "bytes": 10669,
+      "sha256": "b309cbe40d8fc38211ef7236d7d335ca98e22c4ef740708ec3f90da49d0a5e74",
+      "blob_sha": "8fa4815697afcfff960daccc5651103d21676dd0"
+    },
+    {
+      "path": "vendor/src/runtime/parts-gain.ts",
+      "bytes": 1423,
+      "sha256": "9501294fc8836ab26cc7e65ef43fd3bd2b800d56c69f8be89c10f251623faaf6",
+      "blob_sha": "d04db9f3a13085121e4af5c38c57ecac53954b1c"
+    },
+    {
+      "path": "vendor/src/runtime/parts.ts",
+      "bytes": 70723,
+      "sha256": "8e66331969a12e59def04cb9916489b7e6b9b018f8f429a181b86eac636f01c4",
+      "blob_sha": "8efb1783bf2761d8ddbe4aef4afa423db4c0dc08"
+    },
+    {
+      "path": "vendor/src/runtime/puppet.ts",
+      "bytes": 174341,
+      "sha256": "cabfc03ac9841c83fa0641a3b75120370f1dec08ec0875bcff33fa0fe0de09b7",
+      "blob_sha": "8cba2b11b8ec4e432b80be59d004a17d07dddbda",
+      "originalSha256": "815134e80796071e7dacf8cf4fa9a66365398fee6c83c1a8fcba76d9f83458a2",
+      "changes": "Apex Studio: static soft parts import and ES2022 reverse lookup."
+    },
+    {
+      "path": "vendor/src/runtime/sway.ts",
+      "bytes": 15872,
+      "sha256": "147beff0d5a9e9cca4250529d976d1e3284d208cbb1c5657717f23a64415cfd0",
+      "blob_sha": "a11b063a173636e0f55950074692c4a30980cb45"
+    },
+    {
+      "path": "vendor/src/runtime/toggles.ts",
+      "bytes": 6016,
+      "sha256": "ed40be05220567e6aebc92bc9dcb8bf15eb63920cf4bfedd19da9aaa55d3dd73",
+      "blob_sha": "fb0fc6164d6f823378d1bb10e7dc9d1534e2b97e"
+    },
+    {
+      "path": "vendor/src/zip.ts",
+      "bytes": 6879,
+      "sha256": "92215eb59eff37658590721b9aeb2ba31e1ca55e56a182882300b2fdea07d071",
+      "blob_sha": "7c6915da20e84384816af1d6dc6d1011d146756c"
+    }
+  ]
+}

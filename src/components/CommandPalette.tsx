@@ -1,40 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useModalEscape } from '../hooks/useModalEscape';
 import { Command, defaultFilter } from 'cmdk';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Radio,
-  Volume2,
-  Calculator,
-  Crosshair,
-  Gauge,
   Gift,
-  Grid3X3,
   History,
-  Megaphone,
   MessageSquareWarning,
   Moon,
   RefreshCw,
   Search,
   Settings,
-  Smartphone,
   Sun,
-  MousePointerClick,
-  Music,
   Pin,
   PinOff,
   Zap,
 } from 'lucide-react';
-import { NAV_GROUPS, type NavTab } from './Sidebar';
+import { NAV_GROUPS, ROUTES, TOOLS, TOOL_GROUPS, VIDEO_SECTIONS, parsePins, type PinId, type NavTab, type VideoSection } from '../config/navigation';
+import { ROUTE_ICONS, TOOL_ICONS } from '../config/navIcons';
 import type { MysteryToolTab } from '../pages/MysteryToolsPage';
-import type { GraphicsSection } from '../pages/GraphicsHubPage';
+import { CLEAR_MENU_OPTICS } from './liquid-glass/clearOptics';
+import { useGlassDisabled } from './liquid-glass/glass-surface';
+
 import { getBuiltinAvatarUrl, type PlayerPresetProfile } from '../data/playerPresets';
 import { PlayerAvatar } from './PlayerAvatar';
+
+const LazyGlassLayer = lazy(() =>
+  import('./liquid-glass/glass-layer').then((m) => ({ default: m.GlassLayer })),
+);
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNavigate: (tab: NavTab | 'nvidia') => void;
-  onNavigateGraphics: (section: GraphicsSection) => void;
+  onNavigateGraphics: (section: VideoSection) => void;
   onNavigateTool: (tool: MysteryToolTab) => void;
   onCheckUpdate: () => void;
   onToggleTheme: () => void;
@@ -46,37 +44,34 @@ interface CommandPaletteProps {
   onOpenFeedback: () => void;
   playerPresets: PlayerPresetProfile[];
   onSelectPlayer: (id: string) => void;
+  initialQuery?: string;
 }
 
-const TOOL_ITEMS: { id: MysteryToolTab; label: string; keywords: string; icon: typeof Gift }[] = [
-  { id: 'crosshair', label: '神秘小工具 · 外置准星', keywords: '准星 十字 桌面 overlay crosshair kovaak', icon: Crosshair },
-  { id: 'heirloom', label: '神秘小工具 · 传家宝 500 箱保底', keywords: '开箱 出金 出红 保底 pack heirloom', icon: Gift },
-  { id: 'metals', label: '神秘小工具 · 金属与活动计算器', keywords: '充钱 制造金属 金币 里程碑 metals', icon: Calculator },
-  { id: 'autoduck', label: '神秘小工具 · 倒地降音', keywords: '音量 击倒 autoduck', icon: Volume2 },
-  { id: 'stream', label: '神秘小工具 · 直播工坊', keywords: 'OBS PNGTuber 皮套 手柄', icon: Radio },
-  { id: 'death', label: '神秘小工具 · 死后自动刷抖音', keywords: '淘汰 抖音 摸鱼 douyin', icon: Smartphone },
-  { id: 'soundboard', label: '神秘小工具 · 事件触发放歌 / 音效', keywords: '音效 放歌 bgm 击杀 阵亡 出红 出金 sound', icon: Music },
-  { id: 'bolin', label: '神秘小工具 · bolin之声炸麦', keywords: '炸麦 麦克风 变声 失真 vb-cable', icon: Megaphone },
-  { id: 'decibel', label: '神秘小工具 · 音量分贝检测', keywords: '分贝 噪音 底噪 峰值 dbfs spl', icon: Gauge },
-  { id: 'mouse', label: '神秘小工具 · 鼠标断触 / 丢帧测试', keywords: '鼠标 断触 断点 丢帧 回报率 hz 双击 mouse', icon: MousePointerClick },
-  { id: 'sensitivity', label: '神秘小工具 · 灵敏度换算', keywords: 'dpi sens edpi cm360', icon: Crosshair },
-  { id: 'schulte', label: '神秘小工具 · 舒尔特方格热身', keywords: '热身 反应 注意力 schulte', icon: Grid3X3 },
-];
-
-const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
+const PAGES = NAV_GROUPS.flatMap((group) => group.tabs.map((tab) => ({
+  pin: tab as PinId,
+  label: ROUTES[tab].label,
+  hint: group.tabs.length > 1 ? group.label : '',
+  value: `${ROUTES[tab].label} ${group.label} ${ROUTES[tab].desc} ${ROUTES[tab].keywords} ${tab}`,
+  icon: ROUTE_ICONS[tab],
+})));
+const TOOL_ENTRIES = TOOL_GROUPS.flatMap((group) => group.tools.map((id) => ({
+  id,
+  pin: `tool:${id}` as PinId,
+  label: TOOLS[id].label,
+  hint: group.label,
+  value: `${TOOLS[id].label} ${group.label} 工具箱 实用小工具 神秘小工具 ${TOOLS[id].keywords} ${id}`,
+  icon: TOOL_ICONS[id],
+})));
 const QUICK_FILTERS = ['画质', '选手', '工具', '系统'] as const;
 const PIN_KEY = 'apex-studio-palette-pins-v1';
 
-function loadPins(): NavTab[] {
+function loadPins(): PinId[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(PIN_KEY) ?? '[]');
-    if (Array.isArray(saved)) {
-      return NAV_ITEMS.filter((item) => saved.includes(item.id)).map((item) => item.id);
-    }
+    return parsePins(localStorage.getItem(PIN_KEY));
   } catch {
     // Storage may be unavailable in a restricted WebView.
+    return [];
   }
-  return [];
 }
 
 function presetValue(p: PlayerPresetProfile) {
@@ -105,6 +100,7 @@ export function CommandPalette({
   onOpenFeedback,
   playerPresets,
   onSelectPlayer,
+  initialQuery = '',
 }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -120,7 +116,7 @@ export function CommandPalette({
       .map(({ preset }) => preset);
   }, [playerPresets, query]);
 
-  function togglePin(id: NavTab) {
+  function togglePin(id: PinId) {
     const next = pins.includes(id) ? pins.filter((tab) => tab !== id) : [...pins, id];
     setPins(next);
     try {
@@ -131,38 +127,36 @@ export function CommandPalette({
     inputRef.current?.focus();
   }
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
-      if (open && e.key === 'Escape') {
-        e.preventDefault();
-        onOpenChange(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onOpenChange]);
+  const dialog = useModalEscape(open, () => onOpenChange(false));
+  const glassDisabled = useGlassDisabled();
+  const useWebGLGlass = open && !glassDisabled;
 
   const run = (fn: () => void) => {
     onOpenChange(false);
     fn();
   };
 
-  function renderPage(item: (typeof NAV_ITEMS)[number]) {
+  // Only seeds the input when the palette opens.
+  useEffect(() => {
+    if (open) setQuery(initialQuery);
+  }, [open, initialQuery]);
+
+  function renderEntry(item: { pin: PinId; label: string; hint: string; value: string; icon: (typeof PAGES)[number]['icon'] }) {
     const Icon = item.icon;
-    const pinned = pins.includes(item.id);
+    const pinned = pins.includes(item.pin);
     const PinIcon = pinned ? PinOff : Pin;
     const pinLabel = `${pinned ? '取消置顶' : '置顶'}「${item.label}」`;
     return (
       <Command.Item
-        key={item.id}
-        value={`${item.label} ${item.desc} ${item.id}`}
+        key={item.pin}
+        value={item.value}
         className={itemCls}
-        onSelect={() => run(() => onNavigate(item.id))}
+        onSelect={() => run(() => (item.pin.startsWith('tool:')
+          ? onNavigateTool(item.pin.slice(5) as MysteryToolTab) : onNavigate(item.pin as NavTab)))}
       >
         <Icon className="h-4 w-4 shrink-0" />
         <span className="shrink-0 font-medium">{item.label}</span>
-        <span className="ml-auto truncate text-[11px] opacity-65">{item.desc}</span>
+        <span className="ml-auto truncate text-[11px] opacity-65">{item.hint}</span>
         <button
           type="button"
           title={pinLabel}
@@ -173,7 +167,7 @@ export function CommandPalette({
           onKeyDown={(e) => { if (e.key === 'Enter') e.stopPropagation(); }}
           onClick={(e) => {
             e.stopPropagation();
-            togglePin(item.id);
+            togglePin(item.pin);
           }}
         >
           <PinIcon className="h-3.5 w-3.5" />
@@ -185,8 +179,9 @@ export function CommandPalette({
   return (
     <AnimatePresence>
       {open && (
-        <div data-glass-skip="" className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center px-3 sm:px-4 pt-[10vh] sm:pt-[12vh]">
           <motion.div
+            data-glass-skip=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -195,16 +190,37 @@ export function CommandPalette({
             className="absolute inset-0 bg-black/35 backdrop-blur-[4px]"
           />
           <motion.div
+            ref={dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="搜索与命令"
+            data-glass-host={useWebGLGlass ? '' : undefined}
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.09, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 bg-[var(--bg-canvas)] w-full max-w-xl overflow-hidden rounded-[24px] border shadow-2xl"
+            className="glass-search-shell relative z-10 bg-[var(--bg-canvas)] w-full max-w-xl overflow-hidden rounded-[24px] border p-1.5 shadow-2xl"
             style={{ borderColor: 'var(--border-strong)' }}
           >
+            {useWebGLGlass && (
+              <Suspense fallback={null}>
+                <LazyGlassLayer
+                  material="clear"
+                  surface="liquid"
+                  backdrop=".gemini-ambient"
+                  except="[data-glass-skip], [role='dialog']"
+                  live={false}
+                  swell={false}
+                  pull={false}
+                  blur={0}
+                  tint={0}
+                  optics={CLEAR_MENU_OPTICS}
+                />
+              </Suspense>
+            )}
             <Command
               label="全局快速搜索与命令"
-              className="flex max-h-[80vh] flex-col"
+              className="glass-search-body flex max-h-[80vh] flex-col rounded-[18px]"
               loop
             >
               <div
@@ -258,7 +274,7 @@ export function CommandPalette({
 
                 {pins.length > 0 && (
                   <Command.Group heading="已置顶" className={groupCls}>
-                    {NAV_ITEMS.filter((item) => pins.includes(item.id)).map(renderPage)}
+                    {[...PAGES, ...TOOL_ENTRIES].filter((item) => pins.includes(item.pin)).map(renderEntry)}
                   </Command.Group>
                 )}
 
@@ -290,29 +306,22 @@ export function CommandPalette({
                 </Command.Group>
 
                 <Command.Group heading="页面导航" className={groupCls}>
-                  {NAV_ITEMS.filter((item) => !pins.includes(item.id)).map(renderPage)}
-                  <Command.Item
-                    value="画质 N卡 3D 优化 驱动 锐化 nvidia nip nis"
-                    className={itemCls}
-                    onSelect={() => run(() => onNavigateGraphics('nvidia'))}
-                  >
-                    <Zap className="h-4 w-4 shrink-0" />
-                    <span className="font-medium">画质 · N 卡 3D 优化 / NIS 锐化</span>
-                  </Command.Item>
-                </Command.Group>
-
-                <Command.Group heading="神秘小工具直达" className={groupCls}>
-                  {TOOL_ITEMS.map(({ id, label, keywords, icon: Icon }) => (
+                  {PAGES.filter((item) => !pins.includes(item.pin)).map(renderEntry)}
+                  {VIDEO_SECTIONS.filter((section) => section.id !== 'cfg').map((section) => (
                     <Command.Item
-                      key={id}
-                      value={`${label} ${keywords}`}
+                      key={section.id}
+                      value={`画质 ${section.label} ${section.keywords} 游戏配置`}
                       className={itemCls}
-                      onSelect={() => run(() => onNavigateTool(id))}
+                      onSelect={() => run(() => onNavigateGraphics(section.id))}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{label}</span>
+                      <Zap className="h-4 w-4 shrink-0" />
+                      <span className="font-medium">画质 · {section.label}</span>
                     </Command.Item>
                   ))}
+                </Command.Group>
+
+                <Command.Group heading="工具箱直达" className={groupCls}>
+                  {TOOL_ENTRIES.filter((item) => !pins.includes(item.pin)).map(renderEntry)}
                 </Command.Group>
 
                 {presetItems.length > 0 && (

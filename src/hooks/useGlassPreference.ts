@@ -27,7 +27,7 @@ const desktop = typeof window !== 'undefined'
   ? window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)')
   : null;
 const reduced = typeof window !== 'undefined'
-  ? window.matchMedia('(prefers-reduced-transparency: reduce)')
+  ? window.matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)')
   : null;
 
 function subscribe(notify: () => void) {
@@ -44,11 +44,15 @@ function subscribe(notify: () => void) {
   };
 }
 
+// A blocked storage write must not prevent the user from turning effects off.
+let sessionMode: GlassMode | undefined;
+
 export function readStoredGlassMode(): GlassMode {
+  if (sessionMode) return sessionMode;
   try {
     const mode = localStorage.getItem(GLASS_MODE_STORAGE_KEY);
     if (mode === 'off' || mode === 'css' || mode === 'auto') return mode;
-  } catch { /* Storage may be unavailable in a WebView. */ }
+  } catch { return 'off'; }
   return 'auto';
 }
 
@@ -59,19 +63,16 @@ export function setGlassModePreference(mode: GlassMode): void {
     } else {
       localStorage.setItem(GLASS_MODE_STORAGE_KEY, mode);
     }
-  } catch { /* Storage may be unavailable in a WebView. */ }
+    sessionMode = undefined;
+  } catch { sessionMode = mode; }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(GLASS_MODE_CHANGE_EVENT, { detail: mode }));
   }
 }
 
 function effectivePreference(): GlassMode {
-  let stored: string | null = null;
-  try {
-    stored = localStorage.getItem(GLASS_MODE_STORAGE_KEY);
-  } catch { /* Storage may be unavailable in a WebView. */ }
   return resolveGlassMode({
-    stored,
+    stored: readStoredGlassMode(),
     isGameMode: false,
     reducedTransparency: Boolean(reduced?.matches),
     isDesktop: Boolean(desktop?.matches),

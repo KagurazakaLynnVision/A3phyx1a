@@ -1,5 +1,5 @@
 {
-  "source": "ApexRanked (实时 S31+ & 近 36 局 RP) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点)",
+  "source": "ApexRanked (实时 S31+ & 近 36 局 RP) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点) + Apex Legends Status historical cutoff / ApexRanked split archive",
   "sourceUrl": "https://apexranked.com/?platform=PC",
   "updatedAt": "2026-12-31 14:19:52 +08:00",
   "currentSeason": "S31",
@@ -2335,6 +2335,66 @@
   ],
   "historical": [
     {
+      "season": "S31",
+      "split": "Split 1",
+      "player": "nelegalbl_95",
+      "aliases": [
+        "nelegalbl_95"
+      ],
+      "platform": "PC",
+      "rp": 182565,
+      "sourceUrl": "https://apexranked.com/split-results?split=s31-split1&platform=PC",
+      "note": "ApexRanked PC 赛段档案 · 2026-12-15 UTC 最后观测名次 #1"
+    },
+    {
+      "season": "S30",
+      "split": "Split 2",
+      "player": "Cú Chulainn",
+      "aliases": [
+        "cú chulainn"
+      ],
+      "platform": "PC",
+      "rp": 293460,
+      "sourceUrl": "https://apexranked.com/split-results?split=s30-split2&platform=PC",
+      "note": "ApexRanked PC 赛段档案 · 2026-11-03 UTC 最后观测名次 #1"
+    },
+    {
+      "season": "S30",
+      "split": "Split 1",
+      "player": "twitch.tv/tkaimz",
+      "aliases": [
+        "tkaimz"
+      ],
+      "platform": "PC",
+      "rp": 250148,
+      "sourceUrl": "https://apexranked.com/split-results?split=s30-split1&platform=PC",
+      "note": "ApexRanked PC 赛段档案 · 2026-09-15 UTC 最后观测名次 #1"
+    },
+    {
+      "season": "S29",
+      "split": "Split 2",
+      "player": "Gluttony",
+      "aliases": [
+        "gluttony"
+      ],
+      "platform": "PC",
+      "rp": 204718,
+      "sourceUrl": "https://apexranked.com/split-results?split=s29-split2&platform=PC",
+      "note": "ApexRanked PC 赛段档案 · 2026-08-04 UTC 最后观测名次 #1"
+    },
+    {
+      "season": "S29",
+      "split": "Split 1",
+      "player": "Bzbblegum",
+      "aliases": [
+        "bzbblegum"
+      ],
+      "platform": "PC",
+      "rp": 350332,
+      "sourceUrl": "https://apexranked.com/split-results?split=s29-split1&platform=PC",
+      "note": "ApexRanked PC 赛段档案 · 2026-06-23 UTC 最后观测名次 #1"
+    },
+    {
       "season": "S28",
       "split": "Split 2",
       "player": "NyanNyaNyaaa",
@@ -2877,6 +2937,43 @@
       "platform": "PC",
       "sourceUrl": "https://www.bilibili.com/video/BV1JYQ6BCEMw",
       "note": "来源：B站 BV1JYQ6BCEMw（UP：断花弦弦子）S2–S28 PC 端定榜世一猎盘点"
+    }
+  ],
+  "splitCutoffs": [
+    {
+      "season": "S29",
+      "split": "Split 1",
+      "cutoffRp": 61011,
+      "endedAt": "2026-06-23",
+      "sourceUrl": "https://apexlegendsstatus.com/ranked-season29-split1"
+    },
+    {
+      "season": "S29",
+      "split": "Split 2",
+      "cutoffRp": 46946,
+      "endedAt": "2026-08-04",
+      "sourceUrl": "https://apexlegendsstatus.com/ranked-season29-split2"
+    },
+    {
+      "season": "S30",
+      "split": "Split 1",
+      "cutoffRp": 42279,
+      "endedAt": "2026-09-15",
+      "sourceUrl": "https://apexlegendsstatus.com/ranked-season30-split1"
+    },
+    {
+      "season": "S30",
+      "split": "Split 2",
+      "cutoffRp": 44314,
+      "endedAt": "2026-11-03",
+      "sourceUrl": "https://apexlegendsstatus.com/ranked-season30-split2"
+    },
+    {
+      "season": "S31",
+      "split": "Split 1",
+      "cutoffRp": 29410,
+      "endedAt": "2026-12-15",
+      "sourceUrl": "https://apexlegendsstatus.com/ranked-season31-split1"
     }
   ]
 }

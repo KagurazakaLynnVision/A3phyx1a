@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { DayPicker } from 'react-day-picker';
 import { zhCN } from 'date-fns/locale';
@@ -7,6 +7,12 @@ import { CalendarDays, X } from 'lucide-react';
 import 'react-day-picker/style.css';
 import type { MatchRecord } from '../../lib/tauriBridge';
 import { parseMatchDateKey } from '../MatchActivityHeatmap';
+import { CLEAR_MENU_OPTICS } from '../liquid-glass/clearOptics';
+import { useGlassDisabled } from '../liquid-glass/glass-surface';
+
+const LazyGlassLayer = lazy(() =>
+  import('../liquid-glass/glass-layer').then((m) => ({ default: m.GlassLayer })),
+);
 
 interface MatchDatePickerPopoverProps {
   history: MatchRecord[];
@@ -16,7 +22,7 @@ interface MatchDatePickerPopoverProps {
 
 /**
  * Accessible Radix Popover + React Day Picker v10 date filter.
- * Highlights every day that has recorded matches in local SQLite history.
+ * Reuses shared Clear 2.0 WebGL2 optics only while open (0 idle RAF) with localized readability plate.
  */
 export function MatchDatePickerPopover({
   history,
@@ -24,6 +30,8 @@ export function MatchDatePickerPopover({
   onSelectDate,
 }: MatchDatePickerPopoverProps) {
   const [open, setOpen] = useState(false);
+  const glassDisabled = useGlassDisabled();
+  const useWebGLGlass = open && !glassDisabled;
 
   const activeDays = useMemo(() => {
     const keys = new Set<string>();
@@ -60,52 +68,71 @@ export function MatchDatePickerPopover({
         <Popover.Content
           align="start"
           sideOffset={8}
-          className="liquid-glass z-[115] rounded-2xl border p-3 text-xs shadow-2xl outline-none"
+          data-glass-host={useWebGLGlass ? '' : undefined}
+          className="glass-menu-shell liquid-glass z-[115] rounded-2xl border p-2 text-xs shadow-2xl outline-none"
           style={{
             backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--border-strong)',
             color: 'var(--text-primary)',
           }}
         >
-          <div className="mb-2 flex items-center justify-between gap-2 px-1">
-            <span className="text-[11px] font-semibold">选择对局日期（加粗日期有记录）</span>
-            {selectedDate && (
-              <button
-                type="button"
-                onClick={() => { onSelectDate(null); setOpen(false); }}
-                className="inline-flex cursor-pointer items-center gap-0.5 text-[10.5px] text-[var(--accent-text)] hover:underline"
-              >
-                <X className="h-3 w-3" /> 清除
-              </button>
-            )}
+          {useWebGLGlass && (
+            <Suspense fallback={null}>
+              <LazyGlassLayer
+                material="clear"
+                surface="liquid"
+                backdrop=".gemini-ambient"
+                except="[data-glass-skip], [role='dialog']"
+                live={false}
+                swell={false}
+                pull={false}
+                blur={0}
+                tint={0}
+                optics={CLEAR_MENU_OPTICS}
+              />
+            </Suspense>
+          )}
+          <div className="glass-menu-body rounded-xl p-2">
+            <div className="mb-2 flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] font-semibold">选择对局日期（加粗日期有记录）</span>
+              {selectedDate && (
+                <button
+                  type="button"
+                  onClick={() => { onSelectDate(null); setOpen(false); }}
+                  className="inline-flex cursor-pointer items-center gap-0.5 text-[10.5px] text-[var(--accent-text)] hover:underline"
+                >
+                  <X className="h-3 w-3" /> 清除
+                </button>
+              )}
+            </div>
+            <DayPicker
+              mode="single"
+              locale={zhCN}
+              selected={selected}
+              modifiers={{ hasMatch: activeDays }}
+              modifiersStyles={{
+                hasMatch: {
+                  fontWeight: 700,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '3px',
+                  color: 'var(--accent-text)',
+                },
+              }}
+              style={
+                {
+                  '--rdp-accent-color': 'var(--accent)',
+                  '--rdp-accent-background-color': 'var(--accent-soft)',
+                  '--rdp-day-height': '32px',
+                  '--rdp-day-width': '32px',
+                  fontSize: '12px',
+                } as React.CSSProperties
+              }
+              onSelect={(day) => {
+                onSelectDate(day ? format(day, 'yyyy-MM-dd') : null);
+                setOpen(false);
+              }}
+            />
           </div>
-          <DayPicker
-            mode="single"
-            locale={zhCN}
-            selected={selected}
-            modifiers={{ hasMatch: activeDays }}
-            modifiersStyles={{
-              hasMatch: {
-                fontWeight: 700,
-                textDecoration: 'underline',
-                textUnderlineOffset: '3px',
-                color: 'var(--accent-text)',
-              },
-            }}
-            style={
-              {
-                '--rdp-accent-color': 'var(--accent)',
-                '--rdp-accent-background-color': 'var(--accent-soft)',
-                '--rdp-day-height': '32px',
-                '--rdp-day-width': '32px',
-                fontSize: '12px',
-              } as React.CSSProperties
-            }
-            onSelect={(day) => {
-              onSelectDate(day ? format(day, 'yyyy-MM-dd') : null);
-              setOpen(false);
-            }}
-          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

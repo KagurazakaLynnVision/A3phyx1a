@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyTextSafe } from '../lib/clipboard';
 import { motion } from 'framer-motion';
@@ -307,7 +308,7 @@ export function SensitivityCalculator({
             </h2>
             <span
               className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+              style={{ backgroundColor: 'var(--success-soft)', color: desktop ? 'var(--success)' : 'var(--text-primary)' }}
             >
               {desktop ? '支持备份并写入 settings.cfg' : '网页预览 · 可复制配置片段'}
             </span>
@@ -491,8 +492,8 @@ export function SensitivityCalculator({
                       onClick={() => handleSetFovPreset(item.fov)}
                       className="cursor-pointer rounded-xl px-2.5 py-1 font-mono text-[11px] font-medium transition-colors"
                       style={{
-                        backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
-                        color: active ? '#fff' : 'var(--text-secondary)',
+                        backgroundColor: active ? 'var(--action-bg)' : 'var(--bg-card)',
+                        color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
                       }}
                     >
                       {item.label}
@@ -572,14 +573,13 @@ export function SensitivityCalculator({
                       {mdhPercent}%
                     </span>
                   </div>
-                  <input
-                    type="range"
+                  <GlassRange aria-label="匹配距离百分比"
                     min={0}
                     max={100}
                     step={1}
                     value={mdhPercent}
                     onChange={(e) => setMdhPercent(Number(e.target.value))}
-                    className="w-full accent-[var(--accent)]"
+                    className="w-full"
                   />
                 </label>
               )}
@@ -617,11 +617,13 @@ export function SensitivityCalculator({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
               {adsResult.scopes.map((s) => {
                 const valStr = s.scalar.toFixed(4);
+                const cmText = s.cm360 > 0 ? `${s.cm360.toFixed(1)} cm` : '—';
+                const statusText = copiedKey === `ads-${s.scope}` ? '已复制' : `H ${s.hfovDeg.toFixed(0)}°`;
                 const k = `ads-${s.scope}`;
                 return (
                   <button
                     key={s.scope}
-                    aria-label={`复制 ${s.scope} 系数 ${valStr}`}
+                    aria-label={`复制 ${s.scope} _${s.index} ${valStr} ${cmText} ${statusText}`}
                     type="button"
                     onClick={() => copyValue(valStr, k, `${s.scope} 倍镜系数 (${valStr})`)}
                     className="flex cursor-pointer flex-col items-center rounded-2xl border px-2.5 py-2.5 transition-colors hover:bg-[var(--bg-hover)]"
@@ -633,18 +635,18 @@ export function SensitivityCalculator({
                   >
                     <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
                       {s.scope} <span className="font-mono">_{s.index}</span>
-                    </span>
+                    </span>{' '}
                     <span className="mt-0.5 font-mono text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {valStr}
-                    </span>
+                    </span>{' '}
                     <span className="mt-0.5 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {s.cm360 > 0 ? `${s.cm360.toFixed(1)} cm` : '—'}
-                    </span>
+                      {cmText}
+                    </span>{' '}
                     <span
                       className="mt-0.5 text-[11px] font-medium"
                       style={{ color: copiedKey === k ? 'var(--success)' : 'var(--accent-text)' }}
                     >
-                      {copiedKey === k ? '已复制' : `H ${s.hfovDeg.toFixed(0)}°`}
+                      {statusText}
                     </span>
                   </button>
                 );
@@ -802,7 +804,7 @@ export function SensitivityCalculator({
                   className="cursor-pointer rounded-lg px-2 py-0.5 font-mono text-[11px] font-medium"
                   style={{
                     backgroundColor: myDpi === d ? 'var(--accent)' : 'var(--bg-card)',
-                    color: myDpi === d ? '#fff' : 'var(--text-secondary)',
+                    color: myDpi === d ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
                   {d}
@@ -892,8 +894,8 @@ export function SensitivityCalculator({
                   onClick={() => handleCrossPresetSelect(p)}
                   className="cursor-pointer rounded-xl px-3 py-1.5 text-xs font-medium transition-colors"
                   style={{
-                    backgroundColor: active ? 'var(--accent)' : 'var(--bg-card-subtle)',
-                    color: active ? '#fff' : 'var(--text-secondary)',
+                    backgroundColor: active ? 'var(--action-bg)' : 'var(--bg-card-subtle)',
+                    color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
                   }}
                 >
                   {p.label}
@@ -985,7 +987,7 @@ export function SensitivityCalculator({
                       return (
                         <div key={label} className="rounded-xl bg-[var(--bg-card)] p-2.5">
                           <div className="text-[11px] text-[var(--text-secondary)]">{label}</div>
-                          <div className="mt-0.5 font-mono text-base font-semibold">{valid ? value.toFixed(6) : '超出范围'}</div>
+                          <div className="metric-value mt-0.5 font-mono text-base font-semibold">{valid ? value.toFixed(6) : '超出范围'}</div>
                           <div className="font-mono text-[11px] text-[var(--text-muted)]">{cm.toFixed(4)} cm/360°</div>
                           {valid ? (
                             <div className="mt-1.5 flex flex-wrap gap-3 text-[11px] font-medium text-[var(--accent-text)]">
@@ -1035,7 +1037,7 @@ export function SensitivityCalculator({
           event.preventDefault();
           if (!busy) setApplyModalOpen(false);
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 backdrop:bg-transparent [&_.liquid-glass]:max-h-[90dvh] [&_.liquid-glass]:overflow-y-auto"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 backdrop:bg-transparent [&_.liquid-glass]:max-h-[90dvh] [&_.liquid-glass]:overflow-y-auto"
       >
         <ConfirmActionModal
           open={applyModalOpen}

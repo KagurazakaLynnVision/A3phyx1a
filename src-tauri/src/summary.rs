@@ -1,5 +1,5 @@
 // The child receives only the mode and parent PID. No game handles or memory reads.
-use std::{process::Child, sync::Mutex};
+use std::{process::Child, sync::{Arc, Mutex}};
 use tauri::ipc::Channel;
 
 #[cfg(any(windows, test))]
@@ -9,7 +9,7 @@ fn summary_script_bytes() -> Vec<u8> {
 }
 
 #[derive(Default)]
-pub struct Monitor(Mutex<Option<Child>>);
+pub struct Monitor(Arc<Mutex<Option<Child>>>);
 
 impl Monitor {
     pub fn stop_child(&self) {
@@ -134,22 +134,42 @@ impl Monitor {
                 .map_err(|e| e.to_string())?;
             let stdout = child.stdout.take().unwrap();
             *guard = Some(child);
+            let child_slot = Arc::clone(&self.0);
             std::thread::spawn(move || {
-                for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-                    let Ok(mut msg) = serde_json::from_str::<Value>(&line) else {
-                        continue;
-                    };
-                    if let Some(data) = msg.get("image").and_then(Value::as_str) {
-                        let result = crate::screenshot::decode(data)
-                            .and_then(|bytes| crate::screenshot::save_screenshot_bytes(&dir, &bytes));
-                        msg.as_object_mut().unwrap().remove("image");
-                        match result {
-                            Ok(path) => msg["path"] = json!(path),
-                            Err(error) => msg["error"] = json!(error),
+                let mut reader = BufReader::new(stdout);
+                let mut raw = Vec::with_capacity(4096);
+                loop {
+                    raw.clear();
+                    match reader.read_until(b'\n', &mut raw) {
+                        Ok(0) => break,
+                        Ok(_) => {
+                            let line = String::from_utf8_lossy(&raw);
+                            let trimmed = line.trim();
+                            if trimmed.is_empty() {
+                                continue;
+                            }
+                            let Ok(mut msg) = serde_json::from_str::<Value>(trimmed) else {
+                                continue;
+                            };
+                            if let Some(data) = msg.get("image").and_then(Value::as_str) {
+                                let result = crate::screenshot::decode(data)
+                                    .and_then(|bytes| crate::screenshot::save_screenshot_bytes(&dir, &bytes));
+                                msg.as_object_mut().unwrap().remove("image");
+                                match result {
+                                    Ok(path) => msg["path"] = json!(path),
+                                    Err(error) => msg["error"] = json!(error),
+                                }
+                            }
+                            if events.send(msg).is_err() {
+                                let mut g = child_slot.lock().unwrap_or_else(|e| e.into_inner());
+                                if let Some(mut c) = g.take() {
+                                    let _ = c.kill();
+                                    let _ = c.wait();
+                                }
+                                break;
+                            }
                         }
-                    }
-                    if events.send(msg).is_err() {
-                        break;
+                        Err(_) => break,
                     }
                 }
                 let _ = events.send(json!({"ended":true}));

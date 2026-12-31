@@ -1,0 +1,128 @@
+{
+  "name": "apex_geometric_live2d_prep",
+  "reference": "front.png",
+  "layers": [
+    {
+      "id": "back",
+      "file": "back.png",
+      "tags": [
+        "hair",
+        "back"
+      ]
+    },
+    {
+      "id": "neck",
+      "file": "neck.png",
+      "tags": [
+        "neck"
+      ]
+    },
+    {
+      "id": "torso",
+      "file": "torso.png",
+      "tags": [
+        "top"
+      ]
+    },
+    {
+      "id": "face",
+      "file": "face.png",
+      "tags": [
+        "face"
+      ]
+    },
+    {
+      "id": "white_right",
+      "file": "white_right.png",
+      "tags": [
+        "eye",
+        "white",
+        "right"
+      ]
+    },
+    {
+      "id": "iris_right",
+      "file": "iris_right.png",
+      "tags": [
+        "eye",
+        "iris",
+        "right"
+      ]
+    },
+    {
+      "id": "lash_right",
+      "file": "lash_right.png",
+      "tags": [
+        "eye",
+        "lash",
+        "right"
+      ]
+    },
+    {
+      "id": "brow_right",
+      "file": "brow_right.png",
+      "tags": [
+        "brow",
+        "right"
+      ]
+    },
+    {
+      "id": "white_left",
+      "file": "white_left.png",
+      "tags": [
+        "eye",
+        "white",
+        "left"
+      ]
+    },
+    {
+      "id": "iris_left",
+      "file": "iris_left.png",
+      "tags": [
+        "eye",
+        "iris",
+        "left"
+      ]
+    },
+    {
+      "id": "lash_left",
+      "file": "lash_left.png",
+      "tags": [
+        "eye",
+        "lash",
+        "left"
+      ]
+    },
+    {
+      "id": "brow_left",
+      "file": "brow_left.png",
+      "tags": [
+        "brow",
+        "left"
+      ]
+    },
+    {
+      "id": "nose",
+      "file": "nose.png",
+      "tags": [
+        "nose"
+      ]
+    },
+    {
+      "id": "mouth",
+      "file": "mouth.png",
+      "tags": [
+        "mouth",
+        "open"
+      ]
+    },
+    {
+      "id": "fringe",
+      "file": "fringe.png",
+      "tags": [
+        "hair",
+        "front"
+      ]
+    }
+  ]
+}

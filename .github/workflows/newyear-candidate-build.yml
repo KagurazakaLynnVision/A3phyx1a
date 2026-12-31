@@ -1,0 +1,78 @@
+name: New Year internal candidate (no release)
+on:
+  push:
+    branches:
+      - candidate/newyear-27.1.0
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: newyear-internal-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-and-build:
+    if: github.ref == 'refs/heads/candidate/newyear-27.1.0'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # Exact SHA-256 independently verified against the official GitHub release digest.
+      NPI_SHA256: 88dcf3514111e8de630688467c03c36d8c2a8ad9ebc8073f27c069f82b75bb40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Validate candidate identity and offline release gates
+        run: |
+          python -c "import sys; sys.path.insert(0,'scripts'); import windows_release_gate as g; assert g.application_version() == '27.1.0'; g.check_release_hygiene()"
+          python -B -m unittest discover -s tests -p test_windows_release_gate.py
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --experimental-strip-types --test --test-concurrency=2 --test-timeout=60000 "scripts/test_*.mjs" "tests/*.test.ts"
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --features windows-host-backdrop --lib --bins
+      - name: Verify official NVIDIA Profile Inspector source archive
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nvidiaProfileInspector.zip'
+          Invoke-WebRequest -Uri 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases/download/v3.0.2.1/nvidiaProfileInspector.zip' -OutFile $zip
+          python scripts/windows_release_gate.py --verify-zip $zip --stage-npi
+          if ($LASTEXITCODE -ne 0) { throw 'NPI verification failed' }
+      - run: npm run build -- --mode windows-host-backdrop
+      - run: python scripts/windows_release_gate.py --check-host-only --host-feature windows-host-backdrop --check-dist
+      - name: Build candidate installer without signing or publishing
+        shell: pwsh
+        run: |
+          if ($env:NPI_EXE_SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Missing verified NPI digest' }
+          npm run tauri -- build --features windows-host-backdrop --config src-tauri/host-backdrop/config.json --bundles nsis --ci --no-sign
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+      - name: Verify exact new year installer and generate receipt
+        shell: pwsh
+        run: |
+          $path = 'src-tauri/target/release/bundle/nsis/XiaoShuiGuaiLab_27.1.0_x64-setup.exe'
+          if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw 'Missing exact candidate installer' }
+          & 7z t $path
+          if ($LASTEXITCODE -ne 0) { throw 'Archive integrity check failed' }
+          $list = & 7z l -ba $path
+          if ($LASTEXITCODE -ne 0 -or ($list -join "`n") -notmatch 'NVIDIA-PROFILE-INSPECTOR-LICENSE.txt') { throw 'Missing license in archive' }
+          $line = "$((Get-FileHash -Algorithm SHA256 $path).Hash.ToLower())  $([IO.Path]::GetFileName($path))"
+          $line | Tee-Object -FilePath 'SHA256SUMS-candidate.txt'
+      # Public repository: only publish the non-executable receipt for this validation run.
+      # Do not distribute the unsigned candidate while MediaPipe WASM notice/source obligations
+      # and real-device acceptance remain unresolved. No GitHub Release or manifest writes here.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NewYear-27.1.0-build-receipt
+          path: SHA256SUMS-candidate.txt
+          if-no-files-found: error
+          retention-days: 7

@@ -1,22 +1,27 @@
 import { loadView } from './components/ui/loadView';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { restorePaletteFocus } from './lib/modalFocus';
 import { MotionConfig } from 'framer-motion';
 import { GlassSurfaceProvider } from './components/liquid-glass/glass-surface';
 import { GlassButton } from './components/liquid-glass/glass-button';
-import { Sidebar, NavTab } from './components/Sidebar';
+import { Sidebar } from './components/Sidebar';
+import { SubNav } from './components/SubNav';
+import {
+  groupOf, initialHistory, push, step, subPages, tabOf,
+  type HistoryKey, type NavHistory, type NavTab, type NavTarget,
+} from './config/navigation';
 import { LiquidGlassDock } from './components/LiquidGlassDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OnboardingGuide } from './components/OnboardingGuide';
 import { UpdateBanner } from './components/UpdateBanner';
-import { buildInstallerCandidates, canAutoInstall } from './lib/appUpdate';
 import { TitleBar } from './components/TitleBar';
+import { ApexLauncherProvider } from './components/ApexLauncher';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import type { ChangelogEntry } from './components/ChangelogModal';
 import rawChangelog from '../presets/changelog.json';
 import { APP_VERSION, buildChannelEndpoints } from './config/endpoints';
 import { InGameManualChecklist } from './components/InGameManualChecklist';
 import { AppToaster, ToastTone, showToast } from './components/ui/Toast';
-import type { GraphicsSection } from './pages/GraphicsHubPage';
 import { HomePage } from './pages/HomePage';
 
 const GraphicsHubPage = loadView(async () => (await import('./pages/GraphicsHubPage')).GraphicsHubPage);
@@ -37,19 +42,24 @@ import { initDeathDouyinGlobal } from './lib/deathDouyin';
 import { ensureSoundboardListeners } from './lib/eventSoundBoard';
 import { getSummarySessionState, subscribeSummarySession } from './lib/summarySession';
 import { getBolinSessionState, subscribeBolinSession } from './lib/bolinSession';
+import { bindBolinEscape } from './hooks/useBolinEscape';
 import { getAudioElimSessionState, subscribeAudioElimSession } from './lib/audioElimSession';
 const MysteryToolsPage = loadView(async () => (await import('./pages/MysteryToolsPage')).MysteryToolsPage);
 const MapServerPage = loadView(async () => (await import('./pages/MapServerPage')).MapServerPage);
 const StatsTrackerPage = loadView(async () => (await import('./pages/StatsTrackerPage')).StatsTrackerPage);
 
 const SystemTweaksPage = loadView(async () => (await import('./pages/SystemTweaksPage')).SystemTweaksPage);
+import { ProductHostControls } from './components/ProductHostControls';
+import { bindHostBackdrop, watchBackdropGame } from './lib/hostBackdrop';
+import { bindProductHost, type HostPreset } from './lib/productHost';
+import { syncNativeGlass } from './lib/nativeGlass';
 import { useGlassPreference } from './hooks/useGlassPreference';
 import { useTheme } from './hooks/useTheme';
 import {
   AppSettings,
   AppUpdateInfo,
+  RecoveryReport,
   RemotePresetInfo,
-  UpdateProgressEvent,
   bridge,
   isTauri,
   loadCachedHotJson,
@@ -58,7 +68,14 @@ import {
   loadSettings,
   saveLastDbRefreshAt,
   saveSettings,
+  UpdateProgressEvent,
 } from './lib/tauriBridge';
+import {
+  AUTO_INSTALL_DISABLED_REASON,
+  buildInstallerCandidates,
+  canAutoInstall,
+  getManualDownloadTarget,
+} from './lib/appUpdate';
 import { generateNipXml } from './data/nvidiaPresets';
 import {
   getPlayerSwitchPlan,
@@ -89,84 +106,83 @@ function preloadTab(tab: NavTab) {
   void VIEW_PRELOADERS[tab]?.();
 }
 
+function bolinStatus() {
+  const s = getBolinSessionState();
+  if (s.restoreStalled) return '等待原生结束';
+  if (s.restorePending) return '待还原';
+  if (s.busy) return '切换中';
+  if (!s.active) return '';
+  if (s.bypassed) return '原声旁路';
+  return s.resolvedRoute === 'local' ? '仅本机预览' : '运行中';
+}
+
 export function App() {
   const { mode: themeMode, setMode: setThemeMode, resolved: resolvedTheme, cycleQuick, accent, setAccent } = useTheme();
-  const [section, setSection] = useState<GraphicsSection>('cfg');
-  const [toolSection, setToolSection] = useState<MysteryToolTab>('heirloom');
+  const [preview] = useState(() => isTauri() ? null : new URLSearchParams(location.search).get('view'));
+  const [toolSection, setToolSection] = useState<MysteryToolTab>(
+    preview === 'battery' || preview === 'stream' ? preview : 'heirloom'
+  );
   const [calcSource, setCalcSource] = useState<CalcSourcePlayer | null>(null);
-  const [navHistory, setNavHistory] = useState<{ stack: NavTab[]; idx: number }>({ stack: ['home'], idx: 0 });
-  const activeTab = navHistory.stack[navHistory.idx];
+  const [navHistory, setNavHistory] = useState<NavHistory>(() => initialHistory(
+    preview === 'battery' || preview === 'stream' ? 'tools' : preview === 'video' || preview === 'launch' || preview === 'prodb' ? preview : 'home',
+  ));
+  const currentKey = navHistory.stack[navHistory.idx];
+  const activeTab = tabOf(currentKey);
+  const activeGroup = groupOf(activeTab);
+  const subItems = subPages(activeGroup);
 
-  function navigate(tab: NavTab | 'nvidia') {
-    if (tab === 'nvidia') setSection('nvidia');
+  function navigate(tab: NavTarget | HistoryKey) {
     if (tab === 'warmup') setToolSection('schulte');
-    const next = tab === 'nvidia' ? 'video' : tab === 'warmup' ? 'tools' : tab;
-    setNavHistory((prev) => {
-      if (prev.stack[prev.idx] === next) return prev;
-      const stack = prev.stack.slice(0, prev.idx + 1).concat(next).slice(-30);
-      return { stack, idx: stack.length - 1 };
-    });
+    setNavHistory((prev) => push(prev, tab));
   }
 
-  const [showGuide, setShowGuide] = useState(() => {
-    try { return localStorage.getItem('apex-studio-onboarding-v1') !== 'hidden'; }
-    catch { return true; }
+  const [showGuide, setShowGuide] = useState(false);
+  const [noticeDismissed, setNoticeDismissed] = useState(() => {
+    try { return localStorage.getItem('apex-studio-beta-banner-v1') === 'hidden'; }
+    catch { return false; }
   });
-  const dismissGuide = () => {
-    setShowGuide(false);
-    try { localStorage.setItem('apex-studio-onboarding-v1', 'hidden'); }
+  const dismissNotice = () => {
+    setNoticeDismissed(true);
+    try { localStorage.setItem('apex-studio-beta-banner-v1', 'hidden'); }
     catch { /* ignore storage errors */ }
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState('');
+  const paletteTrigger = useRef<HTMLElement | null | undefined>(undefined);
+
+  function openPalette(trigger: HTMLElement | null, query = '') {
+    paletteTrigger.current = trigger;
+    setPaletteQuery(query);
+    setPaletteOpen(true);
+  }
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>(() =>
     loadCachedHotJson<ChangelogEntry[]>('changelog', rawChangelog as ChangelogEntry[], isValidChangelog),
   );
 
-  useEffect(() => {
-    const key = 'apex-studio-last-seen-version';
-    const pendingKey = 'apex-studio-pending-update-version';
-    try {
-      const pending = localStorage.getItem(pendingKey);
-      if (pending) {
-        localStorage.removeItem(pendingKey);
-        if (isTauri() && APP_VERSION === pending) {
-          showToast(`已自动更新至 v${APP_VERSION}，现已就绪！`, 'success');
-        }
-      }
-      const seen = localStorage.getItem(key);
-      if (seen !== APP_VERSION) {
-        setChangelogOpen(true);
-        localStorage.setItem(key, APP_VERSION);
-      }
-    } catch {
-      /* ignore restricted storage */
-    }
-  }, []);
+  // A cached changelog can predate the installed release.
+  const bundledRelease = rawChangelog.find((entry) => entry.version === APP_VERSION);
   const updateEpoch = useRef(0);
   const installing = useRef(false);
   const installWorker = useRef('');
   const mainRef = useRef<HTMLElement>(null);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
   const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
+  const [restoreReport, setRestoreReport] = useState<RecoveryReport | null>(null);
+  const [restoreBannerDismissed, setRestoreBannerDismissed] = useState(false);
+  const [legacyAckChecked, setLegacyAckChecked] = useState<Record<string, boolean>>({});
+  const [ackingLegacyKey, setAckingLegacyKey] = useState<string | null>(null);
+  const [legacyAckError, setLegacyAckError] = useState<string | null>(null);
   const [checkingAppUpdate, setCheckingAppUpdate] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
   const [updateProgress, setUpdateProgress] = useState<UpdateProgressEvent | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [windowMaximized, setWindowMaximized] = useState(false);
 
-  const useRoundedFrame = isTauri() && settings.transparentRoundedCorners !== false;
-
-  useEffect(() => {
-    if (useRoundedFrame) {
-      document.documentElement.classList.add('tauri-frameless');
-      return () => document.documentElement.classList.remove('tauri-frameless');
-    }
-    document.documentElement.classList.remove('tauri-frameless');
-  }, [useRoundedFrame]);
+  const showNotice = activeTab === 'home' && !noticeDismissed;
   const [remotePreset, setRemotePreset] = useState<RemotePresetInfo | null>(null);
   const [applyingVisuals, setApplyingVisuals] = useState(false);
   const [confirmVisuals, setConfirmVisuals] = useState(false);
@@ -179,75 +195,136 @@ export function App() {
   const [gameRunning, setGameRunning] = useState(false);
   const [manualGameMode, setManualGameMode] = useState(false);
   const [ocrActive, setOcrActive] = useState(() => getSummarySessionState().active);
-  const [bolinActive, setBolinActive] = useState(() => getBolinSessionState().active);
+  const [bolinLabel, setBolinLabel] = useState(bolinStatus);
+  const bolinActive = Boolean(bolinLabel);
   const [audioElimActive, setAudioElimActive] = useState(() => getAudioElimSessionState().listening);
   const [pendingPlayerJump, setPendingPlayerJump] = useState<string | null>(null);
-  const [sidebarFocusMode, setSidebarFocusMode] = useState(() => {
-    try {
-      return localStorage.getItem('apex-studio-sidebar-focus-mode') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggleSidebarFocusMode = () => {
-    setSidebarFocusMode((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('apex-studio-sidebar-focus-mode', next ? '1' : '0');
-      } catch {
-        /* ignore restricted storage */
-      }
-      return next;
-    });
-  };
   const isGameMode = gameRunning || manualGameMode;
-  const glassMode = useGlassPreference(isGameMode);
+  const preference = useGlassPreference(isGameMode);
+  const desktopApp = isTauri();
+  const productHost = import.meta.env.MODE === 'product-host' && desktopApp && navigator.platform.startsWith('Win');
+  const productionHost = import.meta.env.MODE === 'windows-host-backdrop';
+  const [gameStatusKnown, setGameStatusKnown] = useState(false);
+  const [hostPreset, setHostPreset] = useState<HostPreset>(0);
+  // Older WebViews may not expose the OS preference at all. Fail closed.
+  const requestGlass = desktopApp && settings.transparentRoundedCorners !== false && preference === 'auto'
+    && window.matchMedia('(prefers-reduced-transparency: no-preference)').matches
+    && (!productionHost || gameStatusKnown);
+  const [effectsReady, setEffectsReady] = useState(false);
+  const useRoundedFrame = requestGlass && effectsReady && (!productHost || hostPreset !== 0);
+  // The DOM snapshot engine cannot sample the desktop. Keep the ordinary
+  // canvas until IPC succeeds, then use CSS foregrounds over the OS material.
+  const glassMode = desktopApp && preference === 'auto' ? (useRoundedFrame ? 'css' : 'off') : preference;
+
+  useLayoutEffect(() => {
+    if (!desktopApp) return;
+    if (productionHost) {
+      return bindHostBackdrop(requestGlass && navigator.platform.startsWith('Win'), setEffectsReady);
+    }
+    if (productHost) {
+      return bindProductHost(requestGlass ? hostPreset : 0, setEffectsReady, failed => {
+        setHostPreset(0);
+        if (failed) showToast('桌面透视未启用，已恢复实底。请检查 Windows 透明效果和游戏状态。', 'warning');
+      });
+    }
+    let active = true;
+    const sync = () => {
+      setEffectsReady(false);
+      void syncNativeGlass(requestGlass && !document.hidden, navigator.platform).then(ready => {
+        if (active && ready) setEffectsReady(true);
+      });
+    };
+    sync();
+    if (requestGlass) document.addEventListener('visibilitychange', sync);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', sync);
+      if (requestGlass) void syncNativeGlass(false, navigator.platform);
+    };
+  }, [desktopApp, requestGlass, productionHost, productHost, hostPreset]);
 
   useEffect(() => subscribeSummarySession((s) => setOcrActive(s.active)), []);
-  useEffect(() => subscribeBolinSession((s) => setBolinActive(s.active)), []);
+  useEffect(() => subscribeBolinSession(() => setBolinLabel(bolinStatus())), []);
+  // Lazy dialogs can be open before their first DOM commit.
+  const modalOpen = settingsOpen || feedbackOpen || changelogOpen || paletteOpen || confirmVisuals;
+  useLayoutEffect(() => bindBolinEscape(modalOpen), [modalOpen]);
   useEffect(() => subscribeAudioElimSession((s) => setAudioElimActive(s.listening)), []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('game-mode', isGameMode);
-  }, [isGameMode]);
+  const hostGlassActive = (productHost || productionHost) && useRoundedFrame;
 
-  useEffect(() => {
-    document.documentElement.dataset.glassMode = glassMode;
-  }, [glassMode]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('game-mode', isGameMode);
+    root.classList.toggle('tauri-frameless', useRoundedFrame);
+    root.classList.toggle('window-maximized', windowMaximized);
+    root.dataset.glassMode = glassMode;
+    if (hostGlassActive) root.dataset.hostGlass = 'on';
+    else delete root.dataset.hostGlass;
+    return () => {
+      root.classList.remove('tauri-frameless');
+      delete root.dataset.hostGlass;
+      root.classList.remove('window-maximized');
+    };
+  }, [glassMode, hostGlassActive, isGameMode, useRoundedFrame, windowMaximized]);
+
+  // The lazy palette unmounts in this commit, so its own exit animation cannot restore focus.
+  useLayoutEffect(() => {
+    if (paletteOpen || paletteTrigger.current === undefined) return;
+    const trigger = paletteTrigger.current;
+    paletteTrigger.current = undefined;
+    if (!settingsOpen && !feedbackOpen && !changelogOpen && !confirmVisuals) {
+      restorePaletteFocus(trigger, mainRef.current);
+    }
+  }, [paletteOpen, settingsOpen, feedbackOpen, changelogOpen, confirmVisuals]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || settingsOpen || feedbackOpen || changelogOpen || confirmVisuals) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (!e.repeat) setPaletteOpen((prev) => !prev);
+        if (e.repeat) return;
+        if (paletteOpen) setPaletteOpen(false);
+        else openPalette(document.activeElement instanceof HTMLElement ? document.activeElement : null);
         return;
       }
       if (paletteOpen || e.defaultPrevented || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (document.querySelector('[role="dialog"], dialog[open]')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const target = e.target;
       if (target instanceof HTMLElement && (target.isContentEditable ||
         target.closest('input, textarea, select, [role="textbox"], [role="combobox"]'))) return;
 
       e.preventDefault();
-      const step = e.key === 'ArrowLeft' ? -1 : 1;
-      setNavHistory((prev) => {
-        const idx = prev.idx + step;
-        return idx < 0 || idx >= prev.stack.length ? prev : { stack: prev.stack, idx };
-      });
+      const delta = e.key === 'ArrowLeft' ? -1 : 1;
+      setNavHistory((prev) => step(prev, delta));
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [paletteOpen, settingsOpen, feedbackOpen, changelogOpen, confirmVisuals]);
 
+  const watchHost = productHost && hostPreset !== 0;
   useEffect(() => {
+    if (productionHost && desktopApp) {
+      return watchBackdropGame(() => bridge.getGameProcessStatus(), running => {
+        setGameStatusKnown(running !== undefined);
+        if (running !== undefined) setGameRunning(running);
+      });
+    }
+    let active = true;
     const check = () => {
-      bridge.getGameProcessStatus().then((s) => setGameRunning(s.running)).catch(() => {});
+      bridge.getGameProcessStatus().then((s) => {
+        if (active) setGameRunning(s.running);
+      }).catch(() => {
+        if (active && watchHost) setHostPreset(0);
+      });
     };
     check();
-    const timer = window.setInterval(check, 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
+    const timer = window.setInterval(check, watchHost ? 1500 : 15_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [watchHost, productionHost, desktopApp]);
 
   const selected = playerPresets.find((p) => p.id === activePlayerId);
   const activePlayer = selected ?? playerPresets[0];
@@ -313,7 +390,7 @@ export function App() {
     if (settings.autoCheckUpdatesOnLaunch) {
       bridge.checkRemoteNonamePreset(settings.presetSyncUrl).then(setRemotePreset).catch(() => {});
       const epoch = ++updateEpoch.current;
-      bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl).then((info) => {
+      bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl, settings.updateChannel).then((info) => {
         if (epoch === updateEpoch.current) setAppUpdate(info);
       }).catch(() => {});
       import('./data/algsTransactions')
@@ -350,30 +427,37 @@ export function App() {
   }, []);
 
   const acceptCheck = (info: AppUpdateInfo | null) => {
-    if (installing.current) return;
     updateEpoch.current++;
     setAppUpdate(info);
     setCheckingAppUpdate(false);
-    setUpdateError(null);
-    setUpdateProgress(null);
     setUpdateBannerDismissed(false);
   };
 
   const handleSaveSettings = (next: AppSettings) => {
-    if (next.appUpdateUrl !== settings.appUpdateUrl || next.workerUrl !== settings.workerUrl) {
+    if (
+      next.updateChannel !== settings.updateChannel ||
+      next.appUpdateUrl !== settings.appUpdateUrl ||
+      next.workerUrl !== settings.workerUrl
+    ) {
       acceptCheck(null);
     }
     setSettings(next);
     saveSettings(next);
   };
 
-  const handleStartAppUpdate = useCallback(async (info: AppUpdateInfo, workerUrl = settings.workerUrl) => {
+  const handleStartAppUpdate = useCallback(async (
+    info: AppUpdateInfo,
+    workerUrl = settings.workerUrl,
+    channel = settings.updateChannel,
+  ) => {
     if (installing.current) return;
     if (!canAutoInstall(info)) {
+      const target = getManualDownloadTarget(info);
       try {
-        await bridge.openExternalUrl(info.downloadUrl);
+        await bridge.openExternalUrl(target.url);
+        pushToast(target.reason, target.blockedUntrustedBinary ? 'warning' : 'info');
       } catch (e) {
-        pushToast(`打开下载地址失败：${String(e)}`, 'warning');
+        pushToast(`打开官方发布页失败：${String(e)}`, 'warning');
       }
       return;
     }
@@ -391,6 +475,7 @@ export function App() {
       info.downloadUrl,
       workerUrl,
       info.fallbackUrls ?? [],
+      channel,
     );
     try {
       const msg = await bridge.installAppUpdate(
@@ -421,14 +506,14 @@ export function App() {
       setUpdateError(errMsg);
       pushToast(`自动更新失败：${errMsg}`, 'warning');
     }
-  }, [settings.workerUrl, pushToast]);
+  }, [settings.workerUrl, settings.updateChannel, pushToast]);
 
   const handleCheckAndDownloadUpdate = useCallback(async () => {
     if (installing.current || checkingAppUpdate) return;
     const epoch = ++updateEpoch.current;
     setCheckingAppUpdate(true);
     try {
-      const info = await bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl);
+      const info = await bridge.checkAppUpdate(settings.appUpdateUrl, settings.workerUrl, settings.updateChannel);
       if (epoch !== updateEpoch.current) return;
       setAppUpdate(info);
       setUpdateProgress(null);
@@ -440,7 +525,7 @@ export function App() {
           pushToast(`发现新版本 v${info.latestVersion}，正在自动下载并静默更新…`, 'info');
           void handleStartAppUpdate(info);
         } else {
-          pushToast(info.downloadUrl ? `发现新版本 v${info.latestVersion}，请点击顶部「前往下载」` : '更新清单未提供下载地址', 'info');
+          pushToast(`发现新版本 v${info.latestVersion}。${AUTO_INSTALL_DISABLED_REASON}`, 'info');
         }
       } else if (info.status === 'up_to_date') {
         pushToast(`当前已是最新版本 v${info.currentVersion}`, 'success');
@@ -452,11 +537,14 @@ export function App() {
     } finally {
       if (epoch === updateEpoch.current) setCheckingAppUpdate(false);
     }
-  }, [settings.appUpdateUrl, settings.workerUrl, checkingAppUpdate, handleStartAppUpdate, pushToast]);
+  }, [settings.appUpdateUrl, settings.workerUrl, settings.updateChannel, checkingAppUpdate, handleStartAppUpdate, pushToast]);
 
   useEffect(() => {
     initDeathDouyinGlobal();
     ensureSoundboardListeners();
+    bridge.getSystemRestoreReport().then((r) => {
+      if (r?.hasIssues) setRestoreReport(r);
+    }).catch(() => {});
   }, []);
 
   // Route chunks preload on demand via Sidebar / LiquidGlassDock hover & focus (onPreload).
@@ -489,6 +577,7 @@ export function App() {
   };
 
   const executeApplyVisuals = async () => {
+    if (applyingVisuals) return;
     setApplyingVisuals(true);
     const done: string[] = [];
     const notes: string[] = [];
@@ -549,32 +638,62 @@ export function App() {
   };
 
 
+  const gameToggle = (
+    <GlassButton
+      onClick={() => setManualGameMode((v) => !v)}
+      className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+      style={{
+        borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
+        backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
+        color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
+      }}
+      aria-pressed={isGameMode}
+      title="游戏中自动关闭动效和背景模糊"
+    >
+      <span
+        className="h-1.5 w-1.5 rounded-full"
+        style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
+      />
+      {gameRunning ? '游戏中 · 已省帧' : manualGameMode ? '省帧已开' : '省帧模式'}
+    </GlassButton>
+  );
+  const showStatus = !desktopApp || showNotice || bolinActive || audioElimActive || ocrActive;
+
   return (
     <MotionConfig reducedMotion={isGameMode ? "always" : "user"}>
     <GlassSurfaceProvider surface="hybrid" disabled={glassMode !== 'auto'}>
+    <ApexLauncherProvider gameRunning={gameRunning}>
     <div
       data-glass-mode={glassMode}
-      className={`gemini-ambient flex h-screen w-screen flex-col overflow-hidden ${
+      className={`gemini-ambient flex h-screen w-full flex-col overflow-hidden ${
         useRoundedFrame && !windowMaximized
-          ? 'rounded-[28px] border border-black/10 dark:border-white/15'
+          ? 'rounded-[var(--shell-radius)] border border-[var(--shell-rim)]'
           : ''
       }`}
     >
-      <TitleBar onMaximizedChange={setWindowMaximized} />
-      <div className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden">
+      <TitleBar isHome={activeTab === 'home'} onMaximizedChange={setWindowMaximized}>
+        {productHost && (
+          <ProductHostControls allowed={requestGlass} active={useRoundedFrame ? hostPreset : 0}
+            select={setHostPreset} />
+        )}
+        {gameToggle}
+      </TitleBar>
+      <div
+        className="app-shell relative isolate flex min-h-0 flex-1 overflow-hidden"
+        data-number-style={settings.numberStyle === 'default' ? 'default' : 'serif'}
+      >
       <Sidebar
         active={activeTab}
-        focusMode={sidebarFocusMode}
-        onToggleFocusMode={toggleSidebarFocusMode}
         onSelect={navigate}
         onPreload={preloadTab}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChangelog={() => setChangelogOpen(true)}
-        onOpenGuide={() => setShowGuide(true)}
+        onOpenGuide={() => { setShowGuide(true); mainRef.current?.scrollTo({ top: 0 }); }}
         onOpenFeedback={() => setFeedbackOpen(true)}
-        onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenCommandPalette={openPalette}
+        onBrowsePresets={(trigger) => openPalette(trigger, '选手 预设')}
         onCheckAndDownloadUpdate={() => void handleCheckAndDownloadUpdate()}
-        checkingAppUpdate={checkingAppUpdate || updateBusy}
+        checkingAppUpdate={checkingAppUpdate}
         latestAvailableVersion={appUpdate?.hasUpdate ? appUpdate.latestVersion : null}
         playerPresets={playerPresets}
         plan={plan}
@@ -590,27 +709,34 @@ export function App() {
 
       <main
         ref={mainRef}
-        className="app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-5 py-7 pb-28 lg:pr-10 lg:py-8 lg:pb-28"
+        tabIndex={-1}
+        className="app-scroll relative min-w-0 w-full flex-1 overflow-y-auto px-4 py-3 sm:px-5 sm:pt-4 lg:pr-8 lg:py-3"
       >
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5">
+          {showStatus && (
           <div
-            className="gemini-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11.5px]"
+            className={
+              !showNotice
+                ? 'app-status flex min-h-[32px] flex-wrap items-center justify-end gap-2 text-[11.5px]'
+                : 'app-status app-status-bar flex min-h-[32px] flex-wrap items-center justify-between gap-2 rounded-[var(--field-radius)] px-3 py-1.5 text-[11.5px]'
+            }
             style={{
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
+              color: 'var(--shell-sub)',
             }}
           >
-            <div className="flex items-center gap-2">
-              <span
-                className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
-              >
-                BETA
-              </span>
-              <span className="reading-width type-caption">
-                当前为 <strong>v{APP_VERSION}-beta 测试版</strong> · <strong>官方原版永久免费开源（MIT），若有人冒充收费出售请立即退款！</strong> 每次修改游戏文件前均会自动备份。
-              </span>
-            </div>
+            {showNotice && (
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setChangelogOpen(true)} title="查看更新日志"
+                  className="type-label shrink-0 rounded-full px-2 py-0.5 font-mono font-semibold"
+                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--text-primary)' }}
+                >
+                  v{APP_VERSION}
+                </button>
+                <span className="reading-width type-caption">
+                  免费开源，请勿付费
+                </span>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {bolinActive && (
                 <GlassButton
@@ -624,10 +750,10 @@ export function App() {
                     backgroundColor: 'rgba(239,68,68,0.12)',
                     color: '#ef4444',
                   }}
-                  title="bolin之声 正在后台运行（切页不中断），点击返回控制或急停"
+                  title="点击返回 bolin之声，应用内按 Esc 急停"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                  bolin之声 运行中
+                  bolin之声 · {bolinLabel}
                 </GlassButton>
               )}
               {audioElimActive && (
@@ -660,24 +786,150 @@ export function App() {
                   OCR 哨兵运行中
                 </GlassButton>
               )}
-              <GlassButton
-                onClick={() => setManualGameMode((v) => !v)}
-                className="min-h-[28px] rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor: isGameMode ? 'var(--success)' : 'var(--border-subtle)',
-                  backgroundColor: isGameMode ? 'var(--success-soft)' : 'var(--bg-card)',
-                  color: isGameMode ? 'var(--success)' : 'var(--text-secondary)',
-                }}
-                title="开启后关闭毛玻璃模糊与背景光晕，将打游戏时的 GPU/帧数影响降到最低"
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: isGameMode ? 'var(--success)' : 'var(--text-muted)' }}
-                />
-                {gameRunning ? '游戏运行中 · 低占用省帧' : manualGameMode ? '低占用省帧已开' : '省帧模式（游戏自动开）'}
-              </GlassButton>
+              {!desktopApp && gameToggle}
+              {showNotice && (
+                <button
+                  type="button"
+                  onClick={dismissNotice}
+                  className="min-h-[28px] rounded-full px-2 py-1 text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--text-muted)' }}
+                  title="收起开源声明"
+                >
+                  收起
+                </button>
+              )}
             </div>
           </div>
+          )}
+          {restoreReport?.hasIssues && !restoreBannerDismissed && (
+            <div
+              role="alert"
+              className="gemini-surface rounded-2xl border px-4 py-3 text-xs space-y-2"
+              style={{
+                borderColor: 'rgba(245, 158, 11, 0.45)',
+                backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="font-semibold" style={{ color: '#f59e0b' }}>
+                  {restoreReport.corruptedStateError
+                    ? '系统还原记录文件已损坏（已保留原文件，未覆盖）'
+                    : `启动自动还原有 ${restoreReport.remainingCount} 项未完成（已保留记录，请按指引手动还原）`}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRestoreBannerDismissed(true)}
+                  className="shrink-0 rounded-full px-2 py-0.5 text-[11px] hover:bg-[var(--bg-hover)]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  关闭
+                </button>
+              </div>
+              {restoreReport.corruptedStateError && (
+                <p className="whitespace-pre-line text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  {restoreReport.corruptedStateError}
+                </p>
+              )}
+              {restoreReport.failures.length > 0 && (
+                <ul className="list-disc pl-4 space-y-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  {restoreReport.failures.map((f, idx) => (
+                    <li key={`${f.kind}-${f.target}-${idx}`}>
+                      <span className="font-medium" style={{ color: 'var(--text-primary)' }}>{f.target}</span>：{f.reason}。{f.manualSteps}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(restoreReport.legacyDvcRecords?.length ?? 0) > 0 && (
+                <div className="space-y-2 pt-1">
+                  <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    以下旧版 DVC 记录仅保存了历史显示器索引，不能识别真实物理设备。仅当你已亲自在 NVIDIA 控制面板完成恢复后，才可逐条勾选并归档移除；不存在批量忽略。
+                  </p>
+                  {restoreReport.legacyDvcRecords!.map((rec) => {
+                    const checked = Boolean(legacyAckChecked[rec.recordKey]);
+                    const busy = ackingLegacyKey === rec.recordKey;
+                    return (
+                      <div
+                        key={rec.recordKey}
+                        className="rounded-xl border px-3 py-2 space-y-1.5"
+                        style={{ borderColor: 'rgba(245, 158, 11, 0.35)', backgroundColor: 'rgba(0, 0, 0, 0.12)' }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                          <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                            历史索引 #{rec.displayIndex}{rec.displayName ? ` · ${rec.displayName}` : ''}（原始值 {rec.originalLevel}）
+                          </span>
+                          <span className="font-mono text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                            指纹 {rec.recordFingerprint.slice(0, 12)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="flex items-center gap-2 text-[11px] cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={ackingLegacyKey !== null}
+                              onChange={(e) => {
+                                const nextChecked = e.target.checked;
+                                setLegacyAckChecked((prev) => ({ ...prev, [rec.recordKey]: nextChecked }));
+                              }}
+                            />
+                            <span>我已亲自在 NVIDIA 控制面板手动恢复此记录对应设置，确认并归档移除</span>
+                          </label>
+                          <button
+                            type="button"
+                            disabled={!checked || ackingLegacyKey !== null}
+                            onClick={async () => {
+                              if (!checked || ackingLegacyKey !== null) return;
+                              setAckingLegacyKey(rec.recordKey);
+                              setLegacyAckError(null);
+                              try {
+                                const nextReport = await bridge.acknowledgeLegacyDvcRecord({
+                                  recordKey: rec.recordKey,
+                                  expectedStateFingerprint: rec.stateFingerprint,
+                                  expectedRecordFingerprint: rec.recordFingerprint,
+                                  expectedOriginalLevel: rec.originalLevel,
+                                  userConfirmedManualRestore: true,
+                                });
+                                setRestoreReport(nextReport);
+                                setLegacyAckChecked((prev) => {
+                                  const next = { ...prev };
+                                  delete next[rec.recordKey];
+                                  return next;
+                                });
+                                pushToast(`已归档并移除旧版 DVC 记录 #${rec.displayIndex}`, 'success');
+                              } catch (err) {
+                                setLegacyAckError(String(err));
+                                pushToast(`确认旧版记录失败：${String(err)}`, 'warning');
+                              } finally {
+                                setAckingLegacyKey(null);
+                              }
+                            }}
+                            className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium disabled:opacity-45 disabled:cursor-not-allowed"
+                            style={{
+                              borderColor: 'rgba(245, 158, 11, 0.5)',
+                              color: '#f59e0b',
+                            }}
+                          >
+                            {busy ? '归档中…' : '确认并归档此旧记录'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {legacyAckError && (
+                    <p className="text-[11px]" style={{ color: '#ef4444' }}>
+                      {legacyAckError}
+                    </p>
+                  )}
+                </div>
+              )}
+              {restoreReport.stateFilePath && (
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  记录文件：{restoreReport.stateFilePath}
+                </p>
+              )}
+            </div>
+          )}
           {appUpdate?.hasUpdate && !updateBannerDismissed && (
             <UpdateBanner
               update={appUpdate}
@@ -688,8 +940,11 @@ export function App() {
               onDismiss={() => setUpdateBannerDismissed(true)}
             />
           )}
-          {showGuide && activeTab !== 'home' && (
-            <OnboardingGuide onNavigate={navigate} onDismiss={dismissGuide} />
+          {showGuide && (
+            <OnboardingGuide onNavigate={tab => { setShowGuide(false); navigate(tab); }} onDismiss={() => setShowGuide(false)} />
+          )}
+          {subItems.length > 0 && (
+            <SubNav label={activeGroup.label} items={subItems} current={currentKey} onSelect={navigate} onPreload={preloadTab} />
           )}
           {(activeTab === 'video' || activeTab === 'launch' || activeTab === 'keybinds') && (
             <InGameManualChecklist profile={activePlayer} onToast={pushToast} />
@@ -697,7 +952,7 @@ export function App() {
           <ErrorBoundary resetKey={activeTab} onGoHome={() => navigate('home')}>
           <div key={activeTab} className="page-view">
             {activeTab === 'home' && <HomePage onNavigate={navigate} onPreload={preloadTab} />}
-            {activeTab === 'video' && <GraphicsHubPage section={section} onChange={setSection} syncVersion={visualSyncVersion} onToast={pushToast} />}
+            {activeTab === 'video' && <GraphicsHubPage section={navHistory.section} syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'launch' && <LaunchOptionsPage syncVersion={visualSyncVersion} onToast={pushToast} />}
             {activeTab === 'keybinds' && <KeybindsPage onToast={pushToast} />}
             {activeTab === 'prodb' && (
@@ -758,7 +1013,7 @@ export function App() {
       <LiquidGlassDock
         disabled={glassMode !== 'auto'}
         isGameMode={isGameMode}
-        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenPalette={openPalette}
         active={activeTab}
         onSelect={navigate}
         onPreload={preloadTab}
@@ -792,10 +1047,10 @@ export function App() {
             onToast={pushToast}
             appUpdate={appUpdate}
             onAppUpdateChange={acceptCheck}
-            onStartAppUpdate={handleStartAppUpdate}
-            checkingUpdate={checkingAppUpdate}
+            onStartAppUpdate={(info, workerUrl, channel) => void handleStartAppUpdate(info, workerUrl, channel)}
             updateBusy={updateBusy}
             updateProgress={updateProgress}
+            checkingUpdate={checkingAppUpdate}
             remotePreset={remotePreset}
             onRemotePresetChange={setRemotePreset}
             activePlayer={activePlayer}
@@ -807,7 +1062,8 @@ export function App() {
           <ChangelogModal
             open={changelogOpen}
             onClose={() => setChangelogOpen(false)}
-            entries={changelogEntries}
+            entries={bundledRelease && !changelogEntries.some((entry) => entry.version === APP_VERSION)
+              ? [bundledRelease, ...changelogEntries] : changelogEntries}
             currentVersion={APP_VERSION}
           />
         )}
@@ -816,10 +1072,8 @@ export function App() {
             open={paletteOpen}
             onOpenChange={setPaletteOpen}
             onNavigate={navigate}
-            onNavigateGraphics={(sec) => {
-              setSection(sec);
-              navigate('video');
-            }}
+            onNavigateGraphics={(sec) => navigate(`video:${sec}`)}
+            initialQuery={paletteQuery}
             onNavigateTool={(tool) => {
               setToolSection(tool);
               navigate('tools');
@@ -868,6 +1122,7 @@ export function App() {
 
       <AppToaster theme={resolvedTheme} />
     </div>
+    </ApexLauncherProvider>
     </GlassSurfaceProvider>
     </MotionConfig>
   );

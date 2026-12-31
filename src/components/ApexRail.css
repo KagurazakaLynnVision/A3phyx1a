@@ -1,0 +1,493 @@
+.aq-rail {
+  --aq-curve: cubic-bezier(0.22, 0.92, 0.21, 1);
+  --aq-row: var(--row-h, 32px);
+  --aq-ink: var(--shell-ink, #191b20);
+  --aq-ink-active: var(--shell-ink, #191b20);
+  --aq-icon: var(--shell-sub, #41454c);
+  --aq-rim-top: rgba(255, 255, 255, 0.42);
+  --aq-rim-mid: rgba(255, 255, 255, 0.12);
+  --aq-rim-echo: rgba(255, 255, 255, 0.18);
+  position: relative;
+  z-index: 15;
+  display: none;
+  flex: none;
+  flex-direction: column;
+  width: var(--rail-w, clamp(210px, 23.1vw, 304px));
+  margin: 0;
+  padding: 6px 8px 8px;
+  border-radius: 0;
+  border-right: 1px solid var(--shell-line);
+  background: var(--shell-side);
+  color: var(--aq-ink);
+  font-size: var(--type-nav-size, 13px);
+  line-height: var(--type-nav-leading, 18px);
+  font-variant-numeric: tabular-nums;
+  transition: width 160ms var(--aq-curve);
+}
+@media (min-width: 56rem) and (pointer: fine) {
+  .aq-rail ~ .app-dock { display: none; }
+  .aq-rail + main { padding-bottom: 2rem; }
+  .aq-rail { display: flex; }
+}
+.aq-rail[data-compact="true"] {
+  width: var(--rail-mini, 64px);
+  padding-inline: 6px;
+}
+
+/* When shared WebGL2 Clear Glass 2.0 is active, hide the CSS blur fallback layer so the
+   center remains crystal-clear while WebView/no-WebGL keeps .aq-lens. */
+.aq-rail[data-glass-ready] > .aq-lens {
+  display: none;
+}
+
+/* Continuous translucent shell: unselected navigation rows stay transparent at rest;
+   only hover, active selection, search field, and preset action carry subtle translucent fills. */
+.aq-rail[data-glass-ready] button {
+  background: transparent;
+  box-shadow: none;
+}
+.aq-rail[data-glass-ready] button:hover {
+  background: var(--row-hover);
+}
+.aq-rail[data-glass-ready] button:active {
+  background: var(--row-down);
+}
+.aq-rail[data-glass-ready] button[aria-current] {
+  background: transparent;
+  box-shadow: none;
+}
+.aq-rail[data-glass-ready] .aq-marker {
+  background: var(--row-current);
+  box-shadow: inset 0 1px 0 var(--aq-rim-echo), inset 0 0 0 1px var(--shell-line);
+}
+.aq-rail[data-glass-ready] .aq-search {
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 1px var(--shell-line);
+}
+.aq-rail[data-glass-ready] .aq-preset .aq-apply {
+  background: transparent;
+  box-shadow: none;
+}
+.aq-rail[data-glass-ready] .aq-preset .aq-browse {
+  background: transparent;
+}
+.aq-rail[data-glass-ready] .aq-preset .aq-apply:hover,
+.aq-rail[data-glass-ready] .aq-preset .aq-browse:hover {
+  background: var(--row-hover);
+}
+
+/* CSS fallback translucent glass layer for non-WebGL environments (blur only; .aq-rail paints --shell-side once). */
+.aq-lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+}
+
+.aq-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    142deg,
+    var(--aq-rim-top) 0%,
+    var(--aq-rim-mid) 22%,
+    transparent 46%,
+    transparent 74%,
+    var(--aq-rim-echo) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.aq-rail button {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+  height: var(--aq-row);
+  line-height: var(--type-nav-leading, 18px);
+  overflow: hidden;
+  flex: none;
+  position: relative;
+  gap: 10px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: var(--row-radius, 7px);
+  background: transparent;
+  color: var(--aq-ink);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.aq-rail button span {
+  transition: opacity 140ms ease;
+}
+.aq-rail[data-compact="true"] button {
+  gap: 0;
+  padding: 0;
+  justify-content: center;
+}
+.aq-rail[data-compact="true"] button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.aq-head {
+  display: flex;
+  align-items: center;
+  flex: 0 0 36px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--shell-line);
+  overflow: hidden;
+}
+.aq-rail .aq-head button:first-child {
+  height: 30px;
+  font-weight: 600;
+  font-size: 13px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.aq-rail .aq-search {
+  width: 100%;
+  height: var(--row-h, 32px);
+  margin-bottom: 8px;
+  border-radius: var(--field-radius, 8px);
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 1px var(--shell-line);
+  color: var(--shell-sub);
+}
+.aq-rail .aq-search:hover {
+  background: var(--row-hover);
+  color: var(--aq-ink);
+}
+.aq-kbd {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--shell-line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--shell-sub);
+}
+
+.aq-group-label {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 10px;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  line-height: var(--type-meta-leading, 16px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--shell-sub);
+  opacity: 0.85;
+  user-select: none;
+}
+.aq-group-label:lang(zh) {
+  letter-spacing: normal;
+}
+
+.aq-rail nav {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.aq-rail nav button {
+  width: 100%;
+}
+.aq-rail button:hover {
+  background: var(--row-hover);
+}
+.aq-rail button:active {
+  background: var(--row-down);
+}
+.aq-rail button svg {
+  flex: none;
+  color: var(--aq-icon);
+}
+.aq-rail button:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+.aq-rail .aq-marker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: var(--row-radius, 7px);
+  background: var(--row-current);
+  box-shadow: inset 0 1px 0 var(--aq-rim-echo), inset 0 0 0 1px var(--shell-line);
+  pointer-events: none;
+  height: var(--aq-row);
+  transform: translateY(calc(var(--aq-index) * var(--aq-row)));
+  transition: transform 160ms var(--aq-curve);
+}
+
+.aq-rail button[aria-current] {
+  color: var(--aq-ink-active);
+  font-weight: 600;
+}
+.aq-rail button[aria-current] svg {
+  color: var(--aq-ink-active);
+  stroke-width: 2.05;
+}
+
+/* 44px dual-line pro preset row at the bottom of navigation (flat translucent row, no heavy card box) */
+.aq-preset {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--shell-line);
+  gap: 4px;
+}
+.aq-rail .aq-preset .aq-apply {
+  flex: 1;
+  min-width: 0;
+  height: var(--detail-h, 44px);
+  padding: 0 10px;
+  border-radius: var(--row-radius, 7px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--aq-ink);
+}
+.aq-rail .aq-preset .aq-apply:hover {
+  background: var(--row-hover);
+}
+.aq-rail .aq-preset .aq-apply svg {
+  color: var(--aq-icon);
+}
+.aq-preset-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.aq-preset-copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq-preset-copy small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--shell-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aq-rail .aq-preset .aq-browse {
+  width: 32px;
+  height: var(--detail-h, 44px);
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--field-radius, 8px);
+}
+.aq-rail[data-compact="true"] .aq-preset {
+  flex-direction: column;
+  gap: 4px;
+}
+.aq-rail[data-compact="true"] .aq-preset .aq-apply,
+.aq-rail[data-compact="true"] .aq-preset .aq-browse {
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.aq-rail[data-compact="true"] .aq-preset .aq-preset-copy {
+  display: none;
+}
+
+/* Compact horizontal utility footer integrated cleanly beneath preset row (single hairline section) */
+.aq-footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 2px;
+}
+.aq-rail .aq-footer .aq-util {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--row-radius, 7px);
+}
+.aq-rail .aq-footer .aq-util span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.aq-rail .aq-footer .aq-gear {
+  margin-left: auto;
+}
+.aq-dot {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.aq-rail[data-compact="true"] .aq-footer {
+  flex-direction: column;
+  gap: 2px;
+}
+.aq-rail[data-compact="true"] .aq-footer .aq-util {
+  width: 100%;
+}
+.aq-rail[data-compact="true"] .aq-footer .aq-gear {
+  margin-left: 0;
+}
+
+.aq-tip {
+  position: absolute;
+  left: calc(100% + 8px);
+  pointer-events: none;
+  z-index: 20;
+  background: var(--popover-fill);
+  color: var(--shell-ink);
+  border: 1px solid var(--shell-line);
+  box-shadow: var(--popover-shadow);
+  white-space: nowrap;
+  border-radius: var(--field-radius, 8px);
+  font-size: 12px;
+  transform: translate(0, -50%);
+  line-height: 30px;
+  transition:
+    top 160ms var(--aq-curve),
+    opacity 120ms ease,
+    transform 140ms ease;
+}
+.aq-tip[data-show="false"] {
+  opacity: 0;
+  transform: translate(-4px, -50%) scale(0.96);
+}
+.aq-tip span {
+  display: block;
+  padding: 0 10px;
+}
+
+.dark .aq-rail {
+  --aq-ink: var(--shell-ink, #f5f5f7);
+  --aq-ink-active: #ffffff;
+  --aq-icon: var(--shell-sub, #d5d8de);
+  --aq-rim-top: rgba(255, 255, 255, 0.22);
+  --aq-rim-mid: rgba(255, 255, 255, 0.06);
+  --aq-rim-echo: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aq-rail,
+  .aq-rail * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail {
+  --aq-ink: var(--text-primary);
+  --aq-ink-active: var(--text-primary);
+  --aq-icon: var(--text-secondary);
+  background: var(--bg-canvas);
+  border-right-color: var(--border-subtle);
+}
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail > canvas {
+  display: none !important;
+}
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail .aq-lens {
+  display: block !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--bg-canvas);
+  box-shadow: none;
+}
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail .aq-lens::before {
+  display: none;
+}
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail .aq-marker {
+  background: var(--bg-card-subtle);
+  box-shadow: none;
+  border: 1px solid var(--border-strong);
+}
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail .aq-preset .aq-apply,
+:is(.game-mode, [data-glass-mode="off"]) .aq-rail .aq-search {
+  background: var(--bg-input);
+  box-shadow: none;
+  border: 1px solid var(--border-subtle);
+}
+.game-mode .aq-rail,
+.game-mode .aq-rail * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .aq-rail {
+    background: var(--bg-canvas) !important;
+    border-right-color: var(--border-subtle) !important;
+  }
+  .aq-rail > canvas {
+    display: none !important;
+  }
+  .aq-rail .aq-lens {
+    display: block !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-canvas) !important;
+    box-shadow: none !important;
+  }
+  .aq-rail .aq-lens::before {
+    display: none !important;
+  }
+  .aq-rail .aq-marker {
+    background: var(--bg-card-subtle) !important;
+    box-shadow: none !important;
+    border: 1px solid var(--border-strong) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .aq-rail {
+    background: var(--bg-canvas) !important;
+    border-right-color: var(--border-strong) !important;
+  }
+  .aq-rail > canvas {
+    display: none !important;
+  }
+  .aq-rail .aq-lens {
+    display: block !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-canvas) !important;
+    box-shadow: 0 0 0 1px var(--border-strong) !important;
+  }
+  .aq-rail .aq-lens::before {
+    display: none !important;
+  }
+}

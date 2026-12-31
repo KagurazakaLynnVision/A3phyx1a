@@ -1,0 +1,45 @@
+{
+  "build": {
+    "devUrl": null,
+    "beforeDevCommand": null,
+    "beforeBuildCommand": "npm run build -- --mode windows-host-backdrop",
+    "frontendDist": "../dist-windows-host-backdrop"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "url": "index.html",
+        "title": "小水怪实验室 · Apex 画质与战绩助手",
+        "width": 1240,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "noRedirectionBitmap": true,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "backdrop-main",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:default",
+            "core:window:default",
+            "core:window:allow-start-dragging",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-minimize",
+            "core:window:allow-close"
+          ]
+        }
+      ]
+    }
+  }
+}

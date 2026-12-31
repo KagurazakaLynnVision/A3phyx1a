@@ -1,0 +1,40 @@
+.tick-ring {
+  width: var(--ring-size, 126px);
+  flex: none;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.tick-ring svg { position: absolute; inset: 0; width: 100%; }
+.tick-ring > div { display: grid; text-align: center; }
+.tick-ring strong { font-size: 24px; font-weight: 620; line-height: 1.2; letter-spacing: normal; }
+.tick-ring small { font-size: 14px; margin-left: 2px; }
+.tick-ring span, .result-key { font-size: 12px; color: var(--text-secondary); }
+.result-grid { --gain: #0ab58e; --loss: #fa705f; min-width: 0; }
+.result-cells { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.result-cells i { aspect-ratio: 1; border-radius: 24%; }
+.result-empty { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 0; }
+.result-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; justify-content: center; }
+.result-key span::before { display: inline-block; content: ''; height: 8px; width: 8px; margin-right: 5px; border-radius: 2px; background: var(--gain); }
+.result-key span:nth-child(2)::before { background: var(--loss); }
+.result-key span:nth-child(3)::before { background: var(--text-muted); }
+.result-key b { margin-left: 2px; color: var(--text-primary); }
+.battery-level { height: 30px; border-radius: 20px; background: var(--bg-input); overflow: hidden; position: relative; }
+.battery-level[data-unknown="true"] { display: grid; place-items: center; }
+.battery-level-unknown { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: .04em; z-index: 1; }
+.battery-level > div { height: 100%; position: relative; background: linear-gradient(100deg,#1457ed,#13a8ff 65%,#50d6fc); }
+.battery-level svg { position: absolute; left: calc(100% - 1px); width: 22px; height: 100%; }
+.battery-level::after {
+  content: ''; position: absolute; inset: 0; opacity: .38;
+  background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2.5%) bottom / 100% 5px no-repeat,
+              repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10%) bottom / 100% 10px no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .tick-ring .tick-filled { animation: ring-arrive .14s ease-out backwards; }
+  html:not(.game-mode) .battery-level svg { animation: battery-settle .42s ease-out; transform-origin: left; }
+  html:not(.game-mode) .result-cells i { transition: background-color .18s, opacity .18s; }
+}
+@keyframes ring-arrive { from { opacity: .2; } }
+@keyframes battery-settle { from { transform: scaleX(.4); } 55% { transform: scaleX(1.4); } }

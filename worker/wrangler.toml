@@ -1,0 +1,61 @@
+# ==============================================================================
+# FUTURE DEPLOYMENT TEMPLATE — NOT ENABLED / DO NOT DEPLOY WITHOUT AUTHORIZATION
+# ==============================================================================
+# Independent Cloudflare Worker configuration for the shared Apex Legends Status
+# (ALS) proxy. Keeps `cloudflare-worker/wrangler.toml` (update/preset/download
+# Worker) completely untouched and separate.
+#
+# Rate-limit basis (verified in Batch 1 review):
+#   - Official cross-API limit: 5 req/s (enforced globally by AlsRateLimitCoordinator
+#     rolling 1,000 ms <= 5 across all endpoints & regions).
+#   - Bound-key higher tier (8 req/s) is tracked separately and NOT relied upon here.
+#
+# Pre-launch checklist (must be verified by maintainer before enabling):
+#   1. Confirm ALS non-commercial terms allow shared public proxy & news sync.
+#   2. Auth is locked to `Authorization: <KEY>` request header (URL query key is
+#      strictly forbidden in code).
+#   3. Verify live endpoint parity between `api.apexlegendsstatus.com` (default)
+#      and legacy `api.mozambiquehe.re` before cutover.
+#   4. `/news` is disabled by default (`ALS_ENABLE_NEWS = "false"`) and NOT
+#      promised available until confirmed in official ALS docs.
+#      `/leaderboard`, `/games`, and `/bridge` are permanently closed (404).
+#   5. Bind production secret ONLY via Cloudflare secret store (never commit keys):
+#        npx wrangler secret put ALS_API_KEY --config worker/wrangler.toml
+#   6. Replace `<YOUR_ALS_DOMAIN>` / `<YOUR_ZONE_NAME>` below and uncomment `routes`.
+# ==============================================================================
+
+name = "xiaoshuiguai-als-proxy"
+main = "als-proxy.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+# Official ALS API host (allowlist: "api.apexlegendsstatus.com" or "api.mozambiquehe.re").
+ALS_UPSTREAM_HOST = "api.apexlegendsstatus.com"
+# Locked to header auth (`Authorization: <KEY>`); any non-header value fails closed (503).
+ALS_AUTH_MODE = "header"
+# `/news` is pending official documentation verification; keep disabled until confirmed.
+ALS_ENABLE_NEWS = "false"
+# Browser Origin whitelist (desktop Tauri Rust clients without Origin header are allowed).
+# Add production web and Tauri WebView origins explicitly before enabling.
+ALLOWED_ORIGINS = "http://localhost:5173"
+IP_RATE_LIMIT_MAX = "30"
+IP_RATE_LIMIT_WINDOW_MS = "60000"
+
+# Single global Durable Object coordinator enforcing rolling 1s <= 5 upstream calls
+# and per-endpoint in-flight coalescing across all regions.
+[[durable_objects.bindings]]
+name = "ALS_COORDINATOR"
+class_name = "AlsRateLimitCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AlsRateLimitCoordinator"]
+
+# Uncomment ONLY after maintainer authorization and dedicated domain DNS onboarding:
+# routes = [
+#   { pattern = "<YOUR_ALS_DOMAIN>/maprotation", zone_name = "<YOUR_ZONE_NAME>" },
+#   { pattern = "<YOUR_ALS_DOMAIN>/servers", zone_name = "<YOUR_ZONE_NAME>" },
+#   # Enable `/news` route only after official docs confirmation and setting ALS_ENABLE_NEWS="true":
+#   # { pattern = "<YOUR_ALS_DOMAIN>/news", zone_name = "<YOUR_ZONE_NAME>" },
+# ]

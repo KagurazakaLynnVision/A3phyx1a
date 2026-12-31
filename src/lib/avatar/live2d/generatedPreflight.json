@@ -1,0 +1,171 @@
+{
+  "schema": "apex-live2d-preflight",
+  "version": 1,
+  "probedAt": "2026-12-30T02:13:26.217Z",
+  "upstreamSource": {
+    "repo": "shino369/live2d-from-image",
+    "commit": "257ec422a364940b49818238b90725b924375ba3",
+    "license": "MIT"
+  },
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M5",
+    "totalMemGb": 16
+  },
+  "moc3ExportStatus": "blocked",
+  "intermediateLayersReady": true,
+  "runtimePreviewReady": false,
+  "blockers": [
+    "缺少 PSD2Live >=3.8.4（推荐 3.10.0）本地安装，无法执行无头自动绑定与真实 .moc3 导出。",
+    "缺少 Live2D Cubism 5 SDK Core（live2dcubismcore.min.js，专有许可），禁止在未授权/未接入真实运行时时渲染伪 Live2D 预览。",
+    "uv Python 3.12 离线环境缺少 scipy / psd-tools / opencv-python-headless（当前仅系统 Python 3.9.6 含 Pillow + NumPy，可离线生成中间层与注册 layout.json）。",
+    "缺少本地 See-through 与 3 组 HuggingFace 权重，且本机为 arm64 16 GB RAM（无 CUDA 12.8 GPU，MPS 峰值约 46 GB 超出本机内存），单图自动 AI 拆层不可运行；仅支持自有已分层 PNG 或合成几何中间层准备。"
+  ],
+  "tools": [
+    {
+      "id": "node",
+      "name": "Node.js",
+      "requiredBy": "live2d-from-image CLI / Web QA",
+      "requiredVersion": ">=24",
+      "available": true,
+      "version": "v24.22.1",
+      "path": "/usr/local/bin/node",
+      "license": "MIT",
+      "blockingForMoc3": false,
+      "detail": "已安装 v24.22.1"
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "requiredBy": "ApexStudio 离线构建/测试",
+      "requiredVersion": ">=10",
+      "available": true,
+      "version": "11.19.1",
+      "path": "/usr/local/bin/npm",
+      "license": "Artistic-2.0",
+      "blockingForMoc3": false,
+      "detail": "已安装 v11.19.1"
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "requiredBy": "live2d-from-image 上游脚本入口",
+      "requiredVersion": ">=12.14.0",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "MIT",
+      "blockingForMoc3": false,
+      "detail": "未安装（本机仅存在 corepack，未联网激活 pnpm）"
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "requiredBy": "live2d-from-image 隔离 Python 运行时",
+      "requiredVersion": ">=0.9.17",
+      "available": true,
+      "version": "uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)",
+      "path": "~/.local/bin/uv",
+      "license": "Apache-2.0 / MIT",
+      "blockingForMoc3": false,
+      "detail": "已安装 uv 0.14.0 (5fa93ac02 2026-12-17 aarch64-apple-darwin)；离线 wheel 缓存含：attrs, numpy, pillow, pytest"
+    },
+    {
+      "id": "python3",
+      "name": "系统 Python3 (Pillow + NumPy)",
+      "requiredBy": "离线合成几何角色中间层生成与注册校验",
+      "requiredVersion": ">=3.9 (含 PIL + numpy)",
+      "available": true,
+      "version": "Python 3.9.6 (Pillow 11.3.0, numpy 2.0.2)",
+      "path": "/usr/bin/python3",
+      "license": "PSF-2.0 / HPND / BSD-3-Clause",
+      "blockingForMoc3": false,
+      "detail": "PIL=11.3.0, numpy=2.0.2, scipy=缺失, psd_tools=缺失, cv2=缺失"
+    },
+    {
+      "id": "uvPython312",
+      "name": "uv Python 3.12 + 完整上游依赖",
+      "requiredBy": "live2d_pipeline.py (scipy / psd-tools / opencv-python-headless)",
+      "requiredVersion": "Python 3.12 + scipy 1.18.1 + psd-tools 1.27.0 + opencv-python-headless 5.1.0.95",
+      "available": false,
+      "version": "cpython-3.12.16-macos-aarch64-none",
+      "path": "~/.local/share/uv/python/cpython-3.12-macos-aarch64-none/bin/python3.12",
+      "license": "PSF-2.0 / BSD-3-Clause / MIT / Apache-2.0",
+      "blockingForMoc3": true,
+      "detail": "已安装裸解释器 cpython-3.12.16-macos-aarch64-none，但离线环境缺少 scipy / psd-tools / opencv-python-headless wheel（未联网下载）"
+    },
+    {
+      "id": "java",
+      "name": "Java Runtime",
+      "requiredBy": "PSD2Live Headless MCP JVM 宿主",
+      "requiredVersion": "JDK 21+ 或 PSD2Live 内置 runtime",
+      "available": true,
+      "version": "openjdk version \"21.0.13\" 2026-10-20 LTS",
+      "path": "/usr/bin/java",
+      "license": "GPL-2.0-with-classpath-exception (Temurin)",
+      "blockingForMoc3": false,
+      "detail": "已安装 openjdk version \"21.0.13\" 2026-10-20 LTS"
+    },
+    {
+      "id": "psd2live",
+      "name": "PSD2Live (Headless MCP + .moc3 导出器)",
+      "requiredBy": "自动绑定与真实 Cubism 5 .moc3 / VTube Studio 导出",
+      "requiredVersion": ">=3.8.4 (推荐 3.10.0)",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "见官方 tsunehimatoi/psd2live 发行条款（非开源自由再分发二进制）",
+      "blockingForMoc3": true,
+      "detail": "未检测到 PSD2Live（需 >= 3.8.4，建议 3.10.0；未设置 PSD2LIVE_DIR 且 /Applications/PSD2Live.app 不存在）"
+    },
+    {
+      "id": "seeThrough",
+      "name": "See-through (单图 AI 拆层)",
+      "requiredBy": "单张平面立绘 -> 23 层语义 PSD 自动拆分",
+      "requiredVersion": "shitagaki-lab/see-through + 3 组 HuggingFace 权重 (CUDA 12.8)",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "See-through 源码与 HuggingFace 权重各自许可（需单独审查）",
+      "blockingForMoc3": false,
+      "detail": "未就绪：本地仓库=缺失，HuggingFace 权重缓存=0/3（且上游默认要求 CUDA 12.8 GPU / 12-16GB VRAM）；当前主机 arm64 Apple M5 (16 GB RAM) 无 CUDA GPU，MPS 峰值约 46 GB 内存，超出本机 16 GB RAM"
+    },
+    {
+      "id": "cubismSdk",
+      "name": "Live2D Cubism SDK for Web (Core)",
+      "requiredBy": "浏览器/桌面端真实加载并渲染 .moc3 运行时预览",
+      "requiredVersion": "Cubism 5 SDK for Web (live2dcubismcore.min.js)",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "Live2D Proprietary Software License Agreement（专有商业/免费分级许可）",
+      "blockingForMoc3": true,
+      "detail": "未检测到 Live2D Cubism SDK for Web / live2dcubismcore.min.js（专有许可，禁止静默捆绑或自动下载）"
+    },
+    {
+      "id": "cubismEditor",
+      "name": "Live2D Cubism Editor",
+      "requiredBy": "可选：人工精修 .cmo3 与直接导出 .moc3",
+      "requiredVersion": "Cubism Editor 5.x",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "Live2D Cubism Editor License Agreement（Free / Pro 专有许可）",
+      "blockingForMoc3": false,
+      "detail": "未检测到 Live2D Cubism Editor 5（可选人工精修 .cmo3；需官网独立下载并由用户自行接受商业/免费许可）"
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright + Chromium / Chrome",
+      "requiredBy": "export_web 无头 WebGL QA 回归（verify_web.mjs）",
+      "requiredVersion": "playwright 1.65.2 + Chromium / Chrome",
+      "available": false,
+      "version": null,
+      "path": null,
+      "license": "Apache-2.0 / BSD",
+      "blockingForMoc3": false,
+      "detail": "未安装 Playwright 包与本地 Chrome/Chromium"
+    }
+  ]
+}

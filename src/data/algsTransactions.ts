@@ -130,6 +130,124 @@ function normKey(s: string): string {
     .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
+interface AlgsTransactionsIndex {
+  fetchedAt: string;
+  teamNameChanges: readonly AlgsTeamNameChange[];
+  teamNameChangesLength: number;
+  rosterMoves: readonly AlgsRosterMove[];
+  rosterMovesLength: number;
+  renamesByTeamKey: Map<string, number[]>;
+  movesByTeamKey: Map<string, number[]>;
+  movesByPlayerKey: Map<string, number[]>;
+  moveStamps: string[];
+}
+
+const datasetIndexCache = new WeakMap<AlgsTransactionsDataset, AlgsTransactionsIndex>();
+
+function getTransactionsIndex(dataset: AlgsTransactionsDataset): AlgsTransactionsIndex {
+  const cached = datasetIndexCache.get(dataset);
+  if (
+    cached &&
+    cached.fetchedAt === dataset.fetchedAt &&
+    cached.teamNameChanges === dataset.teamNameChanges &&
+    cached.teamNameChangesLength === dataset.teamNameChanges.length &&
+    cached.rosterMoves === dataset.rosterMoves &&
+    cached.rosterMovesLength === dataset.rosterMoves.length
+  ) {
+    return cached;
+  }
+
+  const renamesByTeamKey = new Map<string, number[]>();
+  const addRenameIndex = (key: string, idx: number) => {
+    if (!key) return;
+    const bucket = renamesByTeamKey.get(key);
+    if (bucket) bucket.push(idx);
+    else renamesByTeamKey.set(key, [idx]);
+  };
+  for (let i = 0; i < dataset.teamNameChanges.length; i += 1) {
+    const r = dataset.teamNameChanges[i];
+    const oldKey = normKey(r.oldName);
+    const newKey = normKey(r.newName);
+    addRenameIndex(oldKey, i);
+    if (newKey && newKey !== oldKey) addRenameIndex(newKey, i);
+  }
+
+  const movesByTeamKey = new Map<string, number[]>();
+  const movesByPlayerKey = new Map<string, number[]>();
+  const moveStamps = new Array<string>(dataset.rosterMoves.length);
+  for (let i = 0; i < dataset.rosterMoves.length; i += 1) {
+    const m = dataset.rosterMoves[i];
+    moveStamps[i] = m.resolvedAt || m.date || '';
+    const tk = normKey(m.teamName);
+    if (tk) {
+      const tBucket = movesByTeamKey.get(tk);
+      if (tBucket) tBucket.push(i);
+      else movesByTeamKey.set(tk, [i]);
+    }
+    const pk = normKey(m.playerName);
+    if (pk.length >= 2) {
+      const pBucket = movesByPlayerKey.get(pk);
+      if (pBucket) pBucket.push(i);
+      else movesByPlayerKey.set(pk, [i]);
+    }
+  }
+
+  const next: AlgsTransactionsIndex = {
+    fetchedAt: dataset.fetchedAt,
+    teamNameChanges: dataset.teamNameChanges,
+    teamNameChangesLength: dataset.teamNameChanges.length,
+    rosterMoves: dataset.rosterMoves,
+    rosterMovesLength: dataset.rosterMoves.length,
+    renamesByTeamKey,
+    movesByTeamKey,
+    movesByPlayerKey,
+    moveStamps,
+  };
+  datasetIndexCache.set(dataset, next);
+  return next;
+}
+
+function collectIndexedItems<T>(
+  source: readonly T[],
+  byKey: ReadonlyMap<string, number[]>,
+  keys: ReadonlySet<string>,
+): T[] {
+  let singleBucket: number[] | undefined;
+  let merged: Set<number> | undefined;
+  for (const k of keys) {
+    const bucket = byKey.get(k);
+    if (!bucket || bucket.length === 0) continue;
+    if (!singleBucket && !merged) {
+      singleBucket = bucket;
+    } else {
+      if (!merged) {
+        merged = new Set(singleBucket);
+        singleBucket = undefined;
+      }
+      for (const idx of bucket) merged.add(idx);
+    }
+  }
+  if (singleBucket) {
+    return singleBucket.map((idx) => source[idx]);
+  }
+  if (!merged) return [];
+  return Array.from(merged)
+    .sort((a, b) => a - b)
+    .map((idx) => source[idx]);
+}
+
+export function hasOfficialTeamRename(
+  teamKeys: Iterable<string>,
+  dataset: AlgsTransactionsDataset = cachedDataset,
+): boolean {
+  const index = getTransactionsIndex(dataset);
+  for (const k of teamKeys) {
+    const n = normKey(k);
+    if (n && index.renamesByTeamKey.has(n)) return true;
+  }
+  return false;
+}
+
 export function getOfficialTeamActivity(
   teamKeys: Iterable<string>,
   dataset: AlgsTransactionsDataset = cachedDataset,
@@ -140,10 +258,9 @@ export function getOfficialTeamActivity(
     if (n) keys.add(n);
   }
   if (keys.size === 0) return { renames: [], moves: [] };
-  const renames = dataset.teamNameChanges.filter(
-    (r) => keys.has(normKey(r.oldName)) || keys.has(normKey(r.newName)),
-  );
-  const moves = dataset.rosterMoves.filter((m) => keys.has(normKey(m.teamName)));
+  const index = getTransactionsIndex(dataset);
+  const renames = collectIndexedItems(dataset.teamNameChanges, index.renamesByTeamKey, keys);
+  const moves = collectIndexedItems(dataset.rosterMoves, index.movesByTeamKey, keys);
   return { renames, moves };
 }
 
@@ -181,21 +298,45 @@ export function getOfficialPlayerMoveOnTeam(
   }
   if (playerKeys.size === 0 || allowedTeamKeys.size === 0) return {};
 
+  const index = getTransactionsIndex(dataset);
   let latestOnTeam: AlgsRosterMove | undefined;
+  let latestOnTeamStamp = '';
+  let latestOnTeamIdx = Number.POSITIVE_INFINITY;
   let latestOverall: AlgsRosterMove | undefined;
+  let latestOverallStamp = '';
+  let latestOverallIdx = Number.POSITIVE_INFINITY;
   let latestOverallAdd: AlgsRosterMove | undefined;
-  const stamp = (m: AlgsRosterMove) => m.resolvedAt || m.date || '';
+  let latestOverallAddStamp = '';
+  let latestOverallAddIdx = Number.POSITIVE_INFINITY;
 
-  for (const m of dataset.rosterMoves) {
-    if (!playerKeys.has(normKey(m.playerName))) continue;
-    const ms = stamp(m);
-    if (!latestOverall || ms > stamp(latestOverall)) latestOverall = m;
-    if (m.action === 'add' && (!latestOverallAdd || ms > stamp(latestOverallAdd))) {
-      latestOverallAdd = m;
-    }
-    const tk = resolveTeamKey(m.teamName);
-    if (tk && allowedTeamKeys.has(tk)) {
-      if (!latestOnTeam || ms > stamp(latestOnTeam)) latestOnTeam = m;
+  for (const pk of playerKeys) {
+    const bucket = index.movesByPlayerKey.get(pk);
+    if (!bucket) continue;
+    for (let b = 0; b < bucket.length; b += 1) {
+      const idx = bucket[b];
+      const m = dataset.rosterMoves[idx];
+      const ms = index.moveStamps[idx];
+      if (!latestOverall || ms > latestOverallStamp || (ms === latestOverallStamp && idx < latestOverallIdx)) {
+        latestOverall = m;
+        latestOverallStamp = ms;
+        latestOverallIdx = idx;
+      }
+      if (
+        m.action === 'add' &&
+        (!latestOverallAdd || ms > latestOverallAddStamp || (ms === latestOverallAddStamp && idx < latestOverallAddIdx))
+      ) {
+        latestOverallAdd = m;
+        latestOverallAddStamp = ms;
+        latestOverallAddIdx = idx;
+      }
+      const tk = resolveTeamKey(m.teamName);
+      if (tk && allowedTeamKeys.has(tk)) {
+        if (!latestOnTeam || ms > latestOnTeamStamp || (ms === latestOnTeamStamp && idx < latestOnTeamIdx)) {
+          latestOnTeam = m;
+          latestOnTeamStamp = ms;
+          latestOnTeamIdx = idx;
+        }
+      }
     }
   }
   return { latestOnTeam, latestOverall, latestOverallAdd };

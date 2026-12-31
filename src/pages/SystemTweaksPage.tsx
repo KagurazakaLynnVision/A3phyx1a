@@ -21,6 +21,9 @@ import { PcOptimizeGuideSection } from '../components/PcOptimizeGuideSection';
 import { Badge } from '../components/ui/Badge';
 import { InfoTip } from '../components/ui/InfoTip';
 import { categories, referenceVideo, shortcuts, systemTweaks, verdictLabels, type Verdict } from '../data/systemTweaks';
+import { formatCpuDisplay, formatDisplaySpec, formatGpuDisplay, formatRamDisplay } from '../data/videoPresets';
+import { featureDisabledMessage, isFeatureEnabled } from '../config/featureFlags';
+import './SystemTweaksPage.css';
 
 const colors: Record<Verdict, string> = {
   effective: 'bg-emerald-500/12 text-[var(--success)]',
@@ -84,21 +87,18 @@ function safeModel(value: string) {
     !/api[ _-]?key|sk-|token|[\w-]{28,}/i.test(value) ? value : '已隐藏';
 }
 
-const latencyItems: Record<LatencyTweakId, { title: string; desc: string; impact: string }> = {
+const latencyItems: Record<LatencyTweakId, { title: string; desc: string }> = {
   windowed_game_optimizations: {
-    title: 'Win11 窗口化游戏优化（翻转模型）',
-    desc: '启用 DirectX SwapEffectUpgradeEnable=1，无边框全屏可绕过旧桌面合成队列，实测少 1–2 帧渲染延迟。',
-    impact: '降 3–8 ms',
+    title: '窗口化游戏优化',
+    desc: '为 Windows 11 窗口和无边框游戏启用翻转模型（SwapEffectUpgradeEnable=1）。',
   },
   mouse_raw_precision: {
-    title: '关闭 Windows 指针加速（提高指针精确度）',
-    desc: '将 Control Panel\\Mouse 指针加速归零，保证桌面与原生输入手感一致、无非线性漂移。',
-    impact: '跟手稳定',
+    title: '关闭 Windows 指针加速',
+    desc: '取消「提高指针精确度」，会改变桌面鼠标手感。',
   },
   game_dvr_fse_disable: {
-    title: '关闭全屏优化/DVR 合成接管',
-    desc: '设置 GameDVR_FSEBehaviorMode=2，减少全屏/无边框切换时的 DWM 叠加层额外缓冲。',
-    impact: '降 1–3 ms',
+    title: '关闭全屏优化',
+    desc: '调整 DVR 全屏行为（GameDVR_FSEBehaviorMode=2）。',
   },
 };
 const latencyIds = Object.keys(latencyItems) as LatencyTweakId[];
@@ -110,7 +110,10 @@ const latencyLabels: Record<LatencyTweakState, string> = {
 };
 
 function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting: (uri: string) => void }) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const preview = !isTauri();
+  const confirmDialog = useRef<HTMLDialogElement>(null);
+  const [confirmAction, setConfirmAction] = useState<'apply' | 'restore'>('apply');
   const [status, setStatus] = useState<LatencyTweaksStatus>();
   const [selected, setSelected] = useState<LatencyTweakId[]>(latencyIds);
   const [pending, setPending] = useState<'apply' | 'restore'>();
@@ -144,13 +147,31 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
     const state = status?.states[id];
     return status?.supported && state && state !== 'optimized' && state !== 'unavailable';
   });
-  const chosen = available.filter(id => selected.includes(id));
+  // Only show planned selections when registry writes are actually enabled.
+  const chosen = tweaksEnabled ? available.filter(id => selected.includes(id)) : [];
   const allOptimized = Boolean(
     status?.supported && latencyIds.every(id => status.states[id] === 'optimized'),
   );
 
+  function requestConfirm(action: 'apply' | 'restore') {
+    if (action === 'apply' && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
+    if (pending || !status?.supported || (action === 'apply' ? !chosen.length : !status.backupDate)) return;
+    setConfirmAction(action);
+    if (confirmDialog.current && !confirmDialog.current.open) {
+      confirmDialog.current.showModal();
+    }
+  }
+
   async function change(action: 'apply' | 'restore') {
+    confirmDialog.current?.close();
     const applying = action === 'apply';
+    if (applying && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
     setPending(action);
     setError('');
@@ -174,112 +195,155 @@ function LatencyTweaksPanel({ onToast, onOpenSetting }: Props & { onOpenSetting:
   }
 
   return (
-    <section aria-labelledby="latency-tweaks-title" className="gemini-surface rounded-3xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Zap className="h-4 w-4 text-[var(--accent)]" />
-          <h2 id="latency-tweaks-title" className="type-title">游戏操作 / 渲染延迟一键压低（可逆）</h2>
-          {allOptimized && <Badge tone="success">3 项全部已优化</Badge>}
-          {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
+    <section aria-labelledby="latency-tweaks-title" className="sys-section">
+      <div className="sys-section-head">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="latency-tweaks-title" className="sys-section-title">
+              <Zap className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+              输入与渲染延迟
+            </h2>
+            {allOptimized && <Badge tone="success">3 项全部已优化</Badge>}
+          </div>
+          <p className="sys-section-sub reading-width">
+            只修改当前用户的设置，写入前自动备份。下方先展示本机当前状态{tweaksEnabled ? '，勾选仅代表拟应用计划' : '（当前版本已关闭应用写入，仅展示真实状态与还原入口）'}。
+          </p>
         </div>
         {status?.backupDate && (
-          <Badge tone="accent">低延迟还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}</Badge>
+          <span className="font-mono text-xs text-[var(--accent-text)]">
+            还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}
+          </span>
         )}
       </div>
-      <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
-        右上角显示的 ~10 ms 通常是 <strong>PC / 渲染延迟</strong>（单帧生成时间 + 显卡渲染队列 + 输入管线；例如 144Hz 单帧约 6.9 ms，显卡 99% 满载会把队列拖到 10–25 ms）。以下 3 项为安全可逆的当前用户级（HKCU）系统优化，写入前自动备份：
-      </p>
 
-      <div className="my-5 grid gap-3 md:grid-cols-3">
+      <div className="sys-list">
         {latencyIds.map(id => {
           const item = latencyItems[id];
           const state = status?.states[id];
-          const checked = chosen.includes(id);
-          const disabled = !!pending || !available.includes(id);
+          const planned = tweaksEnabled && chosen.includes(id);
+          const disabled = !tweaksEnabled || !!pending || !available.includes(id);
+          const stateTone = state === 'optimized' ? 'ok' : state === 'unavailable' ? 'warn' : undefined;
+          const stateText = state ? latencyLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中';
           return (
             <label
               key={id}
-              className={`flex flex-col gap-2 rounded-2xl px-3.5 py-3 ${
-                checked ? 'bg-[var(--accent-soft)]' : 'bg-[var(--bg-card-subtle)]'
-              } ${disabled ? 'cursor-default' : 'cursor-pointer hover:bg-[var(--bg-hover)]'}`}
+              data-interactive={!disabled ? 'true' : undefined}
+              className={`sys-row ${planned ? 'sys-row-planned' : ''} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
             >
-              <div className="flex items-start gap-2.5">
+              <div className="sys-row-main">
                 <input
                   type="checkbox"
-                  aria-label={item.title}
+                  aria-label={`${item.title}（${tweaksEnabled ? '加入拟应用计划' : '当前只读'}）`}
                   disabled={disabled}
-                  checked={checked}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
-                  onChange={() => setSelected(checked ? chosen.filter(k => k !== id) : [...chosen, id])}
+                  checked={planned}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  onChange={() => setSelected(planned ? chosen.filter(k => k !== id) : [...chosen, id])}
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <strong className="text-sm text-[var(--text-primary)]">{item.title}</strong>
-                    <Badge tone={state === 'optimized' ? 'success' : state === 'unavailable' ? 'warning' : 'neutral'}>
-                      {state ? latencyLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中'}
-                    </Badge>
-                  </div>
-                  <p className="type-hint mt-1 type-caption text-[var(--text-muted)]">{item.desc}</p>
-                </div>
+                <span className="min-w-0 flex-1">
+                  <strong className="sys-row-title">{item.title}</strong>
+                  <span className="sys-row-desc">{item.desc}</span>
+                </span>
               </div>
-              <div className="mt-auto pl-6 text-[11px] font-medium text-[var(--accent-text)]">
-                预期收益：{item.impact}
+              <div className="sys-row-status">
+                {planned && <span className="sys-plan-tag">拟应用</span>}
+                <span className="sys-state-label" data-tone={stateTone}>
+                  当前：{stateText}
+                </span>
               </div>
             </label>
           );
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={!!pending || !chosen.length}
-          onClick={() => change('apply')}
-          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Zap className="h-4 w-4" />
-          {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `一键备份并压低延迟 (${chosen.length} 项)`}
-        </button>
+      <div className="sys-actions">
+        {tweaksEnabled ? (
+          <button
+            type="button"
+            disabled={!!pending || !chosen.length}
+            onClick={() => requestConfirm('apply')}
+            className="sys-btn-primary primary-action"
+          >
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            {pending === 'apply' ? '正在备份并优化…' : allOptimized ? '已全部优化' : `备份并应用 (${chosen.length} 项)`}
+          </button>
+        ) : (
+          <span className="text-xs text-[var(--text-muted)]">应用写入已关闭 · 仅保留还原</span>
+        )}
         <button
           type="button"
           disabled={!!pending || !status?.backupDate}
-          onClick={() => change('restore')}
-          className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45"
+          onClick={() => requestConfirm('restore')}
+          className="sys-btn"
         >
-          <RotateCcw className="h-4 w-4" />
-          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          {pending === 'restore' ? '正在还原…' : '还原备份'}
         </button>
         <button
           type="button"
           onClick={() => onOpenSetting('ms-settings:display-advancedgraphics')}
-          className="liquid-glass-btn ml-auto inline-flex cursor-pointer items-center gap-1 rounded-2xl px-3 py-2 text-xs font-medium text-[var(--accent-text)]"
+          className="sys-link-btn ml-auto"
         >
-          打开显卡设置 (HAGS/窗口优化) <ExternalLink className="h-3 w-3" />
+          显卡设置 (HAGS/窗口优化) <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </button>
         <button
           type="button"
           onClick={() => onOpenSetting('ms-settings:display-advanced')}
-          className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1 rounded-2xl px-3 py-2 text-xs font-medium text-[var(--accent-text)]"
+          className="sys-link-btn"
         >
-          检查刷新率 <ExternalLink className="h-3 w-3" />
+          检查刷新率 <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </button>
       </div>
 
-      {/* In-game Apex low-latency checklist */}
-      <div className="mt-4 rounded-2xl bg-[var(--bg-card-subtle)] p-3.5 text-xs">
-        <div className="mb-2 font-semibold text-[var(--text-primary)]">
-          配合 Apex 游戏内 4 项设置，才能把 10 ms 真正压到 4–6 ms：
-        </div>
-        <div className="grid gap-2 text-[var(--text-secondary)] sm:grid-cols-2">
-          <div><strong>1. NVIDIA Reflex：</strong>设为「已启用 + 增强」（A 卡开 Anti-Lag），直接清空 GPU 渲染队列。</div>
-          <div><strong>2. 帧率上限留余量：</strong>在启动项设 <code className="font-mono">+fps_max</code> 让显卡占用保持 85–95%，切忌 99% 满载。</div>
-          <div><strong>3. 垂直同步：</strong>游戏内务必关闭 V-Sync；如用 G-Sync/FreeSync，帧率上限设为刷新率 - 3。</div>
-          <div><strong>4. 鼠标回报率与接收器：</strong>设为 1000–4000Hz，无线接收器用延长线放到桌面靠近鼠标。</div>
-        </div>
-      </div>
+      <details className="text-xs text-[var(--text-secondary)]">
+        <summary className="cursor-pointer select-none font-medium hover:text-[var(--text-primary)]">游戏内延迟排查</summary>
+        <ul className="reading-width mt-2 list-disc space-y-1 pl-5">
+          <li>对比开启和关闭 NVIDIA Reflex 或 AMD Anti-Lag 的表现。</li>
+          <li>显卡持续满载时，尝试降低启动项 <code className="font-mono">+fps_max</code> 的上限。</li>
+          <li>检查垂直同步与 G-Sync 或 FreeSync 设置。</li>
+          <li>检查无线接收器的位置和鼠标回报率。</li>
+        </ul>
+      </details>
 
-      {status?.warnings.map(w => <p key={w} role="alert" className="mt-2 text-xs text-[var(--warning)]">{w}</p>)}
-      {(readError || error) && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">{readError || error}</p>}
+      {status?.warnings.map(w => <p key={w} role="alert" className="text-xs text-[var(--warning)]">{w}</p>)}
+      {(readError || error) && <p role="alert" className="text-xs text-[var(--danger)]">{readError || error}</p>}
+
+      <dialog
+        ref={confirmDialog}
+        aria-labelledby="latency-confirm-title"
+        onClick={e => { if (e.target === e.currentTarget) confirmDialog.current?.close(); }}
+        className="sys-dialog"
+      >
+        <h2 id="latency-confirm-title" className="type-title">
+          {confirmAction === 'apply' ? '确认备份并应用低延迟设置？' : '确认还原低延迟备份？'}
+        </h2>
+        {preview && (
+          <p className="mt-2 rounded-lg bg-amber-500/12 px-3 py-2 text-xs text-[var(--warning)]">
+            网页预览仅模拟流程，不会修改你的系统。
+          </p>
+        )}
+        {confirmAction === 'apply' ? (
+          <ul className="my-3 list-disc space-y-1 pl-5 text-xs text-[var(--text-secondary)]">
+            {chosen.map(id => <li key={id}>{latencyItems[id].title}</li>)}
+          </ul>
+        ) : (
+          <p className="my-3 text-xs text-[var(--text-secondary)]">
+            将撤销本组低延迟注册表修改并恢复至上次备份值。
+          </p>
+        )}
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className="sys-btn" onClick={() => confirmDialog.current?.close()}>
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={!!pending || (confirmAction === 'apply' && !tweaksEnabled)}
+            className="sys-btn-primary primary-action"
+            onClick={() => change(confirmAction)}
+          >
+            {confirmAction === 'apply' ? (preview ? '模拟应用' : '确认备份并应用') : (preview ? '模拟还原' : '确认还原')}
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }
@@ -300,7 +364,10 @@ const debloatLabels: Record<DebloatState, string> = {
 };
 
 function DebloatPanel({ onToast }: Props) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const preview = !isTauri();
+  const confirmDialog = useRef<HTMLDialogElement>(null);
+  const [confirmAction, setConfirmAction] = useState<'apply' | 'restore'>('apply');
   const [status, setStatus] = useState<DebloatStatus>();
   const [selected, setSelected] = useState<DebloatId[]>([]);
   const [pending, setPending] = useState<'apply' | 'restore'>();
@@ -334,11 +401,28 @@ function DebloatPanel({ onToast }: Props) {
     const state = status?.states[id];
     return status?.supported && state && state !== 'off' && state !== 'unavailable';
   });
-  const chosen = available.filter(id => selected.includes(id));
+  const chosen = tweaksEnabled ? available.filter(id => selected.includes(id)) : [];
   const allSelected = chosen.length > 0 && chosen.length === available.length;
 
+  function requestConfirm(action: 'apply' | 'restore') {
+    if (action === 'apply' && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
+    if (pending || !status?.supported || (action === 'apply' ? !chosen.length : !status.backupDate)) return;
+    setConfirmAction(action);
+    if (confirmDialog.current && !confirmDialog.current.open) {
+      confirmDialog.current.showModal();
+    }
+  }
+
   async function change(action: 'apply' | 'restore') {
+    confirmDialog.current?.close();
     const applying = action === 'apply';
+    if (applying && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (pending || !status?.supported || (applying ? !chosen.length : !status.backupDate)) return;
     setPending(action);
     setError('');
@@ -363,74 +447,153 @@ function DebloatPanel({ onToast }: Props) {
   }
 
   return (
-    <section aria-labelledby="debloat-title" className="gemini-surface rounded-3xl p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-[var(--accent)]" />
-          <h2 id="debloat-title" className="type-title">Win11 无用项一键降噪（可逆）</h2>
-          <InfoTip label="降噪备份与状态说明" content="各项首次修改前单独记录原值。还原会撤销本组历次修改，包括之后手动调整的已备份值。未设置表示沿用系统默认，部分设置表示同一组的值不一致或非常规。" />
-          {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
+    <section aria-labelledby="debloat-title" className="sys-section">
+      <div className="sys-section-head">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="debloat-title" className="sys-section-title">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+              Windows 11 隐私与后台设置
+            </h2>
+            <InfoTip label="降噪备份与状态说明" content="各项首次修改前单独记录原值。还原会撤销本组历次修改，包括之后手动调整的已备份值。未设置表示沿用系统默认，部分设置表示同一组的值不一致或非常规。" />
+          </div>
+          <p className="sys-section-sub reading-width">
+            仅修改当前用户的注册表，写入前自动备份。状态按注册表值显示，实际效果因 Windows 版本而异。
+          </p>
         </div>
         {status?.backupDate && (
-          <Badge tone="accent">降噪还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}</Badge>
+          <span className="font-mono text-xs text-[var(--accent-text)]">
+            还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}
+          </span>
         )}
       </div>
-      <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
-        仅修改当前用户的注册表，写入前自动备份。状态按注册表值显示，实际效果因 Windows 版本而异。
-      </p>
-      <div className="my-6 grid gap-3 md:grid-cols-2">
+
+      <div className="sys-list sys-list-grid-2">
         {debloatIds.map(id => {
           const [title, description] = debloatItems[id];
           const state = status?.states[id];
-          const checked = chosen.includes(id);
-          const disabled = !!pending || !available.includes(id);
+          const planned = tweaksEnabled && chosen.includes(id);
+          const disabled = !tweaksEnabled || !!pending || !available.includes(id);
+          const stateTone = state === 'off' ? 'ok' : state === 'unavailable' ? 'warn' : undefined;
+          const stateText = state ? debloatLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中';
           return (
-            <label key={id} className={`flex items-center gap-3 rounded-2xl px-3.5 py-3 ${
-              checked ? 'bg-[var(--accent-soft)]' : 'bg-[var(--bg-card-subtle)]'
-            } ${disabled ? 'cursor-default' : 'cursor-pointer hover:bg-[var(--bg-hover)]'}`}>
-              <input type="checkbox" aria-label={title} disabled={disabled} checked={checked}
-                className="h-4 w-4 shrink-0 accent-[var(--accent)]"
-                onChange={() => setSelected(checked ? chosen.filter(key => key !== id) : [...chosen, id])} />
-              <span className="min-w-0 flex-1">
-                <strong className="block text-sm">{title}</strong>
-                <span className={`type-hint block type-caption ${id === 'background_apps' ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]'}`}>
-                  {description}
+            <label
+              key={id}
+              data-interactive={!disabled ? 'true' : undefined}
+              className={`sys-row ${planned ? 'sys-row-planned' : ''} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
+            >
+              <div className="sys-row-main">
+                <input
+                  type="checkbox"
+                  aria-label={`${title}（${tweaksEnabled ? '加入拟关闭计划' : '当前只读'}）`}
+                  disabled={disabled}
+                  checked={planned}
+                  className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  onChange={() => setSelected(planned ? chosen.filter(key => key !== id) : [...chosen, id])}
+                />
+                <span className="min-w-0 flex-1">
+                  <strong className="sys-row-title">{title}</strong>
+                  <span className={`sys-row-desc ${id === 'background_apps' ? 'text-[var(--warning)]' : ''}`}>
+                    {description}
+                  </span>
                 </span>
-              </span>
-              <Badge tone={state === 'off' ? 'success' : state === 'unavailable' ? 'warning' : 'neutral'}>
-                {state ? debloatLabels[state] : readError ? '读取失败' : status ? '不支持' : '读取中'}
-              </Badge>
+              </div>
+              <div className="sys-row-status">
+                {planned && <span className="sys-plan-tag">拟关闭</span>}
+                <span className="sys-state-label" data-tone={stateTone}>
+                  当前：{stateText}
+                </span>
+              </div>
             </label>
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={!!pending || !available.length}
-          onClick={() => setSelected(allSelected ? [] : available)}
-          className="mr-auto cursor-pointer px-1 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-50">
-          {allSelected ? '取消全选' : '全选可关闭项'} · 已选 {chosen.length} 项
-        </button>
-        <button type="button" disabled={!!pending || !chosen.length} onClick={() => change('apply')}
-          className="liquid-glass-btn-primary rounded-2xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
-          {pending === 'apply' ? '正在备份并关闭…' : '一键关闭所选'}
-        </button>
-        <button type="button" disabled={!!pending || !status?.backupDate} onClick={() => change('restore')}
-          className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:opacity-45">
-          <RotateCcw className="h-4 w-4" />
-          {pending === 'restore' ? '正在还原…' : '一键还原备份'}
+
+      <div className="sys-actions">
+        {tweaksEnabled ? (
+          <>
+            <button
+              type="button"
+              disabled={!!pending || !available.length}
+              onClick={() => setSelected(allSelected ? [] : available)}
+              className="sys-link-btn mr-auto"
+            >
+              {allSelected ? '取消全选' : '全选可关闭项'} · 已选 {chosen.length} 项
+            </button>
+            <button
+              type="button"
+              disabled={!!pending || !chosen.length}
+              onClick={() => requestConfirm('apply')}
+              className="sys-btn-primary primary-action"
+            >
+              {pending === 'apply' ? '正在备份并关闭…' : '关闭所选项'}
+            </button>
+          </>
+        ) : (
+          <span className="mr-auto text-xs text-[var(--text-muted)]">应用写入已关闭 · 仅保留还原</span>
+        )}
+        <button
+          type="button"
+          disabled={!!pending || !status?.backupDate}
+          onClick={() => requestConfirm('restore')}
+          className="sys-btn"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          {pending === 'restore' ? '正在还原…' : '还原备份'}
         </button>
       </div>
-      <p className="mt-3 type-caption reading-width text-[var(--text-secondary)]">
+
+      <p className="type-caption reading-width text-[var(--text-secondary)]">
         安全红线 · 本组不碰 Defender / 系统更新 / 商店 / Xbox / 声卡 / Tailscale / 输入法，不会结束进程。
       </p>
-      {status?.warnings.map(warning => <p key={warning} role="alert" className="mt-2 text-xs text-[var(--warning)]">{warning}</p>)}
-      {(readError || error) && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">{readError || error}</p>}
+      {status?.warnings.map(warning => <p key={warning} role="alert" className="text-xs text-[var(--warning)]">{warning}</p>)}
+      {(readError || error) && <p role="alert" className="text-xs text-[var(--danger)]">{readError || error}</p>}
+
+      <dialog
+        ref={confirmDialog}
+        aria-labelledby="debloat-confirm-title"
+        onClick={e => { if (e.target === e.currentTarget) confirmDialog.current?.close(); }}
+        className="sys-dialog"
+      >
+        <h2 id="debloat-confirm-title" className="type-title">
+          {confirmAction === 'apply' ? '确认关闭所选 Windows 后台/隐私项？' : '确认还原降噪备份？'}
+        </h2>
+        {preview && (
+          <p className="mt-2 rounded-lg bg-amber-500/12 px-3 py-2 text-xs text-[var(--warning)]">
+            网页预览仅模拟流程，不会修改你的系统。
+          </p>
+        )}
+        {confirmAction === 'apply' ? (
+          <ul className="my-3 list-disc space-y-1 pl-5 text-xs text-[var(--text-secondary)]">
+            {chosen.map(id => <li key={id}>{debloatItems[id][0]}</li>)}
+          </ul>
+        ) : (
+          <p className="my-3 text-xs text-[var(--text-secondary)]">
+            还原会撤销本组历次修改，恢复为首次修改前记录的原始注册表值。
+          </p>
+        )}
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" className="sys-btn" onClick={() => confirmDialog.current?.close()}>
+            取消
+          </button>
+          <button
+            type="button"
+            disabled={!!pending || (confirmAction === 'apply' && !tweaksEnabled)}
+            className="sys-btn-primary primary-action"
+            onClick={() => change(confirmAction)}
+          >
+            {confirmAction === 'apply' ? (preview ? '模拟关闭' : '确认备份并关闭') : (preview ? '模拟还原' : '确认还原')}
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }
 
 export function SystemTweaksPage({ onToast }: Props) {
+  const tweaksEnabled = isFeatureEnabled('systemTweaksAndRegistry');
   const dialog = useRef<HTMLDialogElement>(null);
+  const [dialogAction, setDialogAction] = useState<'apply' | 'restore'>('apply');
   const [status, setStatus] = useState<SystemTweaksStatus>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -458,7 +621,23 @@ export function SystemTweaksPage({ onToast }: Props) {
     };
   }, [busy]);
 
+  function openConfirm(action: 'apply' | 'restore') {
+    if (action === 'apply' && !tweaksEnabled) {
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
+    if (busy || !status?.supported) return;
+    if (action === 'restore' && !status.hasBackup) return;
+    setDialogAction(action);
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  }
+
   async function changeSettings(action: 'apply' | 'restore') {
+    if (action === 'apply' && !tweaksEnabled) {
+      dialog.current?.close();
+      setError(featureDisabledMessage('systemTweaksAndRegistry'));
+      return;
+    }
     if (busy || !status?.supported) return;
     dialog.current?.close();
     setBusy(true);
@@ -504,12 +683,14 @@ export function SystemTweaksPage({ onToast }: Props) {
     setSavingReport(true);
     try {
       const [hw, state] = await Promise.all([bridge.getHardwareInfo(), bridge.getSystemTweaksStatus()]);
+      const cpuLabel = formatCpuDisplay(hw);
+      const gpuLabel = formatGpuDisplay(hw);
       const report = [
         '# Apex 本机诊断',
-        '- CPU：' + safeModel(hw.cpu),
-        '- GPU：' + safeModel(hw.gpu),
-        '- 内存：' + hw.ramGb + ' GB',
-        state.supported ? `- 显示：${hw.monitorWidth} × ${hw.monitorHeight} · ${hw.refreshRate} Hz` : '- 显示：未读取',
+        '- CPU：' + (cpuLabel === '未知' ? '未知' : safeModel(cpuLabel)),
+        '- GPU：' + (gpuLabel === '未知' ? '未知' : safeModel(gpuLabel)),
+        '- 内存：' + formatRamDisplay(hw),
+        state.supported ? `- 显示：${formatDisplaySpec(hw)}` : '- 显示：未读取',
         '## 一键安全项状态',
         ...(state.supported ? [
           '- Xbox 后台录屏：' + settingState(state.gameDvrEnabled),
@@ -573,285 +754,266 @@ export function SystemTweaksPage({ onToast }: Props) {
   );
 
   return (
-    <section className="form-groups text-[var(--text-primary)]">
-      {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 type-display">
-            <Zap className="h-6 w-6 text-[var(--accent)]" />
-            系统与电源优化
-          </h1>
-          <p className="type-body type-hint text-[var(--text-muted)]">
-            能一键改的直接一键改（先自动备份）；需要手动改的点一下直达对应 Windows 设置页，说人话不绕弯。
-          </p>
+    <div className="sys-page">
+      {/* Compact Mingo Header (single consolidated mode indicator) */}
+      <header className="sys-page-head">
+        <h1 className="sys-page-title">系统与电源优化</h1>
+        <div className="sys-page-meta">
+          {preview && <Badge tone="warning">网页模拟 · 不修改系统</Badge>}
+          {!tweaksEnabled && <Badge tone="neutral">应用写入已关闭 · 仅保留还原</Badge>}
+          {status?.backupDate && (
+            <span className="font-mono text-xs text-[var(--accent-text)]">
+              已留还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}
+            </span>
+          )}
         </div>
-        {status?.backupDate && (
-          <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-text)]">
-            已留还原点 · {new Date(status.backupDate).toLocaleString('zh-CN')}
-          </span>
-        )}
       </header>
 
-      {/* 1. Primary 1-Click Optimization Console */}
-      <div className="gemini-surface rounded-3xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 1. Windows Game Settings (single-hairline list) */}
+      <section aria-labelledby="sys-game-settings-title" className="sys-section">
+        <div className="sys-section-head">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="type-title">一键安全优化（推荐先点这个）</h2>
-              {allAutoOptimized && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-text)]">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> 全部已优化
-                </span>
-              )}
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="sys-game-settings-title" className="sys-section-title">Windows 游戏设置</h2>
+              {allAutoOptimized && <Badge tone="success">3 项全部已优化</Badge>}
             </div>
-            <p className="type-hint type-caption reading-width text-[var(--text-muted)]">
-              只修改 3 项零风险用户级 Windows 游戏开关，写入前自动备份原注册表值，不满意随时一键还原。
+            <p className="sys-section-sub reading-width">
+              修改前会自动备份以下 3 项设置，点击应用后弹出独立确认。
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={busy || !status?.supported}
-              onClick={() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Zap className="h-4 w-4" />
-              {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '一键备份并优化'}
-            </button>
+          <div className="sys-actions">
+            {tweaksEnabled && (
+              <button
+                type="button"
+                disabled={busy || !status?.supported}
+                onClick={() => openConfirm('apply')}
+                className="sys-btn-primary primary-action"
+              >
+                <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                {busy ? '正在应用…' : allAutoOptimized ? '重新备份并应用' : '备份并应用'}
+              </button>
+            )}
             <button
               type="button"
               disabled={busy || !status?.hasBackup}
-              onClick={() => changeSettings('restore')}
-              className="liquid-glass-btn inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45"
+              onClick={() => openConfirm('restore')}
+              className="sys-btn"
             >
-              <RotateCcw className="h-4 w-4" />
-              一键还原
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              还原备份
             </button>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
+        <div className="sys-list">
           {autoItems.map(item => (
-            <div
-              key={item.title}
-              className="rounded-2xl bg-[var(--bg-card-subtle)] p-3.5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong className="text-sm">{item.title}</strong>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    item.done
-                      ? 'bg-emerald-500/15 text-[var(--accent-text)]'
-                      : 'bg-slate-500/10 text-[var(--text-muted)]'
-                  }`}
-                >
-                  {status?.supported ? (item.done ? '已优化' : item.stateLabel) : '待桌面端检测'}
+            <div key={item.title} className="sys-row">
+              <div className="min-w-0 flex-1">
+                <strong className="sys-row-title">{item.title}</strong>
+                <span className="sys-row-desc reading-width">{item.desc}</span>
+              </div>
+              <div className="sys-row-status">
+                <span className="sys-state-label" data-tone={item.done ? 'ok' : undefined}>
+                  当前：{status?.supported ? (item.done ? '已优化' : item.stateLabel) : '待桌面端检测'}
                 </span>
               </div>
-              <p className="type-hint type-caption reading-width text-[var(--text-muted)]">{item.desc}</p>
             </div>
           ))}
         </div>
 
-        {preview && (
-          <p className="mt-3 text-xs text-[var(--text-muted)]">
-            当前为网页预览模式，点击「一键备份并优化」仅演示流程；在 Windows 桌面端打开即可真正写入并备份。
-          </p>
-        )}
         {error && (
-          <p role="alert" className="mt-3 text-xs text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-xs text-[var(--danger)]">{error}</p>
         )}
-      </div>
+      </section>
 
       <LatencyTweaksPanel onToast={onToast} onOpenSetting={openSetting} />
 
       <DebloatPanel onToast={onToast} />
 
       {/* 2. Two-Column Action Workbench: Direct Windows Jumps + Bloatware Scanner */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Left: Direct Windows Settings */}
-        <div className="gemini-surface rounded-3xl p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="flex items-center gap-1.5 type-title">
-                <SlidersHorizontal className="h-4 w-4 text-[var(--accent)]" />
-                Windows 关键设置一键直达
-              </h2>
-              <p className="type-hint type-caption text-[var(--text-muted)]">
-                系统权限不允许软件代改的项，点按钮直接弹出对应 Windows 页面照着切就行。
-              </p>
-            </div>
+      <div className="sys-workbench">
+        <section aria-labelledby="sys-shortcuts-title" className="sys-workbench-col">
+          <div>
+            <h2 id="sys-shortcuts-title" className="sys-section-title">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+              Windows 关键设置一键直达
+            </h2>
+            <p className="sys-section-sub">
+              系统权限不允许软件代改的项，点击直接打开对应 Windows 设置页。
+            </p>
           </div>
 
-          <div className="space-y-2">
+          <div className="sys-list">
             {PLAIN_SHORTCUTS.map(item => (
               <button
                 key={item.uri}
                 type="button"
                 onClick={() => openSetting(item.uri)}
-                className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[var(--bg-card-subtle)] px-3.5 py-3 text-left hover:bg-[var(--accent-soft)]/50"
+                className="sys-shortcut-btn"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <strong className="text-sm text-[var(--text-primary)]">{item.title}</strong>
-                    <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
-                      {item.badge}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-[13px] font-semibold text-[var(--text-primary)]">{item.title}</strong>
+                    <span className="text-[11px] font-medium text-[var(--accent-text)]">{item.badge}</span>
                   </div>
-                  <p className="type-hint type-caption text-[var(--text-muted)]">{item.tip}</p>
+                  <p className="sys-row-desc">{item.tip}</p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--bg-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent-text)]">
-                  打开 <ExternalLink className="h-3 w-3" />
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent-text)]">
+                  打开 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </span>
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Right: Background FPS-Killer Scanner */}
-        <div className="gemini-surface flex flex-col rounded-3xl p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <section aria-labelledby="sys-scanner-title" className="sys-workbench-col">
+          <div className="sys-section-head">
             <div>
-              <h2 className="flex items-center gap-1.5 type-title">
-                <ScanSearch className="h-4 w-4 text-[var(--accent)]" />
-                后台拖帧软件扫描
+              <h2 id="sys-scanner-title" className="sys-section-title">
+                <ScanSearch className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                后台程序
               </h2>
-              <p className="type-hint type-caption text-[var(--text-muted)]">
-                只读扫描录屏、动态壁纸、外设工具、云同步和 Windows 常驻组件，仅提供手动操作建议。
-              </p>
+              <p className="sys-section-sub">只检查，不关闭程序。</p>
             </div>
             <button
               type="button"
               disabled={scanning}
               onClick={scanBloatware}
-              className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              className="sys-btn-primary primary-action"
             >
-              <ScanSearch className="h-3.5 w-3.5" />
-              {scanning ? '扫描中…' : '立即扫描后台'}
+              <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
+              {scanning ? '扫描中…' : '开始扫描'}
             </button>
           </div>
 
-          <div className="mt-4 flex-1">
+          <div className="flex-1">
             {hits === undefined ? (
-              <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-2xl px-5 py-8 text-center text-xs text-[var(--text-muted)]">
-                <ShieldCheck className="mb-2 h-7 w-7 text-[var(--accent)] opacity-75" />
-                <p className="font-medium text-[var(--text-secondary)]">点右上角「立即扫描后台」查一下有没有软件在偷吃帧数</p>
-                <p className="mt-1">常见元凶：Mem Reduct / ISLC 定时清内存、Wallpaper Engine 未全屏暂停、OBS 与 Xbox 双录屏、多余浏览器后台。</p>
+              <div className="flex h-full min-h-[180px] flex-col items-center justify-center border-y border-[var(--border-subtle)] px-4 py-6 text-center text-xs text-[var(--text-muted)]">
+                <ShieldCheck className="mb-2 h-6 w-6 text-[var(--accent-text)] opacity-75" aria-hidden="true" />
+                <p className="font-medium text-[var(--text-secondary)]">点击右上角「开始扫描」检查常见后台冲突项</p>
               </div>
             ) : hits.length === 0 ? (
-              <div className="rounded-2xl bg-emerald-500/10 p-5 text-center text-sm font-medium text-[var(--accent-text)]">
-                ✅ 很干净！当前没有检测到常见拖帧或争议优化后台软件。
+              <div className="flex items-center justify-center gap-2 border-y border-[var(--border-subtle)] bg-emerald-500/8 p-4 text-sm font-medium text-[var(--success)]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>未发现已知冲突项。</span>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <div className="text-xs font-medium text-[var(--text-secondary)]">
                   检测到 {hits.length} 个可能影响帧数的后台程序：
                 </div>
-                {hits.map(item => (
-                  <div
-                    key={item.processName}
-                    className="rounded-2xl bg-[var(--bg-card-subtle)] p-3.5 text-xs"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong className="text-sm text-[var(--text-primary)]">
-                        {item.title}
-                        <span className="ml-1.5 font-normal text-[var(--text-muted)]">· {item.category}</span>
-                      </strong>
-                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-[var(--warning)]">
+                <div className="sys-list">
+                  {hits.map(item => (
+                    <div key={item.processName} className="sys-row">
+                      <div className="min-w-0 flex-1">
+                        <strong className="sys-row-title">
+                          {item.title}
+                          <span className="ml-1.5 font-normal text-[var(--text-muted)]">· {item.category}</span>
+                        </strong>
+                        <p className="sys-row-desc reading-width text-[var(--text-secondary)]">{item.advice}</p>
+                        {item.settingUri && (
+                          <button
+                            type="button"
+                            onClick={() => openSetting(item.settingUri!)}
+                            className="sys-link-btn mt-1 px-0"
+                          >
+                            {Object.values(shortcuts).find(s => s.uri === item.settingUri)?.label || '打开系统设置'} ↗
+                          </button>
+                        )}
+                      </div>
+                      <span className="shrink-0 font-mono text-xs font-semibold text-[var(--warning)]">
                         {priority[item.impact]} · {item.memoryMb} MB
                       </span>
                     </div>
-                    <p className="type-hint type-caption reading-width text-[var(--text-secondary)]">{item.advice}</p>
-                    {item.settingUri && (
-                      <button
-                        type="button"
-                        onClick={() => openSetting(item.settingUri!)}
-                        className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline"
-                      >
-                        {Object.values(shortcuts).find(s => s.uri === item.settingUri)?.label || '打开系统设置'} ↗
-                      </button>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* 3. Collapsible Encyclopedia (Collapsed by default so it never bloats the screen) */}
-      <details className="gemini-surface group rounded-3xl p-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+      {/* 3. Collapsible Encyclopedia (visible labels on all filter inputs) */}
+      <details className="sys-disclosure group">
+        <summary className="sys-disclosure-summary">
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h2 className="sys-section-title">
               进阶避坑清单：哪些优化真有用，哪些是智商税？（共 {systemTweaks.length} 项）
             </h2>
-            <p className="type-hint type-caption text-[var(--text-muted)]">
+            <p className="sys-section-sub">
               涵盖 XMP/EXPO、降压、MPO、HPET、内存清理等网传偏方的实测结论与避坑说明，按需展开查看。
             </p>
           </div>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
 
-        <div className="form-groups mt-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <select
-              className="liquid-glass-input h-9 rounded-xl px-3 text-xs"
-              value={verdict}
-              onChange={e => setVerdict(e.target.value)}
-              aria-label="按结论筛选"
-            >
-              <option value="">全部结论</option>
-              {Object.entries(verdictLabels).map(([key, label]) => (
-                <option key={key} value={key}>{label}</option>
-              ))}
-            </select>
-            <select
-              className="liquid-glass-input h-9 rounded-xl px-3 text-xs"
-              value={category}
-              onChange={e => setCategory(e.target.value)}
-              aria-label="按分类筛选"
-            >
-              <option value="">全部分类</option>
-              {categories.map(name => <option key={name}>{name}</option>)}
-            </select>
-            <div className="relative min-w-[200px] flex-1">
-              <Search size={14} className="absolute left-3 top-2.5 text-[var(--text-muted)]" />
-              <input
-                type="search"
-                aria-label="搜索优化项"
-                placeholder="搜关键词：HAGS、降压、XMP、内存清理…"
-                className="liquid-glass-input h-9 w-full rounded-xl pl-8 pr-3 text-xs"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-              />
+        <div className="mt-4 space-y-4">
+          <div className="sys-filter-bar">
+            <div className="sys-field">
+              <label htmlFor="sys-verdict-filter" className="sys-field-label">结论</label>
+              <select
+                id="sys-verdict-filter"
+                className="sys-input cursor-pointer"
+                value={verdict}
+                onChange={e => setVerdict(e.target.value)}
+              >
+                <option value="">全部结论</option>
+                {Object.entries(verdictLabels).map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
             </div>
-            <span className="font-mono text-[var(--text-muted)]">{results.length} / {systemTweaks.length}</span>
+            <div className="sys-field">
+              <label htmlFor="sys-category-filter" className="sys-field-label">分类</label>
+              <select
+                id="sys-category-filter"
+                className="sys-input cursor-pointer"
+                value={category}
+                onChange={e => setCategory(e.target.value)}
+              >
+                <option value="">全部分类</option>
+                {categories.map(name => <option key={name}>{name}</option>)}
+              </select>
+            </div>
+            <div className="sys-field sys-field-grow">
+              <label htmlFor="sys-search-filter" className="sys-field-label">关键词</label>
+              <div className="relative">
+                <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
+                <input
+                  id="sys-search-filter"
+                  type="search"
+                  placeholder="搜关键词：HAGS、降压、XMP、内存清理…"
+                  className="sys-input w-full pl-8"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                />
+              </div>
+            </div>
+            <span className="pb-2 font-mono text-xs text-[var(--text-muted)]">
+              {results.length} / {systemTweaks.length}
+            </span>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="sys-list sys-list-grid-2">
             {results.map(item => (
-              <article
-                key={item.id}
-                className="flex flex-col gap-1 rounded-2xl bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed"
-              >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <strong className="mr-auto text-sm text-[var(--text-primary)]">{item.title}</strong>
-                  <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${colors[item.verdict]}`}>
+              <article key={item.id} className="sys-row flex-col gap-1.5 text-xs leading-relaxed">
+                <div className="flex w-full flex-wrap items-center gap-1.5">
+                  <strong className="mr-auto text-[13.5px] text-[var(--text-primary)]">{item.title}</strong>
+                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${colors[item.verdict]}`}>
                     {item.verdictLabel}
                   </span>
-                  <span className="rounded-full px-2 py-0.5 text-[10.5px] text-[var(--text-muted)]">
+                  <span className="text-[11px] text-[var(--text-muted)]">
                     {risks[item.risk]}
                   </span>
                 </div>
                 <p className="text-[var(--text-secondary)]">{item.summary}</p>
                 <p className="text-[var(--text-muted)]"><strong className="text-[var(--text-secondary)]">实测：</strong>{item.reality}</p>
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-2 pt-1">
                   {item.actionKind === 'settings-jump' && item.settingsUri ? (
                     <button
                       type="button"
                       onClick={() => openSetting(item.settingsUri!)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline"
+                      className="sys-link-btn px-0"
                     >
                       打开对应设置 ↗
                     </button>
@@ -864,9 +1026,9 @@ export function SystemTweaksPage({ onToast }: Props) {
                     <button
                       type="button"
                       onClick={() => copy(item.command!)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-[var(--accent-text)] hover:bg-[var(--bg-hover)]"
+                      className="sys-link-btn px-1.5"
                     >
-                      <Copy size={12} /> 复制查询命令
+                      <Copy size={12} aria-hidden="true" /> 复制查询命令
                     </button>
                   )}
                 </div>
@@ -877,21 +1039,21 @@ export function SystemTweaksPage({ onToast }: Props) {
       </details>
 
       {/* 4. Collapsible Advanced Reference & Diagnostics Export */}
-      <details className="gemini-surface group rounded-3xl p-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+      <details className="sys-disclosure group">
+        <summary className="sys-disclosure-summary">
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h2 className="sys-section-title">
               高级玩家参考：电脑优化一图流原图 & 本机配置诊断导出
             </h2>
-            <p className="type-hint type-caption text-[var(--text-muted)]">
+            <p className="sys-section-sub">
               折腾 BIOS / 降压或需要把本机硬件诊断发给朋友/AI 排查卡顿时再展开。
             </p>
           </div>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
 
-        <div className="form-groups mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--bg-card-subtle)] p-3.5 text-xs">
+        <div className="mt-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-y border-[var(--border-subtle)] py-3 text-xs">
             <span className="text-[var(--text-secondary)]">
               导出本机 CPU / GPU / 显示器刷新率与安全项状态（自动隐藏敏感路径与密钥）：
             </span>
@@ -900,7 +1062,7 @@ export function SystemTweaksPage({ onToast }: Props) {
                 type="button"
                 disabled={savingReport || scanning || busy || preview}
                 onClick={() => exportReport(false)}
-                className="liquid-glass-btn cursor-pointer rounded-xl px-3 py-1.5 font-medium disabled:opacity-50"
+                className="sys-btn"
               >
                 复制诊断摘要
               </button>
@@ -908,7 +1070,7 @@ export function SystemTweaksPage({ onToast }: Props) {
                 type="button"
                 disabled={savingReport || scanning || busy || preview}
                 onClick={() => exportReport(true)}
-                className="liquid-glass-btn cursor-pointer rounded-xl px-3 py-1.5 font-medium disabled:opacity-50"
+                className="sys-btn"
               >
                 导出 .md
               </button>
@@ -926,45 +1088,53 @@ export function SystemTweaksPage({ onToast }: Props) {
         </div>
       </details>
 
-      {/* Confirmation Dialog */}
+      {/* Independent Confirmation Dialog for Windows Game Settings */}
       <dialog
         ref={dialog}
         aria-labelledby="safe-tweaks-title"
         onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
-        className="gemini-surface m-auto max-h-[85vh] w-[min(92vw,30rem)] rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 text-sm leading-6 text-[var(--text-primary)] shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-sm"
+        className="sys-dialog"
       >
-        <h2 id="safe-tweaks-title" className="type-title">确认一键备份并优化？</h2>
+        <h2 id="safe-tweaks-title" className="type-title">
+          {dialogAction === 'apply' ? '确认一键备份并优化？' : '确认还原 Windows 游戏设置备份？'}
+        </h2>
         {preview && (
-          <p className="mt-2 rounded-xl bg-amber-500/12 px-3 py-2 text-xs text-[var(--warning)]">
+          <p className="mt-2 rounded-lg bg-amber-500/12 px-3 py-2 text-xs text-[var(--warning)]">
             网页预览仅模拟流程，不会修改你的系统。
           </p>
         )}
-        <ul className="my-3 list-disc space-y-1 pl-5 text-xs text-[var(--text-secondary)]">
-          <li>关闭 Xbox Game Bar 后台录屏（GameDVR）</li>
-          <li>关闭系统后台应用捕捉（AppCapture）</li>
-          <li>开启 Windows 游戏模式（Game Mode）</li>
-        </ul>
-        <p className="rounded-xl bg-emerald-500/10 p-3 text-xs text-[var(--accent-text)]">
-          修改前会自动把你的原始注册表值备份到本地，随时可以点「一键还原」恢复原样。
-        </p>
+        {dialogAction === 'apply' ? (
+          <>
+            <ul className="my-3 list-disc space-y-1 pl-5 text-xs text-[var(--text-secondary)]">
+              <li>关闭 Xbox Game Bar 后台录屏（GameDVR）</li>
+              <li>关闭系统后台应用捕捉（AppCapture）</li>
+              <li>开启 Windows 游戏模式（Game Mode）</li>
+            </ul>
+            <p className="rounded-lg bg-emerald-500/10 p-3 text-xs text-[var(--accent-text)]">
+              修改前会自动把你的原始注册表值备份到本地，随时可以点「还原备份」恢复原样。
+            </p>
+          </>
+        ) : (
+          <p className="my-3 text-xs text-[var(--text-secondary)]">
+            将撤销这 3 项 Windows 游戏设置修改，并恢复至优化前备份的原始注册表值。
+          </p>
+        )}
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            className="liquid-glass-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-medium"
-            onClick={() => dialog.current?.close()}
-          >
+          <button type="button" className="sys-btn" onClick={() => dialog.current?.close()}>
             取消
           </button>
           <button
             type="button"
-            disabled={busy}
-            className="liquid-glass-btn-primary cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-white"
-            onClick={() => changeSettings('apply')}
+            disabled={busy || (dialogAction === 'apply' && !tweaksEnabled)}
+            className="sys-btn-primary primary-action"
+            onClick={() => changeSettings(dialogAction)}
           >
-            {preview ? '模拟应用' : '确认备份并优化'}
+            {dialogAction === 'apply'
+              ? (preview ? '模拟应用' : '确认备份并优化')
+              : (preview ? '模拟还原' : '确认还原')}
           </button>
         </div>
       </dialog>
-    </section>
+    </div>
   );
 }

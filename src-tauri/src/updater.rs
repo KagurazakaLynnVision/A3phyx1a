@@ -86,12 +86,15 @@ fn is_newer_version(remote: &str, current: &str) -> bool {
 }
 
 fn build_client(current_version: &str, https_only: bool) -> Result<Client, String> {
-    Client::builder()
+    let mut builder = Client::builder()
         .https_only(https_only)
         .timeout(Duration::from_secs(12))
-        .user_agent(format!("XiaoShuiGuaiLab/{}", current_version.trim()))
-        .build()
-        .map_err(|e| e.to_string())
+        .user_agent(format!("XiaoShuiGuaiLab/{}", current_version.trim()));
+    // Manifest checks must never follow Location outside the selected candidates.
+    if https_only {
+        builder = builder.redirect(reqwest::redirect::Policy::none());
+    }
+    builder.build().map_err(|e| e.to_string())
 }
 
 fn empty_info(
@@ -165,6 +168,10 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         }
     };
 
+    parse_update_manifest(&payload, trimmed_url, current_version)
+}
+
+fn parse_update_manifest(payload: &Value, source_url: &str, current_version: &str) -> AppUpdateInfo {
     // Compatible with both presets/latest.json (Tauri-like) and GitHub Releases API
     let latest_version = payload
         .get("version")
@@ -176,7 +183,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
     if parse_semver_parts(&latest_version).is_none() {
         return empty_info(
             current_version,
-            trimmed_url,
+            source_url,
             "invalid_manifest",
             Some("更新清单缺少有效的版本号".to_string()),
         );
@@ -202,6 +209,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         .and_then(|p| p.get("windows-x86_64"))
         .and_then(|w| w.get("url"))
         .and_then(|v| v.as_str())
+        .filter(|u| is_supported_installer_url(u).is_some())
         .unwrap_or("")
         .to_string();
 
@@ -209,9 +217,10 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         if let Some(assets) = payload.get("assets").and_then(|v| v.as_array()) {
             for asset in assets {
                 if let Some(url) = asset.get("browser_download_url").and_then(|v| v.as_str()) {
-                    let lower = url.to_ascii_lowercase();
-                    if lower.ends_with(".exe") || lower.ends_with(".msi") {
-                        asset_sha = asset.get("digest").and_then(Value::as_str)
+                    if is_supported_installer_url(url).is_some() {
+                        asset_sha = asset
+                            .get("digest")
+                            .and_then(Value::as_str)
                             .and_then(|s| s.strip_prefix("sha256:"));
                         download_url = url.to_string();
                         break;
@@ -222,10 +231,11 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
     }
 
     if download_url.is_empty() {
-        download_url = payload
-            .get("download_url")
-            .or_else(|| payload.get("html_url"))
-            .and_then(|v| v.as_str())
+        download_url = [payload.get("download_url"), payload.get("html_url")]
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .find(|u| is_supported_installer_url(u).is_some() || is_official_release_page_url(u))
             .unwrap_or("")
             .to_string();
     }
@@ -241,7 +251,8 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         .trim()
         .to_ascii_lowercase();
 
-    let fallback_urls = payload.pointer("/platforms/windows-x86_64/fallback_urls")
+    let fallback_urls = payload
+        .pointer("/platforms/windows-x86_64/fallback_urls")
         .or_else(|| payload.get("fallback_urls"))
         .or_else(|| payload.get("mirrors"))
         .and_then(Value::as_array)
@@ -263,7 +274,7 @@ pub async fn check_app_update(manifest_url: &str, current_version: &str) -> AppU
         download_url,
         sha256,
         fallback_urls,
-        source_url: trimmed_url.to_string(),
+        source_url: source_url.to_string(),
         status: if has_update {
             "update_available".to_string()
         } else {
@@ -323,19 +334,107 @@ fn bytes_to_hex(bytes: &[u8]) -> String {
     out
 }
 
+const OFFICIAL_GITHUB_HOST: &str = "github.com";
+const OFFICIAL_RELEASES_DOWNLOAD_PREFIX: &str = "/kagurazakalynnvision/a3phyx1a/releases/download/";
+const OFFICIAL_RELEASES_PAGE_PREFIX: &str = "/kagurazakalynnvision/a3phyx1a/releases";
+
+fn is_safe_https_url(parsed: &reqwest::Url) -> bool {
+    parsed.scheme() == "https"
+        && parsed.username().is_empty()
+        && parsed.password().is_none()
+        && matches!(parsed.port(), None | Some(443))
+}
+
+fn is_official_github_host(parsed: &reqwest::Url) -> bool {
+    parsed
+        .host_str()
+        .map(|h| h.eq_ignore_ascii_case(OFFICIAL_GITHUB_HOST))
+        .unwrap_or(false)
+}
+
 fn is_supported_installer_url(url: &str) -> Option<(reqwest::Url, bool, bool)> {
     let trimmed = url.trim();
     let parsed = reqwest::Url::parse(trimmed).ok()?;
-    if parsed.scheme() != "https" {
+    if !is_safe_https_url(&parsed) || !is_official_github_host(&parsed) {
         return None;
     }
     let path_lower = parsed.path().to_ascii_lowercase();
-    let is_exe = path_lower.ends_with(".exe");
-    let is_msi = path_lower.ends_with(".msi");
+    if path_lower.contains("%2e") || path_lower.contains("%2f") || path_lower.contains("%5c") {
+        return None;
+    }
+    if !path_lower.starts_with(OFFICIAL_RELEASES_DOWNLOAD_PREFIX) {
+        return None;
+    }
+    let rest = &path_lower[OFFICIAL_RELEASES_DOWNLOAD_PREFIX.len()..];
+    let (tag, file) = rest.split_once('/')?;
+    if tag.is_empty() || file.is_empty() || file.contains('/') {
+        return None;
+    }
+    let is_exe = file.ends_with(".exe");
+    let is_msi = file.ends_with(".msi");
     if !is_exe && !is_msi {
         return None;
     }
     Some((parsed, is_exe, is_msi))
+}
+
+fn is_official_release_page_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    if trimmed.contains('\\') || trimmed.contains('?') || trimmed.contains('#') {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    let rest = if let Some(r) = lower.strip_prefix(concat!("https", "://github.com/")) {
+        r
+    } else if let Some(r) = lower.strip_prefix(concat!("https", "://github.com:443/")) {
+        r
+    } else {
+        return false;
+    };
+    if rest.contains("%2e") || rest.contains("%2f") || rest.contains("%5c") {
+        return false;
+    }
+    let releases = OFFICIAL_RELEASES_PAGE_PREFIX.trim_start_matches('/');
+    if rest == releases || rest == format!("{}/latest", releases) {
+        return true;
+    }
+    let Some(tag) = rest.strip_prefix(&format!("{}/tag/", releases)) else {
+        return false;
+    };
+    if tag.is_empty()
+        || tag.contains('/')
+        || tag.contains("..")
+        || tag.ends_with('.')
+        || tag.ends_with(".lock")
+    {
+        return false;
+    }
+    let mut chars = tag.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !(first.is_ascii_alphanumeric() || matches!(first, '_' | '+' | '-')) {
+        return false;
+    }
+    chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '+' | '-'))
+}
+
+fn is_allowed_download_redirect_url(parsed: &reqwest::Url) -> bool {
+    if !is_safe_https_url(parsed) {
+        return false;
+    }
+    let Some(host) = parsed.host_str() else {
+        return false;
+    };
+    if host.eq_ignore_ascii_case(OFFICIAL_GITHUB_HOST) {
+        let path_lower = parsed.path().to_ascii_lowercase();
+        return !path_lower.contains("%2e")
+            && !path_lower.contains("%2f")
+            && !path_lower.contains("%5c")
+            && path_lower.starts_with(OFFICIAL_RELEASES_DOWNLOAD_PREFIX);
+    }
+    host.eq_ignore_ascii_case("objects.githubusercontent.com")
+        || host.eq_ignore_ascii_case("release-assets.githubusercontent.com")
 }
 
 fn dedupe_installer_candidates(primary: &str, fallbacks: &[String]) -> Vec<(String, bool, bool)> {
@@ -457,6 +556,10 @@ fn spawn_silent_installer_and_relaunch(
     is_msi: bool,
     expected: &str,
 ) -> Result<(), String> {
+    ensure_auto_install_allowed()?;
+    if !valid_sha256(expected) {
+        return Err("安装包 SHA-256 格式异常，已中止安装。".to_string());
+    }
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -525,6 +628,45 @@ impl Drop for InstallGuard {
     }
 }
 
+// Fail closed: cryptographic signature verification is not yet implemented.
+// HTTPS transport + self-reported SHA-256 is NOT signature verification.
+const AUTO_INSTALL_SIGNATURE_VERIFIED: bool = false;
+const AUTO_INSTALL_DISABLED_ERR: &str = "当前候选版本尚未启用加密签名验证（仅 HTTPS 与自报 SHA-256 不等同于可信签名），已关闭应用内静默安装；请前往官方 GitHub Releases 页面手动下载安装。";
+
+fn ensure_auto_install_allowed() -> Result<(), String> {
+    if !AUTO_INSTALL_SIGNATURE_VERIFIED {
+        return Err(AUTO_INSTALL_DISABLED_ERR.to_string());
+    }
+    Ok(())
+}
+
+fn validate_official_installer_inputs(
+    url: &str,
+    expected_sha256: &str,
+    fallback_urls: &[String],
+) -> Result<(String, Vec<(String, bool, bool)>), String> {
+    let expected = expected_sha256.trim().to_ascii_lowercase();
+    if !valid_sha256(&expected) {
+        return Err("更新清单中的 SHA-256 缺失或格式异常，请改用网页下载。".to_string());
+    }
+
+    let candidates = dedupe_installer_candidates(url, fallback_urls);
+    if candidates.is_empty() {
+        return Err("仅允许从官方 GitHub Releases（HTTPS）下载安装包，已拒绝非官方或无效链接。".to_string());
+    }
+
+    Ok((expected, candidates))
+}
+
+fn validate_install_request(
+    url: &str,
+    expected_sha256: &str,
+    fallback_urls: &[String],
+) -> Result<(String, Vec<(String, bool, bool)>), String> {
+    ensure_auto_install_allowed()?;
+    validate_official_installer_inputs(url, expected_sha256, fallback_urls)
+}
+
 pub async fn download_and_install_update(
     app: tauri::AppHandle,
     url: String,
@@ -532,19 +674,13 @@ pub async fn download_and_install_update(
     fallback_urls: Vec<String>,
     events: Channel<Value>,
 ) -> Result<String, String> {
+    ensure_auto_install_allowed()?;
+
     if !cfg!(windows) {
         return Err("仅 Windows 桌面版支持自动静默更新并重启。".to_string());
     }
 
-    let expected = expected_sha256.trim().to_ascii_lowercase();
-    if !valid_sha256(&expected) {
-        return Err("更新清单中的 SHA-256 缺失或格式异常，请改用网页下载。".to_string());
-    }
-
-    let candidates = dedupe_installer_candidates(&url, &fallback_urls);
-    if candidates.is_empty() {
-        return Err("没有可用的 HTTPS 安装包直链。".to_string());
-    }
+    let (expected, candidates) = validate_install_request(&url, &expected_sha256, &fallback_urls)?;
 
     if INSTALLING.swap(true, std::sync::atomic::Ordering::Acquire) {
         return Err("已有更新正在进行。".to_string());
@@ -552,6 +688,15 @@ pub async fn download_and_install_update(
     let _guard = InstallGuard;
     let client = Client::builder()
         .https_only(true)
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 5 {
+                attempt.error("下载重定向次数过多")
+            } else if is_allowed_download_redirect_url(attempt.url()) {
+                attempt.follow()
+            } else {
+                attempt.error("已拒绝跳转到非官方下载域名")
+            }
+        }))
         .read_timeout(Duration::from_secs(20))
         .timeout(Duration::from_secs(180))
         .connect_timeout(Duration::from_secs(12))
@@ -842,25 +987,175 @@ mod tests {
 
     #[test]
     fn dedupes_only_valid_https_installer_candidates() {
-        let primary = "https://github.com/org/repo/releases/download/v1.0.0/app.exe";
+        let primary = concat!(
+            "https",
+            "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/XiaoShuiGuaiLab_0.1.26_x64-setup.exe"
+        );
+        let official_msi = concat!(
+            "https",
+            "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/XiaoShuiGuaiLab_0.1.26_x64.msi"
+        );
         let fallbacks = vec![
-            "https://mirror.example.com/releases/download/v1.0.0/app.exe".to_string(),
-            "https://github.com/org/repo/releases/download/v1.0.0/app.exe".to_string(),
-            "http://insecure.example.com/app.exe".to_string(),
-            "https://github.com/org/repo/releases/latest".to_string(),
+            concat!("https", "://mirror.example.org/releases/download/v0.1.26/app.exe").to_string(),
+            concat!("https", "://github.com/other-org/A3phyx1a/releases/download/v0.1.26/app.exe").to_string(),
+            primary.to_string(),
+            official_msi.to_string(),
+            concat!("http", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/app.exe").to_string(),
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/latest").to_string(),
         ];
         let out = dedupe_installer_candidates(primary, &fallbacks);
         assert_eq!(out.len(), 2);
         assert_eq!(out[0].0, primary);
         assert!(out[0].1 && !out[0].2);
-        assert_eq!(out[1].0, "https://mirror.example.com/releases/download/v1.0.0/app.exe");
+        assert_eq!(out[1].0, official_msi);
+        assert!(!out[1].1 && out[1].2);
     }
 
     #[test]
     fn compares_semver_correctly() {
         assert!(is_newer_version("0.1.16", "0.1.15"));
         assert!(is_newer_version("v0.2.0", "0.1.99"));
+        assert!(is_newer_version("27.1.0", "0.1.25"));
+        assert!(!is_newer_version("0.1.26", "27.1.0"));
+        assert!(is_newer_version("27.1.1", "27.1.0"));
         assert!(!is_newer_version("0.1.15", "0.1.15"));
         assert!(!is_newer_version("0.1.14", "0.1.15"));
+    }
+
+    #[test]
+    fn auto_install_gate_fails_closed_without_signature_verification() {
+        assert!(!AUTO_INSTALL_SIGNATURE_VERIFIED);
+        let err = ensure_auto_install_allowed().expect_err("auto install must fail closed");
+        assert!(err.contains("签名"));
+
+        // Even with a valid official GitHub Releases URL and valid 64-hex SHA-256,
+        // the preflight install guard must fail closed.
+        let official = concat!(
+            "https",
+            "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/XiaoShuiGuaiLab_0.1.26_x64-setup.exe"
+        );
+        let valid_hash = "a".repeat(64);
+        let req_err = validate_install_request(official, &valid_hash, &[])
+            .expect_err("install request must fail closed while signature verification is disabled");
+        assert!(req_err.contains("签名"));
+    }
+
+    #[test]
+    fn rejects_non_https_and_unknown_protocols_in_candidate_dedupe() {
+        let bad = vec![
+            concat!("http", "://", "example.org/app.exe").to_string(),
+            "file:///C:/Temp/app.exe".to_string(),
+            concat!("ftp", "://", "example.org/app.msi").to_string(),
+            "javascript:alert(1)".to_string(),
+        ];
+        let primary = concat!("http", "://", "example.org/setup.exe");
+        assert!(dedupe_installer_candidates(primary, &bad).is_empty());
+    }
+
+    #[test]
+    fn rejects_non_official_hosts_repos_mirrors_userinfo_ports_and_traversal() {
+        let valid_hash = "b".repeat(64);
+        let non_official_urls = [
+            concat!("https", "://mirror.example.org/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://github.com.example.org/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://github.com/untrusted-org/A3phyx1a/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://github.com/KagurazakaLynnVision/other-repo/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://objects.githubusercontent.com/untrusted/payload.exe"),
+            concat!("https", "://user@github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://github.com:8443/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/app.exe"),
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/../../other/evil.exe"),
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/%2e%2e%2fapp.exe"),
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/sub/app.exe"),
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/readme.zip"),
+        ];
+
+        for url in non_official_urls {
+            assert!(
+                is_supported_installer_url(url).is_none(),
+                "non-official or malformed URL must be rejected: {}",
+                url
+            );
+            let err = validate_official_installer_inputs(url, &valid_hash, &[])
+                .expect_err("non-official installer input must be rejected");
+            assert!(err.contains("官方"), "unexpected error for {}: {}", url, err);
+        }
+    }
+
+    #[test]
+    fn rejects_non_official_download_redirect_targets() {
+        let allowed = [
+            concat!("https", "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/setup.exe"),
+            concat!("https", "://objects.githubusercontent.com/github-production-release-asset-2e65be/12345"),
+            concat!("https", "://release-assets.githubusercontent.com/github-production-release-asset-2e65be/12345"),
+        ];
+        for u in allowed {
+            let parsed = reqwest::Url::parse(u).expect("valid url");
+            assert!(is_allowed_download_redirect_url(&parsed), "should allow {}", u);
+        }
+
+        let denied = [
+            concat!("https", "://mirror.example.org/setup.exe"),
+            concat!("https", "://github.com/other-org/repo/releases/download/v1.0.0/setup.exe"),
+            concat!("http", "://objects.githubusercontent.com/asset"),
+            concat!("https", "://user@objects.githubusercontent.com/asset"),
+            concat!("https", "://objects.githubusercontent.com:8443/asset"),
+        ];
+        for u in denied {
+            let parsed = reqwest::Url::parse(u).expect("valid url");
+            assert!(!is_allowed_download_redirect_url(&parsed), "should deny {}", u);
+        }
+    }
+
+    #[test]
+    fn parse_update_manifest_strips_non_official_download_and_mirror_urls() {
+        let official_exe = concat!(
+            "https",
+            "://github.com/KagurazakaLynnVision/A3phyx1a/releases/download/v0.1.26/XiaoShuiGuaiLab_0.1.26_x64-setup.exe"
+        );
+        let official_page = concat!(
+            "https",
+            "://github.com/KagurazakaLynnVision/A3phyx1a/releases/tag/v0.1.26"
+        );
+
+        let tampered = json!({
+            "version": "0.1.26",
+            "pub_date": "2026-12-31T00:00:00Z",
+            "notes": "Test release",
+            "platforms": {
+                "windows-x86_64": {
+                    "url": concat!("https", "://mirror.example.org/fake.exe"),
+                    "sha256": "a".repeat(64),
+                    "fallback_urls": [
+                        concat!("https", "://mirror.example.org/fallback.exe"),
+                        concat!("https", "://github.com/other-org/A3phyx1a/releases/download/v0.1.26/fake.exe"),
+                        official_exe
+                    ]
+                }
+            },
+            "html_url": official_page
+        });
+
+        let info = parse_update_manifest(
+            &tampered,
+            concat!("https", "://api.github.com/repos/KagurazakaLynnVision/A3phyx1a/releases/latest"),
+            "0.1.25",
+        );
+        assert!(info.has_update);
+        assert_eq!(info.download_url, official_page);
+        assert_eq!(info.fallback_urls, vec![official_exe.to_string()]);
+
+        let fully_malicious = json!({
+            "version": "0.1.26",
+            "download_url": concat!("https", "://mirror.example.org/fake.exe"),
+            "html_url": concat!("https", "://mirror.example.org/releases"),
+            "mirrors": [concat!("https", "://mirror.example.org/fallback.exe")]
+        });
+        let info2 = parse_update_manifest(
+            &fully_malicious,
+            concat!("https", "://example.org/latest.json"),
+            "0.1.25",
+        );
+        assert!(info2.download_url.is_empty());
+        assert!(info2.fallback_urls.is_empty());
     }
 }

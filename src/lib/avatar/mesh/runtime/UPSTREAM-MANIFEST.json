@@ -1,0 +1,272 @@
+{
+  "repo": "shinshin86/mesh-avatar-studio",
+  "package": "mesh-avatar",
+  "version": "0.11.1",
+  "commit": "9612f5d69886b728890de14fa06c359124922a14",
+  "license": "MIT",
+  "excludedUpstreamModules": [
+    {
+      "path": "packages/runtime/src/format/zip.ts",
+      "reason": "Requires fflate@^0.8.3 (not installed; separate approval required for .mavatar ZIP archives)."
+    },
+    {
+      "path": "packages/runtime/src/format/project-archive.ts",
+      "reason": "Depends on format/zip.ts (fflate)."
+    },
+    {
+      "path": "packages/runtime/src/format/open.ts",
+      "reason": "Depends on format/zip.ts (fflate) and URL fetch()."
+    },
+    {
+      "path": "packages/runtime/src/engine/audio-lip-sync.ts",
+      "reason": "Creates AudioContext / MediaStreamAudioSourceNode; excluded to guarantee zero extra microphone/audio capture."
+    },
+    {
+      "path": "examples/*",
+      "reason": "Example characters are NOT authorized."
+    }
+  ],
+  "files": [
+    {
+      "localPath": "LICENSE",
+      "upstreamPath": "packages/runtime/LICENSE",
+      "bytes": 1068,
+      "blob_sha": "8b20d89ef14eae70e76349803b0edba07616ab24",
+      "sha256": "dccdf15e74130a2298f8d9c6038645e27f493deb6f64ff2ff3fa27e770554fbd"
+    },
+    {
+      "localPath": "src/engine/arms.js",
+      "upstreamPath": "packages/runtime/src/engine/arms.js",
+      "bytes": 3174,
+      "blob_sha": "8286b6f45081e4f6648e65a6774af5dba50eb46d",
+      "sha256": "31584de52dfc8d23f50d40095d9d360043c6668f2fe3a56cafbc64532360750b"
+    },
+    {
+      "localPath": "src/engine/cloth-grid.js",
+      "upstreamPath": "packages/runtime/src/engine/cloth-grid.js",
+      "bytes": 3695,
+      "blob_sha": "620928a7d97ea3c46f688e619a5774bc83d23c56",
+      "sha256": "fef791fb73976bad9782adfc2c194f14f5863ff7522e895f2db706580903b1f6"
+    },
+    {
+      "localPath": "src/engine/cloth-pendulum.js",
+      "upstreamPath": "packages/runtime/src/engine/cloth-pendulum.js",
+      "bytes": 4358,
+      "blob_sha": "5b6c511deec9df10241bbf09bb6dc42f204f5e3e",
+      "sha256": "b4cb9665a7bf71c60f9287647fda2b91f354661fbae305ccb4c28002ea714bfc"
+    },
+    {
+      "localPath": "src/engine/cloth-tuning.js",
+      "upstreamPath": "packages/runtime/src/engine/cloth-tuning.js",
+      "bytes": 1403,
+      "blob_sha": "9be4928fddee8b36db56498cd1bcaed35bdea38d",
+      "sha256": "b259519c1d648e960377897cd692023b55aa08105fd0b00eff2ac8031a76dfff"
+    },
+    {
+      "localPath": "src/engine/cloth.js",
+      "upstreamPath": "packages/runtime/src/engine/cloth.js",
+      "bytes": 18957,
+      "blob_sha": "91e29bab4a297fab0487eeeacaa78accf8a133d1",
+      "sha256": "bea4532987abf53ffe2fa336dfeeec3b2b6821f3829f497fb40bf0dbe8ddc3fd"
+    },
+    {
+      "localPath": "src/engine/createMeshAvatar.js",
+      "upstreamPath": "packages/runtime/src/engine/createMeshAvatar.js",
+      "bytes": 20765,
+      "blob_sha": "328b89f456d81853d988dcb38d0d37a377c1114e",
+      "sha256": "87a2d7f6866da76c0d055cfcf3d6bf5468190eb18b89de19f285cd46e6564737",
+      "localPatch": {
+        "sha256": "509d2f4bab2e7e241994b3ec5b35501f64b259cbd33928aa05eee613485b44da",
+        "bytes": 21196,
+        "reason": "Apex Studio resource lifecycle and partial-load disposal fix; original upstream SHA-256/bytes/blob_sha preserved."
+      }
+    },
+    {
+      "localPath": "src/engine/custom-expressions.ts",
+      "upstreamPath": "packages/runtime/src/engine/custom-expressions.ts",
+      "bytes": 4860,
+      "blob_sha": "ac2a4d461140fb6abca06d89d1e45094c13c70a1",
+      "sha256": "c6583957304b04a8c7fd7015d46cc42b11bdeecc7b9181522ba262dc6128b6df"
+    },
+    {
+      "localPath": "src/engine/expression-overlay.js",
+      "upstreamPath": "packages/runtime/src/engine/expression-overlay.js",
+      "bytes": 4734,
+      "blob_sha": "0603e028761d7da35a21317e00843b87dded3076",
+      "sha256": "38363b9cf618e49e929f9c903500c37df29e6ed60ca2e517d65d628f2d7b8fe7"
+    },
+    {
+      "localPath": "src/engine/expression-settings.ts",
+      "upstreamPath": "packages/runtime/src/engine/expression-settings.ts",
+      "bytes": 2204,
+      "blob_sha": "a92cd4c8f6d4b422cae1b8793318ea2d4786d667",
+      "sha256": "c519ea91bcaf22476feb3d6d81a8af2eab0982aeaaeb7339bc777c9c04845c31"
+    },
+    {
+      "localPath": "src/engine/head-outline.js",
+      "upstreamPath": "packages/runtime/src/engine/head-outline.js",
+      "bytes": 1637,
+      "blob_sha": "bb4d4bdae3331d8597328621a16e3064a0dad8c4",
+      "sha256": "773eebd57c175bb48f8183bd7b10c4fdbe6ed974d7139cb4fe6e4c818386769b"
+    },
+    {
+      "localPath": "src/engine/index.ts",
+      "upstreamPath": "packages/runtime/src/engine/index.ts",
+      "bytes": 4268,
+      "blob_sha": "52921b651e8b45ec8e87f6afc2ce0a2dbe95e692",
+      "sha256": "9e4d8d2742482f631c6789efd137622b8962dc40dcc7af4969ed7947a3f7b77b"
+    },
+    {
+      "localPath": "src/engine/kana.js",
+      "upstreamPath": "packages/runtime/src/engine/kana.js",
+      "bytes": 4306,
+      "blob_sha": "ece4b29dde626795ca7fd1b67fe1fd86ba8f3350",
+      "sha256": "06cfb148c3ab2758c680bb04f986fea7669b9558323e6b877902a20408e250ef"
+    },
+    {
+      "localPath": "src/engine/legs.js",
+      "upstreamPath": "packages/runtime/src/engine/legs.js",
+      "bytes": 11891,
+      "blob_sha": "7c015cafd0146f051768cee33803160ed74a3167",
+      "sha256": "73a40e1142d71a51dcdf633df5a20bfb8474eaf5323cd4eecee4a63b3a412462"
+    },
+    {
+      "localPath": "src/engine/lip-sync.ts",
+      "upstreamPath": "packages/runtime/src/engine/lip-sync.ts",
+      "bytes": 2433,
+      "blob_sha": "fb9cc4bb26bb31ae36c39062fd0bdb0f78636536",
+      "sha256": "905ee7c7e8c5a2c7527648a4e39ca538499f710bd06603b509a5a99dbec3062d"
+    },
+    {
+      "localPath": "src/engine/motion.js",
+      "upstreamPath": "packages/runtime/src/engine/motion.js",
+      "bytes": 24102,
+      "blob_sha": "3ed1710db3e3975e68da503766d807b84237295b",
+      "sha256": "e00d80eacfcd67fe18952975b1a6526ee1265c1a9fb8d3a849a63bf1039fd55d"
+    },
+    {
+      "localPath": "src/engine/motions.js",
+      "upstreamPath": "packages/runtime/src/engine/motions.js",
+      "bytes": 17870,
+      "blob_sha": "963f7a6dd0c1dd0604cc140946bd34f5054d1cdd",
+      "sha256": "8f978c4e04b5e44cd4ab39689467f410633cdfa0aa2b841f64c12107f3f02cb5"
+    },
+    {
+      "localPath": "src/engine/overlays.js",
+      "upstreamPath": "packages/runtime/src/engine/overlays.js",
+      "bytes": 3213,
+      "blob_sha": "51b2c3615e61a808f8418991cb47475bfbd789c2",
+      "sha256": "31897db574955a3a025c785814e78f17e6e10afde4e487899b5360f14b1aa0c6"
+    },
+    {
+      "localPath": "src/engine/physics.js",
+      "upstreamPath": "packages/runtime/src/engine/physics.js",
+      "bytes": 9852,
+      "blob_sha": "e7a459622bc22e15bddcc26c396f066ac8aa54ef",
+      "sha256": "2dcb0eb68cfab92e11002d718b0759948eb0e7d0ad303ae0eec5019e04075f94"
+    },
+    {
+      "localPath": "src/engine/renderer.js",
+      "upstreamPath": "packages/runtime/src/engine/renderer.js",
+      "bytes": 25261,
+      "blob_sha": "a80a5fcc3d76a6bcd1c09e88a1ecae6ce4ae53d4",
+      "sha256": "be58f692ce32018e004e5081013dbbf4e6c824850c8ade79c44496c36e944abb",
+      "localPatch": {
+        "sha256": "fc44d45a2da1e1b7af6e3fe20a9c1f9d2e19be7a9ee32ef492654a82d4646b62",
+        "bytes": 25518,
+        "reason": "Apex Studio resource lifecycle and partial-load disposal fix; original upstream SHA-256/bytes/blob_sha preserved."
+      }
+    },
+    {
+      "localPath": "src/engine/rig.js",
+      "upstreamPath": "packages/runtime/src/engine/rig.js",
+      "bytes": 17899,
+      "blob_sha": "210b486d1ab7afcce682f364318af344616fd053",
+      "sha256": "b917bfacc80557baa2c822803cc73c3c8650e029519248a9a2f90d6e02b6d4c5"
+    },
+    {
+      "localPath": "src/engine/sprites.js",
+      "upstreamPath": "packages/runtime/src/engine/sprites.js",
+      "bytes": 12482,
+      "blob_sha": "f849c95b605baf1d9904007503b52489fd9ba127",
+      "sha256": "5ba451583537676833f26a5756689df8cf4d5e50895b3eab0125b90d624e5c91"
+    },
+    {
+      "localPath": "src/engine/view.js",
+      "upstreamPath": "packages/runtime/src/engine/view.js",
+      "bytes": 2153,
+      "blob_sha": "f8ada567540503cfaa17ab1d03d5c3659c9d48b2",
+      "sha256": "d532e52aabf9bc81c9a51f4d88303ab81965b6fe5628bde593c37774bfd6f9a6"
+    },
+    {
+      "localPath": "src/engine/vowel-detector.ts",
+      "upstreamPath": "packages/runtime/src/engine/vowel-detector.ts",
+      "bytes": 15462,
+      "blob_sha": "3c61b0e1a094690d1ea83c3270bb45f49664475f",
+      "sha256": "706204240f0ffa30dac9cc369bc7dd489eb98acc54c7ce5ab7b8b351af692f5e"
+    },
+    {
+      "localPath": "src/format/archive-assets.ts",
+      "upstreamPath": "packages/runtime/src/format/archive-assets.ts",
+      "bytes": 541,
+      "blob_sha": "3ae46ed6b226d64e166175d054d24d5687512f4e",
+      "sha256": "b2d49227a617a769fe34e3410a5147af0eaa5f96fe45cdc007f7bd77325ad17b"
+    },
+    {
+      "localPath": "src/format/manifest.ts",
+      "upstreamPath": "packages/runtime/src/format/manifest.ts",
+      "bytes": 2931,
+      "blob_sha": "7247243476074c0235bf11659ea9f72f902e626c",
+      "sha256": "12a90b5461d0f6223ce8957324d98d640c7b4da9962afb0dde9bd2403e8fbd61"
+    },
+    {
+      "localPath": "src/format/validate.ts",
+      "upstreamPath": "packages/runtime/src/format/validate.ts",
+      "bytes": 7288,
+      "blob_sha": "2207343f5b7d9ba0947c22798e5f694741384ac5",
+      "sha256": "e6a57a1371403389bad568c4faed21edaebde66952553c1ebc9b32dcb48e8a28"
+    },
+    {
+      "localPath": "src/lighting/normals.ts",
+      "upstreamPath": "packages/runtime/src/lighting/normals.ts",
+      "bytes": 8044,
+      "blob_sha": "88e5021b26a8d86942ae49c1aa7bd1e1d23aa96e",
+      "sha256": "6b577cc7798a12d51acc499017ac0333f412a09c0f826eabf086b474b44c5096"
+    },
+    {
+      "localPath": "src/lighting/settings.ts",
+      "upstreamPath": "packages/runtime/src/lighting/settings.ts",
+      "bytes": 2066,
+      "blob_sha": "6b430fd33aae3944b518a880eb9f2a620cbec9e5",
+      "sha256": "03664e1c31ac3bf4294cd2b14f838dfa54951b74a81c3c02c31e4f241f633038"
+    },
+    {
+      "localPath": "src/lighting/shading.ts",
+      "upstreamPath": "packages/runtime/src/lighting/shading.ts",
+      "bytes": 2034,
+      "blob_sha": "f4533468883a99e3e8595268bf9deef3bb56a3d6",
+      "sha256": "f6d9164858f09e787c91cde2de562b6e1a4e8820c85018c8f34087b55fdde3fb"
+    },
+    {
+      "localPath": "src/lighting/shadow.js",
+      "upstreamPath": "packages/runtime/src/lighting/shadow.js",
+      "bytes": 3949,
+      "blob_sha": "06bd3a839f6814eacb87851057cf2c44f2d728d0",
+      "sha256": "922ab898c75f308fe070c49b6e1b9171a20b717b78a56e0a4511ad9e488143fd"
+    },
+    {
+      "localPath": "src/rig/types.ts",
+      "upstreamPath": "packages/runtime/src/rig/types.ts",
+      "bytes": 4070,
+      "blob_sha": "2f4ffac33bd3542c8982d7fcb5174f80def8f912",
+      "sha256": "c2363bc9a51fdb582f4e2e0a8723d11bd756246a6e8b5a3078f3bfddfb7e2d1e"
+    },
+    {
+      "localPath": "src/rig/validate.ts",
+      "upstreamPath": "packages/runtime/src/rig/validate.ts",
+      "bytes": 11314,
+      "blob_sha": "d28a395dc0b4de5a59de5eca50db06f2e529b030",
+      "sha256": "334766417deaf6aa22cdca5325370c4ede1a66bf7ce615077035e6b8cbf40600"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Copy, Minus, Square, X } from 'lucide-react';
 import { isTauri } from '../lib/tauriBridge';
+import { ApexLauncher } from './ApexLauncher';
 
 let cachedWinPromise: Promise<ReturnType<typeof import('@tauri-apps/api/window')['getCurrentWindow']>> | null = null;
 function getTauriWindow() {
@@ -10,7 +11,11 @@ function getTauriWindow() {
   return cachedWinPromise;
 }
 
-export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: boolean) => void }) {
+export function TitleBar({ isHome, onMaximizedChange, children }: {
+  children?: ReactNode;
+  isHome: boolean;
+  onMaximizedChange?: (max: boolean) => void;
+}) {
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -58,15 +63,23 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
     <header
       data-tauri-drag-region
       onDoubleClick={() => runWindowAction('toggleMaximize')}
-      className="flex h-9 shrink-0 select-none items-center justify-between px-4"
-      style={{ color: 'var(--text-muted)' }}
+      className="app-titlebar flex h-9 shrink-0 select-none items-center justify-between px-3.5"
     >
-      <div data-tauri-drag-region className="flex items-center gap-2 text-[11px] font-medium tracking-wide opacity-70">
-        <span data-tauri-drag-region>小水怪实验室</span>
+      <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
+        <span data-tauri-drag-region className="window-brand truncate text-[13px] font-semibold">
+          小水怪实验室
+        </span>
+        {!isHome && <ApexLauncher compact />}
       </div>
+      {children && (
+        <div className="app-status title-actions ml-auto flex items-center gap-2 text-[11.5px]"
+          onDoubleClick={e => e.stopPropagation()}>
+          {children}
+        </div>
+      )}
 
       <div
-        className="flex items-center gap-1"
+        className="flex items-center gap-0.5"
         onMouseDown={(e) => e.stopPropagation()}
         onDoubleClick={(e) => e.stopPropagation()}
       >
@@ -75,7 +88,7 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
           onClick={() => runWindowAction('minimize')}
           aria-label="最小化"
           title="最小化"
-          className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--row-radius)] transition-colors hover:bg-[var(--row-hover)] hover:text-[var(--shell-ink)]"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -84,7 +97,7 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
           onClick={() => runWindowAction('toggleMaximize')}
           aria-label={maximized ? '还原窗口' : '最大化'}
           title={maximized ? '还原窗口' : '最大化'}
-          className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--row-radius)] transition-colors hover:bg-[var(--row-hover)] hover:text-[var(--shell-ink)]"
         >
           {maximized ? <Copy className="h-3 w-3" /> : <Square className="h-3 w-3" />}
         </button>
@@ -93,7 +106,7 @@ export function TitleBar({ onMaximizedChange }: { onMaximizedChange?: (max: bool
           onClick={() => runWindowAction('close')}
           aria-label="关闭"
           title="关闭"
-          className="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-rose-500/90 hover:text-white"
+          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--row-radius)] transition-colors hover:bg-rose-500/90 hover:text-white"
         >
           <X className="h-3.5 w-3.5" />
         </button>

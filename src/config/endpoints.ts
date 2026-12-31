@@ -1,6 +1,13 @@
-export const APP_VERSION = '0.1.23';
+export const APP_VERSION = '27.1.0';
 export const DEFAULT_GITHUB_REPO = 'KagurazakaLynnVision/A3phyx1a';
 export const DEFAULT_GITHUB_BRANCH = 'main';
+
+// Shared ALS proxy is intentionally empty (disabled) by default until a real
+// production domain is authorized and deployed.
+export const DEFAULT_SHARED_ALS_PROXY_URL = '';
+export const SHARED_ALS_CONFIRMED_ENDPOINTS = ['/maprotation', '/servers'] as const;
+export const ALS_ATTRIBUTION_TEXT = 'Data provided by Apex Legends Status';
+export const ALS_ATTRIBUTION_URL = 'https://apexlegendsstatus.com/';
 
 export type UpdateChannel = 'github' | 'jsdelivr' | 'worker' | 'custom';
 

@@ -46,7 +46,14 @@ if(!config.preview){
     context?.close();
   });
 }
-const threshold=0.12*Math.pow(0.025,config.sensitivity/100);
+let threshold=0.12*Math.pow(0.025,config.sensitivity/100);
+if(config.preview) window.addEventListener('message', event=>{
+  const p=event.data;
+  if(event.source!==window.parent || p?.type!=='avatar-settings') return;
+  if(![p.sensitivity,p.bounce].every(n=>Number.isFinite(n) && n>=0 && n<=100)) return;
+  threshold=0.12*Math.pow(0.025,p.sensitivity/100);
+  config.bounce=p.bounce;
+});
 let openUntil=0, blinkAt=2000, lift=0;
 function draw(now){
   let rms=0;
@@ -56,7 +63,11 @@ function draw(now){
     for(const x of samples) power+=x*x;
     rms=Math.sqrt(power/samples.length);
   }
-  if(config.preview && now%2400<1000) rms=0.14;
+  // Simulate loud, normal and soft syllables so sensitivity also affects the demo.
+  if(config.preview){
+    const t=now%2650;
+    rms=t<330 ? 0.14 : t>520 && t<880 ? 0.03 : t>1100 && t<1460 ? 0.009 : 0;
+  }
   if(rms>threshold) openUntil=now+125;
   const talk=now<openUntil, blink=now>=blinkAt;
   if(now>blinkAt+135) blinkAt=now+2200+Math.random()*3900;

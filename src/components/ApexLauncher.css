@@ -1,0 +1,181 @@
+.apex-launcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.apex-launcher-start,
+.apex-launcher-compact {
+  background: var(--action-bg);
+  color: var(--accent-fg);
+}
+
+.apex-launcher-start { border: 1px solid var(--accent-text); }
+
+.apex-launcher-start[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.apex-launcher-compact {
+  display: inline-flex;
+  flex: none;
+  border-radius: 10px;
+}
+
+.apex-launcher-compact .apex-launcher-start {
+  min-height: 29px;
+  padding-inline: 12px 8px;
+  border-radius: 10px;
+}
+
+.apex-launcher-compact .apex-launcher-start:not(:only-child) { border-radius: 10px 0 0 10px; }
+
+.apex-launcher-compact .apex-launcher-steam {
+  width: 32px;
+  border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+
+.apex-launcher-compact .apex-launcher-route,
+.apex-launcher-preview {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.apex-launcher button:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent-text));
+  outline-offset: 2px;
+}
+
+.apex-launcher-compact button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .apex-launcher-start:not([aria-disabled="true"]):hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .apex-launcher-compact .apex-launcher-steam:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .apex-launcher button:enabled:not(:active) {
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+.apex-launcher-dialog {
+  width: min(400px, calc(100vw - 32px));
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  box-shadow: 0 18px 72px #0003;
+  user-select: text;
+}
+
+.apex-launcher-dialog::backdrop { background: rgb(10 12 18 / 42%); }
+
+.apex-launcher-status {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.apex-launcher-icon {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.apex-launcher-icon[data-alert="true"] { background: var(--warning-soft); color: var(--warning); }
+.apex-launcher h2 { padding-right: 28px; font-size: 16px; font-weight: 600; }
+.apex-launcher p { grid-column: 2; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+
+.apex-launcher-methods {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  font-size: 12px;
+}
+
+.apex-launcher-methods dt { font-weight: 600; }
+.apex-launcher-methods dt span { color: var(--accent-text); font-size: 10px; }
+.apex-launcher-methods dd { text-align: right; color: var(--text-secondary); }
+
+.apex-launcher footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.apex-launcher-dialog button { min-height: 34px; padding-inline: 12px; background: var(--bg-input); }
+.apex-launcher footer button:first-child:not(:only-child) { margin-right: auto; background: transparent; }
+.apex-launcher-dialog .apex-launcher-close { position: absolute; top: 12px; right: 12px; padding: 9px; background: transparent; }
+.apex-launcher-dialog .apex-launcher-primary {
+  background: var(--action-bg);
+  color: var(--accent-fg);
+  border: 1px solid var(--accent-text);
+}
+.apex-launcher-dialog button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+@keyframes apex-launcher-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.game-mode) .apex-launcher-spinner { animation: apex-launcher-spin 1s linear infinite; }
+}
+
+@media (max-width: 520px) {
+  .apex-launcher-compact .apex-launcher-route { display: none; }
+}
+
+@media (max-width: 420px) {
+  .apex-launcher p { grid-column: 1 / -1; }
+  .apex-launcher footer { flex-direction: column; }
+  .apex-launcher footer button:first-child:not(:only-child) { margin-right: 0; }
+  .apex-launcher-methods { grid-template-columns: 1fr; gap: 4px; }
+  .apex-launcher-methods dt + dd { text-align: left; }
+  .apex-launcher-methods dd + dt { margin-top: 6px; }
+}
+
+@media (width < 640px), (pointer: coarse) {
+  .apex-launcher-dialog button { min-width: 44px; min-height: 44px; }
+  .apex-launcher-dialog .apex-launcher-close { top: 6px; right: 6px; }
+}
+
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .apex-launcher :is(.apex-launcher-preview, .apex-launcher-route) { background: transparent; }
+  .apex-launcher-dialog button:not(.apex-launcher-primary),
+  .apex-launcher-start[aria-disabled="true"] {
+    background: var(--bg-canvas);
+    border: 1px solid var(--text-secondary);
+  }
+}

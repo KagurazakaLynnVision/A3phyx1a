@@ -161,6 +161,7 @@ struct Inner {
     dvc_current: Option<i32>,
     dvc_last_error: Option<String>,
     auto_cancel: Option<Arc<AtomicBool>>,
+    restore_store: Option<crate::system_restore::SystemRestoreStore>,
 }
 
 #[cfg(windows)]
@@ -258,36 +259,107 @@ impl Inner {
     }
 
     fn restore_dvc(&mut self) -> Result<(), String> {
-        let Some(saved) = self.original_dvc.clone() else {
+        let mut saved = self.original_dvc.clone().unwrap_or_default();
+        if saved.is_empty() {
+            if let Some(ref store) = self.restore_store {
+                match store.load_checked() {
+                    Ok(Some(persisted)) => {
+                        saved = persisted
+                            .dvc_displays
+                            .values()
+                            .map(|r| crate::nvapi_dvc::SavedDvc {
+                                display_id: r.display_id.clone(),
+                                display_name: r.display_name.clone(),
+                                display_index: r.display_index,
+                                original_level: r.original_level,
+                            })
+                            .collect();
+                    }
+                    Ok(None) => {}
+                    Err(corrupted) => {
+                        let msg = corrupted.to_user_message();
+                        self.dvc_last_error = Some(msg.clone());
+                        return Err(msg);
+                    }
+                }
+            }
+        }
+        if saved.is_empty() {
             self.dvc_applied = false;
             self.dvc_current = None;
             self.dvc_last_error = None;
             return Ok(());
-        };
+        }
         let (remaining, err) = crate::nvapi_dvc::restore(&saved);
+        let succeeded_ids: Vec<String> = saved
+            .iter()
+            .filter(|s| !remaining.iter().any(|r| r.display_id == s.display_id))
+            .map(|s| s.display_id.clone())
+            .collect();
+        if !succeeded_ids.is_empty() {
+            if let Some(ref store) = self.restore_store {
+                let _ = store.clear_dvc_displays(&succeeded_ids);
+            }
+        }
         if remaining.is_empty() {
             self.original_dvc = None;
             self.dvc_applied = false;
             self.dvc_current = None;
         } else {
-            self.original_dvc = Some(remaining);
+            self.original_dvc = Some(remaining.clone());
             self.dvc_applied = true;
         }
-        self.dvc_last_error = err.clone();
-        match err {
+        let final_err = err.map(|msg| {
+            if remaining.is_empty() {
+                msg
+            } else {
+                let steps: Vec<String> = remaining
+                    .iter()
+                    .map(|r| {
+                        crate::system_restore::manual_steps_dvc(
+                            &crate::system_restore::SavedDvcRecord {
+                                display_id: r.display_id.clone(),
+                                display_index: r.display_index,
+                                display_name: r.display_name.clone(),
+                                original_level: r.original_level,
+                            },
+                        )
+                    })
+                    .collect();
+                format!("{}。已保留磁盘还原记录；{}", msg, steps.join(" "))
+            }
+        });
+        self.dvc_last_error = final_err.clone();
+        match final_err {
             Some(msg) => Err(msg),
             None => Ok(()),
         }
     }
 
     fn switch(&mut self, apply: bool) -> Result<DisplayFilterStatus, String> {
-        let ramp_result = self.write_ramp(apply);
-        self.last_error = ramp_result.as_ref().err().cloned();
-
         if apply {
-            ramp_result?;
             let want_dvc = self.profile.use_nvidia_dvc.unwrap_or(true);
-            if let Some(sat) = self.profile.saturation.filter(|_| want_dvc) {
+            let dvc_sat = self.profile.saturation.filter(|_| want_dvc);
+            // Persist original DVC values to disk BEFORE touching display hardware.
+            // If persisting fails (or state file is corrupted), abort without modifying DVC or ramp.
+            if dvc_sat.is_some() && crate::nvapi_dvc::is_supported() {
+                if let Some(ref store) = self.restore_store {
+                    let current_displays = crate::nvapi_dvc::read_current_displays().map_err(|e| {
+                        self.dvc_last_error = Some(e.clone());
+                        e
+                    })?;
+                    store.record_dvc_originals(&current_displays).map_err(|e| {
+                        self.dvc_last_error = Some(e.clone());
+                        e
+                    })?;
+                }
+            }
+
+            let ramp_result = self.write_ramp(true);
+            self.last_error = ramp_result.as_ref().err().cloned();
+            ramp_result?;
+
+            if let Some(sat) = dvc_sat {
                 let existing = self.original_dvc.as_deref().unwrap_or(&[]);
                 let res = crate::nvapi_dvc::apply(sat, existing);
                 if res.supported {
@@ -311,6 +383,8 @@ impl Inner {
             return Ok(self.status());
         }
 
+        let ramp_result = self.write_ramp(false);
+        self.last_error = ramp_result.as_ref().err().cloned();
         let dvc_result = self.restore_dvc();
         ramp_result?;
         dvc_result?;
@@ -322,6 +396,10 @@ impl Inner {
 }
 
 impl DisplayFilterState {
+    pub fn attach_restore_store(&self, store: crate::system_restore::SystemRestoreStore) {
+        self.0.lock().unwrap().restore_store = Some(store);
+    }
+
     pub fn get_status(&self) -> DisplayFilterStatus {
         self.0.lock().unwrap().status()
     }

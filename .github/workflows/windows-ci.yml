@@ -1,0 +1,60 @@
+name: Windows CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'beta/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Test release policy offline
+        run: python -B -m unittest discover -s tests -p test_windows_release_gate.py
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Typecheck frontend
+        run: npx tsc --noEmit
+      - name: Build frontend bundle
+        run: npm run build
+      - name: Build windows-host-backdrop frontend bundle
+        run: npm run build -- --mode windows-host-backdrop
+      - name: Check host-backdrop release hygiene and dist
+        run: python scripts/windows_release_gate.py --check-host-only --host-feature windows-host-backdrop --check-dist
+      - name: Run frontend unit tests
+        run: node --experimental-strip-types --test tests/featureFlags.test.ts tests/systemRestore.test.ts
+      - name: Check Rust targets (Windows)
+        run: cargo check --manifest-path src-tauri/Cargo.toml --all-targets
+      - name: Check Rust target (windows-host-backdrop feature)
+        run: cargo check --locked --manifest-path src-tauri/Cargo.toml --features windows-host-backdrop
+      - name: Run Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Run offline native gate static checks
+        run: node scripts/check_pack_native_static.mjs
+      - name: Verify Windows pack native helpers (compile & PS syntax only)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/verify_pack_native_windows.ps1 -SelfTestFailureDetection
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -5,6 +5,8 @@ node_modules/
 
 # Build
 dist/
+dist-product-host/
+dist-windows-host-backdrop/
 dist-ssr/
 *.local
 

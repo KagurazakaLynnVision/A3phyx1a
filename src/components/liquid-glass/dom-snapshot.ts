@@ -470,8 +470,35 @@ function paintBackgrounds(ctx: CanvasRenderingContext2D, style: CSSStyleDeclarat
     const i1 = tilesX ? Math.floor((bounds.x + bounds.w - x0 - 0.01) / tw) : 0
     const j0 = tilesY ? Math.floor((bounds.y - y0) / th) : 0
     const j1 = tilesY ? Math.floor((bounds.y + bounds.h - y0 - 0.01) / th) : 0
-    // A very fine pattern blurs to nothing under glass: not worth hundreds of tiles.
-    if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) continue
+    // High-frequency CSS patterns (>400 tiles) stay crisp under Clear glass via a single GPU-cached pattern fill.
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) {
+      const pw = Math.max(1, Math.round(tw))
+      const ph = Math.max(1, Math.round(th))
+      if (pw <= 512 && ph <= 512) {
+        const tile = document.createElement('canvas')
+        tile.width = pw
+        tile.height = ph
+        const tctx = tile.getContext('2d')
+        if (tctx) {
+          try {
+            if (source) tctx.drawImage(source, 0, 0, pw, ph)
+            else fillGradient(tctx, image as Gradient, pw, ph)
+            const rep = tilesX && tilesY ? 'repeat' : tilesX ? 'repeat-x' : tilesY ? 'repeat-y' : 'no-repeat'
+            const pat = ctx.createPattern(tile, rep)
+            if (pat) {
+              ctx.save()
+              ctx.translate(x0, y0)
+              ctx.fillStyle = pat
+              ctx.fillRect(bounds.x - x0, bounds.y - y0, bounds.w, bounds.h)
+              ctx.restore()
+            }
+          } catch {
+            // Skip unparseable pattern stops cleanly.
+          }
+        }
+      }
+      continue
+    }
     try {
       for (let j = j0; j <= j1; j++) {
         for (let i = i0; i <= i1; i++) {

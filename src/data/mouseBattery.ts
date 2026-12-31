@@ -8,7 +8,7 @@ export interface MouseBatteryProfile {
   brand: string;
   /** Official or widely measured continuous battery life (hours) at 1000Hz, default mode */
   baseHoursAt1000Hz: number;
-  capacityMah: number;
+  capacityMah?: number;
   maxPollingHz: PollingRateHz;
   hasRgb: boolean;
   /** Typical extra wireless radio draw multipliers relative to 1000Hz (1.0x) */
@@ -16,6 +16,18 @@ export interface MouseBatteryProfile {
   note: string;
   driverName: string;
   driverUrl?: string;
+}
+
+// Wireless reference hours, lighting off. When a vendor only publishes endurance
+// at 1 kHz, other rates use a shared estimate, not a claimed device measurement.
+function series(brand: string, models: string[], hours: number, max: PollingRateHz, rgb = false,
+  rates: Partial<Record<PollingRateHz, number>> = {}): MouseBatteryProfile[] {
+  return models.map(model => ({
+    id: (brand + '_' + model).toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+    name: brand + ' ' + model, brand, baseHoursAt1000Hz: hours, maxPollingHz: max,
+    hasRgb: rgb, driverName: brand, note: '无线续航参考值，高回报率可能需要额外接收器。',
+    pollingMultipliers: { 500: 0.88, 1000: 1, 2000: 1.45, 4000: 2.5, 8000: 4.5, ...rates },
+  }));
 }
 
 export const MOUSE_BATTERY_PROFILES: MouseBatteryProfile[] = [
@@ -162,6 +174,33 @@ export const MOUSE_BATTERY_PROFILES: MouseBatteryProfile[] = [
     driverName: 'G-Wolves Web Driver',
     driverUrl: 'https://mouse.xyz/',
   },
+  // https://zowie.benq.com/en-us/support/faq/0223013.html
+  ...series('ZOWIE', ['EC1-CW','EC2-CW','EC3-CW','U2'], 70, 1000),
+  ...series('ZOWIE', ['EC1-DW','EC2-DW','EC3-DW','FK1-DW','FK2-DW','S2-DW','U2-DW','ZA12-DW','ZA13-DW'],
+    80, 4000, false, { 2000: 80 / 30, 4000: 80 / 24 }),
+  ...series('Logitech G', ['G305 LIGHTSPEED','G304 LIGHTSPEED'], 250, 1000),
+  ...series('Logitech G', ['G502 X PLUS'], 130, 1000, true),
+  ...series('Logitech G', ['G502 X LIGHTSPEED'], 140, 1000),
+  ...series('Logitech G', ['G903 HERO'], 140, 1000, true),
+  ...series('Logitech G', ['G PRO Wireless','G703 HERO','G502 LIGHTSPEED'], 60, 1000, true),
+  ...series('Razer', ['DeathAdder V4 Pro'], 150, 8000),
+  ...series('Razer', ['DeathAdder V3 HyperSpeed'], 100, 8000),
+  ...series('Razer', ['Viper V4 Pro'], 180, 8000),
+  ...series('Razer', ['Viper V3 HyperSpeed'], 280, 8000),
+  ...series('Razer', ['Viper V2 Pro'], 90, 8000),
+  ...series('Razer', ['Viper Ultimate'], 70, 1000, true),
+  ...series('Razer', ['Orochi V2'], 425, 1000),
+  ...series('Razer', ['Cobra Pro'], 100, 8000, true),
+  ...series('Razer', ['Basilisk V3 Pro 35K'], 140, 8000, true),
+  ...series('Razer', ['Naga V2 Pro'], 150, 1000, true),
+  ...series('HyperX', ['Pulsefire Haste Wireless','Pulsefire Haste 2 Wireless'], 100, 1000, true),
+  ...series('Pulsar', ['Xlite V3 Mini','Xlite V3 Medium','Xlite V3 Large'], 100, 4000),
+  ...series('LAMZU', ['Fnatic THORN 4K'], 80, 4000),
+  ...series('ATK', ['X1 Pro Max','X1 Ultra','X1 Ultimate'], 150, 8000),
+  ...series('VXE', ['R1 Pro'], 75, 4000),
+  ...series('VXE', ['R1 Pro Max'], 150, 4000),
+  ...series('VXE', ['MAD R','MAD R Major'], 60, 8000),
+  ...series('VXE', ['MAD R+','MAD R Major+'], 150, 8000),
   {
     id: 'custom',
     name: '自定义鼠标参数',
@@ -212,6 +251,8 @@ export interface BatteryEstimateResult {
   effectiveFullHours: number;
   remainingHours: number;
   remainingMinutes: number;
+  fullSeconds: number;
+  remainingSeconds: number;
   baseFullHoursAt1000Hz: number;
   totalDrainMultiplier: number;
   daysLeft: number;
@@ -283,16 +324,114 @@ export function voltageToPercent(millivolts: number, profileId?: string): number
   return mv >= 4200 ? 100 : 0;
 }
 
+export function nearestPollingRate(hz?: number | null): PollingRateHz | null {
+  if (typeof hz !== 'number' || !Number.isFinite(hz) || hz <= 0 || hz > 16000) return null;
+  if (hz >= 6000) return 8000;
+  if (hz >= 3000) return 4000;
+  if (hz >= 1500) return 2000;
+  if (hz >= 750) return 1000;
+  return 500;
+}
+
+export function sanitizeBatteryPercent(percent?: number | null): number | null {
+  if (typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+  return Math.round(percent);
+}
+
+export function sanitizeVoltageMv(millivolts?: number | null): number | null {
+  if (typeof millivolts !== 'number' || !Number.isFinite(millivolts) || millivolts < 2500 || millivolts > 5000) {
+    return null;
+  }
+  return millivolts;
+}
+
+export function sanitizeRssiDbm(rssi?: number | null): number | null {
+  if (typeof rssi !== 'number' || !Number.isFinite(rssi) || rssi >= 0 || rssi < -127) return null;
+  return rssi;
+}
+
+export interface BatteryLevelVisualState {
+  known: boolean;
+  fill: number | null;
+  ariaValueNow: number | undefined;
+  ariaValueText: string;
+}
+
+/**
+ * Strictly distinguishes a real 0% battery reading from unknown/invalid inputs
+ * (NaN, Infinity, negative, >100, null, undefined). Invalid values omit aria-valuenow.
+ */
+export function resolveBatteryLevelState(percent?: number | null): BatteryLevelVisualState {
+  if (typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0 || percent > 100) {
+    return {
+      known: false,
+      fill: null,
+      ariaValueNow: undefined,
+      ariaValueText: '未知',
+    };
+  }
+  const normalized = percent === 0 ? 0 : percent;
+  const rounded = Math.round(normalized);
+  return {
+    known: true,
+    fill: normalized,
+    ariaValueNow: normalized === 0 ? 0 : rounded,
+    ariaValueText: normalized > 0 && normalized < 1 ? '<1%' : `${rounded}%`,
+  };
+}
+
+export function resolveLiveMouseBatteryPercent(
+  batteryPercent?: number | null,
+  batteryVoltageMv?: number | null,
+  profileId = 'finalmouse_ulx',
+): number | null {
+  const pct = sanitizeBatteryPercent(batteryPercent);
+  if (pct !== null) return pct;
+  const mv = sanitizeVoltageMv(batteryVoltageMv);
+  if (mv !== null) return voltageToPercent(mv, profileId);
+  return null;
+}
+
+export interface BatteryReminderModeInput {
+  liveConnected: boolean;
+  batteryPercent?: number | null;
+  batteryVoltageMv?: number | null;
+  fullSeconds: number;
+  remainingSeconds: number;
+}
+
+export interface BatteryReminderMode {
+  automatic: boolean;
+  seconds: number;
+  voltageOnly: boolean;
+}
+
+export function resolveBatteryReminderMode(input: BatteryReminderModeInput): BatteryReminderMode {
+  if (!input.liveConnected) {
+    return { automatic: false, seconds: input.remainingSeconds, voltageOnly: false };
+  }
+  if (sanitizeBatteryPercent(input.batteryPercent) !== null) {
+    return { automatic: true, seconds: input.fullSeconds, voltageOnly: false };
+  }
+  const hasVoltage = sanitizeVoltageMv(input.batteryVoltageMv) !== null;
+  return { automatic: false, seconds: input.remainingSeconds, voltageOnly: hasVoltage };
+}
+
 export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstimateResult {
-  const baseHours = Math.max(
-    5,
-    input.profile.id === 'custom' && input.customBaseHours
-      ? input.customBaseHours
-      : input.profile.baseHoursAt1000Hz,
-  );
-  const percent = Math.max(0, Math.min(100, input.percent));
-  const health = Math.max(50, Math.min(100, input.healthPercent)) / 100;
-  const dailyHours = Math.max(0.5, Math.min(24, input.dailyHours));
+  const customHours =
+    input.profile.id === 'custom' &&
+    typeof input.customBaseHours === 'number' &&
+    Number.isFinite(input.customBaseHours) &&
+    input.customBaseHours > 0
+      ? Math.min(500, input.customBaseHours)
+      : input.profile.baseHoursAt1000Hz;
+  const baseHours = Math.max(5, customHours);
+  const safePercent = Number.isFinite(input.percent) ? input.percent : 0;
+  const percent = Math.max(0, Math.min(100, safePercent));
+  const safeHealth = Number.isFinite(input.healthPercent) ? input.healthPercent : 100;
+  const health = Math.max(50, Math.min(100, safeHealth)) / 100;
+  const safeDaily = Number.isFinite(input.dailyHours) ? input.dailyHours : 1;
+  const dailyHours = Math.max(0.5, Math.min(24, safeDaily));
 
   const featureMultiplier =
     1 +
@@ -301,7 +440,8 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
     (input.features.continuousPlay ? 0.15 : 0) +
     (input.features.weakSignal ? 0.1 : 0);
 
-  const hz = input.pollingHz > input.profile.maxPollingHz ? input.profile.maxPollingHz : input.pollingHz;
+  const normalizedHz = nearestPollingRate(input.pollingHz) ?? 1000;
+  const hz = normalizedHz > input.profile.maxPollingHz ? input.profile.maxPollingHz : normalizedHz;
   const pollingMult = input.profile.pollingMultipliers[hz] ?? 1;
   const totalDrainMultiplier = pollingMult * featureMultiplier;
 
@@ -364,6 +504,8 @@ export function estimateMouseBattery(input: BatteryEstimateInput): BatteryEstima
   return {
     effectiveFullHours: Number(effectiveFullHours.toFixed(1)),
     remainingHours: Number(remainingHours.toFixed(1)),
+    fullSeconds: Math.round(effectiveFullHours * 3600),
+    remainingSeconds: Math.round(remainingHours * 3600),
     remainingMinutes: remainingHours > 0 ? Math.max(1, Math.round(remainingHours * 60)) : 0,
     baseFullHoursAt1000Hz: baseHours,
     totalDrainMultiplier: Number(totalDrainMultiplier.toFixed(2)),

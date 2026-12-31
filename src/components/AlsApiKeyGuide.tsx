@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState, type Ref } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -23,6 +23,8 @@ interface AlsApiKeyGuideProps {
   onToast: (msg: string, tone?: 'success' | 'info' | 'warning') => void;
   compact?: boolean;
   saveLabel?: string;
+  inputId?: string;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 type TestState =
@@ -95,7 +97,12 @@ export function AlsApiKeyGuide({
   onToast,
   compact = false,
   saveLabel,
+  inputId,
+  inputRef,
 }: AlsApiKeyGuideProps) {
+  const generatedId = useId();
+  const resolvedInputId = inputId ?? `als-api-key-${generatedId}`;
+  const hintId = `${resolvedInputId}-hint`;
   const [draft, setDraft] = useState(settings.alsApiKey);
   const [showKey, setShowKey] = useState(false);
   const [showFaq, setShowFaq] = useState(false);
@@ -150,11 +157,12 @@ export function AlsApiKeyGuide({
     onSaveKey(cleanDraft);
     setTestState({ status: 'testing' });
     try {
-      // Bypass workerUrl so we directly verify the user's personal API Key.
+      // Bypass custom/shared proxies so we directly verify the user's personal API Key.
       const res = await bridge.getMapAndServers({
         ...settings,
         alsApiKey: cleanDraft,
         workerUrl: '',
+        sharedAlsProxyUrl: '',
       });
       if (res.live && !res.error) {
         const msg = `连通成功！已读取到实时地图（${res.maps[0]?.currentMap ?? '在线'}）`;
@@ -166,7 +174,15 @@ export function AlsApiKeyGuide({
         onToast('Key 已保存，但连通测试未通过（可展开下方常见报错自查）', 'warning');
       }
     } catch (err) {
-      setTestState({ status: 'error', detail: String(err) });
+      let detail = String(err);
+      if (cleanDraft) {
+        detail = detail.split(cleanDraft).join('[REDACTED]');
+        const encodedDraft = encodeURIComponent(cleanDraft);
+        if (encodedDraft && encodedDraft !== cleanDraft) {
+          detail = detail.split(encodedDraft).join('[REDACTED]');
+        }
+      }
+      setTestState({ status: 'error', detail });
       onToast('Key 已保存，但连通测试失败', 'warning');
     }
   };
@@ -187,7 +203,7 @@ export function AlsApiKeyGuide({
           <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
             {settings.alsApiKey.trim()
               ? 'ALS API Key 管理与连通测试'
-              : '3 步配置免费 ALS API Key，解锁实时战绩与追分'}
+              : '战绩查询需要 ALS API Key'}
           </div>
         </div>
         <button
@@ -200,70 +216,61 @@ export function AlsApiKeyGuide({
             color: 'var(--accent-text)',
           }}
         >
-          打开官方申请页 (1 分钟免费)
+          申请 Key
           <ExternalLink className="h-3 w-3" />
         </button>
       </div>
 
-      {/* 3-step visual strip */}
       {!compact && (
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {STEPS.map((step) => (
-            <div
-              key={step.num}
-              className="flex items-start gap-2 rounded-xl border p-2.5"
-              style={{
-                backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-semibold"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--accent-fg)',
-                }}
-              >
-                {step.num}
-              </span>
-              <div className="min-w-0">
-                <div className="text-[11.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {step.title}
-                </div>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  {step.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[var(--accent-text)]">如何获取并验证 Key？</summary>
+          <ol className="reading-width mt-2 list-decimal space-y-2 pl-5">
+            {STEPS.map(step => (
+              <li key={step.num}>
+                <strong>{step.title}</strong>
+                <p className="mt-1 text-[var(--text-secondary)]">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
 
-      {/* Input row */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] flex-1">
-          <input
-            type={showKey ? 'text' : 'password'}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value);
-              if (testState.status !== 'idle') setTestState({ status: 'idle' });
-            }}
-            onKeyDown={(e) => e.key === 'Enter' && void handleVerifyAndSave()}
-            placeholder="粘贴 portal.apexlegendsapi.com 复制的 API Key"
-            className="w-full rounded-xl border py-2 pl-3 pr-9 font-mono text-xs outline-none transition-colors focus:border-[var(--accent)]"
-            style={{
-              backgroundColor: 'var(--bg-input)',
-              borderColor: looksLikeSteam64 ? 'var(--danger)' : 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          />
+      {/* Input row with persistent accessible label */}
+      <div className="mt-3 space-y-1.5">
+        <label
+          htmlFor={resolvedInputId}
+          className="block text-[11px] font-medium"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          ALS API Key
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <input
+              id={resolvedInputId}
+              ref={inputRef}
+              type={showKey ? 'text' : 'password'}
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                if (testState.status !== 'idle') setTestState({ status: 'idle' });
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && void handleVerifyAndSave()}
+              aria-describedby={looksLikeSteam64 || looksTooShort ? hintId : undefined}
+              placeholder="粘贴从 portal.apexlegendsapi.com 复制的 Key"
+              className="min-h-11 w-full rounded-xl border py-2 pl-3 pr-11 font-mono text-xs outline-none transition-colors focus:border-[var(--accent)]"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: looksLikeSteam64 ? 'var(--danger)' : 'var(--border-subtle)',
+                color: 'var(--text-primary)',
+              }}
+            />
           <button
             type="button"
             onClick={() => setShowKey((v) => !v)}
             title={showKey ? '隐藏 Key' : '显示 Key（检查有无多粘空格/引号）'}
             aria-label={showKey ? '隐藏 Key' : '显示 Key'}
-            className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1 hover:bg-[var(--bg-hover)]"
+            className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-lg p-1 hover:bg-[var(--bg-hover)]"
             style={{ color: 'var(--text-muted)' }}
           >
             {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -299,27 +306,28 @@ export function AlsApiKeyGuide({
           粘贴
         </button>
 
-        <button
-          type="button"
-          disabled={testState.status === 'testing'}
-          onClick={() => void handleVerifyAndSave()}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
-          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-        >
-          {testState.status === 'testing' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {testState.status === 'testing' ? '验证中…' : (saveLabel ?? '保存并测试连通')}
-        </button>
+          <button
+            type="button"
+            disabled={testState.status === 'testing'}
+            onClick={() => void handleVerifyAndSave()}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          >
+            {testState.status === 'testing' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {testState.status === 'testing' ? '验证中…' : (saveLabel ?? '保存并测试连通')}
+          </button>
+        </div>
       </div>
 
       {/* Inline smart hints */}
       {looksLikeSteam64 && (
-        <p className="mt-2 flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--danger)' }}>
+        <p id={hintId} className="mt-2 flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--danger)' }}>
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           检测到 17 位 Steam64 ID，这不是 API Key！请点右上角去官方页免费申请并复制 API Key。
         </p>
       )}
       {!looksLikeSteam64 && looksTooShort && (
-        <p className="mt-2 text-[11px]" style={{ color: 'var(--warning)' }}>
+        <p id={hintId} className="mt-2 text-[11px]" style={{ color: 'var(--warning)' }}>
           提示：这条字符串看起来偏短，确认是否完整复制了整串 API Key。
         </p>
       )}

@@ -1,6 +1,6 @@
 [package]
 name = "apex-studio"
-version = "0.1.23"
+version = "27.1.0"
 description = "Open-source Apex Legends graphics, Steam launch options, NVIDIA profile & live tracker studio"
 license = "MIT"
 repository = "https://github.com/KagurazakaLynnVision/A3phyx1a"
@@ -11,7 +11,14 @@ edition = "2021"
 name = "apex_studio_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+# Internal Windows QA only. Always embed local assets, even in a debug build.
+product-host = ["tauri/custom-protocol"]
+# Explicit production-identity Windows candidate. Never combine with internal QA.
+windows-host-backdrop = ["tauri/custom-protocol"]
+
 [build-dependencies]
+serde_json = "1"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]

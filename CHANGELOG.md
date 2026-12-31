@@ -1,6 +1,13 @@
 # 更新日志
 
-按发布时间倒序整理，内容见[应用内更新日志](presets/changelog.json)和 [GitHub Releases](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)。**Gemini** 与 **Astra** 协助起草文档、审查代码和更新实现。
+按发布时间倒序整理，内容见[应用内更新日志](presets/changelog.json)和 [GitHub Releases](https://github.com/KagurazakaLynnVision/A3phyx1a/releases)。项目开发、审查与回归测试获得 OpenAI Codex（Astra、Sol）、Google Gemini App（Neon）、Google Antigravity（Neon、Carbon）、Claude Sonnet 5.6、Qwen3.5-35B-A3B 及 ChatGPT Dot的协作辅助，详见 [AI 协作致谢](README.md#致谢与-ai-协作声明)。
+
+## v27.1.0 · 2027 新年版（候选）
+
+- 清透玻璃视觉、导航、字体与动效优化。
+- 个人战绩、R5 服务器、直播及外围设备体验优化。
+- 强化还原记录、卸载门禁及安装包校验。
+- 当前为待最终验收候选，未公开发布。
 
 ## v0.1.4-beta · 2026-12-22
 

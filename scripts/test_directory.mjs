@@ -142,3 +142,37 @@ test('G-Wolves (游狼) mouse lineup & peripheral usage ranking sort descending 
   assert.equal(freshTest.entries[0].key, 'razer_viper_v3_pro', 'fresher wiki peripheral should supersede older curated');
 });
 
+test('team lineage is strictly scoped by roster period and tag swaps never merge', () => {
+  const src = readFileSync(new URL('../src/data/teamHistoryData.ts', import.meta.url), 'utf8');
+
+  const dfBlock = src.match(/dreamfire:\s*\{[\s\S]*?lineageRules:\s*\[([\s\S]*?)\],\s*\},/)?.[0] ?? '';
+  const dfLineage = dfBlock.match(/lineageKeys:\s*\[([^\]]*)\]/)?.[1] ?? '';
+  assert.ok(dfLineage.includes("'dreamfire'") && dfLineage.includes("'mountainseagaming'"));
+  assert.ok(!dfLineage.includes("'edwardgaming'"), 'EDG must not be in unbounded dreamfire lineageKeys');
+  assert.ok(!dfLineage.includes("'weibogaming'"), 'WBG must not be in unbounded dreamfire lineageKeys');
+  assert.ok(!dfLineage.includes("'goat'"), 'GoaT must not be in unbounded dreamfire lineageKeys');
+
+  // Verify date-scoped rules exist and GoaT is explicitly marked as tag_swap
+  assert.match(dfBlock, /key:\s*'edwardgaming',[\s\S]*?kind:\s*'collab_tag',[\s\S]*?2025-05-10 – 2025-08-25/);
+  assert.match(dfBlock, /key:\s*'weibogaming',[\s\S]*?kind:\s*'collab_tag',[\s\S]*?2026-04-01/);
+  assert.match(dfBlock, /key:\s*'goat',[\s\S]*?kind:\s*'tag_swap'/);
+
+  // Verify EDG does not unconditionally absorb DreamFire
+  const edgBlock = src.match(/edwardgaming:\s*\{[\s\S]*?lineageRules:\s*\[([\s\S]*?)\],\s*\},/)?.[0] ?? '';
+  const edgLineage = edgBlock.match(/lineageKeys:\s*\[([^\]]*)\]/)?.[1] ?? '';
+  assert.ok(edgLineage.includes("'edwardgaming'") && !edgLineage.includes("'dreamfire'"));
+  assert.match(edgBlock, /key:\s*'meiduiyaobyd',[\s\S]*?kind:\s*'collab_tag'/);
+
+  // Verify tag_swap is explicitly skipped in resolveScopedTeamKey
+  assert.match(src, /if \(rule\.kind === 'tag_swap'\) continue;/);
+  // Verify buildPlayerTimeline, buildTeamTimeline, and buildTeamDirectory use period-aware resolution
+  assert.match(src, /const key = resolveScopedTeamKey\(cleanName, h\.period\);/);
+  assert.match(src, /matchesTeamLineage\(h\.team, h\.period, key\)/);
+  assert.match(src, /ensureTeam\(h\.team, p\.region, h\.period\)/);
+
+  // Verify Wolves Esports <-> SaWeiQi 冠名 lineage exists and is time-scoped
+  const wolBlock = src.match(/wolvesesports:\s*\{[\s\S]*?lineageRules:\s*\[([\s\S]*?)\],\s*\},/)?.[0] ?? '';
+  assert.match(wolBlock, /key:\s*'saweiqiesport',[\s\S]*?kind:\s*'collab_tag'/);
+  assert.match(wolBlock, /key:\s*'dabingsaweiqi',[\s\S]*?kind:\s*'collab_tag'/);
+  assert.match(wolBlock, /guangzhouwolves/);
+});

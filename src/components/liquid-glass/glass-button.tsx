@@ -1,5 +1,6 @@
 import { Suspense, lazy, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { useMotionDisabled } from '../../hooks/useMotionDisabled';
+import { CLEAR_CONTROL_OPTICS } from './clearOptics';
 import type { GlassMaterial, GlassOptics } from './glass-layer';
 import { useGlassDisabled, type GlassSurface } from './glass-surface';
 
@@ -8,17 +9,9 @@ const LazyGlassLayer = lazy(() =>
 );
 
 const BUTTON_OPTICS: GlassOptics = {
-  bendMode: 'bezel',
-  bendDepth: 0.34,
-  refraction: 1.4,
-  dispersion: 0.04,
-  rimShine: 0.3,
-  saturation: 1.06,
-  light: 0.22,
-  mirror: 0.14,
-  borderAlpha: 0,
-  outlineAlpha: 0,
-  dark: { tintColor: '#161822', tint: 0.3 },
+  ...CLEAR_CONTROL_OPTICS,
+  bendDepth: 0.28,
+  zoom: 1,
 };
 
 export interface GlassButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -42,15 +35,15 @@ export interface GlassButtonProps extends ButtonHTMLAttributes<HTMLButtonElement
  */
 export function GlassButton({
   material = 'clear',
-  surface = 'hybrid',
+  surface = 'liquid',
   backdrop = '.gemini-ambient',
   except = "aside, [data-glass-skip], [role='dialog']",
   swell = true,
   pull = true,
   pulse,
   optics = BUTTON_OPTICS,
-  blur = 1.4,
-  tint = 0.2,
+  blur = 0,
+  tint = 0,
   disabled = false,
   className = '',
   type = 'button',

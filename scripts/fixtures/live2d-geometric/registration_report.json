@@ -1,0 +1,94 @@
+{
+  "schema": "apex-live2d-intermediate-report",
+  "version": 1,
+  "python": "3.9.6",
+  "pillow": "11.3.0",
+  "numpy": "2.0.2",
+  "name": "apex_geometric_live2d_prep",
+  "canvas": {
+    "width": 768,
+    "height": 1024
+  },
+  "layer_count": 15,
+  "metrics": {
+    "iou": 1.0,
+    "rgb_mae": 0.0,
+    "covered_pixels": 199553
+  },
+  "moc3_generated": false,
+  "moc3_status": "blocked_missing_psd2live_and_cubism",
+  "files": {
+    "parts/back.png": {
+      "bytes": 5444,
+      "sha256": "729b053b7616c922360ada017716f7c5a316d411b8331bfd337f9cf82c52f0c2"
+    },
+    "parts/neck.png": {
+      "bytes": 940,
+      "sha256": "5aaf60adab0cd8e4f507a86f9706e5fd7fd89ed5eec2f44479e91bcc09c23f31"
+    },
+    "parts/torso.png": {
+      "bytes": 1800,
+      "sha256": "b10a852f71304d9f1ad6ce9bf2d8ded8cb3f0af76b0f6c9774af21e78710ca69"
+    },
+    "parts/face.png": {
+      "bytes": 3936,
+      "sha256": "1636617223943ce7ae05c90c88470403183471f4623b993300203497f6c96769"
+    },
+    "parts/white_right.png": {
+      "bytes": 870,
+      "sha256": "0e1def5f0c50261c4d3f6731620a7a6172d57f0dd381d123b5a37fd05179d2be"
+    },
+    "parts/iris_right.png": {
+      "bytes": 629,
+      "sha256": "e48d48cf92570d21c53ac878a8d11fe9ba785b0914cf119d4b2145066c95ac7c"
+    },
+    "parts/lash_right.png": {
+      "bytes": 234,
+      "sha256": "0d8a9033c248db4016b539a5f0825c02eb6d9513a91c36ce42cc0b45e405aa41"
+    },
+    "parts/brow_right.png": {
+      "bytes": 188,
+      "sha256": "72df172d52176c1621324f9443f1ab631896e3e882dc31d5c97b9d86106ed6e3"
+    },
+    "parts/white_left.png": {
+      "bytes": 870,
+      "sha256": "0e1def5f0c50261c4d3f6731620a7a6172d57f0dd381d123b5a37fd05179d2be"
+    },
+    "parts/iris_left.png": {
+      "bytes": 629,
+      "sha256": "e48d48cf92570d21c53ac878a8d11fe9ba785b0914cf119d4b2145066c95ac7c"
+    },
+    "parts/lash_left.png": {
+      "bytes": 234,
+      "sha256": "0d8a9033c248db4016b539a5f0825c02eb6d9513a91c36ce42cc0b45e405aa41"
+    },
+    "parts/brow_left.png": {
+      "bytes": 188,
+      "sha256": "72df172d52176c1621324f9443f1ab631896e3e882dc31d5c97b9d86106ed6e3"
+    },
+    "parts/nose.png": {
+      "bytes": 132,
+      "sha256": "38b6a6d25e3e779fb48f92b6cf0cbd2640ee7344cee13a848ede4d8ae889a012"
+    },
+    "parts/mouth.png": {
+      "bytes": 443,
+      "sha256": "585371d9b9992095bb0d7f8b91dcb9f7e7006c097cc84db99bbfe403aff50dda"
+    },
+    "parts/fringe.png": {
+      "bytes": 1703,
+      "sha256": "da13bc69536345cedc47f835f4cf945ce470950628f21dd1858daac4c1e9d88d"
+    },
+    "composite.png": {
+      "bytes": 11706,
+      "sha256": "f03292d85828e0bdfd2e1224efa8ed84ae3e168d455fb28b4a0e804eb84b246a"
+    },
+    "overlap.png": {
+      "bytes": 4333,
+      "sha256": "c6834cf015d66760c809e25ad103174d88a45635685e01f10a4ba9eecea08acd"
+    },
+    "layout.json": {
+      "bytes": 5856,
+      "sha256": "d4d909312176f47c100efb4dede2138d5e98102b65d71ebdb938199f6a3ccb2c"
+    }
+  }
+}

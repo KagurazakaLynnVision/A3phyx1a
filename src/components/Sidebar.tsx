@@ -1,3 +1,6 @@
+import { ApexRail } from './ApexRail';
+import { NAV_GROUPS, ROUTES, groupOf, groupTarget, searchRoutes, type NavTab, type RouteTab } from '../config/navigation';
+import { GROUP_ICONS, ROUTE_ICONS } from '../config/navIcons';
 import {
   Suspense,
   cloneElement,
@@ -17,22 +20,11 @@ import { BorderBeam } from './fx/BorderBeam';
 import { Spotlight } from './fx/Spotlight';
 import { AnimatedShinyText } from './fx/AnimatedShinyText';
 import {
-  SlidersHorizontal,
-  Terminal,
-  Map as MapIcon,
-  TrendingUp,
-  Cpu,
-  Zap,
   Settings,
   Sun,
   Moon,
   Sparkles,
   Search,
-  Keyboard,
-  Database,
-  Trophy,
-  Newspaper,
-  Server,
   HelpCircle,
   MessageSquareWarning,
   RefreshCw,
@@ -41,7 +33,6 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Check,
-  Home,
   Layers,
   X,
 } from 'lucide-react';
@@ -57,25 +48,31 @@ const LazyGlassLayer = lazy(() =>
 );
 
 const SIDEBAR_OPTICS: GlassOptics = {
+  cursorLight: false,
   bendMode: 'bezel',
-  bendDepth: 0.34,
-  refraction: 1.5,
-  dispersion: 0.12,
-  zoom: 1.02,
-  rimShine: 0.42,
-  saturation: 1.15,
-  light: 0.24,
-  mirror: 0.24,
+  bendDepth: 0.18,
+  refraction: 1.65,
+  dispersion: 0.45,
+  zoom: 1,
+  rimShine: 0.38,
+  saturation: 1,
+  light: 0.20,
+  reflection: 0,
+  inner: 0,
+  caustic: 0.15,
+  fresnel: 1.4,
+  mirror: 0.18,
   borderAlpha: 0,
   outlineAlpha: 0,
-  shadow: 0.78,
-  dark: { tintColor: '#12151f', tint: 0.28 },
+  shadow: 0.55,
+  dark: { tintColor: '#0c101a', tint: 0 },
 };
 
-export type NavTab = 'home' | 'video' | 'launch' | 'keybinds' | 'prodb' | 'matches' | 'news' | 'maps' | 'stats' | 'system' | 'r5' | 'tools' | 'warmup';
+export type { NavTab };
 
 const LS_CLEAR_GLASS = 'apex-studio-sidebar-clear-glass';
 const LS_FOCUS_MODE = 'apex-studio-sidebar-focus-mode';
+const LS_QUAY = 'apex-studio-quay';
 const LS_FLOATING = 'apex-studio-sidebar-floating';
 
 function readBoolPref(key: string, fallback = false): boolean {
@@ -98,15 +95,13 @@ function writeBoolPref(key: string, value: boolean) {
 
 interface SidebarProps {
   active: NavTab;
-  focusMode?: boolean;
-  onToggleFocusMode?: () => void;
   onSelect: (tab: NavTab) => void;
   onPreload?: (tab: NavTab) => void;
   onOpenSettings: () => void;
   onOpenChangelog: () => void;
   onOpenGuide?: () => void;
   onOpenFeedback?: () => void;
-  onOpenCommandPalette?: () => void;
+  onOpenCommandPalette?: (trigger: HTMLButtonElement) => void;
   onCheckAndDownloadUpdate?: () => void;
   checkingAppUpdate?: boolean;
   latestAvailableVersion?: string | null;
@@ -115,42 +110,13 @@ interface SidebarProps {
   plan: ReturnType<typeof getPlayerSwitchPlan>;
   onSelectPlayer: (id: string) => void;
   onApplyVisuals: () => void;
+  onBrowsePresets: (trigger: HTMLButtonElement) => void;
   applyingVisuals: boolean;
   resolvedTheme: 'light' | 'dark';
   themeMode: ThemeMode;
   onToggleTheme: () => void;
   hasPresetUpdate: boolean;
 }
-
-export const NAV_GROUPS: { title: string; items: { id: NavTab; label: string; desc: string; icon: typeof Cpu }[] }[] = [
-  {
-    title: '概览',
-    items: [
-      { id: 'home', label: '主页', desc: '常用功能一眼直达', icon: Home },
-    ],
-  },
-  {
-    title: '优化与设置',
-    items: [
-      { id: 'video', label: '画质与调色', desc: '高帧画质 · 画面色彩增强', icon: SlidersHorizontal },
-      { id: 'launch', label: '启动项设置', desc: '分辨率 / 视野 / 跳过片头', icon: Terminal },
-      { id: 'keybinds', label: '键位备份', desc: '键鼠、手柄键位一键备份', icon: Keyboard },
-      { id: 'system', label: '系统减负', desc: '防掉帧 · 清理拖慢项', icon: Zap },
-    ],
-  },
-  {
-    title: '数据与社区',
-    items: [
-      { id: 'stats', label: '战绩与追分', desc: '排位掉分/上分自动记录', icon: TrendingUp },
-      { id: 'maps', label: '地图与延迟', desc: '当前地图轮换与各服测速', icon: MapIcon },
-      { id: 'r5', label: 'R5 练枪服', desc: '社区练枪服与官服键位同步', icon: Server },
-      { id: 'tools', label: '实用小工具', desc: '保底 · 灵敏度 · 准星 · 娱乐', icon: Sparkles },
-      { id: 'prodb', label: '职业选手库', desc: '选手参数、外设与直播间', icon: Database },
-      { id: 'matches', label: '赛事积分榜', desc: '职业赛赛程与积分', icon: Trophy },
-      { id: 'news', label: '版本与武器榜', desc: '武器强度、传奇胜率与更新', icon: Newspaper },
-    ],
-  },
-];
 
 function PresetMiniAvatar({ player, size = 'sm' }: { player?: PlayerPresetProfile; size?: 'sm' | 'md' }) {
   const builtin = player ? getBuiltinAvatarUrl(player.id) : undefined;
@@ -171,8 +137,6 @@ const canHover = typeof window !== 'undefined' ? window.matchMedia('(hover: hove
 
 export function Sidebar({
   active,
-  focusMode: controlledFocusMode,
-  onToggleFocusMode,
   onSelect,
   onPreload,
   onOpenSettings,
@@ -188,6 +152,7 @@ export function Sidebar({
   plan,
   onSelectPlayer,
   onApplyVisuals,
+  onBrowsePresets,
   applyingVisuals,
   resolvedTheme,
   themeMode,
@@ -203,11 +168,23 @@ export function Sidebar({
   const [presetQuery, setPresetQuery] = useState('');
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [hoveredTab, setHoveredTab] = useState<NavTab | null>(null);
+  const [hoveredTab, setHoveredTab] = useState<RouteTab | null>(null);
   const [clearGlass, setClearGlass] = useState(() => readBoolPref(LS_CLEAR_GLASS, true));
   const [floating, setFloating] = useState(() => readBoolPref(LS_FLOATING, true));
-  const [internalFocusMode, setInternalFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, false));
-  const focusMode = controlledFocusMode ?? internalFocusMode;
+  const [quayMode, setQuayMode] = useState(() => readBoolPref(LS_QUAY, clearGlass && floating));
+  const [focusMode, setFocusMode] = useState(() => readBoolPref(LS_FOCUS_MODE, false));
+
+  const switchQuay = (enabled: boolean) => {
+    setAppearanceOpen(false);
+    setFlyoutOpen(false);
+    setQuery('');
+    setQuayMode(enabled);
+    writeBoolPref(LS_QUAY, enabled);
+    if (!enabled) {
+      setFocusMode(false);
+      writeBoolPref(LS_FOCUS_MODE, false);
+    }
+  };
 
   const useWebGLGlass = !glassDisabled && clearGlass && floating;
 
@@ -240,26 +217,22 @@ export function Sidebar({
 
   const toggleFocusMode = () => {
     if (!focusMode) setQuery('');
-    if (onToggleFocusMode) {
-      onToggleFocusMode();
-      return;
-    }
-    setInternalFocusMode((prev) => {
-      const next = !prev;
-      writeBoolPref(LS_FOCUS_MODE, next);
-      return next;
-    });
+    setFocusMode(!focusMode);
+    writeBoolPref(LS_FOCUS_MODE, !focusMode);
   };
 
-  const term = query.toLowerCase().replace(/\s/g, '');
-  const groups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) =>
-      [item.label, item.desc, item.id, group.title].some((value) =>
-        value.toLowerCase().replace(/\s/g, '').includes(term),
-      ),
-    ),
-  })).filter((group) => group.items.length);
+  const searching = query.trim().length > 0;
+  const activeGroup = groupOf(active);
+  // Eight groups normally; a search lists the matching pages, former names included.
+  const entries = searching
+    ? searchRoutes(query).map((tab) => ({
+        key: tab as string, tab, label: ROUTES[tab].label, desc: ROUTES[tab].desc,
+        icon: ROUTE_ICONS[tab], current: active === tab, single: true,
+      }))
+    : NAV_GROUPS.map((group) => ({
+        key: group.id as string, tab: groupTarget(group, active), label: group.label, desc: group.desc,
+        icon: GROUP_ICONS[group.id], current: activeGroup.id === group.id, single: group.tabs.length === 1,
+      }));
 
   const activePlayer = playerPresets.find((p) => p.id === activePlayerId);
   const filteredPresets = useMemo(() => {
@@ -301,6 +274,28 @@ export function Sidebar({
       el
     );
 
+  if (quayMode) {
+    return (
+      <ApexRail
+        items={entries}
+        compact={focusMode}
+        onToggle={toggleFocusMode}
+        onSelect={navigate}
+        onPreload={onPreload}
+        onSettings={onOpenSettings}
+        onSearch={onOpenCommandPalette}
+        theme={resolvedTheme}
+        onToggleTheme={onToggleTheme}
+        hasUpdate={hasPresetUpdate}
+        onClassic={() => switchQuay(false)}
+        presetName={shortName}
+        applying={applyingVisuals}
+        onApplyPreset={onApplyVisuals}
+        onBrowsePresets={onBrowsePresets}
+      />
+    );
+  }
+
   return (
     <aside
       data-glass-host={useWebGLGlass ? '' : undefined}
@@ -308,8 +303,8 @@ export function Sidebar({
       data-clear-glass={clearGlass ? 'true' : 'false'}
       data-floating={floating ? 'true' : 'false'}
       data-focus-mode={focusMode ? 'true' : 'false'}
-      className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col px-2.5 py-2.5 lg:flex ${
-        floating ? 'm-2.5 mt-0 rounded-[22px]' : 'liquid-glass-sidebar-docked'
+      className={`liquid-glass-sidebar sidebar-floating hidden shrink-0 flex-col px-2.5 py-2.5 ${
+        floating ? 'm-2 mt-0 rounded-[12px]' : 'liquid-glass-sidebar-docked'
       } ${clearGlass ? 'liquid-glass-sidebar-clear' : ''} ${
         focusMode ? 'liquid-glass-sidebar-focus items-center px-2' : ''
       }`}
@@ -325,8 +320,8 @@ export function Sidebar({
             live={false}
             swell={false}
             pull={false}
-            blur={1.8}
-            tint={0.18}
+            blur={0}
+            tint={0}
             optics={SIDEBAR_OPTICS}
           />
         </Suspense>
@@ -363,7 +358,7 @@ export function Sidebar({
                   className="px-1.5 py-0.5 font-mono text-[9.5px] font-semibold"
                   style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                 >
-                  Beta
+                  v{APP_VERSION}
                 </AnimatedShinyText>
               </div>
               <p className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
@@ -491,7 +486,7 @@ export function Sidebar({
               align="start"
               sideOffset={14}
               collisionPadding={16}
-              className={`liquid-glass z-[115] w-72 overflow-hidden rounded-[22px] border p-2.5 text-xs shadow-2xl outline-none ${
+              className={`liquid-glass z-[115] w-72 overflow-hidden rounded-[var(--pop-radius)] border p-2.5 text-xs shadow-2xl outline-none ${
                 clearGlass ? 'liquid-glass-sidebar-clear' : ''
               }`}
               style={{
@@ -558,7 +553,7 @@ export function Sidebar({
             '全局搜索与命令 (⌘K)',
             <button
               type="button"
-              onClick={onOpenCommandPalette}
+              onClick={(e) => onOpenCommandPalette(e.currentTarget)}
               aria-label="打开全局命令面板"
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
@@ -579,7 +574,7 @@ export function Sidebar({
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
                 if (e.key === 'Escape') setQuery('');
-                if (e.key === 'Enter' && term && groups.length) navigate(groups[0].items[0].id);
+                if (e.key === 'Enter' && searching && entries.length) navigate(entries[0].tab);
               }}
             />
             {query ? (
@@ -597,7 +592,7 @@ export function Sidebar({
                   type="button"
                   onClick={(e) => {
                     e.preventDefault();
-                    onOpenCommandPalette();
+                    onOpenCommandPalette(e.currentTarget);
                   }}
                   title="打开全局命令面板（Ctrl+K / ⌘K）"
                   className="shrink-0 cursor-pointer rounded-md border px-1.5 py-0.5 font-mono text-[9.5px] leading-none hover:bg-[var(--bg-hover)]"
@@ -619,101 +614,76 @@ export function Sidebar({
           focusMode ? 'w-full items-center pr-0' : ''
         }`}
       >
-        {!groups.length && !focusMode && (
+        {!entries.length && !focusMode && (
           <p role="status" className="px-3 py-4 text-center text-xs text-[var(--text-muted)]">
             未找到功能，请换个关键词。
           </p>
         )}
-        {groups.map(({ title, items }, groupIdx) => (
-          <section
-            key={title}
-            className={`flex flex-col gap-0.5 ${
-              focusMode
-                ? `w-full items-center ${groupIdx > 0 ? 'mt-1.5 border-t border-[var(--border-subtle)] pt-1.5' : ''}`
-                : groupIdx > 0
-                  ? 'mt-2.5'
-                  : ''
-            }`}
-          >
-            {!focusMode && title !== NAV_GROUPS[0].title && (
-              <h2 className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--text-muted)] opacity-80">
-                {title}
-              </h2>
-            )}
-            {items.map((item) => {
-              const Icon = item.icon;
-              const isActive = active === item.id;
-              const isHovered = hoveredTab === item.id && !isActive;
-              return (
-                <div key={item.id} className={focusMode ? 'flex justify-center' : 'w-full'}>
-                  {wrapTip(
-                    `${item.label} · ${item.desc}`,
-                    <button
-                      type="button"
-                      title={focusMode ? undefined : `${item.label} · ${item.desc}`}
-                      aria-current={isActive ? 'page' : undefined}
-                      onPointerEnter={() => {
-                        setHoveredTab(item.id);
-                        onPreload?.(item.id);
-                      }}
-                      onFocus={() => onPreload?.(item.id)}
-                      onClick={() => navigate(item.id)}
-                      className={`group relative flex cursor-pointer items-center transition-colors ${
-                        isActive ? 'sidebar-nav-active' : ''
-                      } ${
-                        focusMode
-                          ? 'h-9 w-9 justify-center rounded-xl'
-                          : 'w-full gap-2.5 rounded-xl px-2.5 py-[7px] text-left'
-                      }`}
-                      style={{
-                        color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                      }}
-                    >
-                      {isHovered && (
-                        <Pill
-                          {...(!noMotion && {
-                            layoutId: 'sidebar-hover-pill',
-                            transition: MOTION_SPRINGS.slide,
-                          })}
-                          aria-hidden="true"
-                          className="sidebar-hover-pill pointer-events-none absolute inset-0 rounded-xl"
-                        />
-                      )}
-                      {isActive && (
-                        <Pill
-                          {...(!noMotion && {
-                            layoutId: 'sidebar-active-pill',
-                            transition: MOTION_SPRINGS.slide,
-                          })}
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-0 rounded-xl ${
-                            clearGlass ? 'sidebar-active-pill' : 'liquid-glass-lens'
-                          }`}
-                        />
-                      )}
-                      <Icon
-                        className="sidebar-muted-icon relative z-10 h-[16px] w-[16px] shrink-0"
-                        strokeWidth={isActive ? 2.15 : 1.8}
-                      />
-                      {!focusMode && (
-                        <div className="relative z-10 min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-medium leading-tight">{item.label}</div>
-                          <div
-                            className={`hidden truncate text-[10.5px] [@media(min-height:1060px)]:block ${
-                              isActive ? 'opacity-80' : 'text-[var(--text-muted)]'
-                            }`}
-                          >
-                            {item.desc}
-                          </div>
-                        </div>
-                      )}
-                    </button>,
+        {entries.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.current;
+          const isHovered = hoveredTab === item.tab && !isActive;
+          return (
+            <div key={item.key} className={focusMode ? 'flex justify-center' : 'w-full'}>
+              {wrapTip(
+                `${item.label} · ${item.desc}`,
+                <button
+                  type="button"
+                  title={focusMode ? undefined : `${item.label} · ${item.desc}`}
+                  aria-current={isActive ? (item.single ? 'page' : 'true') : undefined}
+                  onPointerEnter={() => {
+                    setHoveredTab(item.tab);
+                    onPreload?.(item.tab);
+                  }}
+                  onFocus={() => onPreload?.(item.tab)}
+                  onClick={() => navigate(item.tab)}
+                  className={`group relative flex cursor-pointer items-center transition-colors ${
+                    isActive ? 'sidebar-nav-active' : ''
+                  } ${
+                    focusMode
+                      ? 'h-9 w-9 justify-center rounded-xl'
+                      : 'w-full gap-2.5 rounded-xl px-2.5 py-[7px] text-left'
+                  }`}
+                  style={{
+                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {isHovered && (
+                    <Pill
+                      {...(!noMotion && {
+                        layoutId: 'sidebar-hover-pill',
+                        transition: MOTION_SPRINGS.slide,
+                      })}
+                      aria-hidden="true"
+                      className="sidebar-hover-pill pointer-events-none absolute inset-0 rounded-xl"
+                    />
                   )}
-                </div>
-              );
-            })}
-          </section>
-        ))}
+                  {isActive && (
+                    <Pill
+                      {...(!noMotion && {
+                        layoutId: 'sidebar-active-pill',
+                        transition: MOTION_SPRINGS.slide,
+                      })}
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 rounded-xl ${
+                        clearGlass ? 'sidebar-active-pill' : 'liquid-glass-lens'
+                      }`}
+                    />
+                  )}
+                  <Icon
+                    className="sidebar-muted-icon relative z-10 h-[16px] w-[16px] shrink-0"
+                    strokeWidth={isActive ? 2.15 : 1.8}
+                  />
+                  {!focusMode && (
+                    <div className="relative z-10 min-w-0 flex-1">
+                      <div className="truncate text-[13px] font-medium leading-tight">{item.label}</div>
+                    </div>
+                  )}
+                </button>,
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* 5. Compact Bottom Utility Dock (Reclaims ~160px for navigation) */}
@@ -853,7 +823,7 @@ export function Sidebar({
                 className="cursor-pointer font-mono underline decoration-dotted hover:text-[var(--accent-text)]"
                 title="点击查看版本更新日志"
               >
-                v{APP_VERSION}-beta
+                v{APP_VERSION}
               </button>
               <span
                 className="mx-1 opacity-50"
@@ -896,6 +866,14 @@ export function Sidebar({
                     侧边栏材质与布局
                   </div>
                   <div className="flex flex-col gap-1">
+                    <button
+                      type="button"
+                      onClick={() => switchQuay(true)}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left hover:bg-[var(--bg-hover)]"
+                    >
+                      <PanelLeftClose className="h-3.5 w-3.5" />
+                      切换至轻量玻璃侧栏
+                    </button>
                     <button
                       type="button"
                       aria-pressed={clearGlass}

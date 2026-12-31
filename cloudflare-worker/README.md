@@ -20,5 +20,5 @@
    - 验证：浏览器打开 `https://你的域名/health` 应返回 `{"ok":true,...}`，`https://你的域名/update/latest.json` 中的 `download_url` 会自动重写为你的域名。
 
 4. **效果**
-   - 下载页 `site/index.html` 在自有域名上会自动检测同源 `/presets/latest.json`，把页面数据、`.exe` / `.msi` 下载全部切到你的域名直连，**不再跳转 GitHub、不用传网盘**；
+   - 下载页 `site/index.html` 在自有域名上会自动检测同源 `/presets/latest.json`，把页面数据、`.exe` 下载全部切到你的域名直连，**不再跳转 GitHub、不用传网盘**；
    - 桌面端软件设置 → **更新通道** 选 `Worker` 并填入 `https://你的域名`，即可同步加速所有转会/百科/版本更新。

@@ -1,19 +1,23 @@
+import './ProDatabasePage.css';
+import { CompetitionBadges } from '../components/CompetitionBadges';
+import { getPlayerRoleFlags, getWikiRoleFlags } from '../data/algsEligibility';
 import { loadView } from '../components/ui/loadView';
 import { LiveStreamersBar } from '../components/LiveStreamersBar';
 import { StreamerTrafficPanel } from '../components/StreamerTrafficPanel';
 import { SocialPlatformLinks } from '../components/SocialPlatformLinks';
 import { normalizeRegion } from '../data/regionCompliance';
-import { RegionBadge } from '../components/RegionBadge';
-import { QqDisplayTip } from '../components/QqDisplayTip';
+import { PeripheralThumbnail } from '../components/PeripheralThumbnail';
+import { WikiPlayersVirtualGrid } from '../components/WikiPlayersVirtualGrid';
+import { DisplaySettingsDisclosure } from '../components/DisplaySettingsDisclosure';
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MOTION_SPRINGS } from '../lib/motion';
 import {
   Search,
+  ChevronDown,
   X,
   ExternalLink,
-  Calendar,
   Mouse,
   Monitor,
   Keyboard,
@@ -22,7 +26,6 @@ import {
   Database,
   Sparkles,
   Gamepad2,
-  Eye,
   Radio,
   BookOpen,
   ArrowUpDown,
@@ -40,7 +43,7 @@ import {
   formatTrafficBadgeLabel,
   getPlayerFollowerInfo,
 } from '../data/playerFollowers';
-import { PREDATOR_DATA, formatPeriodLabel, getPredatorMeta } from '../data/predatorLeaders';
+import { PREDATOR_DATA, getPredatorMeta } from '../data/predatorLeaders';
 import {
   AlgsRegion,
   LiquipediaPlayerEntry,
@@ -54,15 +57,11 @@ import {
 } from '../data/liquipediaPlayers';
 import {
   BUILTIN_PLAYER_PRESETS,
-  getBuiltinAvatarUrl,
-  getM10sDisplayTip,
   PlayerPresetProfile,
-  hasM10sMonitor,
 } from '../data/playerPresets';
 import { AppSettings, BiliLiveInfo, bridge } from '../lib/tauriBridge';
 import {
   CalcSourcePlayer,
-  calcCm360,
 } from '../components/SensitivityCalculator';
 import { PlayerAvatar } from '../components/PlayerAvatar';
 import type { PlayerDetailTarget } from '../components/PlayerDetailModal';
@@ -70,26 +69,26 @@ import {
   PERIPHERAL_CATALOG,
   PeripheralCatalogItem,
   PeripheralCategory,
-  getPeripheralImageUrl,
+  findPeripheralCatalogUsers,
   matchPeripheralCatalog,
+  peripheralModelLabel,
 } from '../data/peripheralCatalog';
 import type { TeamSelection } from '../components/TeamRosterModal';
-import { buildTeamDirectory, canonicalPlayerKey, findCuratedPresetForWiki, formatPlayerStatusZh, isNonTeamStatus } from '../data/teamHistoryData';
-import { collectPlayerAliases, resolveUnifiedHonors } from '../data/unifiedPlayer';
+import { canonicalPlayerKey, findCuratedPresetForWiki } from '../data/teamHistoryData';
 
 declare const __ALGS_COUNT__: number;
 const officialCount = __ALGS_COUNT__;
 const AlgsDirectory = loadView(async () => (await import('../components/AlgsDirectory')).AlgsDirectory);
 
 const GearCatalogPanel = lazy(() => import('../components/GearCatalogPanel').then((m) => ({ default: m.GearCatalogPanel })));
-const TeamsDirectoryPanel = lazy(() => import('../components/TeamsDirectoryPanel').then((m) => ({ default: m.TeamsDirectoryPanel })));
+const TeamsDirectoryPanel = loadView(async () => (await import('../components/TeamsDirectoryPanel')).TeamsDirectoryPanel);
 const PredatorLeaderboardPanel = lazy(() => import('../components/PredatorLeaderboardPanel').then((m) => ({ default: m.PredatorLeaderboardPanel })));
 const PlayerDetailModal = lazy(() => import('../components/PlayerDetailModal').then((m) => ({ default: m.PlayerDetailModal })));
 const PlayerCompareModal = lazy(() => import('../components/PlayerCompareModal').then((m) => ({ default: m.PlayerCompareModal })));
 const TeamRosterModal = lazy(() => import('../components/TeamRosterModal').then((m) => ({ default: m.TeamRosterModal })));
 const PeripheralDetailModal = lazy(() => import('../components/PeripheralDetailModal').then((m) => ({ default: m.PeripheralDetailModal })));
 
-const DYNAMIC_PAGE_SIZE = 18;
+const DYNAMIC_PAGE_SIZE = 8;
 
 // Keep the comparison modal out of the initial bundle. Match its exported key format.
 function getCompareKey(target: PlayerDetailTarget) {
@@ -126,35 +125,6 @@ const wikiText = new WeakMap<LiquipediaPlayerEntry, string>();
 
 type SourceTab = 'dynamic' | 'wiki' | 'algs' | 'teams' | 'predator' | 'gear';
 type SortMode = 'followers_cn' | 'followers_global' | 'traffic_30d' | 'visits' | 'updated' | 'edpi';
-
-function getPlayerRoleFlags(p: PlayerPresetProfile): { isPro: boolean; isCC: boolean; isCreator: boolean } {
-  // Current competitive tier: `CC` badge reflects current CC status (`p.isCC`),
-  // while past CC/PLQ runs remain preserved inside `p.ccHistory` in the detail modal.
-  const isCC = Boolean(p.isCC);
-  const status = (p.bio?.status || '').toLowerCase();
-  const hasCurrentTeam = Boolean(p.bio?.team && p.bio.team.trim() && !isNonTeamStatus(p.bio.team));
-  const isSubstitute =
-    status.includes('sub') ||
-    /替补|substitute/i.test(p.tag || '') ||
-    (p.bio?.teamHistory ?? []).some(
-      (h) => /present|now|至今/i.test(h.period || '') && /sub/i.test(h.note || ''),
-    );
-  const isRetired = status.includes('retired');
-  const isPro =
-    p.isPro !== undefined
-      ? Boolean(p.isPro)
-      : isSubstitute
-        ? true
-        : isCC
-          ? false
-          : hasCurrentTeam || /职业|ALGS/.test(p.tag || '') || (status === 'active' && (p.bio?.teamHistory?.length ?? 0) > 0);
-  const isCreator = Boolean(
-    p.isCreator ||
-    /主播|身法参考/.test(p.tag || '') ||
-    (!isPro && !isCC)
-  );
-  return { isPro, isCC, isCreator };
-}
 
 function getChampionMeta(p: PlayerPresetProfile) {
   const titles = p.honors?.titles ?? [];
@@ -195,10 +165,16 @@ export function ProDatabasePage({
 }: ProDatabasePageProps) {
   const [sourceTab, setSourceTab] = useState<SourceTab>('dynamic');
   const [query, setQuery] = useState('');
+  const [selectedGearFilter, setSelectedGearFilter] = useState<PeripheralCatalogItem | null>(null);
+  const setSearchQuery = useCallback((next: string) => {
+    setSelectedGearFilter(null);
+    setQuery(next);
+  }, []);
   const deferredQuery = useDeferredValue(query);
   const dynamicQuery = sourceTab === 'dynamic' ? deferredQuery : '';
   const wikiQuery = sourceTab === 'wiki' ? deferredQuery : '';
   const [dynamicVisibleCount, setDynamicVisibleCount] = useState(DYNAMIC_PAGE_SIZE);
+  const [openMetaIds, setOpenMetaIds] = useState<Record<string, boolean>>({});
   const [regionFilter, setRegionFilter] = useState<'all' | AlgsRegion>('all');
   const [teamFilter, setTeamFilter] = useState<string>('all');
   const [onlyFullHw, setOnlyFullHw] = useState(false);
@@ -222,7 +198,8 @@ export function ProDatabasePage({
     });
   };
   const [sortMode, setSortMode] = useState<SortMode>('followers_global');
-  const [visibleCount, setVisibleCount] = useState(30);
+  const lastWikiFocusIdRef = useRef<string | null>(null);
+  const [restoreWikiFocusId, setRestoreWikiFocusId] = useState<string | null>(null);
   const [visits, setVisits] = useState<Record<string, number>>(() => loadPlayerVisitCounts());
   const [myDpi] = useState<number>(() => {
     const saved = Number(localStorage.getItem('apex-studio-my-dpi'));
@@ -237,9 +214,9 @@ export function ProDatabasePage({
     return Array.from(byId.values());
   }, [customStreamers]);
   const liquipediaDb = useMemo(() => loadLiquipediaDb(), [dbRefreshVersion]);
-  const teamsCount = useMemo(
-    () => buildTeamDirectory(allCuratedPlayers, liquipediaDb.players).length,
-    [allCuratedPlayers, liquipediaDb.players],
+  const selectedGearUsers = useMemo(
+    () => (selectedGearFilter ? findPeripheralCatalogUsers(selectedGearFilter, allCuratedPlayers, liquipediaDb.players) : null),
+    [selectedGearFilter, allCuratedPlayers, liquipediaDb.players],
   );
   const [selectedDetail, updateDetail] = useState<PlayerDetailTarget | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<TeamSelection | null>(null);
@@ -286,13 +263,34 @@ export function ProDatabasePage({
   const [onlyLiveNow, setOnlyLiveNow] = useState(false);
   const [onlyChampions, setOnlyChampions] = useState(false);
   const [onlyPredator, setOnlyPredator] = useState(false);
-  const [roleFilter, setRoleFilter] = useState<'all' | 'pro' | 'cc' | 'creator'>('all');
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
+  const [roleFilter, setRoleFilter] = useState<'all' | 'pro' | 'former' | 'cc' | 'creator'>('all');
   const [liveMap, setLiveMap] = useState<Record<string, BiliLiveInfo>>({});
+  const [liveTwitchIds, setLiveTwitchIds] = useState<string[]>([]);
   const [checkingLive, setCheckingLive] = useState(false);
+
+  const livePlayerIds = useMemo(() => {
+    const ids = new Set(liveTwitchIds);
+    for (const p of allCuratedPlayers) {
+      const uid = p.links?.bilibiliUid;
+      if (uid && liveMap[uid]?.liveStatus === 1) ids.add(p.id);
+    }
+    return ids;
+  }, [allCuratedPlayers, liveMap, liveTwitchIds]);
+
+  const moreFilterCount = Number(onlyChampions) + Number(onlyPredator);
+  const hasFilters = liveScope !== 'all' || roleFilter !== 'all' || onlyLiveNow || moreFilterCount > 0;
+  const clearDynamicFilters = useCallback(() => {
+    setLiveScope('all');
+    setRoleFilter('all');
+    setOnlyLiveNow(false);
+    setOnlyChampions(false);
+    setOnlyPredator(false);
+  }, []);
 
   useEffect(() => {
     setDynamicVisibleCount(DYNAMIC_PAGE_SIZE);
-  }, [dynamicQuery, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, sortMode]);
+  }, [dynamicQuery, selectedGearFilter, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, sortMode]);
 
   const biliUids = useMemo(() => {
     const set = new Set<string>();
@@ -361,7 +359,7 @@ export function ProDatabasePage({
       return;
     }
     setSourceTab(candidates.length ? 'wiki' : 'algs');
-    setQuery(name);
+    setSearchQuery(name);
     onToast(`「${name}」未能唯一匹配，请核对搜索结果`, 'info');
     onConsumeInitialPlayer?.();
   }, [initialPlayerJump, customStreamers, liquipediaDb.players, onConsumeInitialPlayer, onToast, setSelectedDetail]);
@@ -404,72 +402,57 @@ export function ProDatabasePage({
     setVisits(incrementPlayerVisitCount(key));
   }, []);
 
-  // Source 1: Dynamic / Live-stream streamers (all 25 verified CN + Global streamers/pros + custom imports)
-  const dynamicStreamers = useMemo(() => {
-    const byId = new Map<string, PlayerPresetProfile>();
-    for (const p of BUILTIN_PLAYER_PRESETS) byId.set(p.id, p);
-    for (const p of customStreamers) {
-      if (!p.id.startsWith('lp_')) byId.set(p.id, p);
-    }
-    const list = Array.from(byId.values());
-    const q = dynamicQuery.trim().toLowerCase();
-    const filtered = list.filter((p) => {
-      if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
-      if (liveScope === 'global' && (p.region === 'CN' || p.region === 'APAC-S')) return false;
-      if (onlyLiveNow) {
-        const uid = p.links?.bilibiliUid;
-        if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
-      }
+  // Both substring and fuzzy search must respect the same combination of filters.
+  const dynamicCandidates = useMemo(() => {
+    return allCuratedPlayers.filter((p) => {
+      const domestic = p.region === 'CN' || p.region === 'APAC-S';
+      if (liveScope !== 'all' && domestic !== (liveScope === 'cn')) return false;
+      if (onlyLiveNow && !livePlayerIds.has(p.id)) return false;
       if (onlyChampions && !getChampionMeta(p)) return false;
       if (onlyPredator && !getPredatorMeta(p.id, p.name, p.links?.twitch)) return false;
       if (roleFilter !== 'all') {
-        const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
+        const { isPro, isFormer, isCC, isCreator } = getPlayerRoleFlags(p);
         if (roleFilter === 'pro' && !isPro) return false;
+        if (roleFilter === 'former' && !isFormer) return false;
         if (roleFilter === 'cc' && !isCC) return false;
         if (roleFilter === 'creator' && !isCreator) return false;
       }
-      if (!q) return true;
-      const hay = [
-        p.name,
-        p.bio?.alternateIds?.join(' '),
-        p.bio?.realName,
-        p.bio?.romanizedName,
-        normalizeRegion(p.bio?.nationality || p.region).displayLabel,
-        p.tag,
-        p.region,
-        p.sourceLabel,
-        p.links?.bilibiliLabel ?? '',
-        p.peripherals?.mouse ?? '',
-        p.peripherals?.skates ?? '',
-        p.peripherals?.mousepad ?? '',
-        p.peripherals?.keyboard ?? '',
-        p.peripherals?.monitor ?? '',
-        p.peripherals?.headset ?? '',
-        p.peripherals?.controller ?? '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
+      return true;
     });
+  }, [allCuratedPlayers, liveScope, onlyLiveNow, livePlayerIds, onlyChampions, onlyPredator, roleFilter]);
+
+  const dynamicStreamers = useMemo(() => {
+    const q = dynamicQuery.trim().toLowerCase();
+    const filtered = selectedGearUsers
+      ? dynamicCandidates.filter((p) => selectedGearUsers.curatedIds.has(p.id))
+      : dynamicCandidates.filter((p) => {
+          if (!q) return true;
+          const hay = [
+            p.name,
+            p.bio?.alternateIds?.join(' '),
+            p.bio?.realName,
+            p.bio?.romanizedName,
+            normalizeRegion(p.bio?.nationality || p.region).displayLabel,
+            p.tag,
+            p.region,
+            p.sourceLabel,
+            p.links?.bilibiliLabel ?? '',
+            p.peripherals?.mouse ?? '',
+            p.peripherals?.skates ?? '',
+            p.peripherals?.mousepad ?? '',
+            p.peripherals?.keyboard ?? '',
+            p.peripherals?.monitor ?? '',
+            p.peripherals?.headset ?? '',
+            p.peripherals?.earphones ?? '',
+            p.peripherals?.controller ?? '',
+          ]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
     const resolved =
-      filtered.length === 0 && q.length >= 2
-        ? new Fuse(list.filter((p) => {
-            if (liveScope === 'cn' && p.region !== 'CN' && p.region !== 'APAC-S') return false;
-            if (liveScope === 'global' && (p.region === 'CN' || p.region === 'APAC-S')) return false;
-            if (onlyLiveNow) {
-              const uid = p.links?.bilibiliUid;
-              if (!uid || liveMap[uid]?.liveStatus !== 1) return false;
-            }
-            if (onlyChampions && !getChampionMeta(p)) return false;
-            if (onlyPredator && !getPredatorMeta(p.id, p.name, p.links?.twitch)) return false;
-            if (roleFilter !== 'all') {
-              const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
-              if (roleFilter === 'pro' && !isPro) return false;
-              if (roleFilter === 'cc' && !isCC) return false;
-              if (roleFilter === 'creator' && !isCreator) return false;
-            }
-            return true;
-          }), {
+      !selectedGearUsers && filtered.length === 0 && q.length >= 2
+        ? new Fuse(dynamicCandidates, {
             threshold: 0.36,
             ignoreLocation: true,
             keys: [
@@ -481,10 +464,12 @@ export function ProDatabasePage({
               { name: 'peripherals.mouse', weight: 1 },
               { name: 'peripherals.keyboard', weight: 1 },
               { name: 'peripherals.mousepad', weight: 0.8 },
+              { name: 'peripherals.headset', weight: 0.8 },
+              { name: 'peripherals.earphones', weight: 0.8 },
             ],
           }).search(q).map((r) => r.item)
         : filtered;
-    if (filtered.length === 0 && resolved.length > 0) {
+    if (!selectedGearUsers && filtered.length === 0 && resolved.length > 0) {
       return resolved;
     }
     if (sortMode === 'traffic_30d') {
@@ -498,7 +483,7 @@ export function ProDatabasePage({
       const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
       const tierOf = (p: PlayerPresetProfile) => {
         const f = getPlayerRoleFlags(p);
-        return f.isPro ? 0 : f.isCC ? 1 : 2;
+        return f.rank;
       };
       return [...resolved].sort((a, b) => {
         const tDiff = tierOf(a) - tierOf(b);
@@ -512,7 +497,7 @@ export function ProDatabasePage({
       return [...resolved].sort((a, b) => (visits[b.id] || 0) - (visits[a.id] || 0));
     }
     return [...resolved].sort((a, b) => (b.verifiedDate || '').localeCompare(a.verifiedDate || ''));
-  }, [customStreamers, dynamicQuery, sortMode, visits, liveScope, onlyLiveNow, onlyChampions, onlyPredator, roleFilter, liveMap]);
+  }, [dynamicCandidates, dynamicQuery, selectedGearUsers, sortMode, visits]);
 
   // Region counts for Liquipedia tab
   const regionCounts = useMemo(() => {
@@ -556,10 +541,12 @@ export function ProDatabasePage({
         const cutoff = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
         if (!d || d < cutoff) return false;
       }
+      if (selectedGearUsers) return selectedGearUsers.wikiIds.has(p.id);
       if (!q) return true;
       const cached = wikiText.get(p);
       if (cached !== undefined) return cached.includes(q);
       const country = normalizeRegion(p.country);
+      const gear = findCuratedPresetForWiki(p)?.peripherals;
       const hay = [
         p.name, p.wikiTitle, p.bio?.realName, p.bio?.romanizedName, p.bio?.alternateIds?.join(' '),
         p.bio?.teamHistory?.map(h=>h.team).join(' '), p.bio?.input, p.bio?.status,
@@ -569,12 +556,13 @@ export function ProDatabasePage({
         country.code,
         p.country,
         p.region,
-        p.peripherals.mouse,
-        p.peripherals.mousepad,
-        p.peripherals.keyboard,
-        p.peripherals.monitor,
-        p.peripherals.headset,
-        p.peripherals.controller,
+        gear?.mouse || p.peripherals.mouse,
+        gear?.mousepad || p.peripherals.mousepad,
+        gear?.keyboard || p.peripherals.keyboard,
+        gear?.monitor || p.peripherals.monitor,
+        gear?.headset || p.peripherals.headset,
+        gear?.earphones,
+        gear?.controller || p.peripherals.controller,
       ]
         .join(' ')
         .toLowerCase();
@@ -582,7 +570,7 @@ export function ProDatabasePage({
       return hay.includes(q);
     });
 
-    if (list.length === 0 && q.length >= 3) {
+    if (!selectedGearUsers && list.length === 0 && q.length >= 3) {
       const basePool = liquipediaDb.players.filter((p) => {
         if (regionFilter !== 'all' && p.region !== regionFilter) return false;
         if (teamFilter === '__free__' && p.team) return false;
@@ -611,6 +599,15 @@ export function ProDatabasePage({
       if (fuzzyMatches.length > 0) return fuzzyMatches;
     }
 
+    // Each row participates in many comparisons. Resolve its role at most once per sort.
+    const tiers = new Map<LiquipediaPlayerEntry, number>();
+    const wikiTier = (w: LiquipediaPlayerEntry) => {
+      const cached = tiers.get(w);
+      if (cached !== undefined) return cached;
+      const tier = getWikiRoleFlags(w.wikiTitle).rank;
+      tiers.set(w, tier);
+      return tier;
+    };
     const sorted = [...list].sort((a, b) => {
       if (sortMode === 'traffic_30d') {
         const cmp = compareByDailyTraffic(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name));
@@ -621,15 +618,6 @@ export function ProDatabasePage({
       }
       if (sortMode === 'followers_cn' || sortMode === 'followers_global') {
         const scope = sortMode === 'followers_cn' ? 'cn' : 'global';
-        const wikiTier = (w: LiquipediaPlayerEntry) => {
-          const curated = findCuratedPresetForWiki(w);
-          if (curated) {
-            const f = getPlayerRoleFlags(curated);
-            return f.isPro ? 0 : f.isCC ? 1 : 2;
-          }
-          const st = (w.bio?.status || '').toLowerCase();
-          return w.team && st !== 'retired' ? 0 : 2;
-        };
         const tDiff = wikiTier(a) - wikiTier(b);
         if (tDiff !== 0) return tDiff;
         const cmp = compareByFollowers(getPlayerFollowerInfo(a.id, a.name), getPlayerFollowerInfo(b.id, b.name), scope);
@@ -653,14 +641,14 @@ export function ProDatabasePage({
       return (b.hasFullHardware ? 1 : 0) - (a.hasFullHardware ? 1 : 0);
     });
     return sorted;
-  }, [liquipediaDb, sourceTab, wikiQuery, regionFilter, teamFilter, onlyFullHw, onlyRecent, sortMode, visits]);
+  }, [liquipediaDb, sourceTab, wikiQuery, selectedGearUsers, regionFilter, teamFilter, onlyFullHw, onlyRecent, sortMode, visits]);
 
   const handleUseWikiEntry = useCallback((entry: LiquipediaPlayerEntry) => {
     const visitKey = `lp_${entry.id}`;
     recordVisit(visitKey);
     const profile = liquipediaToPlayerProfile(entry);
     onSelectAsReference(profile);
-    onToast(`已将 ${entry.name} 设为当前参考（已累计访问 ${(visits[visitKey] || 0) + 1} 次）`, 'success');
+    onToast(`已将 ${entry.name} 设为当前参考`, 'success');
   }, [recordVisit, onSelectAsReference, onToast, visits]);
 
   const handleUseDynamicEntry = useCallback((profile: PlayerPresetProfile) => {
@@ -672,127 +660,85 @@ export function ProDatabasePage({
   const controls = (
     <>
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              主播与职业选手数据库
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-            >
-              <Database className="h-3 w-3" />
-              ALGS {officialCount.toLocaleString()} 个 ID · 百科 {liquipediaDb.total} 位
-            </span>
-          </div>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            ALGS 名单按官方 ID 汇总，百科含转任教练等人员。各来源有重叠，人数不相加。百科档案快照 2026-12-23（设置库更新于
-            <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>）。
-          </p>
+      <header className="prodb-head">
+        <div className="min-w-0">
+          <h1 className="prodb-title">职业选手库</h1>
+          <details className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+            <summary className="cursor-pointer select-none hover:text-[var(--text-secondary)]">数据来源</summary>
+            <p className="mt-1 leading-relaxed">
+              ALGS 名单按官方 ID 汇总（{officialCount.toLocaleString()} 个 ID），液体百科含转任教练等人员（{liquipediaDb.total} 位）；各来源有重叠，人数不相加。百科档案快照 2026-12-23，设置库更新于{' '}
+              <span className="font-mono">{liquipediaDb.fetchedAt.slice(0, 10)}</span>。
+            </p>
+          </details>
         </div>
-        <div className="flex flex-col items-end gap-1.5">
+        <div className="flex flex-col items-end gap-1">
           <button
             type="button"
             onClick={() => onRefreshAllDb()}
             disabled={refreshingAllDb}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-65"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            className="prodb-btn disabled:opacity-65"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingAllDb ? 'animate-spin' : ''}`} />
-            {refreshingAllDb ? '正在刷新选手库…' : '刷新选手设置'}
+            {refreshingAllDb ? '正在刷新…' : '刷新设置库'}
           </button>
-          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            上次刷新：{formatRelativeRefresh(lastDbRefreshAt)} ·{' '}
-            {settings.autoRefreshIntervalHours > 0
-              ? `每 ${settings.autoRefreshIntervalHours}h 自动检查`
-              : '仅手动刷新'}
+          <span className="prodb-refresh-meta text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            上次刷新：{formatRelativeRefresh(lastDbRefreshAt)}
           </span>
         </div>
-      </div>
-
-      <LiveStreamersBar
-        liveMap={liveMap}
-        refreshingBili={checkingLive}
-        onRefreshBili={() => void handleCheckLive(false)}
-        onOpenProfile={openStreamerProfile}
-      />
-      <StreamerTrafficPanel />
+      </header>
 
       {/* Player sources */}
-      <div className="gemini-surface flex flex-wrap items-center justify-between gap-3 rounded-3xl p-2">
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              { id: 'dynamic', label: '动态 / 直播间', count: dynamicStreamers.length, icon: Radio },
-              { id: 'predator', label: '猎杀榜 / 世一猎', count: PREDATOR_DATA.liveTop.length, icon: Flame },
-              { id: 'teams', label: '战队档案', count: teamsCount, icon: Users },
-              { id: 'gear', label: '外设图鉴', count: PERIPHERAL_CATALOG.length, icon: Mouse },
-              { id: 'algs', label: 'ALGS 官方名单', count: officialCount, icon: Database },
-              { id: 'wiki', label: '液体百科 (Liquipedia)', count: liquipediaDb.total, icon: BookOpen },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = sourceTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setSourceTab(tab.id);
-                  setVisibleCount(30);
-                }}
-                className="relative inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold transition-colors"
-                style={{ color: active ? 'var(--accent-text)' : 'var(--text-secondary)' }}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="prodb-source-tab"
-                    transition={MOTION_SPRINGS.slide}
-                    className="absolute inset-0 rounded-2xl"
-                    style={{ backgroundColor: 'var(--accent-soft)' }}
-                  />
-                )}
-                <Icon className="relative z-10 h-3.5 w-3.5" />
-                <span className="relative z-10">{tab.label}</span>
-                <span className="relative z-10 font-mono text-[10.5px] opacity-75">({tab.count})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {sourceTab !== 'algs' && sourceTab !== 'teams' && sourceTab !== 'predator' && sourceTab !== 'gear' && <>
-        <div className="flex items-center gap-1.5 pr-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-          <ArrowUpDown className="h-3.5 w-3.5" />
-          <select
-            value={sortMode}
-            onChange={(e) => setSortMode(e.target.value as SortMode)}
-            aria-label="排序方式"
-            className="cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
-            style={{
-              backgroundColor: 'var(--bg-input)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <option value="followers_global">按粉丝排序（PRO优先 → CC · 全平台）</option>
-            <option value="followers_cn">按粉丝排序（PRO优先 → CC · 国内优先）</option>
-            <option value="traffic_30d">按近 30 天日均观众（Twitch）</option>
-            <option value="visits">按被访问次数（高→低）</option>
-            <option value="updated">按最新更新日期</option>
-            {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
-          </select>
-        </div>
-        </>}
-      </div>
+      <nav className="prodb-tabs" aria-label="选手数据源">
+        {(
+          [
+            { id: 'dynamic', label: '选手与主播', count: dynamicStreamers.length, icon: Radio },
+            { id: 'predator', label: '猎杀榜', count: PREDATOR_DATA.liveTop.length, icon: Flame },
+            { id: 'teams', label: '战队档案', count: null, icon: Users },
+            { id: 'gear', label: '外设图鉴', count: PERIPHERAL_CATALOG.length, icon: Mouse },
+            { id: 'algs', label: 'ALGS 名单', count: officialCount, icon: Database },
+            { id: 'wiki', label: 'Liquipedia', count: liquipediaDb.total, icon: BookOpen },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = sourceTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              aria-pressed={active}
+              type="button"
+              onClick={() => {
+                setSourceTab(tab.id);
+              }}
+              className="prodb-tab-btn"
+              style={{ color: active ? 'var(--accent-text)' : 'var(--text-secondary)' }}
+            >
+              {active && (
+                <motion.span
+                  layoutId="prodb-source-tab"
+                  transition={MOTION_SPRINGS.slide}
+                  className="absolute inset-0 rounded-[7px]"
+                  style={{ backgroundColor: 'var(--accent-soft)' }}
+                />
+              )}
+              <Icon className="relative z-10 hidden h-3.5 w-3.5 sm:block" />
+              <span className="relative z-10">{tab.label}</span>
+              {tab.count !== null && (
+                <span className="relative z-10 sr-only font-mono text-[11px] text-[var(--text-primary)] sm:not-sr-only">
+                  ({tab.count})
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
 
       <Suspense fallback={<div role="status" className="p-5 text-sm text-[var(--text-muted)]">正在加载模块…</div>}>
-        {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setQuery} onWiki={name => {
-          setQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki'); setVisibleCount(30);
+        {sourceTab === 'algs' ? <AlgsDirectory query={query} setQuery={setSearchQuery} onWiki={name => {
+          setSearchQuery(name); setRegionFilter('all'); setTeamFilter('all'); setOnlyFullHw(false); setSourceTab('wiki');
         }}/> : sourceTab === 'gear' ? (
           <GearCatalogPanel
             query={query}
-            setQuery={setQuery}
+            setQuery={setSearchQuery}
             curatedPlayers={allCuratedPlayers}
             wikiPlayers={liquipediaDb.players}
             onSelectGear={setSelectedPeripheral}
@@ -800,7 +746,7 @@ export function ProDatabasePage({
         ) : sourceTab === 'teams' ? (
           <TeamsDirectoryPanel
             query={query}
-            setQuery={setQuery}
+            setQuery={setSearchQuery}
             curatedPlayers={allCuratedPlayers}
             wikiPlayers={liquipediaDb.players}
             onOpenTeam={openTeamModal}
@@ -822,104 +768,121 @@ export function ProDatabasePage({
             }}
           />
         ) : (
-          <div className="gemini-surface space-y-3 rounded-3xl p-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative min-w-[220px] flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setVisibleCount(30);
-                  }}
-                  placeholder={
-                    sourceTab === 'dynamic'
-                      ? '搜索动态/直播间主播、鼠标、键盘、显示器…'
-                      : '搜索选手 ID、战队、国家、鼠标、鼠标垫、显示器…'
-                  }
-                  className="w-full rounded-2xl border py-2.5 pl-10 pr-10 text-xs outline-none focus:border-[var(--accent)]"
-                  style={{
-                    backgroundColor: 'var(--bg-input)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
-                <AnimatePresence>
-                  {query.length > 0 && (
-                    <motion.button
-                      key="prodb-search-clear"
-                      type="button"
-                      aria-label="清空搜索"
-                      initial={{ scale: 0.4, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.4, opacity: 0 }}
-                      whileTap={{ scale: 0.86 }}
-                      transition={MOTION_SPRINGS.pinch}
-                      onClick={() => {
-                        setQuery('');
-                        setVisibleCount(30);
-                      }}
-                      className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
+          <div className="prodb-toolbar">
+            <div className="prodb-toolbar-row">
+              <div className="prodb-field prodb-field-search">
+                <label htmlFor="prodb-search-input" className="prodb-field-label">
+                  搜索
+                </label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-55" />
+                  <input
+                    id="prodb-search-input"
+                    type="text"
+                    value={query}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                    }}
+                    placeholder={
+                      sourceTab === 'dynamic'
+                        ? '输入选手、主播或外设关键词'
+                        : '输入选手 ID、战队、国家或外设'
+                    }
+                    className="prodb-input"
+                  />
+                  <AnimatePresence>
+                    {query.length > 0 && (
+                      <motion.button
+                        key="prodb-search-clear"
+                        type="button"
+                        aria-label="清空搜索"
+                        initial={{ scale: 0.4, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.4, opacity: 0 }}
+                        whileTap={{ scale: 0.86 }}
+                        transition={MOTION_SPRINGS.pinch}
+                        onClick={() => {
+                          setSearchQuery('');
+                        }}
+                        className="absolute right-0 top-1/2 flex h-full w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <div className="prodb-field">
+                <label htmlFor="prodb-sort-select" className="prodb-field-label inline-flex items-center gap-1">
+                  <ArrowUpDown className="h-3 w-3" aria-hidden="true" />
+                  排序
+                </label>
+                <select
+                  id="prodb-sort-select"
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as SortMode)}
+                  className="prodb-select"
+                >
+                  <option value="followers_global">全平台粉丝 · PRO 优先</option>
+                  <option value="followers_cn">国内粉丝 · PRO 优先</option>
+                  <option value="traffic_30d">Twitch 近 30 天日均观众</option>
+                  <option value="visits">常访问</option>
+                  <option value="updated">最近更新</option>
+                  {sourceTab === 'wiki' && <option value="edpi">按 eDPI（低→高）</option>}
+                </select>
               </div>
 
               {sourceTab === 'wiki' && (
                 <>
-                  <select
-                    value={teamFilter}
-                    onChange={(e) => {
-                      setTeamFilter(e.target.value);
-                      setVisibleCount(30);
-                    }}
-                    aria-label="按战队筛选"
-                    className="max-w-[220px] cursor-pointer rounded-2xl border px-3 py-2.5 text-xs font-medium outline-none focus:border-[var(--accent)]"
-                    style={{
-                      backgroundColor: 'var(--bg-input)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <option value="all">全部战队 ({filteredWiki.length})</option>
-                    <option value="__free__">战队未标注 ({teamOptions.freeAgents})</option>
-                    {teamOptions.teams.map(([team, count]) => (
-                      <option key={team} value={team}>
-                        {team} ({count}人)
-                      </option>
-                    ))}
-                  </select>
+                  <div className="prodb-field">
+                    <label htmlFor="prodb-team-select" className="prodb-field-label">
+                      战队
+                    </label>
+                    <select
+                      id="prodb-team-select"
+                      value={teamFilter}
+                      onChange={(e) => {
+                        setTeamFilter(e.target.value);
+                      }}
+                      className="prodb-select max-w-[220px]"
+                    >
+                      <option value="all">全部战队 ({filteredWiki.length})</option>
+                      <option value="__free__">战队未标注 ({teamOptions.freeAgents})</option>
+                      {teamOptions.teams.map(([team, count]) => (
+                        <option key={team} value={team}>
+                          {team} ({count}人)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
                   <button
                     type="button"
+                    aria-pressed={onlyFullHw}
                     onClick={() => {
                       setOnlyFullHw((v) => !v);
-                      setVisibleCount(30);
                     }}
-                    className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
-                    style={{
-                      borderColor: onlyFullHw ? 'var(--success)' : 'var(--border-subtle)',
-                      backgroundColor: onlyFullHw ? 'var(--success-soft)' : 'var(--bg-card)',
-                      color: onlyFullHw ? 'var(--success)' : 'var(--text-secondary)',
-                    }}
+                    className="prodb-btn"
+                    style={
+                      onlyFullHw
+                        ? {
+                            borderColor: 'var(--success)',
+                            backgroundColor: 'var(--success-soft)',
+                            color: 'var(--success)',
+                          }
+                        : undefined
+                    }
                   >
                     仅看含外设详情
                   </button>
                   <button
                     type="button"
+                    aria-pressed={onlyRecent}
                     onClick={() => {
                       setOnlyRecent((v) => !v);
-                      setVisibleCount(30);
                     }}
-                    className="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-xs font-medium transition-colors"
-                    style={{
-                      borderColor: onlyRecent ? 'var(--accent)' : 'var(--border-subtle)',
-                      backgroundColor: onlyRecent ? 'var(--accent-soft)' : 'var(--bg-card)',
-                      color: onlyRecent ? 'var(--accent-text)' : 'var(--text-secondary)',
-                    }}
+                    className="prodb-btn"
                   >
                     只看近一年更新
                   </button>
@@ -927,52 +890,154 @@ export function ProDatabasePage({
               )}
             </div>
 
-            {/* Region pills (wiki tab only) */}
+            {/* Region filter (wiki tab only) */}
             {sourceTab === 'wiki' && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRegionFilter('all');
-                    setTeamFilter('all');
-                    setVisibleCount(30);
-                  }}
-                  className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
-                  style={{
-                    borderColor: regionFilter === 'all' ? 'var(--accent)' : 'var(--border-subtle)',
-                    backgroundColor: regionFilter === 'all' ? 'var(--accent-soft)' : 'var(--bg-card)',
-                    color: regionFilter === 'all' ? 'var(--accent-text)' : 'var(--text-secondary)',
-                  }}
-                >
-                  全部赛区 ({regionCounts.all})
-                </button>
-                {REGION_ORDER.map((r) => {
-                  const active = regionFilter === r;
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => {
-                        setRegionFilter(r);
-                        setTeamFilter('all');
-                        setVisibleCount(30);
-                      }}
-                      className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-[color,background-color,border-color]"
-                      style={{
-                        borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                        color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
-                      }}
-                    >
-                      {REGION_LABELS[r]} ({regionCounts[r] || 0})
-                    </button>
-                  );
-                })}
+              <div className="prodb-field">
+                <span id="prodb-region-label" className="prodb-field-label">
+                  赛区
+                </span>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="prodb-region-label">
+                  <button
+                    type="button"
+                    aria-pressed={regionFilter === 'all'}
+                    onClick={() => {
+                      setRegionFilter('all');
+                      setTeamFilter('all');
+                    }}
+                    className="prodb-btn"
+                  >
+                    全部赛区 ({regionCounts.all})
+                  </button>
+                  {REGION_ORDER.map((r) => {
+                    const active = regionFilter === r;
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setRegionFilter(r);
+                          setTeamFilter('all');
+                        }}
+                        className="prodb-btn"
+                      >
+                        {REGION_LABELS[r]} ({regionCounts[r] || 0})
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
         )}
       </Suspense>
+
+      {sourceTab === 'dynamic' && (
+        <div className="space-y-2 text-xs" role="group" aria-label="选手筛选">
+          <div className="prodb-filter-row">
+            <div className="prodb-field">
+              <span id="prodb-scope-label" className="prodb-field-label">
+                地区
+              </span>
+              <div role="group" aria-labelledby="prodb-scope-label" className="prodb-seg">
+                {([
+                  { id: 'cn', label: '国内 / APAC-S' },
+                  { id: 'global', label: '海外' },
+                  { id: 'all', label: '全部' },
+                ] as const).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={liveScope === id}
+                    onClick={() => setLiveScope(id)}
+                    className="prodb-seg-btn"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="prodb-field">
+              <label htmlFor="prodb-role-select" className="prodb-field-label">
+                身份
+              </label>
+              <select
+                id="prodb-role-select"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.currentTarget.value as typeof roleFilter)}
+                className="prodb-select"
+              >
+                <option value="all">全部身份</option>
+                <option value="pro">现役 PRO</option>
+                <option value="former">退役 / 暂无席位</option>
+                <option value="cc">CC 选手</option>
+                <option value="creator">主播</option>
+              </select>
+            </div>
+
+            <label className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={onlyLiveNow}
+                onChange={(e) => setOnlyLiveNow(e.currentTarget.checked)}
+                className="h-3.5 w-3.5 cursor-pointer accent-[var(--accent)]"
+              />
+              直播中
+            </label>
+
+            <button
+              type="button"
+              aria-expanded={moreFiltersOpen}
+              aria-controls="dynamic-more-filters"
+              onClick={() => setMoreFiltersOpen((open) => !open)}
+              className="prodb-btn"
+            >
+              更多筛选
+              {moreFilterCount > 0 && (
+                <span className="rounded bg-[var(--accent-soft)] px-1.5 text-[var(--accent-text)]">
+                  <span className="sr-only">已选</span>
+                  {moreFilterCount}
+                </span>
+              )}
+              <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${moreFiltersOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearDynamicFilters}
+                className="prodb-btn"
+              >
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                清空筛选
+              </button>
+            )}
+          </div>
+          <div id="dynamic-more-filters" hidden={!moreFiltersOpen}>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-[var(--border-subtle)] pt-2">
+              <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={onlyChampions}
+                  onChange={(e) => setOnlyChampions(e.currentTarget.checked)}
+                  className="h-3.5 w-3.5 cursor-pointer accent-[var(--accent)]"
+                />
+                世界冠军
+              </label>
+              <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={onlyPredator}
+                  onChange={(e) => setOnlyPredator(e.currentTarget.checked)}
+                  className="h-3.5 w-3.5 cursor-pointer accent-[var(--accent)]"
+                />
+                世一猎 / 猎杀榜
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 
@@ -980,1086 +1045,426 @@ export function ProDatabasePage({
   const dynamicContent = useMemo(() => {
     if (sourceTab !== 'dynamic') return null;
     return (
-        <div className="space-y-4">
-          {/* Scope & Live status toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { id: 'cn', label: '国内 / APAC-S' },
-                  { id: 'global', label: '全球（海外）' },
-                  { id: 'all', label: '全部' },
-                ] as const
-              ).map((opt) => {
-                const active = liveScope === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setLiveScope(opt.id)}
-                    className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
-                    style={{
-                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                      backgroundColor: active ? 'var(--accent)' : 'var(--bg-card)',
-                      color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-              <span className="mx-0.5 h-3.5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
-              {(
-                [
-                  { id: 'pro', label: 'PRO' },
-                  { id: 'cc', label: 'CC' },
-                  { id: 'creator', label: '主播' },
-                ] as const
-              ).map((opt) => {
-                const active = roleFilter === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setRoleFilter((prev) => (prev === opt.id ? 'all' : opt.id))}
-                    className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors"
-                    style={{
-                      borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
-                      backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                      color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    仅看 {opt.label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setOnlyLiveNow((v) => !v)}
-                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor: onlyLiveNow ? 'var(--success)' : 'var(--border-subtle)',
-                  backgroundColor: onlyLiveNow ? 'var(--success-soft)' : 'var(--bg-card)',
-                  color: onlyLiveNow ? 'var(--success)' : 'var(--text-secondary)',
-                }}
-              >
-                仅看直播中
-              </button>
-              <button
-                type="button"
-                onClick={() => setOnlyChampions((v) => !v)}
-                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor: onlyChampions ? 'rgba(245, 158, 11, 0.7)' : 'var(--border-subtle)',
-                  backgroundColor: onlyChampions ? 'rgba(251, 191, 36, 0.16)' : 'var(--bg-card)',
-                  color: onlyChampions ? '#d97706' : 'var(--text-secondary)',
-                }}
-              >
-                <Trophy className="mr-1 inline h-3 w-3" />
-                仅看世界冠军
-              </button>
-              <button
-                type="button"
-                onClick={() => setOnlyPredator((v) => !v)}
-                className="cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors"
-                style={{
-                  borderColor: onlyPredator ? 'rgba(239, 68, 68, 0.72)' : 'var(--border-subtle)',
-                  backgroundColor: onlyPredator ? 'rgba(239, 68, 68, 0.16)' : 'var(--bg-card)',
-                  color: onlyPredator ? '#ef4444' : 'var(--text-secondary)',
-                }}
-              >
-                <Flame className="mr-1 inline h-3 w-3" />
-                仅看世一猎/猎杀榜
-              </button>
-            </div>
+      <div>
+        {dynamicStreamers.length === 0 ? (
+          <div className="border-y border-[var(--border-subtle)] py-8 text-center text-xs text-[var(--text-muted)]">
+            <p role="status">没有符合条件的选手或主播</p>
             <button
               type="button"
-              onClick={() => void handleCheckLive(false)}
-              disabled={checkingLive}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:opacity-60"
-              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+              onClick={() => {
+                clearDynamicFilters();
+                setSearchQuery('');
+              }}
+              className="prodb-btn mt-3"
             >
-              <RefreshCw className={`h-3 w-3 ${checkingLive ? 'animate-spin' : ''}`} />
-              {checkingLive ? '检测中…' : '刷新开播状态'}
+              清除筛选及搜索
             </button>
-            {PREDATOR_DATA.liveTop[0] && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSourceTab('predator');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-opacity hover:opacity-85"
-                style={{
-                  borderColor: 'rgba(239, 68, 68, 0.45)',
-                  backgroundColor: 'rgba(239, 68, 68, 0.12)',
-                  color: '#ef4444',
-                }}
-                title={`点击查看实时 Top 10 与历代定榜终榜 · 更新于 ${PREDATOR_DATA.updatedAt}`}
-              >
-                <Flame className="h-3 w-3" />
-                实时 {formatPeriodLabel(PREDATOR_DATA.currentSeason, PREDATOR_DATA.currentSplit)} #1：{PREDATOR_DATA.liveTop[0].name}
-                <span className="font-mono opacity-80">{PREDATOR_DATA.liveTop[0].rp.toLocaleString()} RP</span>
-              </button>
-            )}
           </div>
-
-          {dynamicStreamers.length === 0 && (
-            <div className="gemini-surface rounded-3xl p-8 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-              当前筛选条件下暂无主播（若开启了「仅看直播中」，请先点击「刷新开播状态」或在桌面端查看实时状态）。
-            </div>
-          )}
-
-          {dynamicStreamers.slice(0, dynamicVisibleCount).map((p) => {
-            const isSelected = activePlayerId === p.id;
-            const vc = visits[p.id] || 0;
-            const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
-            const champ = getChampionMeta(p);
-            const pred = getPredatorMeta(p.id, p.name, p.links?.twitch);
-            const isHeroChamp = Boolean(champ && p.photoUrl);
-            const isPredHero = !champ && Boolean(pred);
-            const isDarkHero = isHeroChamp || isPredHero;
-            const photoSrc = p.photoUrl
-              ? /^https?:\/\//i.test(p.photoUrl)
-                ? p.photoUrl
-                : `${import.meta.env.BASE_URL}${p.photoUrl}`
-              : undefined;
-            return (
-              <div
-                key={p.id}
-                onClick={() => {
-                  recordVisit(p.id);
-                  setSelectedDetail({ kind: 'dynamic', profile: p });
-                }}
-                className={`group streamer-card gemini-surface gemini-surface-interactive relative cursor-pointer overflow-hidden rounded-3xl border p-5 ${
-                  isHeroChamp ? 'champion-hero-card text-white' : isPredHero ? 'predator-hero-card text-white' : ''
-                }`}
-                style={{
-                  borderColor: isSelected
-                    ? 'var(--accent)'
-                    : isHeroChamp
-                      ? 'rgba(245, 196, 81, 0.52)'
-                      : isPredHero
-                        ? 'rgba(239, 68, 68, 0.58)'
-                        : 'var(--border-subtle)',
-                  boxShadow: isSelected
-                    ? '0 0 0 1px var(--accent), var(--shadow-card)'
-                    : isHeroChamp
-                      ? '0 14px 36px -14px rgba(180, 125, 18, 0.34), inset 0 1px 0 rgba(255, 232, 163, 0.48)'
-                      : isPredHero
-                        ? '0 14px 36px -14px rgba(220, 38, 38, 0.38), inset 0 1px 0 rgba(252, 165, 165, 0.4)'
-                        : undefined,
-                  ...(isDarkHero
-                    ? ({
-                        '--bg-card-subtle': isPredHero ? 'rgba(32, 12, 14, 0.62)' : 'rgba(15, 23, 32, 0.58)',
-                        '--bg-card': isPredHero ? 'rgba(32, 12, 14, 0.56)' : 'rgba(15, 23, 32, 0.52)',
-                        '--border-subtle': isPredHero ? 'rgba(252, 165, 165, 0.18)' : 'rgba(255, 255, 255, 0.14)',
-                        '--text-primary': '#f8fafc',
-                        '--text-secondary': 'rgba(241, 245, 249, 0.92)',
-                        '--text-muted': 'rgba(226, 203, 206, 0.82)',
-                        '--accent-text': isPredHero ? '#fca5a5' : '#6ee7b7',
-                      } as React.CSSProperties)
-                    : {}),
-                }}
-              >
-                {isPredHero && (
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                    {photoSrc && (
+        ) : (
+          <div className="prodb-player-list">
+            {dynamicStreamers.slice(0, dynamicVisibleCount).map((p) => {
+              const isSelected = activePlayerId === p.id;
+              const vc = visits[p.id] || 0;
+              const liveInfo = p.links?.bilibiliUid ? liveMap[p.links.bilibiliUid] : undefined;
+              const isLive = livePlayerIds.has(p.id);
+              const isReplay = !isLive && liveInfo?.liveStatus === 2;
+              const liveTitle = liveInfo?.liveStatus === 1 ? liveInfo.title : undefined;
+              const fresh = getFreshnessInfo(p.verifiedDate);
+              const followers = PLAYER_FOLLOWERS[p.id];
+              const role = getPlayerRoleFlags(p);
+              const champ = getChampionMeta(p);
+              const pred = getPredatorMeta(p.id, p.name, p.links?.twitch);
+              const isHeroChamp = Boolean(champ);
+              const isPredHero = !champ && Boolean(pred);
+              const isFeatured = isHeroChamp || isPredHero;
+              const photoSrc = p.photoUrl
+                ? /^https?:\/\//i.test(p.photoUrl)
+                  ? p.photoUrl
+                  : `${import.meta.env.BASE_URL}${p.photoUrl}`
+                : undefined;
+              return (
+                <article
+                  key={p.id}
+                  onClick={() => {
+                    recordVisit(p.id);
+                    setSelectedDetail({ kind: 'dynamic', profile: p });
+                  }}
+                  data-selected={isSelected ? 'true' : undefined}
+                  data-tier={isHeroChamp ? 'champion' : isPredHero ? 'predator' : undefined}
+                  className="group streamer-card prodb-player-item"
+                >
+                  {isFeatured && photoSrc && (
+                    <aside className="absolute inset-y-4 right-3 hidden max-h-[220px] w-[18%] flex-col items-end gap-1.5 text-right text-xs text-[var(--text-muted)] lg:flex">
                       <img
                         src={photoSrc}
                         alt=""
                         loading="lazy"
-                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+                        className="min-h-0 w-full flex-1 rounded-lg object-cover object-top"
                       />
-                    )}
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background: photoSrc
-                          ? 'linear-gradient(96deg, rgba(24,8,10,0.95) 0%, rgba(28,10,12,0.88) 48%, rgba(45,12,16,0.52) 76%, rgba(69,10,10,0.28) 100%)'
-                          : 'linear-gradient(125deg, #1b0a0d 0%, #2d0d12 56%, #450a0a 100%)',
-                      }}
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          'radial-gradient(520px circle at 90% 14%, rgba(239,68,68,0.32), transparent 58%)',
-                      }}
-                    />
-                    {pred && (
-                      <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
-                        <div className="font-mono text-[11px] font-bold tracking-[0.24em] text-red-200/85 drop-shadow">
-                          {pred.isLiveOne || pred.isHistoricalOne ? 'APEX PREDATOR #1' : `PREDATOR #${pred.liveRank}`}
-                        </div>
-                        <div className="mt-0.5 font-mono text-[11px] font-semibold text-white/80 drop-shadow">
-                          {pred.shortLabel}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                      {champ && p.bio?.team && <span>{p.bio.team}</span>}
+                    </aside>
+                  )}
 
-                {isHeroChamp && photoSrc && (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                    >
-                      <img
-                        src={photoSrc}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover object-[78%_18%] transition-transform duration-200 ease-out group-hover:scale-[1.03]"
-                      />
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            'linear-gradient(96deg, rgba(10,14,19,0.95) 0%, rgba(10,14,19,0.86) 46%, rgba(12,18,26,0.44) 74%, rgba(12,18,26,0.16) 100%)',
-                        }}
-                      />
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            'radial-gradient(560px circle at 90% 12%, rgba(251,191,36,0.24), transparent 56%)',
-                        }}
-                      />
-                      {champ && (
-                        <div className="absolute bottom-3.5 right-4 hidden select-none text-right lg:block">
-                          <div className="font-mono text-[11px] font-bold tracking-[0.26em] text-amber-200/80 drop-shadow">
-                            {champ.watermark}
+                  <div className={`flex flex-col ${isFeatured && photoSrc ? 'lg:pr-[21%]' : ''}`}>
+                    <div className="grid items-start gap-2.5 md:grid-cols-[minmax(0,1fr)_auto]">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="shrink-0">
+                            <PlayerAvatar decorative name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
                           </div>
-                          {p.bio?.team && (
-                            <div className="mt-0.5 font-mono text-[11px] font-semibold text-white/85 drop-shadow">
-                              {p.bio.team}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                <div className={`relative z-10 ${isDarkHero ? 'lg:pr-[24%]' : ''}`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className={isHeroChamp ? 'rounded-2xl p-0.5 ring-2 ring-amber-300/80 shadow-[0_0_16px_rgba(251,191,36,0.45)]' : isPredHero ? 'rounded-2xl p-0.5 ring-2 ring-red-400/85 shadow-[0_0_16px_rgba(239,68,68,0.5)]' : ''}>
-                        <PlayerAvatar name={p.name} region={p.region} avatarUrl={p.avatarUrl} />
-                      </div>
-                      <h2
-                        className={isDarkHero ? 'text-lg font-bold tracking-tight' : 'text-base font-semibold'}
-                        style={{ color: isDarkHero ? '#ffffff' : 'var(--text-primary)' }}
-                      >
-                        {p.name}
-                      </h2>
-                      {champ && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide"
-                          style={{
-                            borderColor: 'rgba(251, 191, 36, 0.55)',
-                            background: 'linear-gradient(135deg, rgba(251,191,36,0.28), rgba(217,119,6,0.22))',
-                            color: '#fde68a',
-                          }}
-                        >
-                          <Trophy className="h-3 w-3 text-amber-300" />
-                          {champ.badgeText}
-                        </span>
-                      )}
-                      {pred && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide"
-                          style={{
-                            borderColor: 'rgba(248, 113, 113, 0.65)',
-                            background: 'linear-gradient(135deg, rgba(220,38,38,0.34), rgba(153,27,27,0.3))',
-                            color: '#fecaca',
-                          }}
-                          title={`来源：${pred.sourceUrl}`}
-                        >
-                          <Flame className="h-3 w-3 text-red-300" />
-                          {pred.badgeLabel}
-                        </span>
-                      )}
-                      {(() => {
-                        const { isPro, isCC, isCreator } = getPlayerRoleFlags(p);
-                        return (
-                          <>
-                            {isPro && (
-                              <span
-                                className="rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider"
-                                style={{
-                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.4)' : 'var(--accent)',
-                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.16)' : 'var(--accent)',
-                                  color: isDarkHero ? '#ffffff' : 'var(--accent-fg)',
-                                }}
-                                title="现役职业选手 / 替补 (PRO)"
-                              >
-                                PRO
-                              </span>
-                            )}
-                            {isCC && (
-                              <span
-                                className="rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider"
-                                style={{
-                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.32)' : 'var(--border-strong)',
-                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.1)' : 'var(--bg-card-subtle)',
-                                  color: isDarkHero ? 'rgba(255,255,255,0.9)' : 'var(--text-primary)',
-                                }}
-                                title={
-                                  p.ccHistory?.length
-                                    ? `ALGS 挑战者赛 (CC)：${p.ccHistory[0].event} · ${p.ccHistory[0].team}`
-                                    : 'ALGS 挑战者赛 (Challenger Circuit)'
-                                }
-                              >
-                                CC
-                              </span>
-                            )}
-                            {isCreator && (
-                              <span
-                                className="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-                                style={{
-                                  borderColor: isDarkHero ? 'rgba(255,255,255,0.24)' : 'var(--border-subtle)',
-                                  backgroundColor: isDarkHero ? 'rgba(255,255,255,0.08)' : 'var(--bg-card-subtle)',
-                                  color: isDarkHero ? 'rgba(255,255,255,0.8)' : 'var(--text-secondary)',
-                                }}
-                                title="内容创作者 / 主播 (Content Creator)"
-                              >
-                                主播
-                              </span>
-                            )}
-                          </>
-                        );
-                      })()}
-                      <span
-                        className="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                        style={{
-                          backgroundColor: isDarkHero ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
-                          color: isDarkHero ? 'rgba(255,255,255,0.82)' : 'var(--text-secondary)',
-                        }}
-                      >
-                        {p.tag}
-                      </span>
-                      {liveInfo && (
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
-                          style={{
-                            backgroundColor:
-                              liveInfo.liveStatus === 1
-                                ? 'var(--success-soft)'
-                                : liveInfo.liveStatus === 2
-                                  ? 'var(--warning-soft)'
-                                  : isDarkHero
-                                    ? 'rgba(255,255,255,0.12)'
-                                    : 'var(--bg-card-subtle)',
-                            color:
-                              liveInfo.liveStatus === 1
-                                ? isDarkHero ? '#6ee7b7' : 'var(--success)'
-                                : liveInfo.liveStatus === 2
-                                  ? isDarkHero ? '#fde68a' : 'var(--warning)'
-                                  : isDarkHero
-                                    ? 'rgba(255,255,255,0.72)'
-                                    : 'var(--text-muted)',
-                          }}
-                          title={liveInfo.title || undefined}
-                        >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${liveInfo.liveStatus === 1 ? 'animate-pulse' : ''}`}
-                            style={{
-                              backgroundColor:
-                                liveInfo.liveStatus === 1
-                                  ? 'var(--success)'
-                                  : liveInfo.liveStatus === 2
-                                    ? 'var(--warning)'
-                                    : 'var(--text-muted)',
-                            }}
-                          />
-                          {liveInfo.liveStatus === 1
-                            ? `直播中${liveInfo.title ? ` · ${liveInfo.title.slice(0, 14)}` : ''}`
-                            : liveInfo.liveStatus === 2
-                              ? '轮播中'
-                              : '未开播'}
-                        </span>
-                      )}
-                      {(() => {
-                        const fresh = getFreshnessInfo(p.verifiedDate);
-                        return (
-                          <span
-                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                            style={{
-                              backgroundColor: isDarkHero
-                                ? 'rgba(255,255,255,0.12)'
-                                : fresh.tone === 'fresh'
-                                  ? 'var(--success-soft)'
-                                  : fresh.tone === 'stale'
-                                    ? 'var(--warning-soft, rgba(245, 158, 11, 0.14))'
-                                    : 'var(--bg-card-subtle)',
-                              color: isDarkHero
-                                ? 'rgba(255,255,255,0.82)'
-                                : fresh.tone === 'fresh'
-                                  ? 'var(--success)'
-                                  : fresh.tone === 'stale'
-                                    ? 'var(--warning, #d97706)'
-                                    : 'var(--text-secondary)',
-                            }}
-                          >
-                            <Calendar className="h-3 w-3" /> {fresh.label} · {p.verifiedDate}
-                          </span>
-                        );
-                      })()}
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                        style={{
-                          backgroundColor: isDarkHero ? 'rgba(255,255,255,0.12)' : 'var(--bg-card-subtle)',
-                          color: isDarkHero ? 'rgba(255,255,255,0.75)' : 'var(--text-muted)',
-                        }}
-                      >
-                        <Eye className="h-3 w-3" /> 访问 {vc} 次
-                      </span>
-                      {PLAYER_FOLLOWERS[p.id] && (
-                        <>
-                          <span
-                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10.5px]"
-                            style={{
-                              backgroundColor: isDarkHero ? 'rgba(255,255,255,0.14)' : 'var(--accent-soft)',
-                              color: isDarkHero ? '#f8fafc' : 'var(--accent-text)',
-                            }}
-                            title={formatFollowerBreakdown(PLAYER_FOLLOWERS[p.id])}
-                          >
-                            <Users className="h-3 w-3" /> {formatFollowerBadgeLabel(PLAYER_FOLLOWERS[p.id])}
-                          </span>
-                          {formatTrafficBadgeLabel(PLAYER_FOLLOWERS[p.id]) && (
-                            <span
-                              className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px]"
-                              style={{
-                                borderColor: isDarkHero ? 'rgba(255,255,255,0.22)' : 'var(--border-subtle)',
-                                backgroundColor: isDarkHero ? 'rgba(255,255,255,0.08)' : 'var(--bg-card-subtle)',
-                                color: isDarkHero ? 'rgba(255,255,255,0.92)' : 'var(--text-secondary)',
-                              }}
-                              title={formatFollowerBreakdown(PLAYER_FOLLOWERS[p.id])}
+                          <h2 className="text-[15px] font-semibold leading-5 text-[var(--text-primary)]">
+                            <button
+                              type="button"
+                              className="break-words text-left hover:underline"
+                              aria-label={`查看 ${p.name} 详情`}
                             >
-                              {formatTrafficBadgeLabel(PLAYER_FOLLOWERS[p.id])}
+                              {p.name}
+                            </button>
+                          </h2>
+                          {champ && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--warning-soft)',
+                                color: 'var(--warning)',
+                              }}
+                            >
+                              <Trophy className="h-3 w-3" />
+                              {champ.badgeText}
                             </span>
                           )}
-                        </>
-                      )}
-                    </div>
-                    {champ && (
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {champ.pills.map((title) => (
-                          <span
-                            key={title}
-                            className="inline-flex items-center gap-1 rounded-full border border-amber-300/35 bg-amber-400/12 px-2.5 py-0.5 text-[11px] font-medium text-amber-100 backdrop-blur-sm"
-                          >
-                            🏆 {title}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <p
-                      className="mt-1 text-xs"
-                      style={{ color: isDarkHero ? 'rgba(226,232,240,0.78)' : 'var(--text-muted)' }}
-                    >
-                      来源：{p.sourceLabel} · 点击卡片查看全部已知设置与外设
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {p.sourceUrl && (
-                      <a
-                        href={p.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(p.id);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-hover)]"
-                        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
-                      >
-                        原来源 <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleUseDynamicEntry(p);
-                      }}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-white"
-                      style={{ backgroundColor: 'var(--accent)' }}
-                    >
-                      {isSelected && <Check className="h-3.5 w-3.5" />}
-                      {isSelected ? '当前参考' : '设为当前参考'}
-                    </button>
-                  </div>
-                </div>
-
-                {(p.sensitivityMeta || p.autoApply.resolutionLabel || p.autoApply.fov > 0) && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
-                    {p.sensitivityMeta?.dpi && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                        DPI {p.sensitivityMeta.dpi}
-                      </span>
-                    )}
-                    {p.sensitivityMeta?.sens !== undefined && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                        Sens {p.sensitivityMeta.sens}
-                      </span>
-                    )}
-                    {p.sensitivityMeta?.edpi && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                        eDPI {p.sensitivityMeta.edpi}
-                      </span>
-                    )}
-                    {p.sensitivityMeta?.ads && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                        ADS {p.sensitivityMeta.ads}
-                      </span>
-                    )}
-                    {p.autoApply.fov > 0 && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                        FOV {p.autoApply.fov}
-                      </span>
-                    )}
-                    {p.autoApply.resolutionLabel && (
-                      <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
-                        {p.autoApply.resolutionLabel}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {p.peripherals && (
-                  <div className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
-                    {([
-                      ['mouse', p.peripherals.mouse, Mouse, ''],
-                      ['skates', p.peripherals.skates, Sparkles, '脚贴：'],
-                      ['keyboard', p.peripherals.keyboard, Keyboard, ''],
-                      ['monitor', p.peripherals.monitor, Monitor, ''],
-                      ['headset', p.peripherals.headset, Headphones, ''],
-                      ['controller', p.peripherals.controller, Gamepad2, ''],
-                      ['mousepad', p.peripherals.mousepad, Mouse, '垫: '],
-                    ] as Array<[string, string | undefined, typeof Mouse, string]>).map(([field, val, Icon, prefix]) => {
-                      if (!val) return null;
-                      const isCat = field !== 'skates';
-                      const matched = isCat ? matchPeripheralCatalog(val, field as PeripheralCategory) : null;
-                      const spanCls = field === 'headset' ? 'sm:col-span-2' : '';
-                      const content = (
-                        <>
-                          {matched ? (
-                            <img
-                              src={getPeripheralImageUrl(matched)}
-                              alt={matched.name}
-                              loading="lazy"
-                              draggable={false}
-                              className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.2)]"
-                            />
-                          ) : field === 'mousepad' ? (
-                            <span className="shrink-0 text-[10.5px] font-medium" style={{ color: 'var(--text-muted)' }}>垫:</span>
-                          ) : (
-                            <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                          {pred && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--danger-soft)',
+                                color: 'var(--danger)',
+                              }}
+                              title={`来源：${pred.sourceUrl}`}
+                            >
+                              <Flame className="h-3 w-3" />
+                              {pred.badgeLabel}
+                            </span>
                           )}
-                          <span className="break-words">{field === 'mousepad' && matched ? val : `${prefix}${val}`}</span>
-                        </>
-                      );
-                      return matched ? (
+                          <CompetitionBadges role={role} />
+                          {role.isCreator && (
+                            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                              · 主播
+                            </span>
+                          )}
+                          {(isLive || liveInfo) && (
+                            <span
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold"
+                              style={{
+                                color: isLive
+                                  ? 'var(--success)'
+                                  : isReplay
+                                    ? 'var(--warning)'
+                                    : 'var(--text-muted)',
+                              }}
+                              title={(isLive ? liveTitle : liveInfo?.title) || undefined}
+                            >
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{
+                                  backgroundColor: isLive
+                                    ? 'var(--success)'
+                                    : isReplay
+                                      ? 'var(--warning)'
+                                      : 'var(--text-muted)',
+                                }}
+                              />
+                              {isLive
+                                ? liveInfo?.liveStatus === 1
+                                  ? `直播中${liveTitle ? ` · ${liveTitle.slice(0, 14)}` : ''}`
+                                  : 'Twitch 直播中'
+                                : isReplay
+                                  ? '轮播中'
+                                  : '未开播'}
+                            </span>
+                          )}
+                          {vc > 0 && sortMode === 'visits' && (
+                            <span className="text-xs text-[var(--text-muted)]">访问 {vc} 次</span>
+                          )}
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--text-secondary)]">
+                          {followers && (
+                            <span title={formatFollowerBreakdown(followers)}>{formatFollowerBadgeLabel(followers)}</span>
+                          )}
+                          {followers && <span>{formatTrafficBadgeLabel(followers)}</span>}
+                          {(fresh.tone === 'stale' || sortMode === 'updated') && (
+                            <span title={fresh.label}>
+                              <span className="hidden sm:inline">{fresh.label} · </span>
+                              {p.verifiedDate}
+                            </span>
+                          )}
+                          <details
+                            open={Boolean(openMetaIds[p.id])}
+                            onToggle={(event) => {
+                              const isOpen = event.currentTarget.open;
+                              setOpenMetaIds((prev) =>
+                                Boolean(prev[p.id]) === isOpen ? prev : { ...prev, [p.id]: isOpen },
+                              );
+                            }}
+                            onClick={(event) => event.stopPropagation()}
+                            className="max-w-full"
+                          >
+                            <summary className="cursor-pointer hover:underline">资料说明</summary>
+                            {openMetaIds[p.id] && (
+                              <>
+                                <p className="mt-1 break-words">
+                                  {[p.tag, champ?.watermark, pred?.shortLabel, p.sourceLabel, p.verifiedDate, fresh.label]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </p>
+                                {role.url && (
+                                  <a
+                                    className="mt-1 inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline"
+                                    href={role.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {role.description} <ExternalLink className="h-3 w-3 shrink-0" />
+                                  </a>
+                                )}
+                                {champ && <p className="mt-1">{champ.pills.join(' · ')}</p>}
+                                {followers && (
+                                  <p className="mt-1 whitespace-pre-line">{formatFollowerBreakdown(followers)}</p>
+                                )}
+                              </>
+                            )}
+                          </details>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {p.sourceUrl && (
+                          <a
+                            href={p.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              recordVisit(p.id);
+                            }}
+                            className="prodb-btn"
+                          >
+                            查看来源 <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
                         <button
-                          key={field}
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedPeripheral(matched);
+                            handleUseDynamicEntry(p);
                           }}
-                          className={`flex cursor-pointer items-center gap-2 rounded-2xl border border-transparent px-2.5 py-1.5 text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] ${spanCls}`}
-                          style={{ backgroundColor: 'var(--bg-card-subtle)' }}
-                          title={`点击查看「${matched.name}」参数、在用选手与驱动`}
+                          className="prodb-btn-primary primary-action"
                         >
-                          {content}
+                          {isSelected && <Check className="h-3.5 w-3.5" />}
+                          {isSelected ? '当前参考' : '设为当前参考'}
                         </button>
-                      ) : (
-                        <div
-                          key={field}
-                          className={`flex items-center gap-2 rounded-2xl px-3 py-2 ${spanCls}`}
-                          style={{ backgroundColor: 'var(--bg-card-subtle)' }}
-                        >
-                          {content}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                <QqDisplayTip playerId={p.id} />
-                {hasM10sMonitor(p.peripherals?.monitor) && (() => {
-                    const m10sTip = getM10sDisplayTip(p.id);
-                    return (
-                      <div
-                        className="mt-3 rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
-                          color: 'var(--text-secondary)',
-                        }}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold" style={{ color: 'var(--accent-text)' }}>
-                            {m10sTip.title}
-                          </span>
-                          <a
-                            href={m10sTip.downloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10.5px] font-semibold transition-opacity hover:opacity-85"
-                            style={{ backgroundColor: 'var(--bg-card)', color: 'var(--accent-text)' }}
-                          >
-                            {m10sTip.downloadLabel}
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        </div>
-                        {m10sTip.items && m10sTip.items.length > 0 && (
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {m10sTip.items.map((item) => (
-                              <span
-                                key={item}
-                                className="rounded-lg px-2 py-0.5 text-[10.5px] font-medium"
-                                style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)' }}
-                              >
-                                {item}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <div className="mt-1.5 opacity-85" style={{ color: 'var(--text-muted)' }}>
-                          {m10sTip.note}
-                        </div>
                       </div>
-                    );
-                  })()}
-
-                <SocialPlatformLinks
-                  links={p.links}
-                  isLive={liveInfo?.liveStatus === 1}
-                  onVisit={() => recordVisit(p.id)}
-                  variant={isDarkHero ? 'champion' : 'default'}
-                />
-                </div>
-              </div>
-            );
-          })}
-
-          {dynamicStreamers.length > dynamicVisibleCount && (
-            <div className="flex justify-center pt-1">
-              <button
-                type="button"
-                onClick={() => setDynamicVisibleCount((count) => count + DYNAMIC_PAGE_SIZE)}
-                className="cursor-pointer rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)]"
-              >
-                展开更多（剩余 {dynamicStreamers.length - dynamicVisibleCount} 位）
-              </button>
-            </div>
-          )}
-
-          <div
-            className="rounded-3xl border border-dashed p-5 text-center text-xs leading-relaxed"
-            style={{ borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }}
-          >
-            想添加其他国内主播（直播间滚动文字、无公开接口）？<br />
-            可将整理好的 <code className="font-mono">.json</code> 在「设置与动态同步 → 社区主播预设导入/导出」中导入，或截图发给我帮你录入预设库。
-          </div>
-        </div>
-    );
-  }, [
-    sourceTab, liveScope, roleFilter, onlyLiveNow, onlyChampions, onlyPredator, checkingLive, handleCheckLive,
-    dynamicStreamers, dynamicVisibleCount, activePlayerId, visits, liveMap, recordVisit, setSelectedDetail, handleUseDynamicEntry,
-  ]);
-
-  const wikiContent = useMemo(() => {
-    if (sourceTab !== 'wiki') return null;
-    const visibleWiki = filteredWiki.slice(0, visibleCount);
-    return (
-        <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {visibleWiki.map((p) => {
-              const visitKey = `lp_${p.id}`;
-              const vc = visits[visitKey] || 0;
-              const isSelected = activePlayerId === visitKey;
-              const curated = findCuratedPresetForWiki(p, customStreamers);
-              const curatedRole = curated ? getPlayerRoleFlags(curated) : null;
-              const wikiHonors = resolveUnifiedHonors(
-                collectPlayerAliases(curated, p),
-                curated?.honors,
-                curated?.links?.liquipedia || p.sourceUrl,
-              );
-              const effDpi = curated?.sensitivityMeta?.dpi ? String(curated.sensitivityMeta.dpi) : p.dpi;
-              const effSens = curated?.sensitivityMeta?.sens ? String(curated.sensitivityMeta.sens) : p.sensitivity;
-              const effEdpi =
-                curated?.sensitivityMeta?.dpi && curated?.sensitivityMeta?.sens
-                  ? String(Math.round(curated.sensitivityMeta.dpi * curated.sensitivityMeta.sens))
-                  : curated?.sensitivityMeta?.edpi
-                    ? String(curated.sensitivityMeta.edpi)
-                    : p.edpi;
-              const effAds = curated?.sensitivityMeta?.ads ? String(curated.sensitivityMeta.ads) : p.ads;
-              const effPoll = curated?.sensitivityMeta?.pollingRate || p.pollingRate;
-              const effPeripherals = {
-                controller: curated?.peripherals?.controller || p.peripherals.controller,
-                mouse: curated?.peripherals?.mouse || p.peripherals.mouse,
-                mousepad: curated?.peripherals?.mousepad || p.peripherals.mousepad,
-                keyboard: curated?.peripherals?.keyboard || p.peripherals.keyboard,
-                monitor: curated?.peripherals?.monitor || p.peripherals.monitor,
-                resolution: curated?.peripherals?.resolution || p.peripherals.resolution,
-                headset: curated?.peripherals?.headset || p.peripherals.headset,
-              };
-              const effUpdated =
-                curated?.verifiedDate && (!p.lastUpdated || curated.verifiedDate > p.lastUpdated)
-                  ? curated.verifiedDate
-                  : p.lastUpdated;
-              const effStatus = formatPlayerStatusZh(curated?.bio?.status || p.bio?.status);
-              const effAvatar = curated?.photoUrl || curated?.avatarUrl || p.photoUrl || getBuiltinAvatarUrl(p.id);
-              const validTeam = p.team && !isNonTeamStatus(p.team) ? p.team : '';
-              return (
-                <div
-                  key={`${p.id}-${p.name}`}
-                  onClick={() => {
-                    recordVisit(visitKey);
-                    setSelectedDetail(curated ? { kind: 'dynamic', profile: curated } : { kind: 'wiki', entry: p });
-                  }}
-                  className="wiki-card gemini-surface gemini-surface-interactive flex cursor-pointer flex-col justify-between rounded-3xl p-4"
-                  style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border-subtle)' }}
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <PlayerAvatar name={p.name} region={p.region} avatarUrl={effAvatar} size="sm" />
-                          <span className="truncate text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                            {p.name}
-                          </span>
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}
-                          >
-                            {p.region}
-                          </span>
-                          {(curatedRole?.isPro || (!curated && !p.former && (Boolean(validTeam) || (p.bio?.status || '').toLowerCase() === 'active'))) && (
-                            <span
-                              className="rounded-full px-1.5 py-0.5 font-mono text-[10.5px] font-bold tracking-wider"
-                              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-                              title="职业选手 / 替补 PRO"
-                            >
-                              PRO
-                            </span>
-                          )}
-                          {curated && (
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold"
-                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                              title="已合并精编个人介绍、设置与外设"
-                            >
-                              精编联动
-                            </span>
-                          )}
-                          {(wikiHonors?.championCount ?? 0) > 0 && (
-                            <span className="rounded-full bg-[#f59e0b] px-1.5 py-0.5 text-[10.5px] font-bold text-[#1a1200]">
-                              🏆 {wikiHonors!.championCount}冠
-                            </span>
-                          )}
-                          {(wikiHonors?.mvpCount ?? 0) > 0 && (
-                            <span className="rounded-full border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-bold text-[var(--warning)]">
-                              {wikiHonors!.mvpCount}MVP
-                            </span>
-                          )}
-                          {validTeam && (
-                            <span
-                              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                            >
-                              {validTeam}
-                            </span>
-                          )}
-                          {p.former && <span className="text-[11px] text-[var(--text-muted)]">工作人员分类</span>}
-                          {(p.hasFullHardware || Boolean(curated?.peripherals?.mouse)) && (
-                            <span
-                              className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                              style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
-                            >
-                              外设详情
-                            </span>
-                          )}
-                          {(() => {
-                            const pred = getPredatorMeta(p.id, p.name);
-                            if (!pred) return null;
-                            return (
-                              <span
-                                className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold"
-                                style={{
-                                  borderColor: 'rgba(239, 68, 68, 0.5)',
-                                  backgroundColor: 'rgba(239, 68, 68, 0.14)',
-                                  color: '#ef4444',
-                                }}
-                                title={pred.badgeLabel}
-                              >
-                                <Flame className="h-2.5 w-2.5" />
-                                {pred.shortLabel}
-                              </span>
-                            );
-                          })()}
-                          {(() => {
-                            const f = getPlayerFollowerInfo(p.id, p.name);
-                            if (!f) return null;
-                            const traffic = formatTrafficBadgeLabel(f);
-                            return (
-                              <>
-                                <span
-                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px]"
-                                  style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                                  title={formatFollowerBreakdown(f)}
-                                >
-                                  <Users className="h-2.5 w-2.5" />
-                                  {formatFollowerBadgeLabel(f)}
-                                </span>
-                                {traffic && (
-                                  <span
-                                    className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px]"
-                                    style={{
-                                      borderColor: 'var(--border-subtle)',
-                                      backgroundColor: 'var(--bg-card-subtle)',
-                                      color: 'var(--text-secondary)',
-                                    }}
-                                    title={formatFollowerBreakdown(f)}
-                                  >
-                                    {traffic}
-                                  </span>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
-                          {effStatus && <span>{effStatus} · {p.bio?.teamHistory?.length ?? 0} 段履历</span>}
-                          {effUpdated && (() => {
-                            const fresh = getFreshnessInfo(effUpdated);
-                            return (
-                              <span
-                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px]"
-                                style={{
-                                  backgroundColor:
-                                    fresh.tone === 'stale'
-                                      ? 'rgba(245, 158, 11, 0.14)'
-                                      : fresh.tone === 'fresh'
-                                        ? 'var(--success-soft)'
-                                        : 'transparent',
-                                  color:
-                                    fresh.tone === 'stale'
-                                      ? '#d97706'
-                                      : fresh.tone === 'fresh'
-                                        ? 'var(--success)'
-                                        : 'var(--text-muted)',
-                                }}
-                              >
-                                <Calendar className="h-3 w-3" />
-                                {effUpdated || '未标注'}
-                                {fresh.tone === 'stale' ? ' · 建议刷新' : ''}
-                              </span>
-                            );
-                          })()}
-                          <span className="inline-flex items-center gap-1 font-mono">
-                            <Eye className="h-3 w-3" />
-                            访问 {vc} 次
-                          </span>
-                          <RegionBadge raw={p.country} compact />
-                        </div>
-                        {curated?.sourceLabel && (
-                          <div className="mt-1 line-clamp-1 text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
-                            {curated.sourceLabel}
-                          </div>
-                        )}
-                      </div>
-
-                      <a
-                        href={p.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          recordVisit(visitKey);
-                        }}
-                        className="shrink-0 rounded-xl p-1.5 transition-colors hover:bg-[var(--bg-hover)]"
-                        style={{ color: 'var(--text-muted)' }}
-                        title="查看 Liquipedia 原页"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
                     </div>
 
-                    {(effDpi || effSens) && (
-                      <div className="mt-3 space-y-1.5">
-                        <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-                          {effDpi && (
-                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                              DPI {effDpi}
-                            </span>
-                          )}
-                          {effSens && (
-                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-primary)' }}>
-                              Sens {effSens}
-                            </span>
-                          )}
-                          {effEdpi && (
-                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                              eDPI {effEdpi}
-                            </span>
-                          )}
-                          {effAds && (
-                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-secondary)' }}>
-                              ADS {effAds}
-                            </span>
-                          )}
-                          {effPoll && (
-                            <span className="rounded-lg px-2 py-0.5" style={{ backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-muted)' }}>
-                              {effPoll}
-                            </span>
-                          )}
-                        </div>
-                        {Number(effDpi) > 0 && Number(effSens) > 0 && (() => {
-                          const pDpi = Number(effDpi);
-                          const pSens = Number(effSens);
-                          const converted = (pDpi * pSens) / Math.max(1, myDpi);
-                          const cm = calcCm360(pDpi, pSens);
-                          return (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                recordVisit(visitKey);
-                                onOpenSensitivityCalc?.({ name: p.name, dpi: pDpi, sens: pSens });
-                                onToast(`已将 ${p.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
-                              }}
-                              className="cursor-pointer rounded-lg px-2 py-0.5 font-mono text-[10.5px] transition-opacity hover:opacity-85"
-                              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                              title="点击前往「神秘小工具 → 灵敏度换算」"
-                            >
-                              按 {myDpi} DPI 换算：填 {converted.toFixed(3)} · {cm.toFixed(1)} cm/360°
-                            </button>
-                          );
-                        })()}
+                    {(p.sensitivityMeta || p.autoApply.resolutionLabel || p.autoApply.fov > 0) && (
+                      <div className="prodb-spec-strip">
+                        {p.sensitivityMeta?.dpi && (
+                          <span className="prodb-spec-item">
+                            <span className="prodb-spec-key">DPI</span>
+                            <span className="prodb-spec-val">{p.sensitivityMeta.dpi}</span>
+                          </span>
+                        )}
+                        {p.sensitivityMeta?.sens !== undefined && (
+                          <span className="prodb-spec-item">
+                            <span className="prodb-spec-key">Sens</span>
+                            <span className="prodb-spec-val">{p.sensitivityMeta.sens}</span>
+                          </span>
+                        )}
+                        {p.sensitivityMeta?.edpi && (
+                          <span className="prodb-spec-item">
+                            <span className="prodb-spec-key">eDPI</span>
+                            <span className="prodb-spec-val">{p.sensitivityMeta.edpi}</span>
+                          </span>
+                        )}
+                        {p.sensitivityMeta?.ads && (
+                          <span className="prodb-spec-item max-w-[13rem] truncate" title={`ADS ${p.sensitivityMeta.ads}`}>
+                            <span className="prodb-spec-key">ADS</span>
+                            <span>{p.sensitivityMeta.ads}</span>
+                          </span>
+                        )}
+                        {p.autoApply.fov > 0 && (
+                          <span className="prodb-spec-item">
+                            <span className="prodb-spec-key">FOV</span>
+                            <span>{p.autoApply.fov}</span>
+                          </span>
+                        )}
+                        {p.autoApply.resolutionLabel && (
+                          <span className="prodb-spec-item">
+                            <span>{p.autoApply.resolutionLabel}</span>
+                          </span>
+                        )}
                       </div>
                     )}
 
-                    <div className="mt-3 space-y-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      {effPeripherals.controller && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Gamepad2 className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">手柄：{effPeripherals.controller}</span>
-                        </div>
-                      )}
-                      {effPeripherals.mouse && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Mouse className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">鼠标：{effPeripherals.mouse}</span>
-                        </div>
-                      )}
-                      {effPeripherals.mousepad && (
-                        <div className="truncate pl-4.5 opacity-85">鼠标垫：{effPeripherals.mousepad}</div>
-                      )}
-                      {effPeripherals.keyboard && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Keyboard className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">键盘：{effPeripherals.keyboard}</span>
-                        </div>
-                      )}
-                      {effPeripherals.monitor && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Monitor className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">
-                            显示器：{effPeripherals.monitor}
-                            {effPeripherals.resolution ? ` (${effPeripherals.resolution})` : ''}
-                          </span>
-                        </div>
-                      )}
-                      {effPeripherals.headset && (
-                        <div className="flex items-center gap-1.5 truncate">
-                          <Headphones className="h-3 w-3 shrink-0 opacity-70" />
-                          <span className="truncate">耳机：{effPeripherals.headset}</span>
-                        </div>
-                      )}
+                    {p.peripherals && (
+                      <div className="prodb-gear-grid">
+                        {(
+                          [
+                            ['mouse', p.peripherals.mouse, Mouse, ''],
+                            ['skates', p.peripherals.skates, Sparkles, '脚贴：'],
+                            ['keyboard', p.peripherals.keyboard, Keyboard, ''],
+                            ['monitor', p.peripherals.monitor, Monitor, ''],
+                            ['headset', p.peripherals.headset, Headphones, ''],
+                            ['earphones', p.peripherals.earphones, Headphones, '入耳：'],
+                            ['controller', p.peripherals.controller, Gamepad2, ''],
+                            ['mousepad', p.peripherals.mousepad, Mouse, '垫: '],
+                          ] as Array<[string, string | undefined, typeof Mouse, string]>
+                        ).map(([field, val, Icon, prefix]) => {
+                          if (!val) return null;
+                          const isCat = field !== 'skates';
+                          const matched = isCat
+                            ? matchPeripheralCatalog(val, field === 'earphones' ? 'headset' : (field as PeripheralCategory))
+                            : null;
+                          const model = peripheralModelLabel(val);
+                          const content = (
+                            <>
+                              <PeripheralThumbnail item={matched} icon={Icon} className="h-6 w-6" />
+                              <span className="line-clamp-2 min-w-0 break-words leading-[15px]">
+                                {field === 'mousepad' && matched ? model : `${prefix}${model}`}
+                              </span>
+                            </>
+                          );
+                          return matched ? (
+                            <button
+                              key={field}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedPeripheral(matched);
+                              }}
+                              className="prodb-gear-item"
+                              title={`${val} · 查看参数、在用选手与驱动`}
+                            >
+                              {content}
+                            </button>
+                          ) : (
+                            <div key={field} className="prodb-gear-item" title={val}>
+                              {content}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="mt-2.5 flex items-center gap-x-2 gap-y-2 border-t border-[var(--border-subtle)] pt-2 has-[details[open]]:flex-wrap sm:flex-wrap sm:gap-x-4">
+                      <DisplaySettingsDisclosure playerId={p.id} monitor={p.peripherals?.monitor} />
+                      <SocialPlatformLinks
+                        links={p.links}
+                        isLive={isLive}
+                        onVisit={() => recordVisit(p.id)}
+                        variant="default"
+                      />
                     </div>
                   </div>
-
-                  <div
-                    className="mt-3 flex items-center justify-between border-t pt-2.5"
-                    style={{ borderColor: 'var(--border-subtle)' }}
-                  >
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        recordVisit(visitKey);
-                        setSelectedDetail(curated ? { kind: 'dynamic', profile: curated } : { kind: 'wiki', entry: p });
-                      }}
-                      className="cursor-pointer text-[10.5px] font-medium hover:underline"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      点击查看全部详情
-                    </button>
-                    <button
-                      disabled={!p.hasFullHardware && !(Number(p.dpi) && Number(p.sensitivity))}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleUseWikiEntry(p);
-                      }}
-                      className="disabled:hidden inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-medium transition-colors"
-                      style={{
-                        backgroundColor: isSelected ? 'var(--accent)' : 'var(--accent-soft)',
-                        color: isSelected ? '#fff' : 'var(--accent-text)',
-                      }}
-                    >
-                      {isSelected && <Check className="h-3 w-3" />}
-                      {isSelected ? '当前参考' : '设为当前参考'}
-                    </button>
-                  </div>
-                </div>
+                </article>
               );
             })}
           </div>
+        )}
 
-          {filteredWiki.length > visibleCount && (
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((n) => n + 30)}
-                className="cursor-pointer rounded-2xl border px-5 py-2 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                style={{
-                  borderColor: 'var(--border-subtle)',
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                加载更多（剩余 {filteredWiki.length - visibleCount} 位）
-              </button>
-            </div>
-          )}
-
-          <p className="text-center text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            注：被访问次数统计当前客户端本地热度（开源无后端追踪）；以后接入 Cloudflare Worker 后可升级为全网访问排行榜。
-          </p>
-        </>
+        {dynamicStreamers.length > dynamicVisibleCount && (
+          <div className="flex justify-center pt-3">
+            <button
+              type="button"
+              onClick={() => setDynamicVisibleCount((count) => count + DYNAMIC_PAGE_SIZE)}
+              className="prodb-btn"
+            >
+              展开更多（剩余 {dynamicStreamers.length - dynamicVisibleCount} 位）
+            </button>
+          </div>
+        )}
+      </div>
     );
   }, [
-    sourceTab, filteredWiki, visibleCount, visits, activePlayerId, customStreamers, myDpi,
-    recordVisit, setSelectedDetail, onOpenSensitivityCalc, onToast, handleUseWikiEntry,
+    sourceTab, clearDynamicFilters, livePlayerIds, openMetaIds,
+    dynamicStreamers, dynamicVisibleCount, activePlayerId, sortMode, visits, liveMap, recordVisit, setSelectedDetail, handleUseDynamicEntry,
   ]);
 
-  function filterByGear(gear: string) {
-    setSourceTab('wiki');
+  const handleOpenWikiDetail = useCallback(
+    (entry: LiquipediaPlayerEntry, curated: PlayerPresetProfile | undefined) => {
+      lastWikiFocusIdRef.current = entry.id;
+      recordVisit(`lp_${entry.id}`);
+      setSelectedDetail(curated ? { kind: 'dynamic', profile: curated } : { kind: 'wiki', entry });
+    },
+    [recordVisit, setSelectedDetail],
+  );
+
+  const handleClearWikiFilters = useCallback(() => {
+    setSearchQuery('');
     setRegionFilter('all');
     setTeamFilter('all');
     setOnlyFullHw(false);
     setOnlyRecent(false);
+  }, [setSearchQuery]);
+
+  const handleConsumeWikiFocusRestore = useCallback(() => {
+    setRestoreWikiFocusId(null);
+  }, []);
+
+  const wikiResetKey = `${wikiQuery}\0${regionFilter}\0${teamFilter}\0${Number(onlyFullHw)}\0${Number(onlyRecent)}\0${sortMode}\0${selectedGearFilter?.id ?? ''}`;
+
+  const wikiContent = sourceTab === 'wiki' ? (
+    <WikiPlayersVirtualGrid
+      players={filteredWiki}
+      resetKey={wikiResetKey}
+      visits={visits}
+      activePlayerId={activePlayerId}
+      customStreamers={customStreamers}
+      myDpi={myDpi}
+      restoreFocusPlayerId={restoreWikiFocusId}
+      onRestoreFocusConsumed={handleConsumeWikiFocusRestore}
+      onRecordVisit={recordVisit}
+      onOpenDetail={handleOpenWikiDetail}
+      onUseWikiEntry={handleUseWikiEntry}
+      onOpenSensitivityCalc={onOpenSensitivityCalc}
+      onToast={onToast}
+      onClearFilters={handleClearWikiFilters}
+    />
+  ) : null;
+
+  function filterByGear(gear: string, catalogItem?: PeripheralCatalogItem) {
+    clearDynamicFilters();
+    setRegionFilter('all');
+    setTeamFilter('all');
+    setOnlyFullHw(false);
+    setOnlyRecent(false);
+    if (catalogItem) {
+      const matched = findPeripheralCatalogUsers(catalogItem, allCuratedPlayers, liquipediaDb.players);
+      setSelectedGearFilter(catalogItem);
+      setSourceTab(matched.curated.length > 0 ? 'dynamic' : 'wiki');
+      setQuery(gear);
+      const total = matched.curated.length + matched.wiki.length;
+      onToast(`已按外设「${gear}」筛选同款选手（共 ${total} 位）`, 'info');
+      return;
+    }
+    const needle = gear.trim().toLowerCase();
+    const hasCuratedMatch = needle.length > 0 && allCuratedPlayers.some((p) => {
+      const periph = p.peripherals;
+      if (!periph) return false;
+      return [
+        periph.mouse,
+        periph.skates,
+        periph.mousepad,
+        periph.keyboard,
+        periph.monitor,
+        periph.headset,
+        periph.earphones,
+        periph.controller,
+      ].some((v) => v?.toLowerCase().includes(needle));
+    });
+    setSelectedGearFilter(null);
+    setSourceTab(hasCuratedMatch ? 'dynamic' : 'wiki');
     setQuery(gear);
-    setVisibleCount(30);
     onToast(`已筛选使用「${gear}」的选手`, 'info');
   }
 
@@ -2068,8 +1473,20 @@ export function ProDatabasePage({
     : `lp_${selectedDetail.entry.id}`;
 
   return (
-    <div className="space-y-6">
+    <div className="prodb-page">
       {controls}
+      {sourceTab === 'dynamic' && (
+        <div className="flex flex-wrap items-start gap-x-3 text-[var(--text-secondary)]">
+          <LiveStreamersBar
+            liveMap={liveMap}
+            onLiveTwitchChange={setLiveTwitchIds}
+            refreshingBili={checkingLive}
+            onRefreshBili={() => void handleCheckLive(false)}
+            onOpenProfile={openStreamerProfile}
+          />
+          <StreamerTrafficPanel />
+        </div>
+      )}
       {dynamicContent}
       {wikiContent}
 
@@ -2077,7 +1494,7 @@ export function ProDatabasePage({
         <button
           type="button"
           onClick={() => setCompareOpen(true)}
-          className="fixed right-5 bottom-24 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg transition-transform hover:scale-105"
+          className="fixed right-5 bottom-[var(--dock-clearance)] z-40 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg transition-opacity hover:opacity-92"
           style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
         >
           打开横评对比 ({compareItems.length}/3)
@@ -2090,7 +1507,13 @@ export function ProDatabasePage({
             target={selectedDetail}
             allPresets={[...customStreamers, ...BUILTIN_PLAYER_PRESETS]}
             wikiPlayers={liquipediaDb.players}
-            onClose={() => setSelectedDetail(null)}
+            onClose={() => {
+              setSelectedDetail(null);
+              if (sourceTab === 'wiki' && lastWikiFocusIdRef.current) {
+                setRestoreWikiFocusId(lastWikiFocusIdRef.current);
+                lastWikiFocusIdRef.current = null;
+              }
+            }}
             myDpi={myDpi}
             visitCount={visits[detailId] || 0}
             isSelected={activePlayerId === detailId}
@@ -2103,7 +1526,7 @@ export function ProDatabasePage({
             }}
             onLoadCalculator={(src) => {
               onOpenSensitivityCalc?.(src);
-              onToast(`已将 ${src.name} 载入「神秘小工具 → 灵敏度换算」`, 'info');
+              onToast(`已将 ${src.name} 载入「工具箱 → 灵敏度换算」`, 'info');
             }}
             onRefreshSingle={handleRefreshSingle}
             refreshing={refreshingSingle}

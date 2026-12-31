@@ -302,6 +302,7 @@ function mergePeripherals(
     keyboard: curated?.keyboard || wiki?.keyboard || undefined,
     monitor: curated?.monitor || wiki?.monitor || undefined,
     headset: curated?.headset || wiki?.headset || undefined,
+    earphones: curated?.earphones,
     controller: curated?.controller || wiki?.controller || undefined,
     resolution: curated?.resolution || wiki?.resolution || undefined,
     updatedAt: curated?.updatedAt || undefined,

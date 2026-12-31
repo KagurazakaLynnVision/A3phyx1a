@@ -30,7 +30,10 @@ jobs:
           done
       - run: python3 -m py_compile scripts/*.py
       - run: node --check worker/als-proxy.js
-      - run: node --experimental-strip-types --test scripts/test_summary.mjs scripts/test_directory.mjs scripts/test_weapon_stats.mjs scripts/test_audio_fp.mjs scripts/test_ads_sensitivity.mjs scripts/test_mouse_battery.mjs scripts/test_app_update.mjs
+      - name: Run offline Node and TypeScript test suites
+        run: node --experimental-strip-types --test scripts/test_*.mjs tests/*.test.ts
+      - name: Run offline Python stdlib unit tests
+        run: python3 -m unittest -v scripts.test_poll_stream_settings scripts.test_sync_liquipedia
 
   windows-check:
     runs-on: windows-latest

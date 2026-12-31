@@ -1,11 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles, Play, FolderOpen, Radio, Activity, Search, Trash2 } from 'lucide-react';
+import { AlertTriangle, Copy, Download, ExternalLink, FileCode, HelpCircle, Terminal, BookOpen, RefreshCw, RotateCcw, Sparkles, FolderOpen, Radio, Activity, Search, Trash2, X } from 'lucide-react';
 import {
   R5_DOWNLOAD_URL, R5_LAUNCH_OPTIONS, R5_LOW_SHADOW_SNIPPET,
   R5_REFERENCES, getR5LowShadowSnippet,
 } from '../data/r5Community';
-import { ConfirmActionModal } from '../components/ConfirmActionModal';
 import { type R5EndpointPing, type R5ScanResult, type R5ServersResult, bridge } from '../lib/tauriBridge';
+import {
+  DEFAULT_R5_SERVER_FILTERS,
+  MODE_FILTER_OPTIONS,
+  R5_PUBLIC_SERVER_SOURCE_LABEL,
+  REGION_FILTER_OPTIONS,
+  createInitialR5ServersLoadState,
+  filterR5Servers,
+  getR5ServerListAvailability,
+  hasActiveR5ServerFilters,
+  mergeR5ServersFetchResult,
+  resetR5ServerFilters,
+  summarizeR5Servers,
+  type ModeFilter,
+  type RegionFilter,
+} from './r5ServerFilters';
 
 const SAVED_HOSTS_KEY = 'apex-studio-r5-saved-hosts-v1';
 
@@ -35,19 +49,6 @@ function saveSavedHosts(list: SavedHostEntry[]) {
   }
 }
 
-type ModeFilter = 'ALL' | '1V1' | 'FLOWSTATE' | 'TDM' | 'RANGE' | 'BR';
-
-function matchMode(mode: ModeFilter, playlist: string, name: string, desc: string): boolean {
-  if (mode === 'ALL') return true;
-  const hay = `${playlist} ${name} ${desc}`.toLowerCase();
-  if (mode === '1V1') return /\b1v1\b|duel|single/.test(hay);
-  if (mode === 'FLOWSTATE') return /flowstate|aim ?train|fs_/.test(hay);
-  if (mode === 'TDM') return /tdm|deathmatch|control|gun ?run|mixtape|arena|dm\b|混战/.test(hay);
-  if (mode === 'RANGE') return /firing|range|survival|靶场|练枪/.test(hay);
-  if (mode === 'BR') return /br\b|battle ?royale|trios|duos|rank|pubs|大逃杀|排位/.test(hay);
-  return true;
-}
-
 function pingColor(ok: boolean, ms: number | null): string {
   if (!ok || ms === null) return 'var(--text-muted)';
   if (ms < 60) return 'var(--success)';
@@ -58,7 +59,7 @@ function pingColor(ok: boolean, ms: number | null): string {
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 const panel = 'gemini-surface space-y-4 rounded-3xl p-5';
 const heading = 'flex items-center gap-2 text-base font-semibold text-[var(--text-primary)] [&>svg]:text-[var(--accent)]';
-const action = 'inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--accent-text)] hover:brightness-95 disabled:cursor-default disabled:opacity-50';
+const action = 'inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent-soft)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:brightness-95 disabled:cursor-default disabled:opacity-50';
 const field = 'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-[var(--text-primary)]';
 const preview = 'select-text overflow-x-auto rounded-2xl bg-[var(--bg-card-subtle)] p-4 font-mono text-xs leading-6 text-[var(--text-primary)]';
 const check = 'size-4 shrink-0 cursor-pointer accent-[var(--accent)]';
@@ -91,15 +92,14 @@ export function R5CommunityPage({ onToast }: Props) {
   const [copyOfficialFeel, setCopyOfficialFeel] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [writing, setWriting] = useState(false);
-  const [launching, setLaunching] = useState(false);
-  const [conflictLaunchPath, setConflictLaunchPath] = useState<string | null>(null);
-  const [serversData, setServersData] = useState<R5ServersResult | null>(null);
+  const [serversState, setServersState] = useState(() => createInitialR5ServersLoadState<R5ServersResult>());
+  const serversData = serversState.data;
   const [loadingServers, setLoadingServers] = useState(false);
-  const [regionFilter, setRegionFilter] = useState<'ALL' | 'CN' | 'APAC' | 'NA' | 'EU'>('ALL');
-  const [modeFilter, setModeFilter] = useState<ModeFilter>('ALL');
-  const [serverQuery, setServerQuery] = useState('');
-  const [onlyNonEmpty, setOnlyNonEmpty] = useState(false);
-  const [sortByPlayers, setSortByPlayers] = useState(true);
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>(DEFAULT_R5_SERVER_FILTERS.region);
+  const [modeFilter, setModeFilter] = useState<ModeFilter>(DEFAULT_R5_SERVER_FILTERS.mode);
+  const [serverQuery, setServerQuery] = useState(DEFAULT_R5_SERVER_FILTERS.query);
+  const [onlyNonEmpty, setOnlyNonEmpty] = useState(DEFAULT_R5_SERVER_FILTERS.onlyNonEmpty);
+  const [sortByPlayers, setSortByPlayers] = useState(DEFAULT_R5_SERVER_FILTERS.sortByPlayers);
   const [customHost, setCustomHost] = useState('');
   const [savedHosts, setSavedHosts] = useState<SavedHostEntry[]>(loadSavedHosts);
   const [probingHost, setProbingHost] = useState(false);
@@ -110,45 +110,29 @@ export function R5CommunityPage({ onToast }: Props) {
     setLoadingServers(true);
     try {
       const res = await bridge.fetchR5ServersAndPing();
-      setServersData(res);
+      const failedAt = res.error?.trim()
+        ? new Date().toLocaleTimeString('zh-CN', { hour12: false })
+        : null;
+      setServersState((prev) => mergeR5ServersFetchResult(prev, { ok: true, payload: res, failedAt }));
+    } catch (e) {
+      const failedAt = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      setServersState((prev) => mergeR5ServersFetchResult(prev, { ok: false, error: e, failedAt }));
     } finally {
       setLoadingServers(false);
     }
   };
 
+  const handleResetFilters = () => {
+    const next = resetR5ServerFilters(sortByPlayers);
+    setRegionFilter(next.region);
+    setModeFilter(next.mode);
+    setServerQuery(next.query);
+    setOnlyNonEmpty(next.onlyNonEmpty);
+  };
+
   useEffect(() => {
     void loadServers();
   }, []);
-
-  const doLaunchR5 = async (lp: string) => {
-    setLaunching(true);
-    try {
-      const msg = await bridge.launchR5Launcher(lp);
-      onToast(msg, 'success');
-    } catch (e) {
-      onToast(String(e), 'warning');
-    } finally {
-      setLaunching(false);
-    }
-  };
-
-  const handleLaunchR5 = async () => {
-    const lp = selectedInstall?.launcherPath || scanResult?.installs.find((i) => i.launcherPath)?.launcherPath;
-    if (!lp) {
-      onToast('未在本机检测到 R5R Launcher/launcher.exe，请先点击下载或确认安装目录。', 'warning');
-      return;
-    }
-    try {
-      const status = await bridge.getGameProcessStatus();
-      if (status.running) {
-        setConflictLaunchPath(lp);
-        return;
-      }
-    } catch {
-      // If process check fails, proceed with caution.
-    }
-    await doLaunchR5(lp);
-  };
 
   const handleOpenCfgDir = async () => {
     if (!selectedCfgPath.trim()) return;
@@ -334,20 +318,33 @@ export function R5CommunityPage({ onToast }: Props) {
   const snippet = getR5LowShadowSnippet(sensitivity);
   const invalid = !!sensitivity.trim() && snippet === R5_LOW_SHADOW_SNIPPET;
 
-  const filteredServers = useMemo(() => {
-    const q = serverQuery.trim().toLowerCase();
-    const rows = (serversData?.servers ?? []).filter((s) => {
-      if (regionFilter !== 'ALL' && s.region !== regionFilter) return false;
-      if (onlyNonEmpty && s.playersCurrent <= 0) return false;
-      if (!matchMode(modeFilter, s.playlist, s.name, s.description)) return false;
-      if (q && !`${s.name} ${s.map} ${s.playlist} ${s.description}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    if (sortByPlayers) {
-      return [...rows].sort((a, b) => b.playersCurrent - a.playersCurrent || b.playersMax - a.playersMax);
-    }
-    return rows;
-  }, [serversData, regionFilter, onlyNonEmpty, modeFilter, serverQuery, sortByPlayers]);
+  const allServers = serversData?.servers ?? [];
+
+  const filteredServers = useMemo(
+    () =>
+      filterR5Servers(allServers, {
+        region: regionFilter,
+        mode: modeFilter,
+        query: serverQuery,
+        onlyNonEmpty,
+        sortByPlayers,
+      }),
+    [allServers, regionFilter, modeFilter, serverQuery, onlyNonEmpty, sortByPlayers],
+  );
+
+  const serverStats = useMemo(
+    () => summarizeR5Servers(allServers, filteredServers),
+    [allServers, filteredServers],
+  );
+
+  const hasActiveFilters = hasActiveR5ServerFilters({
+    region: regionFilter,
+    mode: modeFilter,
+    query: serverQuery,
+    onlyNonEmpty,
+  });
+
+  const listAvailability = getR5ServerListAvailability(serversState);
 
   async function copy(value: string) {
     try {
@@ -377,16 +374,9 @@ export function R5CommunityPage({ onToast }: Props) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">R5 社区服</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={launching}
-            onClick={() => void handleLaunchR5()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-          >
-            <Play size={15} />
-            {launching ? '启动中…' : '一键打开 R5 启动器'}
-          </button>
+          <a href="#r5-setup" className={action}>
+            <BookOpen size={16} />安装与手动启动
+          </a>
           {selectedInstall && (
             <button
               type="button"
@@ -403,6 +393,7 @@ export function R5CommunityPage({ onToast }: Props) {
         </div>
       </header>
       <aside className="rounded-2xl bg-[var(--warning-soft)] px-5 py-3 text-[var(--warning)]">
+        <p>无法核验 R5 启动器身份，已关闭自动启动。请确认启动器来源并完全退出官服后，在独立安装目录中手动启动。</p>
         <strong>第三方社区 Mod · 独立目录勿覆盖官服</strong>
         <p>R5Reloaded 为第三方开源社区项目（非 EA 官方，本软件不分发游戏本体）。进官服前请先完全退出 R5 客户端，避免与 <strong>EA Javelin Anticheat</strong> 冲突。</p>
       </aside>
@@ -410,8 +401,23 @@ export function R5CommunityPage({ onToast }: Props) {
       <section className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={heading}><Radio size={18} />社区服实时大厅与测速</h2>
-          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            {serversData?.fetchedAt && <span className="font-mono">更新于 {serversData.fetchedAt}</span>}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-2.5 py-0.5 text-[11px]">
+              数据源：{R5_PUBLIC_SERVER_SOURCE_LABEL}
+            </span>
+            <span className="font-mono">
+              {serversData?.fetchedAt
+                ? `更新于 ${serversData.fetchedAt}`
+                : loadingServers
+                  ? '正在获取…'
+                  : '尚未获取'}
+            </span>
+            {(listAvailability === 'stale-cache' || listAvailability === 'partial') && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--warning)]">
+                <AlertTriangle size={12} />
+                {listAvailability === 'partial' ? '部分数据' : '旧数据'}
+              </span>
+            )}
             <button
               type="button"
               disabled={loadingServers}
@@ -527,6 +533,70 @@ export function R5CommunityPage({ onToast }: Props) {
           )}
         </div>
 
+        {/* Public list summary strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-4 py-2.5 text-xs">
+          {listAvailability === 'live' || listAvailability === 'partial' || listAvailability === 'stale-cache' ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="font-semibold text-[var(--text-primary)]">
+                {listAvailability === 'stale-cache'
+                  ? '缓存快照共 '
+                  : listAvailability === 'partial'
+                    ? '部分返回共 '
+                    : '公开列表共 '}
+                <span className="font-mono tabular-nums">{serverStats.totalServers}</span> 台
+                <span className="ml-1.5 font-normal text-[var(--text-muted)]">
+                  {listAvailability === 'stale-cache'
+                    ? `（${serverStats.nonEmptyServers} 台有人 · ${serverStats.emptyServers} 台空服，非实时全列表）`
+                    : listAvailability === 'partial'
+                      ? `（${serverStats.nonEmptyServers} 台有人 · ${serverStats.emptyServers} 台空服，非完整公开全列表）`
+                      : `（${serverStats.nonEmptyServers} 台有人 · ${serverStats.emptyServers} 台空服默认不隐藏）`}
+                </span>
+              </span>
+              <span
+                className={
+                  listAvailability === 'live'
+                    ? 'font-semibold text-[var(--success)]'
+                    : 'font-semibold text-[var(--warning)]'
+                }
+              >
+                {listAvailability === 'stale-cache'
+                  ? '缓存快照在线 '
+                  : listAvailability === 'partial'
+                    ? '已返回服在线 '
+                    : '公开服在线总计 '}
+                <span className="font-mono tabular-nums">{serverStats.totalPlayers}</span> 人
+              </span>
+              <span className="text-[var(--text-secondary)]">
+                当前显示 <strong className="font-mono tabular-nums text-[var(--text-primary)]">{serverStats.filteredServers}</strong> /{' '}
+                <span className="font-mono tabular-nums">{serverStats.totalServers}</span> 台
+                {hasActiveFilters && (
+                  <span className="ml-1 text-[var(--text-muted)]">
+                    （筛选结果在线 <span className="font-mono tabular-nums">{serverStats.filteredPlayers}</span> 人）
+                  </span>
+                )}
+              </span>
+            </div>
+          ) : listAvailability === 'unavailable' ? (
+            <span className="font-medium text-[var(--warning)]">
+              公开服务器列表获取失败（当前无可用缓存，非 0 台在线）
+            </span>
+          ) : (
+            <span className="text-[var(--text-muted)]">
+              {loadingServers ? '正在加载 r5r.org/servers 公开服务器列表…' : '暂无已加载的公开服务器列表'}
+            </span>
+          )}
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+            >
+              <X size={12} />
+              清除筛选
+            </button>
+          )}
+        </div>
+
         {/* Region + mode filter pills + search */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -536,7 +606,7 @@ export function R5CommunityPage({ onToast }: Props) {
                 type="search"
                 value={serverQuery}
                 onChange={(e) => setServerQuery(e.target.value)}
-                placeholder="搜索服名、地图、模式或简介…"
+                placeholder="搜索服名、地区、地图、模式或简介…"
                 className="min-w-0 flex-1 bg-transparent text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
             </label>
@@ -551,7 +621,9 @@ export function R5CommunityPage({ onToast }: Props) {
                 color: onlyNonEmpty ? 'var(--success)' : 'var(--text-secondary)',
               }}
             >
-              只看有人
+              {onlyNonEmpty
+                ? `仅看有人（已隐藏 ${serverStats.emptyServers} 空服）`
+                : `只看有人（含 ${serverStats.emptyServers} 空服）`}
             </button>
             <button
               type="button"
@@ -566,22 +638,27 @@ export function R5CommunityPage({ onToast }: Props) {
             >
               {sortByPlayers ? '在线人数 ↓' : '默认排序'}
             </button>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              >
+                <RotateCcw size={12} />
+                清除筛选
+              </button>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            {([
-              ['ALL', '全部'],
-              ['CN', '国服 / 香港'],
-              ['APAC', '亚太'],
-              ['NA', '北美'],
-              ['EU', '欧洲'],
-            ] as const).map(([id, label]) => {
+            {REGION_FILTER_OPTIONS.map(([id, label]) => {
               const active = regionFilter === id;
-              const count = (serversData?.servers ?? []).filter((s) => id === 'ALL' || s.region === id).length;
+              const count = serverStats.regionCounts[id];
               return (
                 <button
                   key={id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setRegionFilter(id)}
                   className="cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors"
                   style={{
@@ -595,19 +672,13 @@ export function R5CommunityPage({ onToast }: Props) {
               );
             })}
             <span className="mx-1 hidden h-4 w-px bg-[var(--border-subtle)] sm:inline-block" aria-hidden="true" />
-            {([
-              ['ALL', '全部模式'],
-              ['1V1', '1v1'],
-              ['FLOWSTATE', 'Flowstate'],
-              ['TDM', '混战/TDM'],
-              ['RANGE', '靶场'],
-              ['BR', '大逃杀'],
-            ] as const).map(([id, label]) => {
+            {MODE_FILTER_OPTIONS.map(([id, label]) => {
               const active = modeFilter === id;
               return (
                 <button
                   key={id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setModeFilter(id)}
                   className="cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors"
                   style={{
@@ -623,55 +694,191 @@ export function R5CommunityPage({ onToast }: Props) {
           </div>
         </div>
 
-        {serversData?.error && (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-            {serversData.error}
+        {listAvailability === 'stale-cache' && serversState.lastError && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs text-[var(--warning)]"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+              <div>
+                <div className="font-semibold">
+                  刷新失败，已保留上次列表（当前为旧数据）
+                </div>
+                <div className="mt-0.5 opacity-90">
+                  {serversState.lastError}
+                  {serversData?.fetchedAt ? ` · 上次成功更新于 ${serversData.fetchedAt}` : ''}
+                  {serversState.failedAt ? ` · 本次失败于 ${serversState.failedAt}` : ''}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={loadingServers}
+              onClick={() => void loadServers()}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-current/30 px-2.5 py-1 text-[11px] font-medium hover:bg-black/5 disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={loadingServers ? 'animate-spin' : ''} />
+              重试刷新
+            </button>
           </div>
         )}
 
-        <div className="max-h-72 overflow-y-auto overflow-x-auto rounded-2xl border border-[var(--border-subtle)]">
-          <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-[var(--bg-card)]">
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
-                <th className="px-4 py-2.5 font-medium">服务器名称 / 简介</th>
-                <th className="px-3 py-2.5 font-medium">地区</th>
-                <th className="px-3 py-2.5 text-right font-medium">在线</th>
-                <th className="px-3 py-2.5 font-medium">地图</th>
-                <th className="px-4 py-2.5 font-medium">模式</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredServers.map((s, idx) => (
-                <tr key={`${s.name}-${idx}`} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
-                  <td className="px-4 py-2">
-                    <div className="font-medium text-[var(--text-primary)]">{s.name}</div>
-                    {s.description && (
-                      <div className="mt-0.5 line-clamp-1 max-w-md text-[11px] text-[var(--text-muted)]" title={s.description}>
-                        {s.description}
+        {listAvailability === 'partial' && serversState.lastError && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs text-[var(--warning)]"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+              <div>
+                <div className="font-semibold">
+                  部分数据加载异常，已保留本次返回的有效服务器（非完整公开全列表）
+                </div>
+                <div className="mt-0.5 opacity-90">
+                  {serversState.lastError}
+                  {serversData?.fetchedAt ? ` · 返回于 ${serversData.fetchedAt}` : ''}
+                  {!serversData?.fetchedAt && serversState.failedAt ? ` · 异常于 ${serversState.failedAt}` : ''}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={loadingServers}
+              onClick={() => void loadServers()}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-current/30 px-2.5 py-1 text-[11px] font-medium hover:bg-black/5 disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={loadingServers ? 'animate-spin' : ''} />
+              重试刷新
+            </button>
+          </div>
+        )}
+
+        {listAvailability === 'unavailable' && serversState.lastError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-3.5 py-2 text-xs text-[var(--text-secondary)]"
+          >
+            <span>加载公开列表失败：{serversState.lastError}</span>
+            <button
+              type="button"
+              disabled={loadingServers}
+              onClick={() => void loadServers()}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-hover)] disabled:opacity-50"
+            >
+              <RefreshCw size={12} className={loadingServers ? 'animate-spin' : ''} />
+              重试
+            </button>
+          </div>
+        )}
+
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="服务器列表"
+            className="max-h-[28rem] overflow-y-scroll overflow-x-auto"
+            style={{ scrollbarGutter: 'stable' }}
+          >
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 z-10 bg-[var(--bg-card)]">
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] text-[var(--text-muted)]">
+                  <th className="px-4 py-2.5 font-medium">服务器名称 / 简介</th>
+                  <th className="px-3 py-2.5 font-medium">地区</th>
+                  <th className="px-3 py-2.5 text-right font-medium">在线</th>
+                  <th className="px-3 py-2.5 font-medium">地图</th>
+                  <th className="px-4 py-2.5 font-medium">模式</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredServers.map((s, idx) => (
+                  <tr key={`${s.name}-${idx}`} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                    <td className="px-4 py-2">
+                      <div className="font-medium text-[var(--text-primary)]">{s.name}</div>
+                      {s.description && (
+                        <div className="mt-0.5 line-clamp-1 max-w-md text-[11px] text-[var(--text-muted)]" title={s.description}>
+                          {s.description}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
+                    <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
+                      {s.online}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>
+                    <td className="px-4 py-2 font-mono text-[11px]">{s.playlist}</td>
+                  </tr>
+                ))}
+                {listAvailability === 'unavailable' && filteredServers.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-6 text-center text-[var(--warning)]">
+                      公开服务器列表加载失败，无法获取当前在线服务器（并非公开列表为空）
+                    </td>
+                  </tr>
+                )}
+                {(listAvailability === 'live' || listAvailability === 'partial' || listAvailability === 'stale-cache') && filteredServers.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-6 text-center text-[var(--text-muted)]">
+                      <div>
+                        {hasActiveFilters
+                          ? `当前筛选条件下暂无匹配社区服（${listAvailability === 'stale-cache' ? '缓存快照' : listAvailability === 'partial' ? '部分返回' : '公开列表'}共有 ${serverStats.totalServers} 台）`
+                          : '公开列表当前暂无可显示的社区服'}
                       </div>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 font-mono text-[11px]">{s.region}</td>
-                  <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums" style={{ color: s.playersCurrent > 0 ? 'var(--success)' : 'var(--text-muted)' }}>
-                    {s.online}
-                  </td>
-                  <td className="px-3 py-2 font-mono text-[11px]">{s.map}</td>
-                  <td className="px-4 py-2 font-mono text-[11px]">{s.playlist}</td>
-                </tr>
-              ))}
-              {serversData && filteredServers.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-[var(--text-muted)]">
-                    当前筛选条件下暂无匹配社区服
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                      {hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={handleResetFilters}
+                          className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                        >
+                          <RotateCcw size={12} />
+                          {listAvailability === 'partial' ? '清除筛选，查看已返回服务器' : '清除筛选，查看全部公开服'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {(listAvailability === 'live' || listAvailability === 'partial' || listAvailability === 'stale-cache') && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] px-4 py-2 text-[11px] text-[var(--text-muted)]">
+              <span>
+                显示 <strong className="font-mono tabular-nums text-[var(--text-primary)]">{serverStats.filteredServers}</strong> /{' '}
+                <span className="font-mono tabular-nums">{serverStats.totalServers}</span>{' '}
+                {listAvailability === 'stale-cache'
+                  ? '台缓存服 · 快照在线 '
+                  : listAvailability === 'partial'
+                    ? '台部分返回服 · 已返回在线 '
+                    : '台公开服 · 在线 '}
+                <span className="font-mono tabular-nums">{serverStats.filteredPlayers}</span> /{' '}
+                <span className="font-mono tabular-nums">{serverStats.totalPlayers}</span> 人
+                {listAvailability === 'stale-cache' ? ' · 旧数据' : listAvailability === 'partial' ? ' · 部分数据' : ''}
+              </span>
+              <span>
+                {filteredServers.length > 6
+                  ? listAvailability === 'stale-cache'
+                    ? `支持列表内纵向滚动查看全部 ${filteredServers.length} 台缓存服`
+                    : listAvailability === 'partial'
+                      ? `支持列表内纵向滚动查看已返回的 ${filteredServers.length} 台部分服务器`
+                      : `支持列表内纵向滚动查看全部 ${filteredServers.length} 台`
+                  : hasActiveFilters
+                    ? listAvailability === 'stale-cache'
+                      ? '已应用筛选条件（旧数据）'
+                      : listAvailability === 'partial'
+                        ? '已应用筛选条件（部分数据）'
+                        : '已应用筛选条件'
+                    : listAvailability === 'stale-cache'
+                      ? '当前为上次缓存快照，刷新恢复后更新'
+                      : listAvailability === 'partial'
+                        ? '当前仅展示本次返回的部分服务器（非完整公开列表），重试恢复完整列表'
+                        : '已展示全部公开服'}
+              </span>
+            </div>
+          )}
         </div>
         <div className="space-y-1 text-[11px] text-[var(--text-muted)]">
           <p>
-            注：<code>r5r.org/servers</code> 公开列表隐藏了单服 IP 以防 DDoS，上方实时延迟仅对主站、官网及你手动填写的社区服地址实测，不伪造单服 ping。
+            注：列表来自 <code>r5r.org/servers</code> 公开服务器目录（不含私人、密码或未公开隐藏服），与游戏内右下角统计可能因刷新时间差存在少量人数差异；公开列表同时隐藏了单服 IP 以防 DDoS，上方实时延迟仅对主站、官网及你手动填写的社区服地址实测，不伪造单服 ping。
           </p>
           <p>
             提示：进美服时若提示「该账号被封禁」，通常实际封的是 IP 而非账号，挂加速器切到美国节点重试即可。
@@ -711,7 +918,7 @@ export function R5CommunityPage({ onToast }: Props) {
             </div>
           ))}
         </div>
-        <pre className={preview + ' whitespace-pre-wrap break-all'}>{command || '请选择启动项'}</pre>
+        <pre tabIndex={0} role="region" aria-label="启动参数" className={preview + ' whitespace-pre-wrap break-all'}>{command || '请选择启动项'}</pre>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>小水怪可自动写入 R5 启动配置（<code>startup_retail.cfg</code> / 启动器设置，自动备份），无需手动粘贴到 Advanced Settings。[2]</span>
           <div className="flex flex-wrap items-center gap-2">
@@ -860,7 +1067,7 @@ export function R5CommunityPage({ onToast }: Props) {
           <button className={action} disabled={invalid} onClick={() => downloadSnippet(snippet)}><Download size={15} />下载 .cfg</button>
         </div>
         {invalid && <p role="alert" className="text-[var(--warning)]">请输入整数或小数，留空可保留占位符。</p>}
-        <pre className={preview}><code>{snippet}</code></pre>
+        <pre tabIndex={0} role="region" aria-label="配置片段" className={preview}><code>{snippet}</code></pre>
         <ol className="list-decimal space-y-2 pl-5 break-words">
           <li>在 R5 启动器的右键菜单或设置中选择 Open Directory → 找到 <code>config_default_pc.cfg</code>。只编辑 R5 目录下的文件。</li>
           <li>在上方填入自己的鼠标灵敏度（替换片段中的「你的灵敏度」），并从官服 <code className="break-all">{String.raw`Saved Games\Respawn\Apex\local\settings.cfg`}</code> 复制键位绑定，粘贴到 R5 文件中注释标明的位置。请勿修改官服文件。</li>
@@ -869,12 +1076,12 @@ export function R5CommunityPage({ onToast }: Props) {
         <p className="text-[var(--text-muted)]">Rn422 更推荐键鼠玩家使用低光影配置。[3]</p>
       </section>
 
-      <section className={panel}>
-        <h2 className={heading}><HelpCircle size={18} />R5 进服速查与常见报错排坑</h2>
+      <section id="r5-setup" className={panel}>
+        <h2 className={heading}><HelpCircle size={18} />R5 安装与手动启动</h2>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] p-4 text-xs leading-relaxed">
             <div className="font-semibold text-[var(--text-primary)]">1. 独立英文目录 + EA App 准备</div>
-            <p>把 R5Reloaded 装在<strong>纯英文路径</strong>的独立文件夹（切勿覆盖官服），后台挂着 EA App 即可启动；切回官服前务必先彻底退出 R5 客户端，避免与 EA Javelin 冲突。</p>
+            <p>把 R5Reloaded 装在<strong>纯英文路径</strong>的独立文件夹（切勿覆盖官服），打开 EA App，确认已退出官服后，手动打开你已核验的 R5Reloaded 启动器；切回官服前务必先彻底退出 R5 客户端，避免与 EA Javelin 冲突。</p>
             <div className="pt-1 flex flex-wrap gap-2">
               <a {...external} href={R5_DOWNLOAD_URL} className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:brightness-95">
                 <Download size={12} /> 官网下载
@@ -933,23 +1140,6 @@ export function R5CommunityPage({ onToast }: Props) {
           ))}
         </ol>
       </section>
-
-      <ConfirmActionModal
-        open={Boolean(conflictLaunchPath)}
-        title="检测到官服 Apex 正在运行"
-        description="强烈建议先完全退出官服后再启动 R5Reloaded，避免与 EA Javelin 反作弊冲突。"
-        warning="同时运行第三方社区客户端与官服存在反作弊误判或拦截风险。"
-        changes={['将启动 R5Reloaded 独立客户端（不会修改官服文件）']}
-        backupNote="建议先关闭 r5apex_dx12.exe，再重新点击「一键打开 R5 启动器」。"
-        confirmLabel="已知晓风险，仍要启动"
-        loading={launching}
-        onCancel={() => setConflictLaunchPath(null)}
-        onConfirm={() => {
-          const lp = conflictLaunchPath;
-          setConflictLaunchPath(null);
-          if (lp) void doLaunchR5(lp);
-        }}
-      />
     </div>
   );
 }

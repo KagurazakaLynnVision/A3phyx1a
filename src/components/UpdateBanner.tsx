@@ -1,7 +1,7 @@
 import { AnimatedShinyText } from './fx/AnimatedShinyText';
 import { BorderBeam } from './fx/BorderBeam';
 import { PressableButton } from './fx/PressableButton';
-import { canAutoInstall } from '../lib/appUpdate';
+import { canAutoInstall, getManualDownloadTarget } from '../lib/appUpdate';
 import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { type AppUpdateInfo, type UpdateProgressEvent, bridge } from '../lib/tauriBridge';
 import { showToast } from './ui/Toast';
@@ -99,7 +99,7 @@ export function UpdateBanner({
                 SHA-256 校验
               </span>
             ) : (
-              <span style={{ color: 'var(--text-secondary)' }}>缺少可校验的安装包，无法自动更新</span>
+              <span style={{ color: 'var(--text-secondary)' }}>未启用签名验证，暂不支持一键静默更新（请前往官方发布页手动下载）</span>
             )}
           </div>
           {update.notes && !busy && !error && (
@@ -107,7 +107,7 @@ export function UpdateBanner({
               <GlassMarkdown inline>{update.notes}</GlassMarkdown>
             </div>
           )}
-          {busy && phaseText && (
+          {direct && busy && phaseText && (
             <p className="text-[11.5px] font-medium" style={{ color: 'var(--accent-text)' }}>
               {phaseText}
             </p>
@@ -121,13 +121,15 @@ export function UpdateBanner({
 
         <div className="flex flex-wrap items-center gap-2">
           <PressableButton
-            disabled={busy || (!direct && !update.downloadUrl)}
+            disabled={busy}
             onClick={() => onStartUpdate(update)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-opacity hover:opacity-95 disabled:opacity-80"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {busy ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : !direct ? (
+              <ExternalLink className="h-3.5 w-3.5" />
             ) : error ? (
               <RefreshCw className="h-3.5 w-3.5" />
             ) : (
@@ -136,21 +138,33 @@ export function UpdateBanner({
             <CrossfadeLabel
               value={
                 busy
-                  ? progress?.phase === 'installing'
-                    ? '正在重启…'
-                    : '自动更新中…'
+                  ? !direct
+                    ? '正在打开官方发布页…'
+                    : progress?.phase === 'installing'
+                      ? '正在重启…'
+                      : '自动更新中…'
                   : error
-                    ? '重试更新'
+                    ? direct
+                      ? '重试更新'
+                      : '重新打开官方发布页'
                     : direct
                       ? '一键更新并重启'
-                      : update.downloadUrl ? '前往下载' : '暂无下载地址'
+                      : '前往官方发布页'
               }
             />
           </PressableButton>
           {update.downloadUrl && direct && !busy && error && (
             <button
               type="button"
-              onClick={() => void bridge.openExternalUrl(update.downloadUrl).catch((e) => showToast(String(e), 'warning'))}
+              onClick={() => {
+                const target = getManualDownloadTarget(update);
+                void bridge
+                  .openExternalUrl(target.url)
+                  .then(() => {
+                    if (target.blockedUntrustedBinary) showToast(target.reason, 'warning');
+                  })
+                  .catch((e) => showToast(String(e), 'warning'));
+              }}
               className="inline-flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:bg-[var(--bg-hover)]"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
             >
@@ -172,7 +186,7 @@ export function UpdateBanner({
         </div>
       </div>
 
-      {(busy || error) && (
+      {direct && (busy || error) && (
         <div className="mt-2.5 space-y-2">
           <StepProgress
             steps={UPDATE_STEPS}

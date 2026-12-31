@@ -1,3 +1,4 @@
+import { GlassRange } from './liquid-glass/glass-slider';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -595,7 +596,7 @@ export function DecibelMeterCard({
             <span>{useSpl ? `${Math.max(0, -48 + splOffset)}` : '-48'}</span>
             <span>{useSpl ? `${Math.max(0, -24 + splOffset)}` : '-24'}</span>
             <span>{useSpl ? `${Math.max(0, -12 + splOffset)}` : '-12'}</span>
-            <span className="text-rose-500">{useSpl ? `${Math.max(0, -3 + splOffset)} (警戒)` : '-3 / 0 dBFS'}</span>
+            <span className="text-[var(--danger)]">{useSpl ? `${Math.max(0, -3 + splOffset)} (警戒)` : '-3 / 0 dBFS'}</span>
           </div>
         </div>
 
@@ -664,6 +665,7 @@ export function DecibelMeterCard({
             </button>
           </div>
           <select
+            aria-label="输入设备"
             value={deviceId}
             onChange={(e) => setDeviceId(e.target.value)}
             className="w-full rounded-xl border px-2.5 py-2 outline-none"
@@ -703,13 +705,12 @@ export function DecibelMeterCard({
                 +{splOffset} dB
               </span>
             </div>
-            <input
-              type="range"
+            <GlassRange aria-label="校准偏移"
               min={60}
               max={130}
               value={splOffset}
               onChange={(e) => setSplOffset(Number(e.target.value))}
-              className="w-full accent-[var(--accent)]"
+              className="w-full"
             />
           </div>
           <p className="flex items-start gap-1.5 text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>

@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "pack-audio-calibration-eval-1230-v1",
+  "productionReady": false,
+  "autoInstallAllowed": false,
+  "runtimeDefaultThresholdPct": 68,
+  "exploratoryBenchmarkThresholdBandPct": [
+    55,
+    68
+  ],
+  "exploratoryMidpointThresholdPct": 62,
+  "legendaryGoldConfirmedSamplePresent": false,
+  "featureExtractionSpec": {
+    "sampleRate": 16000,
+    "fftSize": 512,
+    "hopSize": 256,
+    "frameDurationMs": 16,
+    "bands": 16,
+    "freqRangeHz": [
+      100,
+      7200
+    ],
+    "normalization": "zero-mean unit-norm per frame, 3-frame [0.25,0.5,0.25] temporal smoothing 2D ZNCC"
+  },
+  "fixtures": [
+    {
+      "id": "neg_20s",
+      "file": "pack-audio-feature-20-1230.json",
+      "role": "negative_aftermath",
+      "notes": "Prior-pack aftermath; high RMS peak proves RMS alone cannot trigger.",
+      "source": "https://www.bilibili.com/video/BV12G4y1d7dD/",
+      "label": "negative prior-pack aftermath",
+      "startRequested": null,
+      "observedStart": 19.955575,
+      "observedEnd": 21.128543,
+      "sampleRate": 16000,
+      "frames": 74,
+      "bands": 16,
+      "durationSec": 1.184,
+      "activeFrameRange": [
+        1,
+        73
+      ],
+      "peakRms": 0.247,
+      "peakRmsFrame": 40,
+      "meanRms": 0.1156
+    },
+    {
+      "id": "pos_21_5s_common",
+      "file": "pack-audio-feature-21_5-1230.json",
+      "role": "positive_common_activation",
+      "notes": "Common pack activation before blue/white reveal (bright flash ~24s is NOT confirmed gold).",
+      "source": "https://www.bilibili.com/video/BV12G4y1d7dD/",
+      "label": "pack activation before blue/white reveal; exploratory not production",
+      "startRequested": 21.5,
+      "observedStart": 21.456533,
+      "observedEnd": 24.645788,
+      "sampleRate": 16000,
+      "frames": 199,
+      "bands": 16,
+      "durationSec": 3.184,
+      "activeFrameRange": [
+        2,
+        198
+      ],
+      "peakRms": 0.046,
+      "peakRmsFrame": 175,
+      "meanRms": 0.0173
+    },
+    {
+      "id": "pos_25s_blue",
+      "file": "pack-audio-feature-25-1230.json",
+      "role": "positive_reveal_blue",
+      "notes": "Rare-blue reveal window (video frame 26s); starts near reveal rather than full pre-reveal activation.",
+      "source": "https://www.bilibili.com/video/BV12G4y1d7dD/",
+      "label": "rare-blue reveal (video frame 26s)",
+      "startRequested": null,
+      "observedStart": 24.956523,
+      "observedEnd": 27.736484,
+      "sampleRate": 16000,
+      "frames": 174,
+      "bands": 16,
+      "durationSec": 2.784,
+      "activeFrameRange": [
+        1,
+        173
+      ],
+      "peakRms": 0.0617,
+      "peakRmsFrame": 15,
+      "meanRms": 0.0276
+    },
+    {
+      "id": "pos_30s_purple",
+      "file": "pack-audio-feature-30-1230.json",
+      "role": "positive_reveal_purple",
+      "notes": "Epic-purple reveal window (video frame 32s).",
+      "source": "https://www.bilibili.com/video/BV12G4y1d7dD/",
+      "label": "epic-purple reveal (video frame 32s)",
+      "startRequested": null,
+      "observedStart": 29.95445,
+      "observedEnd": 33.757167,
+      "sampleRate": 16000,
+      "frames": 236,
+      "bands": 16,
+      "durationSec": 3.776,
+      "activeFrameRange": [
+        2,
+        235
+      ],
+      "peakRms": 0.0849,
+      "peakRmsFrame": 108,
+      "meanRms": 0.0299
+    },
+    {
+      "id": "pos_52_5s_red",
+      "file": "pack-audio-feature-short-red-1230.json",
+      "role": "positive_cross_video_red_shards",
+      "notes": "Historical gameplay red heirloom shards (3 slots = 1 pack); visual-confirmed, audio exploratory.",
+      "source": "https://www.bilibili.com/video/BV1GU4y1d7Sk/",
+      "label": "red shards three-item reveal (historical gameplay; visual-confirmed, audio exploratory)",
+      "startRequested": null,
+      "observedStart": 52.448412,
+      "observedEnd": 56.986118,
+      "sampleRate": 16000,
+      "frames": 280,
+      "bands": 16,
+      "durationSec": 4.48,
+      "activeFrameRange": [
+        1,
+        279
+      ],
+      "peakRms": 0.4132,
+      "peakRmsFrame": 234,
+      "meanRms": 0.1914
+    }
+  ],
+  "candidates": {
+    "primary": {
+      "id": "cand_64f_f84_148",
+      "label": "apex-pack-common-trigger-candidate-1230-64f-f84-148-UNVERIFIED",
+      "sourceFixtureId": "pos_21_5s_common",
+      "startFrame": 84,
+      "endFrame": 148,
+      "observedWindowSec": [
+        22.8005,
+        23.8245
+      ],
+      "evaluation": {
+        "label": "apex-pack-common-trigger-candidate-1230-64f-f84-148-UNVERIFIED",
+        "frames": 64,
+        "durationSec": 1.024,
+        "realScores": [
+          {
+            "id": "neg_20s",
+            "role": "negative_aftermath",
+            "score": 0,
+            "scorePct": 0,
+            "roundedPct": 0,
+            "bestFrame": 0,
+            "bestOffsetSec": 0,
+            "bestVideoSec": 19.9556,
+            "peakRms": 0.247,
+            "meanRms": 0.1156
+          },
+          {
+            "id": "pos_21_5s_common",
+            "role": "positive_common_activation",
+            "score": 0.996,
+            "scorePct": 99.6037,
+            "roundedPct": 100,
+            "bestFrame": 84,
+            "bestOffsetSec": 1.344,
+            "bestVideoSec": 22.8005,
+            "peakRms": 0.046,
+            "meanRms": 0.0173
+          },
+          {
+            "id": "pos_25s_blue",
+            "role": "positive_reveal_blue",
+            "score": 0.4146,
+            "scorePct": 41.4616,
+            "roundedPct": 41,
+            "bestFrame": 45,
+            "bestOffsetSec": 0.72,
+            "bestVideoSec": 25.6765,
+            "peakRms": 0.0617,
+            "meanRms": 0.0276
+          },
+          {
+            "id": "pos_30s_purple",
+            "role": "positive_reveal_purple",
+            "score": 0.4215,
+            "scorePct": 42.1452,
+            "roundedPct": 42,
+            "bestFrame": 14,
+            "bestOffsetSec": 0.224,
+            "bestVideoSec": 30.1785,
+            "peakRms": 0.0849,
+            "meanRms": 0.0299
+          },
+          {
+            "id": "pos_52_5s_red",
+            "role": "positive_cross_video_red_shards",
+            "score": 0.3291,
+            "scorePct": 32.9062,
+            "roundedPct": 33,
+            "bestFrame": 195,
+            "bestOffsetSec": 3.12,
+            "bestVideoSec": 55.5684,
+            "peakRms": 0.4132,
+            "meanRms": 0.1914
+          }
+        ],
+        "syntheticScores": [
+          {
+            "id": "synth_silence",
+            "kind": "synthetic_negative",
+            "score": 0,
+            "scorePct": 0,
+            "roundedPct": 0,
+            "bestFrame": 0
+          },
+          {
+            "id": "synth_white_noise",
+            "kind": "synthetic_negative",
+            "score": 0.0792,
+            "scorePct": 7.9213,
+            "roundedPct": 8,
+            "bestFrame": 57
+          },
+          {
+            "id": "synth_ar1_ambience",
+            "kind": "synthetic_negative",
+            "score": 0.1708,
+            "scorePct": 17.0814,
+            "roundedPct": 17,
+            "bestFrame": 10
+          },
+          {
+            "id": "synth_band_reversed_21_5",
+            "kind": "synthetic_negative",
+            "score": 0.1943,
+            "scorePct": 19.4287,
+            "roundedPct": 19,
+            "bestFrame": 107
+          },
+          {
+            "id": "synth_reversed_21_5",
+            "kind": "synthetic_negative",
+            "score": 0.2818,
+            "scorePct": 28.1825,
+            "roundedPct": 28,
+            "bestFrame": 0
+          },
+          {
+            "id": "pos_21_5_noise_sigma_0_15",
+            "kind": "synthetic_positive_perturbation",
+            "score": 0.8074,
+            "scorePct": 80.7363,
+            "roundedPct": 81,
+            "bestFrame": 84
+          },
+          {
+            "id": "pos_21_5_noise_sigma_0_30",
+            "kind": "synthetic_positive_perturbation",
+            "score": 0.5185,
+            "scorePct": 51.8468,
+            "roundedPct": 52,
+            "bestFrame": 84
+          }
+        ],
+        "summary": {
+          "posCommonPct": 99.6037,
+          "maxRealNegativePct": 0,
+          "maxSynthNegativePct": 28.1825,
+          "maxOtherRealClipPct": 42.1452,
+          "marginOverNeg20sPct": 99.6037,
+          "marginOverMaxSynthNegPct": 71.4212
+        },
+        "thresholdSweep": [
+          {
+            "thresholdPct": 45,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15",
+              "pos_21_5_noise_sigma_0_30"
+            ]
+          },
+          {
+            "thresholdPct": 50,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15",
+              "pos_21_5_noise_sigma_0_30"
+            ]
+          },
+          {
+            "thresholdPct": 55,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 60,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 62,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 65,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 68,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 70,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 75,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 80,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          }
+        ]
+      }
+    },
+    "secondary": {
+      "id": "cand_48f_f80_128",
+      "label": "apex-pack-common-trigger-candidate-1230-48f-f80-128-UNVERIFIED",
+      "sourceFixtureId": "pos_21_5s_common",
+      "startFrame": 80,
+      "endFrame": 128,
+      "observedWindowSec": [
+        22.7365,
+        23.5045
+      ],
+      "evaluation": {
+        "label": "apex-pack-common-trigger-candidate-1230-48f-f80-128-UNVERIFIED",
+        "frames": 48,
+        "durationSec": 0.768,
+        "realScores": [
+          {
+            "id": "neg_20s",
+            "role": "negative_aftermath",
+            "score": 0.083,
+            "scorePct": 8.2991,
+            "roundedPct": 8,
+            "bestFrame": 18,
+            "bestOffsetSec": 0.288,
+            "bestVideoSec": 20.2436,
+            "peakRms": 0.247,
+            "meanRms": 0.1156
+          },
+          {
+            "id": "pos_21_5s_common",
+            "role": "positive_common_activation",
+            "score": 0.9961,
+            "scorePct": 99.6137,
+            "roundedPct": 100,
+            "bestFrame": 80,
+            "bestOffsetSec": 1.28,
+            "bestVideoSec": 22.7365,
+            "peakRms": 0.046,
+            "meanRms": 0.0173
+          },
+          {
+            "id": "pos_25s_blue",
+            "role": "positive_reveal_blue",
+            "score": 0.2175,
+            "scorePct": 21.7544,
+            "roundedPct": 22,
+            "bestFrame": 79,
+            "bestOffsetSec": 1.264,
+            "bestVideoSec": 26.2205,
+            "peakRms": 0.0617,
+            "meanRms": 0.0276
+          },
+          {
+            "id": "pos_30s_purple",
+            "role": "positive_reveal_purple",
+            "score": 0.695,
+            "scorePct": 69.4957,
+            "roundedPct": 69,
+            "bestFrame": 10,
+            "bestOffsetSec": 0.16,
+            "bestVideoSec": 30.1145,
+            "peakRms": 0.0849,
+            "meanRms": 0.0299
+          },
+          {
+            "id": "pos_52_5s_red",
+            "role": "positive_cross_video_red_shards",
+            "score": 0.2539,
+            "scorePct": 25.3892,
+            "roundedPct": 25,
+            "bestFrame": 93,
+            "bestOffsetSec": 1.488,
+            "bestVideoSec": 53.9364,
+            "peakRms": 0.4132,
+            "meanRms": 0.1914
+          }
+        ],
+        "syntheticScores": [
+          {
+            "id": "synth_silence",
+            "kind": "synthetic_negative",
+            "score": 0,
+            "scorePct": 0,
+            "roundedPct": 0,
+            "bestFrame": 0
+          },
+          {
+            "id": "synth_white_noise",
+            "kind": "synthetic_negative",
+            "score": 0.1455,
+            "scorePct": 14.5507,
+            "roundedPct": 15,
+            "bestFrame": 35
+          },
+          {
+            "id": "synth_ar1_ambience",
+            "kind": "synthetic_negative",
+            "score": 0.2087,
+            "scorePct": 20.8652,
+            "roundedPct": 21,
+            "bestFrame": 31
+          },
+          {
+            "id": "synth_band_reversed_21_5",
+            "kind": "synthetic_negative",
+            "score": 0.1472,
+            "scorePct": 14.7192,
+            "roundedPct": 15,
+            "bestFrame": 19
+          },
+          {
+            "id": "synth_reversed_21_5",
+            "kind": "synthetic_negative",
+            "score": 0.1918,
+            "scorePct": 19.1833,
+            "roundedPct": 19,
+            "bestFrame": 116
+          },
+          {
+            "id": "pos_21_5_noise_sigma_0_15",
+            "kind": "synthetic_positive_perturbation",
+            "score": 0.6087,
+            "scorePct": 60.8699,
+            "roundedPct": 61,
+            "bestFrame": 80
+          },
+          {
+            "id": "pos_21_5_noise_sigma_0_30",
+            "kind": "synthetic_positive_perturbation",
+            "score": 0.3196,
+            "scorePct": 31.9626,
+            "roundedPct": 32,
+            "bestFrame": 80
+          }
+        ],
+        "summary": {
+          "posCommonPct": 99.6137,
+          "maxRealNegativePct": 8.2991,
+          "maxSynthNegativePct": 20.8652,
+          "maxOtherRealClipPct": 69.4957,
+          "marginOverNeg20sPct": 91.3146,
+          "marginOverMaxSynthNegPct": 78.7485
+        },
+        "thresholdSweep": [
+          {
+            "thresholdPct": 45,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 50,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 55,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 60,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": [
+              "pos_21_5_noise_sigma_0_15"
+            ]
+          },
+          {
+            "thresholdPct": 62,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          },
+          {
+            "thresholdPct": 65,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          },
+          {
+            "thresholdPct": 68,
+            "triggeredReal": [
+              "pos_21_5s_common",
+              "pos_30s_purple"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          },
+          {
+            "thresholdPct": 70,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          },
+          {
+            "thresholdPct": 75,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          },
+          {
+            "thresholdPct": 80,
+            "triggeredReal": [
+              "pos_21_5s_common"
+            ],
+            "triggeredSynthNeg": [],
+            "triggeredSynthPos": []
+          }
+        ]
+      }
+    }
+  },
+  "falsePositiveRiskAssessment": {
+    "rmsVsZnccFinding": "neg_20s has higher peak RMS (0.2470) than pos_21_5s_common (0.0460), pos_25s_blue (0.0617), and pos_30s_purple (0.0849), yet scores 0.00% ZNCC against cand_64f_f84_148.",
+    "lowThresholdCollisionRisk": "Lowering threshold below 45% to capture reveal-phase / cross-video clips (32.9%-42.2%) collides with time-reversed / structured synthetic negatives (28.2%+) and risks triggering the 5-consecutive-false-trigger auto-pause.",
+    "requiredBeforeProduction": [
+      "Clean Windows WASAPI process-loopback PCM recordings of >= 10 real Apex pack openings across common/rare/epic/legendary/heirloom",
+      "Real in-game negative corpus (gunfire, legend abilities, lobby UI, store/wallet, teammate voice/ping)",
+      "Visually confirmed independent legendary/gold pack opening sample (never infer from bright white flash)",
+      "Rust cargo check/test execution on Windows CI for pack_capture.rs"
+    ]
+  }
+}

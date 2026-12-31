@@ -91,7 +91,7 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
       label: isLive ? 'B站直播中' : 'B站直播',
       title: 'B站直播间',
       color: isLive ? '#10b981' : '#00aeec',
-      icon: <Radio className={`h-3.5 w-3.5 shrink-0 ${isLive ? 'animate-pulse' : ''}`} />,
+      icon: <Radio className="h-3.5 w-3.5 shrink-0" />,
       highlightLive: isLive,
     });
   }
@@ -171,12 +171,7 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
   const isChamp = variant === 'champion';
 
   return (
-    <div
-      className={`mt-3 flex flex-wrap items-center gap-1.5 border-t pt-3 text-[11px] ${
-        isChamp ? 'border-amber-300/20' : ''
-      }`}
-      style={isChamp ? undefined : { borderColor: 'var(--border-subtle)' }}
-    >
+    <div className="flex min-h-9 min-w-0 max-w-full items-center gap-1 text-[11px] max-sm:overflow-x-auto sm:flex-wrap sm:gap-1.5">
       {items.map((item) => (
         <a
           key={item.key}
@@ -184,11 +179,12 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
           target="_blank"
           rel="noreferrer"
           title={item.title}
+          aria-label={item.title}
           onClick={(e) => {
             e.stopPropagation();
             onVisit?.();
           }}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 ${
+          className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 font-medium transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 ${
             isChamp
               ? 'border-white/15 bg-black/40 text-white/95 backdrop-blur-md hover:border-amber-300/50 hover:bg-black/60'
               : 'hover:bg-[var(--bg-hover)]'
@@ -205,8 +201,8 @@ export function SocialPlatformLinks({ links, isLive, onVisit, variant = 'default
                 }
           }
         >
-          <span style={{ color: item.color }}>{item.icon}</span>
-          <span>{item.label}</span>
+          <span data-platform={item.key} style={{ color: item.color }}>{item.icon}</span>
+          <span className="hidden sm:inline">{item.label}</span>
         </a>
       ))}
     </div>

@@ -1,31 +1,21 @@
-name: Sync ALGS Majors
+name: Sync ALGS Majors (Disabled Draft)
 
+# Legacy Liquipedia scraping is disabled by default pending official Liquipedia API
+# approval and a separate maintainer review. Remote GitHub Actions remain disabled.
+# Do NOT re-enable schedule/cron or bypass this fail-closed gate.
 on:
-  schedule:
-    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sync:
+  sync-algs-majors-disabled:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Sync ALGS historical & upcoming majors from Liquipedia
-        run: python3 scripts/sync_algs_majors.py
-      - name: Commit updated majors dataset if changed
+      - name: Fail closed while legacy Liquipedia ALGS majors sync is disabled
         run: |
-          if [ -n "$(git status --porcelain presets/algs_majors.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add presets/algs_majors.json
-            git commit -m "chore(data): sync ALGS majors from Liquipedia"
-            git pull --rebase origin main
-            git push
-            curl -fsS -m 15 "https://purge.jsdelivr.net/gh/${{ github.repository }}@main/presets/algs_majors.json" || true
-          fi
+          echo "ERROR: Legacy Liquipedia ALGS majors sync workflow is disabled (fail-closed)." >&2
+          echo "Pending official Liquipedia API approval and separate maintainer review." >&2
+          echo "Do not bypass this gate or issue automated requests to Liquipedia." >&2
+          exit 1

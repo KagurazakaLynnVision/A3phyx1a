@@ -546,6 +546,28 @@ export function GlassStyles() {
   )
 }
 
+const reducedTransparencyQuery =
+  typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-transparency: reduce)') : null
+
+function subscribeGlassEnvironment(onChange: () => void) {
+  reducedTransparencyQuery?.addEventListener('change', onChange)
+  const observer = typeof MutationObserver !== 'undefined' ? new MutationObserver(onChange) : null
+  observer?.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-glass-mode'] })
+  return () => {
+    reducedTransparencyQuery?.removeEventListener('change', onChange)
+    observer?.disconnect()
+  }
+}
+
+function getGlassEnvironmentDisabled() {
+  if (typeof document === 'undefined') return false
+  return (
+    !!reducedTransparencyQuery?.matches ||
+    document.documentElement.classList.contains('game-mode') ||
+    document.documentElement.dataset.glassMode === 'off'
+  )
+}
+
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
@@ -569,7 +591,8 @@ export function GlassLayer({
   look,
   floating = false,
 }: GlassLayerProps) {
-  const disabled = useGlassDisabled() || ownDisabled
+  const envDisabled = useSyncExternalStore(subscribeGlassEnvironment, getGlassEnvironmentDisabled, () => false)
+  const disabled = useGlassDisabled() || ownDisabled || envDisabled
   const given = useGlassSurface(ownSurface === 'clear' ? undefined : ownSurface)
   const around = ownSurface === 'clear' ? ownSurface : given
   const surfaced = material === 'clear' && around !== 'liquid' ? around : null

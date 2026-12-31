@@ -32,16 +32,13 @@ export function parsePackOpening(lines: string[]): ParsedPackResult {
     rarity = 'rare';
   }
 
-  const seen = new Set<string>();
   const items: string[] = [];
   for (const raw of lines) {
     const clean = raw.trim().replace(/\s+/g, ' ');
     if (clean.length < 2 || clean.length > 48) continue;
     if (CHROME_RE.test(clean)) continue;
     if (/^\d+$/.test(clean)) continue;
-    const key = clean.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
+    // Repeated names can be distinct reward slots, including three shard stacks.
     items.push(clean);
     if (items.length >= 6) break;
   }
@@ -55,46 +52,16 @@ export function formatPackTime(ms = Date.now()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/**
+ * @deprecated Stage C disabled legacy `apex-studio-heirloom-v1:*` dual-writes.
+ * All pack openings now route through `packLedgerClient.ts` -> Stage A SQLite ledger.
+ * Retained only as a non-writing compatibility stub so no legacy caller can corrupt storage.
+ */
 export function appendPackToHeirloomStorage(
-  account: string | undefined,
+  _account: string | undefined,
   detail: { lines: string[]; path?: string; manual?: boolean; time?: number }
 ) {
-  const key = `apex-studio-heirloom-v1:${account || 'default'}`;
   const parsed = parsePackOpening(detail.lines ?? []);
   const timestamp = formatPackTime(detail.time ?? Date.now());
-  try {
-    const raw = localStorage.getItem(key);
-    const prev = raw ? JSON.parse(raw) : {};
-    const prevCount = Math.max(0, Math.min(500, Number(prev?.count) || 0));
-    const nextCount = Math.min(500, prevCount + 1);
-    const delta = nextCount - prevCount;
-    const b = prev?.breakdown ?? {};
-    const entry = {
-      id: `auto-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      timestamp,
-      source: 'level',
-      rarity: parsed.rarity,
-      items: parsed.items.length > 0 ? parsed.items : ['已检测到开箱结果'],
-      auto: true,
-      screenshotPath: detail.path,
-    };
-    const logs = Array.isArray(prev?.logs) ? [entry, ...prev.logs].slice(0, 120) : [entry];
-    localStorage.setItem(
-      key,
-      JSON.stringify({
-        count: nextCount,
-        breakdown: {
-          level: Math.max(0, Number(b.level) || 0) + delta,
-          battlePass: Math.max(0, Number(b.battlePass) || 0),
-          event: Math.max(0, Number(b.event) || 0),
-          purchased: Math.max(0, Number(b.purchased) || 0),
-        },
-        hits: Array.isArray(prev?.hits) ? prev.hits : [],
-        logs,
-      })
-    );
-  } catch {
-    // Ignore storage quota errors
-  }
-  return { parsed, timestamp };
+  return { parsed, timestamp, disabled: true as const };
 }

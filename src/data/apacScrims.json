@@ -1,126 +1,37 @@
 {
   "teams": [
     {
-      "name": "VK GAMING",
-      "avg": 30.92,
-      "games": 104
+      "name": "Relove Deep Cross Gaming",
+      "avg": 31.43,
+      "games": 92
     },
     {
-      "name": "Relove Deep Cross Gaming",
-      "avg": 30.63,
-      "games": 104
+      "name": "VK GAMING",
+      "avg": 31.33,
+      "games": 86
     },
     {
       "name": "Gen.G Citadel",
-      "avg": 25.83,
-      "games": 138
+      "avg": 26,
+      "games": 132
     },
     {
       "name": "Rex Regum Qeon",
-      "avg": 25.07,
-      "games": 152
+      "avg": 23.87,
+      "games": 140
     },
     {
       "name": "Daylight Savings",
-      "avg": 22.64,
-      "games": 66
+      "avg": 22.33,
+      "games": 54
     },
     {
       "name": "PXX",
-      "avg": 20.2,
-      "games": 30
+      "avg": 19.5,
+      "games": 12
     }
   ],
   "results": [
-    {
-      "time": 1798651982,
-      "label": "INTL LAN L3",
-      "games": 6,
-      "url": "https://eternalesports.club/lobbies/303/9d4261",
-      "scores": [
-        {
-          "rank": 9,
-          "points": 39,
-          "name": "VK GAMING"
-        },
-        {
-          "rank": 10,
-          "points": 34,
-          "name": "PXX"
-        },
-        {
-          "rank": 12,
-          "points": 27,
-          "name": "Rex Regum Qeon"
-        }
-      ]
-    },
-    {
-      "time": 1798643021,
-      "label": "INTL LAN",
-      "games": 6,
-      "url": "https://eternalesports.club/lobbies/301/1c2a66",
-      "scores": [
-        {
-          "rank": 5,
-          "points": 51,
-          "name": "Rex Regum Qeon"
-        },
-        {
-          "rank": 12,
-          "points": 24,
-          "name": "VK GAMING"
-        },
-        {
-          "rank": 15,
-          "points": 22,
-          "name": "Daylight Savings"
-        },
-        {
-          "rank": 16,
-          "points": 20,
-          "name": "Relove Deep Cross Gaming"
-        },
-        {
-          "rank": 19,
-          "points": 10,
-          "name": "PXX"
-        }
-      ]
-    },
-    {
-      "time": 1798556817,
-      "label": "INTL LAN",
-      "games": 6,
-      "url": "https://eternalesports.club/lobbies/301/48fac3",
-      "scores": [
-        {
-          "rank": 10,
-          "points": 29,
-          "name": "Relove Deep Cross Gaming"
-        },
-        {
-          "rank": 14,
-          "points": 26,
-          "name": "Daylight Savings"
-        },
-        {
-          "rank": 15,
-          "points": 24,
-          "name": "VK GAMING"
-        },
-        {
-          "rank": 16,
-          "points": 22,
-          "name": "Gen.G Citadel"
-        },
-        {
-          "rank": 19,
-          "points": 18,
-          "name": "PXX"
-        }
-      ]
-    },
     {
       "time": 1797606235,
       "label": "Weekly Match Point",

@@ -3,6 +3,7 @@ import { resolveRealAvatarCandidates } from '../lib/avatarResolver';
 
 interface PlayerAvatarProps {
   name: string;
+  decorative?: boolean;
   region?: string;
   avatarUrl?: string;
   aliases?: readonly string[];
@@ -53,6 +54,7 @@ export function ApexLogoMark({ className = 'h-5 w-5' }: { className?: string }) 
 
 export function PlayerAvatar({
   name,
+  decorative = false,
   avatarUrl,
   aliases,
   size = 'md',
@@ -80,7 +82,7 @@ export function PlayerAvatar({
       <span className={shape}>
         <img
           src={currentSrc}
-          alt={name}
+          alt={decorative ? '' : name}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -93,7 +95,9 @@ export function PlayerAvatar({
 
   return (
     <span
-      aria-label={name}
+      aria-hidden={decorative || undefined}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : name}
       title={name}
       className={`${shape} text-[var(--text-secondary)]`}
     >

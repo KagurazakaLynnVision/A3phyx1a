@@ -11,7 +11,6 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  Info,
   Package,
   Radio,
   RefreshCw,
@@ -112,9 +111,9 @@ function WeaponTtkTable({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+        <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>
           TTK / DPS 对照表（{healthBaseline} HP 实时重算）
-        </h4>
+        </h3>
         <div className="flex gap-1" role="group" aria-label="武器排序">
           {([['ttk', 'TTK ↑'], ['dps', 'DPS ↓'], ['body', '单发伤害 ↓']] as const).map(([key, label]) => (
             <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}
@@ -577,10 +576,10 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            武器榜、传奇与海外资讯
+            版本与武器榜
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            整理当前版本（<strong>{weaponMeta.season}</strong>）强势武器分级与传奇选取率，并聚合 HYPERMYST / 官方公告更新（国内直看中文摘要）。
+            {weaponMeta.season}
           </p>
         </div>
 
@@ -593,14 +592,14 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
             style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? '同步中…' : '刷新远程数据'}
+            {refreshing ? '同步中…' : '刷新数据'}
           </button>
           <div className="flex flex-wrap rounded-2xl border p-1" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
           {(
             [
-              { id: 'weapons', label: '强势武器排行', icon: Crosshair },
-              { id: 'legends', label: '角色选取率', icon: Users },
-              { id: 'news', label: 'X 爆料 / 官方新闻', icon: Newspaper },
+              { id: 'weapons', label: '武器榜', icon: Crosshair },
+              { id: 'legends', label: '选取率', icon: Users },
+              { id: 'news', label: '资讯', icon: Newspaper },
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -609,6 +608,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setTab(item.id)}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors"
                 style={{
@@ -629,20 +629,10 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
 
       {tab === 'weapons' && (
         <div className="space-y-4">
-          {/* Honest API disclaimer */}
-          <div
-            className="flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-relaxed"
-            style={{
-              backgroundColor: 'var(--bg-card-subtle)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <div>
-              {weaponMeta.dataNote}（更新日期：<span className="font-mono">{weaponMeta.updatedAt}</span>）
-            </div>
-          </div>
+          <details className="text-xs text-[var(--text-secondary)]">
+            <summary className="cursor-pointer">社区估算 · 数据说明与来源 · {weaponMeta.updatedAt.slice(0, 10)}</summary>
+            <p className="reading-width mt-2">{weaponMeta.dataNote}（{weaponMeta.updatedAt}）</p>
+          </details>
 
           {/* Care Package strip */}
           <div className="gemini-surface rounded-3xl p-4">
@@ -680,7 +670,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   style={{
                     borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                     backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                    color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
                   }}
                 >
                   {cat}
@@ -773,14 +763,14 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
           </div>
 
           <section className="gemini-surface space-y-2 rounded-3xl p-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
               TTK 排行参考与数据引用
               <a href="#weapon-ref-1" className="ml-1 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看 ApexLens 数据来源">[1]</a>
               <a href="#weapon-ref-2" className="ml-0.5 font-mono text-[11px] align-super opacity-75 hover:opacity-100 hover:underline" style={{ color: 'var(--accent-text)' }} title="查看武器轮廓来源">[2]</a>
-            </h3>
+            </h2>
             <WeaponTtkTable ttkData={weaponTtk} healthBaseline={healthBaseline} open={setSelected} />
             <div className="space-y-1.5 rounded-2xl p-3" style={{ backgroundColor: 'var(--bg-card-subtle)' }}>
-              <h4 className="font-semibold" style={{ color: 'var(--text-primary)' }}>参考资料与致谢</h4>
+              <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>参考资料与致谢</h3>
               <ol className="space-y-1 text-[11px]">
                 <li id="weapon-ref-1">
                   <span className="mr-1.5 font-mono text-[11px]">[1]</span>
@@ -801,6 +791,13 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                   <span className="mr-1.5 font-mono text-[11px]">[3]</span>
                   <a href="https://www.ea.com/games/apex-legends/news" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
                     EA Official Apex Legends News — S30 / S31 平衡补丁与轮换记录
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </li>
+                <li id="weapon-ref-4">
+                  <span className="mr-1.5 font-mono text-[11px]">[4]</span>
+                  <a href="https://space.bilibili.com/34220881" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline" style={{ color: 'var(--accent-text)' }}>
+                    B 站 @毕生温柔_ — CN Apex 赛事资讯、冠名与转会动态参考
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </li>
@@ -847,7 +844,7 @@ export function NewsMetaPage({ settings, onToast }: NewsMetaPageProps) {
                     style={{
                       borderColor: active ? 'var(--accent)' : 'var(--border-subtle)',
                       backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-card)',
-                      color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                      color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
                     }}
                   >
                     {tag}

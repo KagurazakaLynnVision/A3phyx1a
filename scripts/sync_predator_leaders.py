@@ -175,7 +175,7 @@ def parse_profile_details(page_html: str) -> tuple[dict, int | None]:
 
     splits: list[dict] = []
     for m in re.finditer(
-        r"Season\s*(\d+)\s*·\s*Split\s*([12])\s*\|\s*\|\s*\|\s*([\d,]+)\s*\|\s*\|\s*(#\d+|—)",
+        r"Season\s*(\d+)\s*·\s*Split\s*([12])\s*\|\s*\|\s*\|\s*([\d,]+)\s*\|\s*\|\s*(#[\d,]+|—)",
         txt,
     ):
         splits.append(
@@ -183,7 +183,7 @@ def parse_profile_details(page_html: str) -> tuple[dict, int | None]:
                 "season": f"S{m.group(1)}",
                 "split": f"Split {m.group(2)}",
                 "rp": int(m.group(3).replace(",", "")),
-                "rank": m.group(4),
+                "rank": m.group(4).replace(",", ""),
             }
         )
 
@@ -301,7 +301,7 @@ def main() -> int:
 
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
     payload: dict = {
-        "source": "ApexRanked (实时 S31+ & 近 36 局 RP) + B站 BV1JYQ6BCEMw (S2–S28 历史盘点)",
+        "source": "ApexRanked（PC 当前榜与 S29 起赛段存档）+ Apex Legends Status（#750）+ B站 BV1JYQ6BCEMw（S2–S28）",
         "sourceUrl": SOURCE_URL,
         "updatedAt": now.strftime("%Y-%m-%d %H:%M:%S +08:00"),
         "currentSeason": season or prev_season,

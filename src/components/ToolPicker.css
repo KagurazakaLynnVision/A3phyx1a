@@ -1,0 +1,28 @@
+.tool-picker { display: grid; gap: 4px; padding: 12px; border-radius: 20px; }
+.tool-picker-row { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: start; gap: 8px; }
+.tool-picker-title { padding-top: 9px; color: var(--text-secondary); font-size: 11px; font-weight: 600; }
+.tool-picker-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.tool-picker button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tool-picker button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.tool-picker button[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.tool-picker button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+@media (max-width: 32rem) {
+  .tool-picker-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

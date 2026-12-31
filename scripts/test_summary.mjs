@@ -67,7 +67,7 @@ test('position assigns cards correctly even if the OCR order is reversed', () =>
   assert.deepEqual(recognizeCards(partial),[]);
   const cards=recognizeCards(partial,columns);
   assert.equal(cards.length,3);
-  assert.deepEqual(cards[1],{combat:'2/0/3',damage:'1200',survival:'15:09'});
+  assert.deepEqual(cards[1],{combat:'2/0/3',damage:'1200',survival:'15:09',col:1});
   assert.equal(cards[2].damage,'0');
   assert.equal(recognizeCards(columns.filter(b=>b.text!=='Damage Dealt'))[1].damage,'');
 });
@@ -110,4 +110,41 @@ test('multilingual summary and pack parsing work for Japanese, Korean, and Russi
   const ruPack = parsePackOpening(['ОТКРЫТЬ СЛЕДУЮЩИЙ НАБОР', 'ОСКОЛКИ РЕЛИКВИИ']);
   assert.equal(ruPack.isPackScreen, true);
   assert.equal(ruPack.rarity, 'heirloom');
+});
+
+test('mode detection, death recap parsing, duos/solos partial cards, and death record exclusion in summarize', async () => {
+  const { detectMatchMode, parseDeathRecap } = await import('../src/lib/summary.ts');
+  assert.equal(detectMatchMode(['RANKED', 'MATCH SUMMARY']), '排位赛');
+  assert.equal(detectMatchMode(['DUOS', '对局总结']), '双排');
+  assert.equal(detectMatchMode(['混战', '团队死斗']), '混战');
+
+  const recap = parseDeathRecap(['RANKED', 'SQUAD ELIMINATED', 'PLACED #14', 'KILL RECAP', 'DAMAGE TAKEN 225'], 'KILLRECAP');
+  assert.equal(recap.rank, '14');
+  assert.equal(recap.mode, '排位赛');
+  assert.equal(recap.deathKeyword, 'KILLRECAP');
+  assert.match(recap.deathSummary, /第 14 名淘汰/);
+
+  const duosBoxes = [
+    { text: 'PlayerA', x: 0.25, y: 0.34 },
+    { text: '3/1/2', x: 0.25, y: 0.42 },
+    { text: '造成伤害', x: 0.25, y: 0.46 },
+    { text: '1 420', x: 0.25, y: 0.50 },
+    { text: '12.34', x: 0.25, y: 0.56 },
+    { text: 'PlayerB', x: 0.65, y: 0.34 },
+    { text: '1/2/1', x: 0.65, y: 0.42 },
+    { text: '造成伤害', x: 0.65, y: 0.46 },
+    { text: '680', x: 0.65, y: 0.50 },
+    { text: '12分34秒', x: 0.65, y: 0.56 },
+  ];
+  assert.deepEqual(recognizeCards(duosBoxes), []);
+  const duos = recognizeCards(duosBoxes, [], { allowPartial: true });
+  assert.equal(duos.length, 2);
+  assert.deepEqual(duos[0], { combat: '3/1/2', damage: '1420', survival: '12:34', col: 0, name: 'PlayerA' });
+  assert.deepEqual(duos[1], { combat: '1/2/1', damage: '680', survival: '12:34', col: 2, name: 'PlayerB' });
+
+  const stats = summarize([
+    { captureKind: 'death', summary: false, confirmed: false, rank: '14', ids: [], stats: [], matchCode: '', path: 'a.jpg', time: 1, manual: false },
+    { captureKind: 'summary', summary: true, confirmed: false, rank: '2', ids: [], stats: ['3/1/2'], matchCode: 'abcdef12:1:2:3', cards: duos, slot: 2, path: 'b.jpg', time: 2, manual: false },
+  ]);
+  assert.deepEqual(stats, { games: 1, wins: 0, ranked: 1, kills: 3, damage: 1420, combatSamples: 1, damageSamples: 1 });
 });

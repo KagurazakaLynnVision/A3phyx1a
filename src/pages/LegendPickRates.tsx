@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useModalEscape } from '../hooks/useModalEscape';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Sparkles, X } from 'lucide-react';
 import data from '../../presets/legend_meta.json';
@@ -140,14 +141,7 @@ export function LegendPickRates() {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!selectedId) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedId(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
+  const dialog = useModalEscape(Boolean(selectedId), () => setSelectedId(null));
 
   const sorted = [...data.legends].sort((a, b) => b.pickRates[rank] - a.pickRates[rank]);
   const max = sorted[0]?.pickRates[rank] || 1;
@@ -360,6 +354,10 @@ export function LegendPickRates() {
               className="absolute inset-0 bg-black/45 backdrop-blur-md"
             />
             <motion.div
+              ref={dialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label="传奇天赋详情"
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}

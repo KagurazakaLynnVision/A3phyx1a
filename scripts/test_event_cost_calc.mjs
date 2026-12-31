@@ -79,3 +79,31 @@ test('sanitizeMilestoneTiers, buildMilestonePriceLadder, and solveCheapestCoinPl
   assert.equal(plan.totalCoins, 1000);
   assert.equal(plan.totalRmb, 68);
 });
+
+test('metal threshold lines compute exact full-free and optimal no-discount cutoffs', () => {
+  const m36 = EVENT_PRESETS.find((p) => p.id === 'milestone_36_new');
+  assert.ok(m36.eventExamples && m36.eventExamples.includes('加密核心'));
+  const res36 = calculateEventCost({
+    preset: m36,
+    currentMetals: 0,
+    freePacks: 0,
+    alreadyOwned: 0,
+  });
+  // 24 full-price packs * 1650 = 39600 (remaining 12 discount packs cost 100+600+1000+4900 = 6600 AC)
+  assert.equal(res36.optimalNoDiscountMetals, 39600);
+  assert.equal(res36.optimalNoDiscountCoins, 6600);
+  // 36 total packs * 1650 = 59400 for 0 AC
+  assert.equal(res36.fullFreeMetalsNeeded, 59400);
+
+  const c24 = EVENT_PRESETS.find((p) => p.id === 'collection_24');
+  const resCol = calculateEventCost({
+    preset: c24,
+    currentMetals: 0,
+    freePacks: 0,
+    alreadyOwned: 0,
+  });
+  // 12 * 800 + 12 * 2400 = 38400, no discount ladder so optimal === full-free
+  assert.equal(resCol.fullFreeMetalsNeeded, 38400);
+  assert.equal(resCol.optimalNoDiscountMetals, 38400);
+  assert.equal(resCol.optimalNoDiscountCoins, 0);
+});

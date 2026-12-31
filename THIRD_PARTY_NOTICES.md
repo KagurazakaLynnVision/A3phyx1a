@@ -2,6 +2,13 @@
 
 ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协议仅适用于 ApexStudio 原创代码，不覆盖以下第三方游戏素材、商标、公开照片、视频截图、数据集或独立开源组件。**
 
+## 随包字体
+
+- **Adobe Source Sans 3 3.052R**（upright variable WOFF2），Copyright 2010–2022 Adobe。保留字体名称为 “Source”。[Adobe 官方版本](https://github.com/adobe-fonts/source-sans/releases/tag/3.052R) · [字体文件](public/fonts/source-sans-3-variable-upright.woff2) · [SIL Open Font License 1.1 全文](public/fonts/Source-Sans-3-LICENSE.txt)
+- **Source Serif 4**（Latin standard normal WOFF2），Copyright 2014 The Source Serif 4 Project Authors。[Adobe 官方项目](https://github.com/adobe-fonts/source-serif) · [字体文件](public/fonts/source-serif-4-latin-standard-normal.woff2) · [SIL Open Font License 1.1 全文](public/fonts/Source-Serif-4-LICENSE.txt)
+
+以上字体按各自的 OFL 1.1 条款随应用分发，保留版权声明及许可全文。Anthropic Serif 仅通过 CSS `local()` 查询用户本机已合法安装的字体，使用权取决于本机授权。应用随包提供的字体均为上述 Adobe 字体。
+
 ## 游戏资源与商标
 
 - **Apex Legends 武器侧边轮廓图标**（`public/weapons/*.svg`）
@@ -47,6 +54,85 @@ ApexStudio 自有源代码采用 [MIT License](LICENSE) 开源发布。**MIT 协
 - **海外直播跳转声明**：仅提供平台官方外链直达，不代理、不缓存、不转播任何海外直播视频流。
 - **反作弊与签名说明**：ApexStudio 仅调用 Windows 官方用户级 API（注册表备份写入、GDI Gamma、WinRT OCR），不注入游戏进程、不读写内存；但任何第三方辅助工具仍无法保证 100% 零反作弊误判。未购买商业 EV 代码签名证书前，Windows SmartScreen 或杀毒软件可能弹出“未知发布者”或误报提示，请认准官方 GitHub Releases 并核对源码/校验值。
 - 前端与桌面端 npm / Cargo 依赖各自遵循其原始开源协议（详见 `package-lock.json` 与 `src-tauri/Cargo.toml`）。
+
+## 本地离线面捕引擎与模型（MediaPipe Tasks Vision）
+
+- **MediaPipe Tasks Vision (`@mediapipe/tasks-vision`, `v0.10.35`)**
+  - 来源：已安装官方 npm 包 `node_modules/@mediapipe/tasks-vision`（`vision_bundle.mjs` 及 `wasm/vision_wasm_{internal,nosimd_internal,module_internal}.{js,wasm}`），构建时以本地散列静态资源打包，运行时不调用 CDN。
+  - 声明许可：`package.json` 声明 `Apache-2.0`（`author: mediapipe@google.com` / Google LLC）。
+  - **缺失记录**：已安装的 `@mediapipe/tasks-vision@0.10.35` npm 包内**不包含独立 `LICENSE` 或 `NOTICE` 文件**。
+- **MediaPipe Face Landmarker 模型（`float16/1`）**
+  - 本地路径：`src/lib/avatar/tracking/vendor/float16/1/face_landmarker.task`（`3,758,596` bytes）
+  - 校验值（SHA256）：`64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`
+  - 声明许可：上游 MediaPipe 维护者说明源码与官方模型通常采用 `Apache-2.0`（Google LLC）。
+  - **缺失记录**：已批准的 `face_landmarker.task` 独立文件**未随附 `LICENSE`、`NOTICE` 文本及 WASM/TFLite/Emscripten 子组件第三方声明**；对外发布包含该模型或 WASM 二进制的安装包前，需补充官方 Apache-2.0 完整许可正文并核补上游 `NOTICE` 声明。
+
+- **Release audit update (2026-12-31):** [MediaPipe license](public/licenses/MediaPipe-APACHE-2.0.txt), [model provenance record and remaining WASM obligations](public/licenses/MediaPipe-PROVENANCE.txt).
+
+## Mesh Avatar Studio 运行时引擎（`mesh-avatar@0.11.1`）
+
+- **[shinshin86/mesh-avatar-studio](https://github.com/shinshin86/mesh-avatar-studio)**（`packages/runtime`，`mesh-avatar@0.11.1`，commit `9612f5d69886b728890de14fa06c359124922a14`）
+  - 许可：MIT License · Copyright (c) 2026 Yuki Shindo
+  - 本地路径：`src/lib/avatar/mesh/runtime/`（完整 MIT 许可正文见 `src/lib/avatar/mesh/runtime/LICENSE`，逐文件 SHA-256 与 Git Blob SHA 来源清单见 `src/lib/avatar/mesh/runtime/UPSTREAM-MANIFEST.json`）
+  - 边界说明：仅引入官方纯运行时内核（WebGL2 渲染器、Rig 校验、Manifest/目录校验、光照法线、物理与动作驱动，零外部依赖）；**不包含**上游示例角色素材，**不包含**依赖 `fflate` 的 `.mavatar` ZIP 归档模块（`format/zip.ts`、`format/open.ts`、`format/project-archive.ts`），**不包含**独立音频采集模块（`engine/audio-lip-sync.ts`）。
+
+```text
+MIT License
+
+Copyright (c) 2026 Yuki Shindo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Live2D 准备流程与外部工具边界（`shino369/live2d-from-image`）
+
+- **[shino369/live2d-from-image](https://github.com/shino369/live2d-from-image)**（commit `257ec422a364940b49818238b90725b924375ba3`）
+  - 许可：MIT License · Copyright (c) 2026 shino369（仅覆盖仓库脚本与技能文档；上游 `gh-pages` 演示角色 E-chan 的立绘与模型受单独排除声明，**本仓库不包含任何上游角色素材或二进制模型**）
+  - 使用范围：仅以只读方式参考其 `psd2live-layout` v1 格式规范、语义标签集合、`.moc3`/`.model3.json`/`.physics3.json` 校验逻辑与 Cubism 参数映射约定，在 `src/lib/avatar/live2d/`、`scripts/live2d_preflight.mjs` 与 `scripts/prepare_live2d_fixture.py` 中独立实现离线预检、合成几何中间层生成与校验流程。
+- **未捆绑、需用户自行核对许可并独立下载的外部工具与组件**：
+  - **PSD2Live**（[tsunehimatoi/psd2live](https://github.com/tsunehimatoi/psd2live/releases)，建议 `>=3.8.4` / `3.10.0`）：无头 MCP 自动绑定与 `.moc3` 导出器，本仓库不捆绑其二进制程序。
+  - **See-through**（[shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through) 及 HuggingFace 权重 `layerdifforg/seethroughv0.0.2_layerdiff3d`、`24yearsold/seethroughv0.0.1_marigold`、`24yearsold/l2d_sam_iter2`）：单图 23 层 AI 拆层工具（CUDA 12.8 依赖），本仓库不捆绑代码或模型权重。
+  - **Live2D Cubism SDK for Web / Cubism Editor 5**（Live2D Inc. 专有许可）：本仓库**不包含** `live2dcubismcore.min.js` 或任何 Live2D 专有二进制，亦不代用户接受许可协议。
+
+```text
+MIT License
+
+Copyright (c) 2026 shino369
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## 权利人 / 选手 / UP 主可联系修正或移除
 

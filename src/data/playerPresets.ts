@@ -20,6 +20,7 @@ export interface PlayerPeripherals {
   keyboard?: string;
   monitor?: string;
   headset?: string;
+  earphones?: string;
   controller?: string;
   resolution?: string;
   updatedAt?: string;
@@ -35,6 +36,8 @@ export interface PlayerSensitivityMeta {
 
 export interface PlayerArchiveSnapshot {
   date: string;
+  /** Source equipment list date, separate from collection and settings verification. */
+  gearDate?: string;
   source: string;
   sourceUrl?: string;
   summary: string;

@@ -1,0 +1,328 @@
+{
+  "format": "psd2live-layout",
+  "version": 1,
+  "name": "apex_geometric_live2d_prep",
+  "canvas": {
+    "width": 768,
+    "height": 1024
+  },
+  "layers": [
+    {
+      "id": "back",
+      "name": "back",
+      "tags": [
+        "hair",
+        "back"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/back.png",
+        "width": 491,
+        "height": 631
+      },
+      "rect": {
+        "left": 139,
+        "top": 91,
+        "width": 491,
+        "height": 631
+      }
+    },
+    {
+      "id": "neck",
+      "name": "neck",
+      "tags": [
+        "neck"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/neck.png",
+        "width": 119,
+        "height": 231
+      },
+      "rect": {
+        "left": 325,
+        "top": 475,
+        "width": 119,
+        "height": 231
+      }
+    },
+    {
+      "id": "torso",
+      "name": "torso",
+      "tags": [
+        "top"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/torso.png",
+        "width": 419,
+        "height": 369
+      },
+      "rect": {
+        "left": 175,
+        "top": 601,
+        "width": 419,
+        "height": 369
+      }
+    },
+    {
+      "id": "face",
+      "name": "face",
+      "tags": [
+        "face"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/face.png",
+        "width": 443,
+        "height": 449
+      },
+      "rect": {
+        "left": 163,
+        "top": 119,
+        "width": 443,
+        "height": 449
+      }
+    },
+    {
+      "id": "white_right",
+      "name": "white_right",
+      "tags": [
+        "eye",
+        "white",
+        "right"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/white_right.png",
+        "width": 119,
+        "height": 107
+      },
+      "rect": {
+        "left": 229,
+        "top": 287,
+        "width": 119,
+        "height": 107
+      }
+    },
+    {
+      "id": "iris_right",
+      "name": "iris_right",
+      "tags": [
+        "eye",
+        "iris",
+        "right"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/iris_right.png",
+        "width": 75,
+        "height": 95
+      },
+      "rect": {
+        "left": 251,
+        "top": 293,
+        "width": 75,
+        "height": 95
+      }
+    },
+    {
+      "id": "lash_right",
+      "name": "lash_right",
+      "tags": [
+        "eye",
+        "lash",
+        "right"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/lash_right.png",
+        "width": 127,
+        "height": 23
+      },
+      "rect": {
+        "left": 225,
+        "top": 279,
+        "width": 127,
+        "height": 23
+      }
+    },
+    {
+      "id": "brow_right",
+      "name": "brow_right",
+      "tags": [
+        "brow",
+        "right"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/brow_right.png",
+        "width": 107,
+        "height": 15
+      },
+      "rect": {
+        "left": 235,
+        "top": 241,
+        "width": 107,
+        "height": 15
+      }
+    },
+    {
+      "id": "white_left",
+      "name": "white_left",
+      "tags": [
+        "eye",
+        "white",
+        "left"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/white_left.png",
+        "width": 119,
+        "height": 107
+      },
+      "rect": {
+        "left": 421,
+        "top": 287,
+        "width": 119,
+        "height": 107
+      }
+    },
+    {
+      "id": "iris_left",
+      "name": "iris_left",
+      "tags": [
+        "eye",
+        "iris",
+        "left"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/iris_left.png",
+        "width": 75,
+        "height": 95
+      },
+      "rect": {
+        "left": 443,
+        "top": 293,
+        "width": 75,
+        "height": 95
+      }
+    },
+    {
+      "id": "lash_left",
+      "name": "lash_left",
+      "tags": [
+        "eye",
+        "lash",
+        "left"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/lash_left.png",
+        "width": 127,
+        "height": 23
+      },
+      "rect": {
+        "left": 417,
+        "top": 279,
+        "width": 127,
+        "height": 23
+      }
+    },
+    {
+      "id": "brow_left",
+      "name": "brow_left",
+      "tags": [
+        "brow",
+        "left"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/brow_left.png",
+        "width": 107,
+        "height": 15
+      },
+      "rect": {
+        "left": 427,
+        "top": 241,
+        "width": 107,
+        "height": 15
+      }
+    },
+    {
+      "id": "nose",
+      "name": "nose",
+      "tags": [
+        "nose"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/nose.png",
+        "width": 15,
+        "height": 13
+      },
+      "rect": {
+        "left": 377,
+        "top": 409,
+        "width": 15,
+        "height": 13
+      }
+    },
+    {
+      "id": "mouth",
+      "name": "mouth",
+      "tags": [
+        "mouth",
+        "open"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/mouth.png",
+        "width": 83,
+        "height": 51
+      },
+      "rect": {
+        "left": 343,
+        "top": 455,
+        "width": 83,
+        "height": 51
+      }
+    },
+    {
+      "id": "fringe",
+      "name": "fringe",
+      "tags": [
+        "hair",
+        "front"
+      ],
+      "visible": true,
+      "opacity": 1.0,
+      "image": {
+        "path": "parts/fringe.png",
+        "width": 459,
+        "height": 143
+      },
+      "rect": {
+        "left": 155,
+        "top": 77,
+        "width": 459,
+        "height": 143
+      }
+    }
+  ]
+}
