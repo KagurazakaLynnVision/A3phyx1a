@@ -48,6 +48,10 @@ test('production requires an explicit feature, fixed patch and one writer, QA st
   assert.match(workflow, /WINDOWS_RELEASE_ENABLED/);
   assert.doesNotMatch(workflow, /--features product-host|--mode product-host/);
   const build = read('src-tauri/build.rs');
+  // MSVC 14.52 rejects C++/WinRT's experimental coroutine header (STL1011).
+  assert.ok(build.includes('"/std:c++20"'));
+  assert.ok(build.includes('"/Zc:__cplusplus"'));
+  assert.doesNotMatch(build, /std:c\+\+17|_SILENCE_EXPERIMENTAL_COROUTINE/);
   assert.match(build, /assert!\(!\(qa && production\)/);
   assert.match(build, /if qa \{\s*assert_eq!\(env::var\("PROFILE"\).*Ok\("debug"\)/);
   assert.match(build, /else if production [\s\S]*parse\(config\), "Unexpected Tauri override"/);

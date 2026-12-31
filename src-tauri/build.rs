@@ -56,8 +56,9 @@ fn build_host(mode: &str, lib_name: &str, patch: &str) {
         "/MD"
     };
     println!("cargo:warning=HostBackdrop {mode}, native CRT {crt}");
+    // C++/WinRT must use standard coroutines; recent MSVC rejects the experimental header.
     run(Command::new("cl.exe")
-        .args(["/nologo", "/c", "/EHsc", "/std:c++17", "/permissive-", "/utf-8",
+        .args(["/nologo", "/c", "/EHsc", "/std:c++20", "/Zc:__cplusplus", "/permissive-", "/utf-8",
                "/O2", "/W4", "/DUNICODE", "/D_UNICODE", crt])
         .arg(format!("/Fo{}", obj.display())).arg(format!("{dir}/host.cpp")));
     run(Command::new("lib.exe").arg("/nologo")
