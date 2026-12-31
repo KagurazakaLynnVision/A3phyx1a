@@ -1,0 +1,5 @@
+# Match repository bytes on every platform, including Windows CI.
+# Source-based tests and third-party manifests require stable LF bytes.
+* text=auto eol=lf
+# Preserve the upstream font license byte-for-byte (original CRLF).
+public/fonts/Source-Sans-3-LICENSE.txt -text
