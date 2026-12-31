@@ -1,19 +1,19 @@
 {
   "sourceName": "Apex Perks",
   "sourceUrl": "https://apexperks.com/en",
-  "updatedAt": "2026-12-28 22:45:31 +08:00",
+  "updatedAt": "2026-12-31 21:25:50 +08:00",
   "total": 28,
   "legends": {
     "ballistic": {
       "id": "ballistic",
       "classEn": "Assaults",
       "classZh": "突击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/assaults/ballistic",
       "level2": [
         {
           "name": "Extra Bullet",
-          "pct": 53,
+          "pct": 63,
           "desc": "+1 Whistler charge.",
           "recommended": true,
           "descZh": "+1 哨声充能。",
@@ -21,7 +21,7 @@
         },
         {
           "name": "Trap Mode",
-          "pct": 47,
+          "pct": 37,
           "desc": "Whistler darts left in the world last 15 seconds and deal 35 damage when an enemy walks into them.",
           "recommended": false,
           "descZh": "哨箭在世界上方停留 15 秒，当敌人走进时造成 35 点伤害。",
@@ -31,7 +31,7 @@
       "level3": [
         {
           "name": "Killing Time",
-          "pct": 92,
+          "pct": 94,
           "desc": "Tempest lasts 15 seconds longer.",
           "recommended": true,
           "descZh": "暴风持续时间延长 15 秒。",
@@ -39,7 +39,7 @@
         },
         {
           "name": "Quiet Time",
-          "pct": 8,
+          "pct": 6,
           "desc": "Whistler no longer applies Overheat; instead it silences and slows enemies on hit. Tactical cooldown is longer.",
           "recommended": false,
           "descZh": "哨兵不再施加过热效果；而是会在命中时沉默并减速敌人。战术冷却更长。",
@@ -51,7 +51,7 @@
       "id": "bangalore",
       "classEn": "Assaults",
       "classZh": "突击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/assaults/bangalore",
       "level2": [
         {
@@ -94,12 +94,12 @@
       "id": "fuse",
       "classEn": "Assaults",
       "classZh": "突击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/assaults/fuse",
       "level2": [
         {
           "name": "Pyro Techniques",
-          "pct": 29,
+          "pct": 30,
           "desc": "The Motherlode leaves behind large patches of fire for 8 seconds after the bombs explode.",
           "recommended": false,
           "descZh": "炸弹爆炸后，母矿会在8秒内留下大片火焰。",
@@ -107,7 +107,7 @@
         },
         {
           "name": "Reignition",
-          "pct": 71,
+          "pct": 70,
           "desc": "Dealing explosive damage to enemies recharges your Ultimate (every 3 damage dealt reduces its cooldown by 1 second).",
           "recommended": true,
           "descZh": "对敌人造成爆炸伤害会为您的终极技能充能（每造成3点伤害，冷却缩短1秒）。",
@@ -117,7 +117,7 @@
       "level3": [
         {
           "name": "Big Bang",
-          "pct": 26,
+          "pct": 31,
           "desc": "Knuckle Cluster's explosions cover a 50% larger area.",
           "recommended": false,
           "descZh": "指关节弹的爆炸范围扩大 50%。",
@@ -125,7 +125,7 @@
         },
         {
           "name": "Sticky Bomb",
-          "pct": 74,
+          "pct": 69,
           "desc": "Knuckle Cluster's initial projectile is 25% larger and sticks to enemies. Every 7 hits on an enemy reduces Knuckle Cluster's cooldown by 1 second.",
           "recommended": true,
           "descZh": "拳击连击的初始射弹增大 25%，并粘附在敌人身上。每对敌人造成 7 次命中，拳刃连弹的CD就会缩短 1 秒。",
@@ -137,12 +137,12 @@
       "id": "mad-maggie",
       "classEn": "Assaults",
       "classZh": "突击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/assaults/mad-maggie",
       "level2": [
         {
           "name": "Gunrunning",
-          "pct": 64,
+          "pct": 68,
           "desc": "Movement speed increased while holding SMGs and Pistols.",
           "recommended": true,
           "descZh": "手持冲锋枪和手枪时移动速度提升。",
@@ -150,7 +150,7 @@
         },
         {
           "name": "Fire Ball",
-          "pct": 36,
+          "pct": 32,
           "desc": "Wrecking Ball drops magma patches on the ground and Mad Maggie takes 50% less fire damage.",
           "recommended": false,
           "descZh": "爆裂球在地面上投掷岩浆块，疯狂麦琪受到的火焰伤害减少50%。",
@@ -185,7 +185,7 @@
       "level2": [
         {
           "name": "Ever Lasting",
-          "pct": 92,
+          "pct": 94,
           "desc": "Knocking down an enemy extends Forged Shadows by 10 seconds.",
           "recommended": true,
           "descZh": "击倒敌人可将幻影延长10秒。",
@@ -193,7 +193,7 @@
         },
         {
           "name": "Try To Hide",
-          "pct": 8,
+          "pct": 6,
           "desc": "Assassin's Instinct low health markers last twice as long.",
           "recommended": false,
           "descZh": "刺客本能的低生命值标记持续时间延长一倍。",
@@ -203,7 +203,7 @@
       "level3": [
         {
           "name": "Silence",
-          "pct": 71,
+          "pct": 67,
           "desc": "Landing from Shadow Pounce releases a pulse that silences nearby enemies for 4 seconds.",
           "recommended": true,
           "descZh": "从暗影扑击倒地时会释放一道冲击波，使附近的敌人沉默4秒。",
@@ -211,7 +211,7 @@
         },
         {
           "name": "No Escape",
-          "pct": 29,
+          "pct": 33,
           "desc": "Shadow Pounce refreshes when Assassin's Instinct marks an enemy.",
           "recommended": false,
           "descZh": "当刺客本能标记敌人时，暗影扑击将刷新。",
@@ -223,12 +223,12 @@
       "id": "catalyst",
       "classEn": "Controllers",
       "classZh": "控制",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/controllers/catalyst",
       "level2": [
         {
           "name": "Ferro-Door",
-          "pct": 90,
+          "pct": 92,
           "desc": "Using Barricade on destroyed doors rebuilds the door. Max reinforced doors increased (4 → 6).",
           "recommended": true,
           "descZh": "对被破坏的门使用路障可以重建门。加固门上限增加（4 → 6）。",
@@ -236,7 +236,7 @@
         },
         {
           "name": "Resilient Veil",
-          "pct": 10,
+          "pct": 8,
           "desc": "Dark Veil lasts 5 seconds longer and its cooldown is reduced (150s → 120s).",
           "recommended": false,
           "descZh": "暗影之纱的持续时间延长 5 秒，CD缩短（150 秒 → 120 秒）。",
@@ -266,12 +266,12 @@
       "id": "caustic",
       "classEn": "Controllers",
       "classZh": "控制",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/controllers/caustic",
       "level2": [
         {
           "name": "Extra Traps",
-          "pct": 75,
+          "pct": 79,
           "desc": "+1 Nox Gas Trap charge and +2 traps in the world.",
           "recommended": true,
           "descZh": "+1 个氮氧化物气体陷阱充能，+2 个世界陷阱。",
@@ -279,7 +279,7 @@
         },
         {
           "name": "Breathe It In",
-          "pct": 25,
+          "pct": 21,
           "desc": "Regenerate HP while inside Nox gas.",
           "recommended": false,
           "descZh": "在诺克斯气体中时恢复生命值。",
@@ -289,7 +289,7 @@
       "level3": [
         {
           "name": "Particle Diffuser",
-          "pct": 81,
+          "pct": 75,
           "desc": "Nox Gas Grenade has a 50% larger radius.",
           "recommended": true,
           "descZh": "诺克斯毒气弹的爆炸半径增大 50%。",
@@ -297,7 +297,7 @@
         },
         {
           "name": "Gas Fighter",
-          "pct": 19,
+          "pct": 25,
           "desc": "Nox Gas Trap recharges 300% faster while inside Nox gas.",
           "recommended": false,
           "descZh": "在氮氧化物气体中，氮氧化物气体陷阱的充能速度提升 300%。",
@@ -309,12 +309,12 @@
       "id": "rampart",
       "classEn": "Controllers",
       "classZh": "控制",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/controllers/rampart",
       "level2": [
         {
           "name": "Combat Reserve",
-          "pct": 12,
+          "pct": 9,
           "desc": "Gain extra ammo per stack, extra grenade slots and stowed reloads.",
           "recommended": false,
           "descZh": "每层叠加可获得额外弹药、额外手榴弹槽位和备用弹匣。",
@@ -322,7 +322,7 @@
         },
         {
           "name": "Locked and Loaded",
-          "pct": 88,
+          "pct": 91,
           "desc": "Faster reloads and infinite ammo when behind Amped Cover while its Amped Shield is intact.",
           "recommended": true,
           "descZh": "当躲在强化掩体后且其强化护盾完好无损时，可更快地装弹并拥有无限弹药。",
@@ -332,7 +332,7 @@
       "level3": [
         {
           "name": "Ramped Up",
-          "pct": 71,
+          "pct": 75,
           "desc": "Mobile Minigun \"Sheila\" handling and spin-up time are improved by 20%, and move speed while firing or spinning is increased (104 → 139).",
           "recommended": true,
           "descZh": "移动式迷你机枪“希拉”的操作和启动时间缩短了 20%，射击或启动时的移动速度提高了（104 → 139）。",
@@ -340,7 +340,7 @@
         },
         {
           "name": "Rebuild Module",
-          "pct": 29,
+          "pct": 25,
           "desc": "Amped Cover regenerates health and rebuilds its shield section after not being damaged for a period of time.",
           "recommended": false,
           "descZh": "在一段时间内未受到伤害后，强化掩体将恢复生命值并重建其护盾部分。",
@@ -352,7 +352,7 @@
       "id": "wattson",
       "classEn": "Controllers",
       "classZh": "控制",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/controllers/wattson",
       "level2": [
         {
@@ -375,7 +375,7 @@
       "level3": [
         {
           "name": "Energized Healer",
-          "pct": 83,
+          "pct": 86,
           "desc": "Double the healing effect of small healing items (Syringe and Shield Cell).",
           "recommended": true,
           "descZh": "小型治疗物品（注射器和护盾电池）的治疗效果翻倍。",
@@ -383,7 +383,7 @@
         },
         {
           "name": "Power Pylon",
-          "pct": 17,
+          "pct": 14,
           "desc": "Interception Pylon gains double HP, healing rate and capacity.",
           "recommended": false,
           "descZh": "拦截塔的生命值、治疗速度和容量翻倍。",
@@ -395,12 +395,12 @@
       "id": "bloodhound",
       "classEn": "Recons",
       "classZh": "侦察",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/recons/bloodhound",
       "level2": [
         {
           "name": "Hidden Sight",
-          "pct": 83,
+          "pct": 87,
           "desc": "Using Allfather's Cloak refreshes your Tactical, and using Eye of the Allfather while cloaked hides the visual effect from enemies.",
           "recommended": true,
           "descZh": "使用众神之父的斗篷可刷新战术技能，使用隐身状态下的众神之父之眼可对敌人隐藏视觉效果。",
@@ -408,7 +408,7 @@
         },
         {
           "name": "Bird's Eye",
-          "pct": 17,
+          "pct": 13,
           "desc": "White Ravens split and fly to the two nearest enemies on different squads.",
           "recommended": false,
           "descZh": "白鸦分散开来，飞向不同小队中距离最近的两个敌人。",
@@ -418,7 +418,7 @@
       "level3": [
         {
           "name": "Hunter's Agility",
-          "pct": 18,
+          "pct": 14,
           "desc": "Eye of the Allfather activates faster and has 5 seconds less cooldown.",
           "recommended": false,
           "descZh": "众神之父之眼激活更快，冷却缩短5秒。",
@@ -426,7 +426,7 @@
         },
         {
           "name": "True Predator",
-          "pct": 82,
+          "pct": 86,
           "desc": "Shooting temporarily interrupts your cloak instead of breaking it, so you can re-cloak after firing.",
           "recommended": true,
           "descZh": "射击会暂时中断隐身，而不是打破隐身，因此您可以在射击后再次隐身。",
@@ -443,7 +443,7 @@
       "level2": [
         {
           "name": "Network Expansion",
-          "pct": 82,
+          "pct": 78,
           "desc": "+25% range on Neurolink and Drone EMP.",
           "recommended": true,
           "descZh": "神经链接和无人机电磁脉冲的范围增加 25%。",
@@ -451,7 +451,7 @@
         },
         {
           "name": "Got Eyes On You",
-          "pct": 18,
+          "pct": 22,
           "desc": "Enemies stay marked 4 seconds longer (8s → 12s).",
           "recommended": false,
           "descZh": "敌人被标记的时间延长 4 秒（8 秒 → 12 秒）。",
@@ -461,7 +461,7 @@
       "level3": [
         {
           "name": "Power Coupling",
-          "pct": 87,
+          "pct": 85,
           "desc": "Gain Ultimate charge from using Survey Beacons and scanning enemies with the drone (disabled for 5 seconds after Drone EMP).",
           "recommended": true,
           "descZh": "使用侦察信标并用无人机扫描敌人可获得终极充能（无人机电磁脉冲后禁用5秒）。",
@@ -469,7 +469,7 @@
         },
         {
           "name": "Charged Up",
-          "pct": 13,
+          "pct": 15,
           "desc": "Surveillance Drone battery lasts 10 seconds longer.",
           "recommended": false,
           "descZh": "侦察无人机的电池续航时间延长 10 秒。",
@@ -481,12 +481,12 @@
       "id": "seer",
       "classEn": "Recons",
       "classZh": "侦察",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/recons/seer",
       "level2": [
         {
           "name": "Lasting Beats",
-          "pct": 6,
+          "pct": 5,
           "desc": "Enemies that leave your Ultimate radius are highlighted for 5 seconds.",
           "recommended": false,
           "descZh": "离开终极技能范围的敌人会被高亮显示 5 秒。",
@@ -494,7 +494,7 @@
         },
         {
           "name": "Energizing Focus",
-          "pct": 94,
+          "pct": 95,
           "desc": "Landing your Tactical on an enemy regenerates 25 shields.",
           "recommended": true,
           "descZh": "对敌人使用战术技能可恢复25点护盾。",
@@ -504,7 +504,7 @@
       "level3": [
         {
           "name": "Home Base",
-          "pct": 13,
+          "pct": 11,
           "desc": "While inside your Ultimate radius, your Tactical cooldown is reduced to 8 seconds.",
           "recommended": false,
           "descZh": "在您的终极技能范围内，您的战术技能冷却缩短至 8 秒。",
@@ -512,7 +512,7 @@
         },
         {
           "name": "Split Focus",
-          "pct": 87,
+          "pct": 89,
           "desc": "+1 Focus of Attention charge.",
           "recommended": true,
           "descZh": "+1 点关注焦点费用。",
@@ -524,12 +524,12 @@
       "id": "sparrow",
       "classEn": "Recons",
       "classZh": "侦察",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/recons/sparrow",
       "level2": [
         {
           "name": "Hunt Target",
-          "pct": 24,
+          "pct": 25,
           "desc": "Speed boost when running towards an enemy marked by Tracker Dart.",
           "recommended": false,
           "descZh": "向被追踪飞镖标记的敌人跑动时，速度提升。",
@@ -537,7 +537,7 @@
         },
         {
           "name": "Extra Traps",
-          "pct": 76,
+          "pct": 75,
           "desc": "+1 Tracker Dart charge and +1 trap in the world.",
           "recommended": true,
           "descZh": "+1 枚追踪飞镖充能和 +1 个世界陷阱。",
@@ -547,7 +547,7 @@
       "level3": [
         {
           "name": "Life Siphon",
-          "pct": 27,
+          "pct": 28,
           "desc": "Health and shield recovery upon damaging an enemy with Stinger Bolt.",
           "recommended": false,
           "descZh": "用毒刺闪电攻击敌人时，可恢复生命值和护盾。",
@@ -555,7 +555,7 @@
         },
         {
           "name": "Alternate Mode",
-          "pct": 73,
+          "pct": 72,
           "desc": "+2 Stinger Bolt charges (3 total), but with fewer pulses and a smaller radius.",
           "recommended": true,
           "descZh": "+2发毒刺箭矢充能（共3发），但脉冲更少，半径更小。",
@@ -567,12 +567,12 @@
       "id": "valkyrie",
       "classEn": "Recons",
       "classZh": "侦察",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/recons/valkyrie",
       "level2": [
         {
           "name": "Eyes in the Sky",
-          "pct": 67,
+          "pct": 64,
           "desc": "Enemies are revealed from farther away while skydiving, and through walls up to 100 meters.",
           "recommended": true,
           "descZh": "在跳伞时，敌人会在更远的地方显现，并且最多可以在100米范围内穿墙显现。",
@@ -580,7 +580,7 @@
         },
         {
           "name": "Full Coverage",
-          "pct": 33,
+          "pct": 36,
           "desc": "Missile Swarm fires more missiles (3x5 → 4x5) and has a shorter cooldown.",
           "recommended": false,
           "descZh": "导弹群发射更多导弹（3x5 → 4x5），CD更短。",
@@ -590,7 +590,7 @@
       "level3": [
         {
           "name": "Supersonic",
-          "pct": 56,
+          "pct": 62,
           "desc": "Reduces Skyward Dive launch time by 40% (to 3s).",
           "recommended": true,
           "descZh": "将“高空俯冲”的起飞时间缩短 40%（至 3 秒）。",
@@ -598,7 +598,7 @@
         },
         {
           "name": "Aerial Expert",
-          "pct": 44,
+          "pct": 38,
           "desc": "Increases VTOL Jets horizontal speed, greatly improves handling and reduces initial fuel consumption, but slightly reduces total fuel.",
           "recommended": false,
           "descZh": "提高垂直起降喷气机的水平速度，大大改善操控性并降低初始燃油消耗，但略微降低总燃油量。",
@@ -610,12 +610,12 @@
       "id": "vantage",
       "classEn": "Recons",
       "classZh": "侦察",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/recons/vantage",
       "level2": [
         {
           "name": "Controlling my Prey",
-          "pct": 37,
+          "pct": 33,
           "desc": "Gain the Controller Class perks: Ring Console access and Zone Overcharge.",
           "recommended": false,
           "descZh": "获得控制者职业特权：环形控制台访问权限和区域超载。",
@@ -623,7 +623,7 @@
         },
         {
           "name": "Improved Mark",
-          "pct": 63,
+          "pct": 67,
           "desc": "Sniper's Mark marked enemies are briefly highlighted, their icon is visible through walls and their health bar is revealed to the squad.",
           "recommended": true,
           "descZh": "被狙击手标记的敌人会短暂高亮显示，其图标在墙后可见，生命值条也会向小队显示。",
@@ -633,7 +633,7 @@
       "level3": [
         {
           "name": "Herd Tracker",
-          "pct": 94,
+          "pct": 95,
           "desc": "Pinging an enemy tracks their entire team.",
           "recommended": true,
           "descZh": "标记一名敌人即可追踪其整个队伍。",
@@ -641,7 +641,7 @@
         },
         {
           "name": "Sniper Cover",
-          "pct": 6,
+          "pct": 5,
           "desc": "Adds a Gun Shield to Sniper's Mark.",
           "recommended": false,
           "descZh": "为狙击手标记添加一个枪盾。",
@@ -653,12 +653,12 @@
       "id": "alter",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/alter",
       "level2": [
         {
           "name": "Eye to Another World",
-          "pct": 68,
+          "pct": 74,
           "desc": "Gain all Recon Class perks.",
           "recommended": true,
           "descZh": "获得所有侦察兵职业特权。",
@@ -666,7 +666,7 @@
         },
         {
           "name": "Controller of Worlds",
-          "pct": 32,
+          "pct": 26,
           "desc": "Gain all Controller Class perks.",
           "recommended": false,
           "descZh": "获得所有控制者职业特权。",
@@ -676,7 +676,7 @@
       "level3": [
         {
           "name": "Staring into the Void",
-          "pct": 4,
+          "pct": 3,
           "desc": "Increases Void Passage scan time for Alter by 15 extra seconds.",
           "recommended": false,
           "descZh": "将奥特在虚空通道中的扫描时间额外延长15秒。",
@@ -684,7 +684,7 @@
         },
         {
           "name": "Void Breacher",
-          "pct": 96,
+          "pct": 97,
           "desc": "Using a friendly Void Passage grants faster reloads and 15% faster movement speed.",
           "recommended": true,
           "descZh": "使用友方虚空通道可更快地装弹，并使移动速度提升15%。",
@@ -696,12 +696,12 @@
       "id": "ash",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/ash",
       "level2": [
         {
           "name": "Longer Reach",
-          "pct": 64,
+          "pct": 67,
           "desc": "Increases Phase Breach range by 25 meters.",
           "recommended": true,
           "descZh": "将相位裂隙的范围增加 25 米。",
@@ -709,7 +709,7 @@
         },
         {
           "name": "Ultimate Cooldown",
-          "pct": 36,
+          "pct": 33,
           "desc": "Reduces Phase Breach cooldown by 30 seconds.",
           "recommended": false,
           "descZh": "将相位裂隙的CD缩短 30 秒。",
@@ -719,7 +719,7 @@
       "level3": [
         {
           "name": "Twin Snares",
-          "pct": 95,
+          "pct": 92,
           "desc": "+1 Arc Snare charge.",
           "recommended": true,
           "descZh": "+1 次电弧束缚充能。",
@@ -727,7 +727,7 @@
         },
         {
           "name": "Greedy Snare",
-          "pct": 5,
+          "pct": 8,
           "desc": "Arc Snare lasts longer and can snare multiple enemies.",
           "recommended": false,
           "descZh": "电弧束缚的持续时间更长，并且可以束缚多个敌人。",
@@ -739,12 +739,12 @@
       "id": "axle",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/axle",
       "level2": [
         {
           "name": "Sliding Shooter",
-          "pct": 60,
+          "pct": 52,
           "desc": "Bullets shot while sliding come straight from inventory instead of magazine.",
           "recommended": true,
           "descZh": "滑行时射出的子弹直接来自弹药库，而不是弹匣。",
@@ -752,7 +752,7 @@
         },
         {
           "name": "Long Haul",
-          "pct": 40,
+          "pct": 48,
           "desc": "Increase Nitro Gate effect duration to 5 seconds (3s → 5s).",
           "recommended": false,
           "descZh": "将氮气门效果的持续时间延长至 5 秒（3 秒 → 5 秒）。",
@@ -782,12 +782,12 @@
       "id": "horizon",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/horizon",
       "level2": [
         {
           "name": "Gravity Boots",
-          "pct": 7,
+          "pct": 5,
           "desc": "Press crouch while in the air to fall much faster.",
           "recommended": false,
           "descZh": "在空中时按蹲下键可以更快地落下。",
@@ -795,7 +795,7 @@
         },
         {
           "name": "NEWT Scoot",
-          "pct": 93,
+          "pct": 95,
           "desc": "After exiting Gravity Lift, press jump to glide.",
           "recommended": true,
           "descZh": "退出重力升降机后，按“跳跃”键即可滑翔。",
@@ -805,7 +805,7 @@
       "level3": [
         {
           "name": "Conservation of Energy",
-          "pct": 13,
+          "pct": 14,
           "desc": "Spacewalk regenerates 25 shield HP when you soft land.",
           "recommended": false,
           "descZh": "太空行走会在您平稳着陆时恢复 25 点护盾生命值。",
@@ -813,7 +813,7 @@
         },
         {
           "name": "Knock Expert",
-          "pct": 87,
+          "pct": 86,
           "desc": "Gain a Tactical (Gravity Lift) charge on knock.",
           "recommended": true,
           "descZh": "击中时获得一个战术（重力升降）充能。",
@@ -825,12 +825,12 @@
       "id": "octane",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/octane",
       "level2": [
         {
           "name": "Thick Skin",
-          "pct": 56,
+          "pct": 55,
           "desc": "Stim costs 10 less health to use.",
           "recommended": true,
           "descZh": "使用兴奋剂的生命值消耗减少 10 点。",
@@ -838,7 +838,7 @@
         },
         {
           "name": "Squad Rush",
-          "pct": 44,
+          "pct": 45,
           "desc": "All Launch Pad users gain Stim on landing.",
           "recommended": false,
           "descZh": "所有发射台用户在着陆时都会获得刺激剂。",
@@ -848,17 +848,17 @@
       "level3": [
         {
           "name": "Daredevil",
-          "pct": 52,
+          "pct": 49,
           "desc": "Gain fast reloads on shield cracks, and Stim Surge lasts up to 3 seconds longer the less HP you have.",
-          "recommended": true,
+          "recommended": false,
           "descZh": "护盾破裂时可快速装弹，刺激药剂的持续时间最多可延长3秒，具体取决于您的生命值。",
           "nameZh": "无畏无惧"
         },
         {
           "name": "Triple Jump",
-          "pct": 48,
+          "pct": 51,
           "desc": "Gain a third jump from Launch Pads.",
-          "recommended": false,
+          "recommended": true,
           "descZh": "从发射台获得第三次跳跃。",
           "nameZh": "三级跳远"
         }
@@ -868,12 +868,12 @@
       "id": "pathfinder",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/pathfinder",
       "level2": [
         {
           "name": "Field Research",
-          "pct": 89,
+          "pct": 86,
           "desc": "Gain all Recon Class perks.",
           "recommended": true,
           "descZh": "获得所有侦察兵职业特权。",
@@ -881,7 +881,7 @@
         },
         {
           "name": "Ringmaster",
-          "pct": 11,
+          "pct": 14,
           "desc": "Gain all Controller Class perks.",
           "recommended": false,
           "descZh": "获得所有控制者职业特权。",
@@ -911,12 +911,12 @@
       "id": "wraith",
       "classEn": "Skirmishers",
       "classZh": "游击",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/skirmishers/wraith",
       "level2": [
         {
           "name": "Sixth Sense",
-          "pct": 4,
+          "pct": 3,
           "desc": "Voices from the Void warns you when a new squad comes nearby.",
           "recommended": false,
           "descZh": "“虚空之声”会在有新小队靠近时提醒您。",
@@ -924,7 +924,7 @@
         },
         {
           "name": "Phase Dome",
-          "pct": 96,
+          "pct": 97,
           "desc": "Starting to cast Dimensional Rift creates a Phase Dome that lasts 30 seconds or until the portal is placed. Anyone who enters it is phased into the void.",
           "recommended": true,
           "descZh": "开始施放次元裂隙时，会生成一个持续 30 秒或直到传送门被放置的相位穹顶。任何进入其中的人都会被移相到虚空。",
@@ -934,7 +934,7 @@
       "level3": [
         {
           "name": "Fast Phase",
-          "pct": 33,
+          "pct": 27,
           "desc": "Into the Void activates 30% faster.",
           "recommended": false,
           "descZh": "“坠入虚空”的激活速度提升30%。",
@@ -942,7 +942,7 @@
         },
         {
           "name": "Phase Jumper",
-          "pct": 67,
+          "pct": 73,
           "desc": "Into the Void's duration increased by 2 seconds (4s → 6s) and enables a double jump while in the void.",
           "recommended": true,
           "descZh": "“遁入虚空”的持续时间延长了 2 秒（4 秒 → 6 秒），并在虚空中时可进行二段跳。",
@@ -954,12 +954,12 @@
       "id": "conduit",
       "classEn": "Supports",
       "classZh": "支援",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/supports/conduit",
       "level2": [
         {
           "name": "Concurrency",
-          "pct": 69,
+          "pct": 70,
           "desc": "Refire Energy Barricade once with no cooldown within 10s of initial firing. Jammers spawn in a tighter formation with 2 less jammers.",
           "recommended": true,
           "descZh": "在首次发射后的 10 秒内，能量路障可再次发射一次，且无需冷却。干扰机以更紧密的阵型生成，且干扰机数量减少 2 个。",
@@ -967,7 +967,7 @@
         },
         {
           "name": "Jammed Up",
-          "pct": 31,
+          "pct": 30,
           "desc": "Energy Barricade's jammers have a 25% larger radius and enemies damaged by them have their HUD jammed for 10s.",
           "recommended": false,
           "descZh": "能量路障的干扰器的半径增加了25%，被其伤害的敌人的HUD会被干扰10秒。",
@@ -977,7 +977,7 @@
       "level3": [
         {
           "name": "Instant Barrier",
-          "pct": 28,
+          "pct": 29,
           "desc": "A portion of Radiant Transfer's Temp Shield is applied instantly, but the regen duration is 2 seconds shorter (8s → 6s).",
           "recommended": false,
           "descZh": "光耀转移的部分临时护盾会立即生效，但恢复持续时间缩短 2 秒（8 秒 → 6 秒）。",
@@ -985,7 +985,7 @@
         },
         {
           "name": "Enduring Barrier",
-          "pct": 72,
+          "pct": 71,
           "desc": "Radiant Transfer's Temp Shield regen persists through taking damage (except ring damage).",
           "recommended": true,
           "descZh": "光耀转移的临时护盾会在受到伤害（环形伤害除外）时持续恢复。",
@@ -997,12 +997,12 @@
       "id": "gibraltar",
       "classEn": "Supports",
       "classZh": "支援",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/supports/gibraltar",
       "level2": [
         {
           "name": "Thunder Dome",
-          "pct": 94,
+          "pct": 95,
           "desc": "Electrified dome deals 50 damage and slows the first enemy to cross.",
           "recommended": true,
           "descZh": "带电穹顶造成50点伤害，并减缓第一个穿过的敌人的速度。",
@@ -1010,7 +1010,7 @@
         },
         {
           "name": "Healing Dome",
-          "pct": 6,
+          "pct": 5,
           "desc": "Dome duration increased by 4 seconds. Shield Cells and Syringes heal double while in the dome.",
           "recommended": false,
           "descZh": "穹顶持续时间延长 4 秒。在穹顶内时，护盾电池和注射器的治疗效果翻倍。",
@@ -1020,7 +1020,7 @@
       "level3": [
         {
           "name": "Triple Bombardment",
-          "pct": 81,
+          "pct": 76,
           "desc": "Get 3 Ultimate charges, each with a smaller radius and fewer missiles.",
           "recommended": true,
           "descZh": "获得 3 个终极充能，每个充能的半径更小，导弹更少。",
@@ -1028,7 +1028,7 @@
         },
         {
           "name": "Fast Shotties",
-          "pct": 19,
+          "pct": 24,
           "desc": "Move faster while using shotguns and auto-reload shotguns on knock.",
           "recommended": false,
           "descZh": "使用霰弹枪时移动速度更快，击倒敌人时自动装弹。",
@@ -1063,7 +1063,7 @@
       "level3": [
         {
           "name": "Ultimate Cooldown",
-          "pct": 4,
+          "pct": 3,
           "desc": "Ultimate cooldown reduced by 60 seconds.",
           "recommended": false,
           "descZh": "终极技能CD缩短 60 秒。",
@@ -1071,7 +1071,7 @@
         },
         {
           "name": "Revive Shield",
-          "pct": 96,
+          "pct": 97,
           "desc": "D.O.C. deploys a shield while reviving.",
           "recommended": true,
           "descZh": "D.O.C.在复活时会展开护盾。",
@@ -1083,12 +1083,12 @@
       "id": "loba",
       "classEn": "Supports",
       "classZh": "支援",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/supports/loba",
       "level2": [
         {
           "name": "Wolf's Claws",
-          "pct": 86,
+          "pct": 88,
           "desc": "After teleporting with Burglar's Best Friend, get a speed boost and super fast weapon draw.",
           "recommended": true,
           "descZh": "使用“窃贼的最佳拍档”传送后，获得速度提升和超快拔枪。",
@@ -1096,7 +1096,7 @@
         },
         {
           "name": "Shopping Spree",
-          "pct": 14,
+          "pct": 12,
           "desc": "Your entire squad can take 3 items from a friendly Black Market Boutique.",
           "recommended": false,
           "descZh": "您的整个小队可以从友方黑市精品店拿走 3 件物品。",
@@ -1106,7 +1106,7 @@
       "level3": [
         {
           "name": "Escape Artist",
-          "pct": 86,
+          "pct": 88,
           "desc": "After teleporting with Burglar's Best Friend, regenerate 25 shield HP (taking damage stops the regen).",
           "recommended": true,
           "descZh": "使用“窃贼的最佳拍档”传送后，恢复 25 点护盾生命值（受到伤害会停止恢复）。",
@@ -1114,7 +1114,7 @@
         },
         {
           "name": "Brand New Bag",
-          "pct": 14,
+          "pct": 12,
           "desc": "Your entire squad gets purple backpacks.",
           "recommended": false,
           "descZh": "您的整个小队都会获得紫色背包。",
@@ -1126,12 +1126,12 @@
       "id": "mirage",
       "classEn": "Supports",
       "classZh": "支援",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/supports/mirage",
       "level2": [
         {
           "name": "Renaissance Man",
-          "pct": 76,
+          "pct": 67,
           "desc": "Gain access to all class world interactions.",
           "recommended": true,
           "descZh": "获得所有课堂世界互动的访问权限。",
@@ -1139,7 +1139,7 @@
         },
         {
           "name": "Boozle-Eye",
-          "pct": 24,
+          "pct": 33,
           "desc": "Bamboozles also scan the enemy who shoots the decoy.",
           "recommended": false,
           "descZh": "迷踪弹还会扫描射击诱饵的敌人。",
@@ -1149,15 +1149,15 @@
       "level3": [
         {
           "name": "Me Two",
-          "pct": 42,
+          "pct": 50,
           "desc": "+1 Psyche Out charge. You can have two active decoys at once.",
-          "recommended": false,
+          "recommended": true,
           "descZh": "+1 点“精神打击”充能。您可以同时拥有两个激活的诱饵。",
           "nameZh": "我也是"
         },
         {
           "name": "Bamboozle Bonus",
-          "pct": 58,
+          "pct": 50,
           "desc": "Psyche Out cooldown resets after a successful bamboozle.",
           "recommended": true,
           "descZh": "成功唬弄后，“精神打击”CD重置。",
@@ -1169,12 +1169,12 @@
       "id": "newcastle",
       "classEn": "Supports",
       "classZh": "支援",
-      "statsSince": "June 28, 2026",
+      "statsSince": "July 1, 2026",
       "sourceUrl": "https://apexperks.com/en/supports/newcastle",
       "level2": [
         {
           "name": "Ready To Rumble",
-          "pct": 83,
+          "pct": 86,
           "desc": "Reviving a player auto-loads Newcastle's weapons and triggers full regen.",
           "recommended": true,
           "descZh": "复活玩家会自动装填纽卡斯尔的武器并触发完全恢复。",
@@ -1182,7 +1182,7 @@
         },
         {
           "name": "Stronghold",
-          "pct": 17,
+          "pct": 14,
           "desc": "Castle Wall gets +500 HP and electrification lasts 120 seconds longer (60s → 180s).",
           "recommended": false,
           "descZh": "城堡墙壁获得+500点生命值，通电持续时间延长120秒（60秒 → 180秒）。",
