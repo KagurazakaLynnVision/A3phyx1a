@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,49 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-8bd059eeced6",
+      "title": "他们无法通过枪战解决问题，于是选择了沉默。",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-31",
+      "summary": "#短视频 视频片段来自 No_Following_7650",
+      "url": "https://www.youtube.com/shorts/wB0SrZJriVk",
+      "authorAvatar": "avatars/hypermyst.webp",
+      "originalText": "Couldn’t settle it in a shootout, so they settled for silence.\n\n#shorts Clip via No_Following_7650"
+    },
+    {
+      "id": "yt-b15872213f25",
+      "title": "《Apex英雄》即将推出新版本，将上线天气系统和可破坏地图",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-31",
+      "summary": "《Apex英雄》即将推出全新更新，带来天气系统和可破坏地图。准备好前所未有地称霸边境吧。#apexlegendsnews #apexlegendsteaser #apex…",
+      "url": "https://www.youtube.com/watch?v=eEST1uFRGD0",
+      "originalText": "Apex Legends New Update Is Coming With Weather & Destructible Maps\n\nApex Legends New Update Is Coming With Weather & Destructible Maps of Apex Legends, prepare to dominate the Outlands like never before. #apexlegendsnews #apexlegendsteaser #apex…"
+    },
+    {
+      "id": "yt-5535806340c0",
+      "title": "《Apex英雄》并没有走向衰落……",
+      "source": "RossTheeSquirrel (YouTube)",
+      "authorName": "RossTheeSquirrel",
+      "authorHandle": "@RossTheeSquirrel",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2026-12-31",
+      "summary": "来自 RossTheeSquirrel YouTube 频道的最新 Apex 爆料/更新视频，点击原文直达。",
+      "url": "https://www.youtube.com/shorts/mfqYgkoXZtA",
+      "originalText": "Apex Legends Is NOT Dying…"
+    },
     {
       "id": "yt-be3477ac64cc",
       "title": "《Apex英雄》全新半程2活动和免费Crypto尊享皮肤",
@@ -591,51 +634,6 @@
       "originalText": "Fight to take the train from the defending squad, or hold that festive train like your life depends on it.\n\n3 squads get on, only 1 gets off\n\nTake your pick from any Legend and one of 5 loadouts before you spawn. The 2 attacking squads spawn on the Dropship, while the defending squad (the Champions) spawn on the train.\n\nThere’s no looting: health regenerates, and you have infinite Shield Cells and ammo, so the only thing you need to focus on is capturing that train.\n\nThe first squad to hold the train for 3 rounds wins.\n\nTake and hold the train\n\nThe clock starts when the train pulls into a station, then you’ve got 60 seconds to capture , fighting until there are no other squads left riding the train.\n\nIf the train is still contested after 60 seconds, Overtime kicks in. Overtime is a 35-second rush to control the capture point that shrinks down to the centre train car. If nobody’s scored at the end of the round, it’s a tie and you go again.\n\nScore a point and your squad rides the train into the next round while everyone else drops in.\n\nHolo-Day Bash Store\n\nReturning festive skins are back and they’re on sale. Pick up holiday skins including “Brudda Bear” Gibraltar, “Dasher” Octane, “Joyfinder” Pathfinder, “Festive Presence” Wraith, and more in the Holo-Day Bash Store.\n\nHappy holidays. Don’t get iced.",
       "detailTranslation": "三支小队上车，只有一支能胜出\n从守方手中夺下节日列车，或拼尽全力守住它！\n\n• 重生前可任选一名传奇，并从 5 套配装中选一套。两支进攻小队在运输舰上出生，防守方（冠军小队）则直接在列车上出生。\n• 无需搜刮物资。生命值会自动恢复，小型护盾电池和弹药无限供应，专心抢车就好。\n• 率先拿下 3 个回合列车控制权的小队获胜。\n\n抢占并守住列车\n• 列车进站即开始计时。你有 60 秒时间夺取列车，战斗到车上只剩自己的小队。\n• 60 秒后若仍有多队争夺列车，就会进入 35 秒的加时赛。占领区缩小至中间车厢，各队要在这里争夺控制权。回合结束时若无人得分，则判平局，再战一轮。\n• 拿到一分的小队留在车上进入下一回合，其他小队重新跳伞入场。\n\nHolo-Day Bash 节日商店\n多款节日皮肤回归并限时打折，包括直布罗陀「Brudda Bear」、动力小子「Dasher」、探路者「Joyfinder」和恶灵「Festive Presence」等。\n\n节日快乐，当心别被冻住！",
       "image": "news/s31-winter-express.webp"
-    },
-    {
-      "id": "steam-1851095567588736",
-      "title": "时尚地进入寒冷地带",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "官方公告",
-      "date": "2026-12-07",
-      "summary": "边境正式进入冬季！在《Apex英雄™》中，擦亮您的装备，与好友组队，迎接终极大战。启动游戏并领取金色世界边缘列车武器挂饰，炫耀您的……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1851095567588736",
-      "originalText": "Drop into the cold zone in style\n\nWinter has officially arrived in the Outlands! Shine up your loadout and squad up with your friends for the ultimate battle in Apex Legends™. Boot up and claim the Gold World's Edge Train Weapon charm to show off your…"
-    },
-    {
-      "id": "steam-1851095567573739",
-      "title": "《Apex 英雄™》冬季快车活动预告片",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "活动与皮肤",
-      "date": "2026-12-03",
-      "summary": "备受喜爱的节日枪战以限时模式回归，充满了节日欢乐气氛和近距离火车劫案战斗。奋力从防守方小队手中夺取列车，或者拼死守住列车……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1851095567573739",
-      "originalText": "Apex Legends™ Winter Express Event Trailer\n\nEveryone’s favorite festive firefight returns as an LTM, filled with holiday cheer and close-quarters train heist combat. Fight to take the train from the defending squad, or hold that train like your life depends on…"
-    },
-    {
-      "id": "steam-1850460853004646",
-      "title": "即将进行的匹配测试 - 2026年12月1日",
-      "source": "EA / Steam 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "authorAvatar": "avatars/playapex.webp",
-      "platform": "ea",
-      "verified": true,
-      "tag": "官方公告",
-      "date": "2026-12-01",
-      "summary": "📋测试：我们即将进行的匹配测试将合并巴西（并入美国中部）和澳大利亚（并入东南亚）玩家的“外卡”和“精选”模式匹配区域。这些测试的目标是缩短匹配时间……",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1850460853004646",
-      "originalText": "Upcoming Matchmaking Test - 12/01/2026\n\n📋TESTING:Our upcoming matchmaking test will merge regions for Wildcard and Mixtape matches for players in Brazil (into US Central) and Australia (into Southeast Asia). The goal for these tests is to reduce matchmaking…"
     }
   ]
 }
