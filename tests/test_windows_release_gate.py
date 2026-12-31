@@ -338,8 +338,11 @@ class ReleaseContractP1Tests(unittest.TestCase):
         return self.git("hash-object", "-t", "commit", "-w", "--stdin", data=data)
 
     def git(self, *args, data=""):
-        return subprocess.run(["git", *args], cwd=self.root, env=self.env,
-                              input=data, text=True, capture_output=True, check=True).stdout.strip()
+        # Raw Git fixture objects must retain LF bytes on Windows.
+        result = subprocess.run(["git", *args], cwd=self.root, env=self.env,
+                                input=data.encode("utf-8"), capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
+        return result.stdout.decode("utf-8").strip()
 
     def gate(self, expected, *args, **env):
         output = Path(self.env["GITHUB_OUTPUT"])
