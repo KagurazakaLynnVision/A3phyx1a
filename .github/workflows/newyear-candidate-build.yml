@@ -40,7 +40,6 @@ jobs:
       - run: npx tsc --noEmit
       - run: node --experimental-strip-types --test --test-concurrency=2 --test-timeout=60000 "scripts/test_*.mjs" "tests/*.test.ts"
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
-      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --features windows-host-backdrop --lib --bins
       - name: Verify official NVIDIA Profile Inspector source archive
         shell: pwsh
         run: |
@@ -50,12 +49,31 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'NPI verification failed' }
       - run: npm run build -- --mode windows-host-backdrop
       - run: python scripts/windows_release_gate.py --check-host-only --host-feature windows-host-backdrop --check-dist
-      - name: Build candidate installer without signing or publishing
+      - name: Locate installed MSVC x64 developer tools
         shell: pwsh
         run: |
-          if ($env:NPI_EXE_SHA256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Missing verified NPI digest' }
-          npm run tauri -- build --features windows-host-backdrop --config src-tauri/host-backdrop/config.json --bundles nsis --ci --no-sign
-          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (!(Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'Missing Visual Studio locator' }
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or !$vs) { throw 'Missing Visual Studio x64 tools' }
+          $devcmd = Join-Path $vs 'Common7/Tools/VsDevCmd.bat'
+          if (!(Test-Path -LiteralPath $devcmd -PathType Leaf)) { throw 'Missing MSVC developer command' }
+          "APEX_VSDEV_CMD=$devcmd" >> $env:GITHUB_ENV
+      - name: Test native Windows host backdrop
+        shell: cmd
+        run: |
+          set "VSCMD_START_DIR=%GITHUB_WORKSPACE%"
+          call "%APEX_VSDEV_CMD%" -arch=x64 -host_arch=x64 -winsdk=10.0.26100.0 || exit /b 1
+          where cl.exe || exit /b 1
+          where lib.exe || exit /b 1
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --features windows-host-backdrop --lib --bins || exit /b 1
+      - name: Build candidate installer without signing or publishing
+        shell: cmd
+        run: |
+          python -c "import os,re,sys; sys.exit(0 if re.fullmatch(r'[a-f0-9]{64}', os.environ.get('NPI_EXE_SHA256','')) else 'Missing verified NPI digest')" || exit /b 1
+          set "VSCMD_START_DIR=%GITHUB_WORKSPACE%"
+          call "%APEX_VSDEV_CMD%" -arch=x64 -host_arch=x64 -winsdk=10.0.26100.0 || exit /b 1
+          call npm.cmd run tauri -- build --features windows-host-backdrop --config src-tauri/host-backdrop/config.json --bundles nsis --ci --no-sign || exit /b 1
       - name: Verify exact new year installer and generate receipt
         shell: pwsh
         run: |
