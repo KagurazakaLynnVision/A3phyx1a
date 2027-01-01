@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "note": "汇总官方公告、版本补丁与海外社区资讯，点击链接查看来源详情（支持后台自动同步）。",
   "sources": [
     {
@@ -49,6 +49,35 @@
     }
   ],
   "items": [
+    {
+      "id": "yt-1b61ee290653",
+      "title": "Apex最新消息和公告延迟。！！",
+      "source": "HYPERMYST (YouTube)",
+      "authorName": "HYPERMYST",
+      "authorHandle": "@HYPERMYST",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2027-01-01",
+      "summary": "《Apex》最新消息与公告延迟。！！《Apex 英雄™》是一款免费的大逃杀游戏，传奇角色在……的边缘为荣耀、名望和财富而战。",
+      "url": "https://www.youtube.com/watch?v=Z0oRK_O5vtE",
+      "authorAvatar": "avatars/hypermyst.webp",
+      "originalText": "Latest News in Apex & Announcement Delay.!!\n\nLatest News in Apex & Announcement Delay.!! Apex Legends™ is a free-to-play battle royale game where legendary characters battle for glory, fame, and fortune on the fringes of t…"
+    },
+    {
+      "id": "yt-93d24594d383",
+      "title": "《Apex英雄》全新第2赛季合作更新将加入《堡垒之夜》",
+      "source": "Thordan Smash (YouTube)",
+      "authorName": "Thordan Smash",
+      "authorHandle": "@ThordanSmash",
+      "platform": "youtube",
+      "verified": true,
+      "tag": "海外爆料",
+      "date": "2027-01-01",
+      "summary": "《Apex英雄》全新第2赛季合作更新即将加入《堡垒之夜》《Apex英雄》#apex英雄新闻 #apex英雄更新 #apex英雄堡垒之夜",
+      "url": "https://www.youtube.com/watch?v=p34dqDXYyro",
+      "originalText": "Apex Legends New Split 2 Collab Update Is Joining Fortnite\n\nApex Legends New Split 2 Collab Update Is Joining Fortnite Apex Legends #apexlegendsnews #apexlegendssupdate #apexlegendsfortnite"
+    },
     {
       "id": "yt-8bd059eeced6",
       "title": "他们无法通过枪战解决问题，于是选择了沉默。",
@@ -600,40 +629,6 @@
       "originalText": "FIXED:\n\n•\nAn issue in Diamond Goliath Matches where the Summary > Experience tab displayed an incorrect entry costs\n•\nAn issue where players could attack enemies while temporarily invulnerable after respawning on the train in Winter Express\n\nADJUSTED:\n\n•\nCrypto’s EMP reduced full shield damage to 50",
       "detailTranslation": "问题修复\n• 钻石段位 Goliath 对局结束后，「总结」中的「经验值」标签页会显示错误的入场费，现已修复。\n• 修复了冬季快车中玩家在列车上重生后，能在短暂无敌期间攻击敌人的问题。\n\n平衡调整\n• 密客的 EMP 对满护盾目标造成的护盾伤害降至 50 点。",
       "image": "news/s31-dec-10-hotfix.webp"
-    },
-    {
-      "id": "s31-dec-balance",
-      "title": "第 31 赛季 12 月平衡补丁：C.A.R. 与复仇女神削弱",
-      "source": "EA / SteamDB 更新日志",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "平衡补丁",
-      "date": "2026-12-09",
-      "summary": "C.A.R. 基础伤害 14→13、换弹时间增加、腰射扩散增大并延长首次切枪开火延迟；复仇女神全等级弹匣减少 4 发（基础 20→16、紫/金 32→28、腐化 36→32）并增强水平/垂直随机后坐力。R-301 与平行步枪出场率随之回升。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1851729137111927",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "🛠️ADJUSTED:\n\nC.A.R. SMG\n\nDev Note: The C.A.R. has been dominating the Cipher close-quarters meta. These changes increase its TTK slightly, reduce its damage output in extended firefights & 1 v 2+ scenarios, and make it less reliable in hipfire (at >10m ranges) to offset its longer-range stability.\n\n•\nDecreased damage to 13 (was 14)\n•\nSlightly increased reload times\n•\nIncreased hipfire spread (min/max/bloom rate)\n•\nFirst draw (time between pick-up and fire) time increased\n\nNemesis Burst AR\n\nDev Note: The Nemesis remains the most popular and reliable weapon despite recent nerfs. Reducing the bursts in each mag will require greater precision to secure kills. Recoil has been adjusted again to affect its reliability at longer ranges, while still being effective in mid to short range.\n\n•\nHorizontal recoil and vertical randomness increased\n•\nMagazine Capacities reduced\n\n•\nBase magazine decreased to 16 (was 20)\n•\nWhite magazine decreased to 20 (was 24)\n•\nBlue magazine decreased to 24 (was 28)\n•\nPurple and gold magazines decreased to 28 (was 32)\n•\nCorrupted magazine decreased to 32 (was 36)",
-      "detailTranslation": "C.A.R. 冲锋枪\n开发者说明：C.A.R. 在「Cipher」赛季的近距离交战中占据主导地位。此次调整略微延长了击杀时间（TTK），降低了持续交火和一打二或一打多时的伤害输出。考虑到它在较远距离射击时很稳定，我们也降低了它在 10 米以外腰射的可靠性。\n\n• 单发伤害从 14 降至 13。\n• 换弹时间略微延长。\n• 腰射的最小和最大散布增大，散布扩张速度加快。\n• 延长首次拔枪时间，也就是从拾取武器到可以开火的时间。\n\n复仇女神连发突击步枪\n开发者说明：尽管近期遭到削弱，复仇女神依然是最受欢迎、表现最稳定的武器。每个弹匣能打出的连发轮数减少后，玩家需要打得更准才能完成击杀。我们再次调整了后坐力，降低远距离射击的稳定性，同时保留其中近距离的威力。\n\n• 水平后坐力增大，垂直后坐力的随机性提高。\n• 各级弹匣容量下调：基础弹匣从 20 发降至 16 发，白色从 24 发降至 20 发，蓝色从 28 发降至 24 发，紫色和金色从 32 发降至 28 发，腐化弹匣从 36 发降至 32 发。",
-      "image": "news/s31-dec-balance.webp"
-    },
-    {
-      "id": "s31-winter-express",
-      "title": "冬季快车（Winter Express）圣诞模式回归",
-      "source": "EA 官方公告",
-      "authorName": "PlayApex / EA",
-      "authorHandle": "@PlayApex",
-      "platform": "ea",
-      "verified": true,
-      "tag": "限时活动",
-      "date": "2026-12-08",
-      "summary": "经典列车抢点模式于 2026-12-08 至 2027-01-05 回归冬日主题世界尽头，同步上线 Holo-Day Bash 节日商店与探路者、动力小子、直布罗陀主题外观。",
-      "url": "https://store.steampowered.com/news/app/1172470/view/1851095567593082",
-      "authorAvatar": "avatars/playapex.webp",
-      "originalText": "Fight to take the train from the defending squad, or hold that festive train like your life depends on it.\n\n3 squads get on, only 1 gets off\n\nTake your pick from any Legend and one of 5 loadouts before you spawn. The 2 attacking squads spawn on the Dropship, while the defending squad (the Champions) spawn on the train.\n\nThere’s no looting: health regenerates, and you have infinite Shield Cells and ammo, so the only thing you need to focus on is capturing that train.\n\nThe first squad to hold the train for 3 rounds wins.\n\nTake and hold the train\n\nThe clock starts when the train pulls into a station, then you’ve got 60 seconds to capture , fighting until there are no other squads left riding the train.\n\nIf the train is still contested after 60 seconds, Overtime kicks in. Overtime is a 35-second rush to control the capture point that shrinks down to the centre train car. If nobody’s scored at the end of the round, it’s a tie and you go again.\n\nScore a point and your squad rides the train into the next round while everyone else drops in.\n\nHolo-Day Bash Store\n\nReturning festive skins are back and they’re on sale. Pick up holiday skins including “Brudda Bear” Gibraltar, “Dasher” Octane, “Joyfinder” Pathfinder, “Festive Presence” Wraith, and more in the Holo-Day Bash Store.\n\nHappy holidays. Don’t get iced.",
-      "detailTranslation": "三支小队上车，只有一支能胜出\n从守方手中夺下节日列车，或拼尽全力守住它！\n\n• 重生前可任选一名传奇，并从 5 套配装中选一套。两支进攻小队在运输舰上出生，防守方（冠军小队）则直接在列车上出生。\n• 无需搜刮物资。生命值会自动恢复，小型护盾电池和弹药无限供应，专心抢车就好。\n• 率先拿下 3 个回合列车控制权的小队获胜。\n\n抢占并守住列车\n• 列车进站即开始计时。你有 60 秒时间夺取列车，战斗到车上只剩自己的小队。\n• 60 秒后若仍有多队争夺列车，就会进入 35 秒的加时赛。占领区缩小至中间车厢，各队要在这里争夺控制权。回合结束时若无人得分，则判平局，再战一轮。\n• 拿到一分的小队留在车上进入下一回合，其他小队重新跳伞入场。\n\nHolo-Day Bash 节日商店\n多款节日皮肤回归并限时打折，包括直布罗陀「Brudda Bear」、动力小子「Dasher」、探路者「Joyfinder」和恶灵「Festive Presence」等。\n\n节日快乐，当心别被冻住！",
-      "image": "news/s31-winter-express.webp"
     }
   ]
 }
